@@ -95,6 +95,8 @@ ROSTRO = (24, 44, 31, 47)
 ROSTRO_CARA = (26, 27, 28)                    # columnas que ocupa el rostro en la pared norte
 # Las piezas tc_* son el KIT DEL TÚNEL DE LOS CUSTODIOS (arte/tunel_custodios/hacer_kit.py, sobre la lámina 37 de Terra-Fina.pdf).
 MURO_ROTO = ["tc_muro_roto_a", "tc_muro_roto_b"]
+# Casillas con pared al norte que se quedan sin muro de sillares: ahí el piloto V5 pone su arco de mina, y el muro le tapaba la boca (31/12/2026, Pablo: «Quita el muro»).
+BOCAS_DE_MINA = {(20, 109)}
 # 30/12/2026 (Pablo: «el recorrido principal, un antiguo túnel; los momentos clave, restos de un lugar poco transitado»). Cada sala única: zona, pieza que la distingue
 # (arrimada a la pared del fondo), parte de esa pared que conserva muro, enlosado que queda y si lleva columnas.
 RESTOS = [
@@ -348,7 +350,8 @@ def tunel(filas, lineas):
 					if c + ("n",) in forrados:
 						continue
 					forrados.add(c + ("n",))
-					res.append(forro(c[0], c[1], "n", "tc_muro_a" if k == 1 else ("tc_muro_trisquel", "tc_muro_espiral", "tc_muro_roto_b")[tallas % 3]))
+					if c not in BOCAS_DE_MINA:
+						res.append(forro(c[0], c[1], "n", "tc_muro_a" if k == 1 else ("tc_muro_trisquel", "tc_muro_espiral", "tc_muro_roto_b")[tallas % 3]))
 					if k == 1 and (x, y + 1) not in SALIDAS_BUENAS:
 						res.append("; antorcha pared %d %d giro=0 dx=0.00 dz=-0.97\n" % c)
 					tallas += k == 2

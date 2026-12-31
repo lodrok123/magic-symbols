@@ -20270,3 +20270,12 @@ Pablo: «Guardar lo de aquí. Commits de la cueva copia y GRAFOS; la Fraga y las
 - **Qué sigue solo en GitHub:** las ramas de la nube salen de `main`, separado de esta rama el 24/12: sin guiones en capas y sin el haz de 2 casillas. Fusionar `main` choca en 12 archivos de texto, sobre todo `libro_rojo.gd` (8 trozos). Faltan el libro del 29/12 (`main`), el Bosque 01 de `claude/hopeful-pasteur-ku25yt` y la limpieza de documentos de `claude/peaceful-knuth-kw6t7k`. Del Bosque 01 hay tres versiones (esta rama, la de la nube y la que lleva los cambios de la Fraga): Pablo tiene que elegir.
 - **Pruebas:** 0 fallos en `prueba_compila` y en `prueba_tarjetas` (64 comprobaciones), sobre la copia de trabajo, con cambios de otra sesión en `catalogo_puzles.gd`. `gd_claude.ps1` no admite pruebas en subcarpetas: la orden está en la cabecera de la prueba.
 - **SIN ABRIR A MANO.** Se ve en `GRAFOS.cmd Cueva_Terrafina`.
+
+## 31/12/2026 · Copia de la Cueva de Terra Fina: destapado el arco de mina de los gatopedros (MS-1124)
+
+Pablo: «Quita el muro».
+
+- **Qué cambia:** fuera `tc_muro_trisquel 20 108`, que tapiaba la boca del arco del piloto V5. Lo decide `BOCAS_DE_MINA` en `tools/montar_cueva_concepto.py`; el mapa, regenerado, pierde solo esa línea.
+- **Se ve** la boca oscura y la vía entrando en ella. Detrás sigue siendo roca: es decorado, no un paso.
+- **Pruebas** (`prueba_cueva_concepto`): 0 fallos en ocho partes; `puzles` sigue con los mismos 4 fallos por el haz de 2 casillas.
+- **SIN JUGAR.** Se ve en `tools\probar_cueva_concepto.cmd`, nada más entrar.

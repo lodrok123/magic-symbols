@@ -480,7 +480,6 @@
 ; atrezo tc_arco 22 109 giro=0 dx=0.00 dz=-1.10 sin_cuerpo=si
 ; atrezo tc_muro_a 21 108 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
 ; antorcha pared 21 109 giro=0 dx=0.00 dz=-0.97
-; atrezo tc_muro_trisquel 20 108 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
 ; atrezo tc_muro_a 23 108 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
 ; antorcha pared 23 109 giro=0 dx=0.00 dz=-0.97
 ; atrezo tc_muro_espiral 24 108 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
