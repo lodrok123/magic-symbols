@@ -17,7 +17,7 @@ sitios de la maqueta hay dos (sobre todo la escalera del fuerte) y uno de ellos 
 ## Piezas de Meshy (31/12)
 Las puertas, ventanas, barandillas, ménsulas, jardineras, tejadillos, estandartes y el portón no son los de cajas de la maqueta, sino modelos de
 `arte/meshy/piezas/`. `piezas_meshy.py` cambia la copia de `valle.gd` y `piezas_meshy.gd` coloca cada modelo como escena instanciada (el `.scn` no
-crece). `--sin-piezas` exporta con las cajas de antes. Los toldos y el balcón de aspas solo salen en la ciudad, que todavía no las lleva.
+crece). `--sin-piezas` exporta con las cajas de antes. Los toldos y el balcón de aspas solo salen en la ciudad.
 - Se guardan juntas `valle_aldea`, `valle_naturaleza` y `valle_horizonte`: las matas de los balcones viejos estaban repartidas en las dos últimas.
 - Las texturas de las piezas van comprimidas para vídeo (`compress/mode=2` y `high_quality` en su `.import`). Sin comprimir, el valle pasaba de 834 a
   1502 MB de vídeo y de 120 a 97 fps; comprimidas, 1084 MB y 117 fps.

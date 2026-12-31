@@ -31,6 +31,9 @@ La cama de bloques de la maqueta no se exporta: `terra_fina_casa_mid.gd` pone la
 El arco de caza de la pared tampoco se exporta (soportes, cuerda y adornos): su cuerda atravesaba el cabecero de la cama nueva. El carcaj sí.
 Para regenerar solo la casa, sin reescribir las escenas de la plaza: `exportar.py --solo-interior`.
 
+Las puertas, ventanas, barandillas, balcones, ménsulas, jardineras, toldos y estandartes son modelos de `arte/meshy/piezas/`, puestos por
+`piezas_meshy.py` y `piezas_meshy.gd` como escenas instanciadas (ver `LEEME_VALLE.md`). `--sin-piezas` exporta con las cajas de antes.
+
 Las galerías altas solo se ven. Las mallas grandes se reparten triángulo a triángulo entre las cajas.
 La plaza y la casa se montan a **escala uniforme 1/2,2**: la maqueta está hecha para una Mid de unos 2,2 m (puertas de 2,75 m, mesa de
 1,01 m, techo a 4,25 m) y a 1/1,65 todo le quedaba grande. La escala la pone `ESCALA` en cada guion al colgar la escena: no hace falta

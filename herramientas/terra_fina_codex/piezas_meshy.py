@@ -6,8 +6,7 @@ Cómo se lanza (desde la raíz del repo):
     python herramientas\\terra_fina_codex\\piezas_meshy.py --ensayo-valle     (valle con suelo y mapa medidos, y su comparación)
 Las escenas salen en user://terrafina_piezas/ (mourindade_*.scn y valle_*.scn). Se miran con herramientas/captura_terrafina_piezas.gd.
 
-El valle ya las lleva (exportar_valle.py llama a `poner_en_valle()`). A la ciudad le falta: `parchear()` después de los PARCHES de
-exportar.py y, en exportar.gd, lo que añade `_gd_ciudad()`.
+exportar.py (la ciudad) y exportar_valle.py ya ponen las piezas al exportar: `parchear()` y `poner_en_valle()`.
 """
 import argparse
 import os
@@ -287,7 +286,7 @@ _p('''func _mo_overhang(x,y,z,w,k):
   box(a,y-.15,z+1.304,w/9+.008,.24+.088*(j%2),.097,"b59a6b" if j%2==1 else cloth)
  box(x,y-.09,z+.98,w+.11,.12,.19,"503528")
 ''', '''func _mo_overhang(x,y,z,w,k):
- if k%2==0:pm("toldo_rayas_verde",Vector3(x,y-.1,z+.2+.142*6.2),6.2)
+ if k%2==0:pm("toldo_rayas_verde",Vector3(x,y+.1,z+.2+.142*6.2),6.2)
  else:pm("toldo_rayas_rojo",Vector3(x,y-.55,z+.2+.157*5.8),5.8)
 ''')
 
@@ -355,30 +354,9 @@ def _cambiar(texto: str, viejo: str, nuevo: str, donde: str) -> str:
 
 
 def _gd_ciudad() -> str:
-    """Copia de exportar.gd que guarda en la carpeta de ensayo y entiende las piezas."""
+    """Copia de exportar.gd que guarda en la carpeta de ensayo."""
     gd = (AQUI / "exportar.gd").read_text(encoding="utf-8").replace("\r\n", "\n")
-    gd = _cambiar(gd, 'const CARPETA := "res://arte/terra_fina_pueblo/"', f'const CARPETA := "{SALIDA}"\nvar _pm := {PIEZAS_GD}\nvar _pm_tapas: Array = []', "exportar.gd")
-    gd = _cambiar(gd, '\tif nodo.scene_file_path.begins_with("res://arte/modelos/"):\n\t\t_vecino(n3, t, galeria)\n\t\treturn\n',
-                  '\tif nodo.scene_file_path.begins_with("res://arte/modelos/"):\n\t\t_vecino(n3, t, galeria)\n\t\treturn\n'
-                  '\tif nodo.has_meta("pieza_meshy"):\n\t\t_pieza(n3, t, galeria)\n\t\treturn\n', "exportar.gd")
-    gd = _cambiar(gd, '\t_montar("tapa", tapa, _raices["baja"])\n',
-                  '\t_montar("tapa", tapa, _raices["baja"])\n\tfor par: Array in _pm_tapas:\n\t\t_pm.colocar(par[0], par[1], tapa, _raices["baja"])\n', "exportar.gd")
-    gd = _cambiar(gd, '\tprint("EXPORTADO")\n', '\t_pm.imprimir()\n\tprint("EXPORTADO")\n', "exportar.gd")
-    return gd + '''
-
-func _pieza(n: Node3D, t: Transform3D, galeria: bool) -> void:
-	if _tapa != "":
-		_pm_tapas.append([n, t])
-		return
-	var c := t.origin + Vector3.UP * 0.5
-	var d := _destino(c, galeria)
-	if d == "" and _en_cierre(c, t.origin.y):
-		d = "cierre"
-	if d == "":
-		_cuenta["fuera"] += 1
-		return
-	_pm.colocar(n, t, _raices[d])
-'''
+    return _cambiar(gd, 'const CARPETA := "res://arte/terra_fina_pueblo/"', f'const CARPETA := "{SALIDA}"', "exportar.gd")
 
 
 def _gd_valle(medir: bool = False, carpeta: str = SALIDA) -> str:

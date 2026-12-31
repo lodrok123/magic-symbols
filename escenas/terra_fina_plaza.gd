@@ -211,6 +211,8 @@ func _fundible(mat: Material) -> Material:
 	var del_comun := codigo.contains("uniform vec4 oc_jugador;")
 	if del_comun:
 		codigo = codigo.replace("if (oc_jugador.w > 0.0 && !IN_SHADOW_PASS) {", "if (false) {")
+		# Ni el ajuste de color de las piezas del bosque (Albedos3D): lo que se abre cambiaba de tono al acercarse Mid.
+		codigo = codigo.replace("ta.rgb = albedos_eow(tex_albedo, ta.rgb);", "")
 		var luz := codigo.find("void light()")
 		if luz >= 0:
 			codigo = codigo.substr(0, luz)

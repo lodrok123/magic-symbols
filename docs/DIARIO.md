@@ -20510,3 +20510,13 @@ Pablo, sobre las once de botín: «Esta bien asi porque de frente se ven bien».
 - **Corregido sin créditos** (`retocar_cueva_piezas.py`, solo giros y copias): la vagoneta salió inclinada 14,5° y con dos ruedas; ahora está nivelada y con cuatro. Pared recta, remate, rincón y pilar con trisquel estaban girados 18–35° en planta y quedan alineados con la cuadrícula.
 - **Lo flojo:** la losa de las estalactitas está inclinada (solo para el fondo), el helecho de la repisa es un bulto de lado, la vagoneta no tiene barra de eje por debajo y la piedra tira a azul frente al gris cálido de la cueva. Con un solo tramo recto no se visten todos los muros, y repetido muchas veces hay que reducirlo.
 - **Pruebas:** triángulos, medidas y superficie de las piedras iguales; cuatro ruedas en y = 0. Sin abrir en Godot. **SIN JUGAR.** Hoja: `output/meshy/cueva_piezas/comparada_lamina.jpg`.
+
+## 31/12/2026 · La ciudad de Terra Fina también lleva las piezas de Meshy
+
+Pablo: «Confirma y cambia. Aviso a la otra sesión de que confirme su plaza y luego cambio la ciudad».
+
+- **Qué cambia:** en `TerraFinaPlaza`, 134 piezas en lugar de las cajas: 50 ventanas, 35 puertas, 19 jardineras, 10 ménsulas, 9 barandillas, 5 toldos, 4 balcones de aspas y 2 estandartes. Completa la entrada del valle.
+- **Color:** lo que se abre delante de Mid cambiaba de tono (el toldo verde salía marrón junto a su casa). El recorte usa el material común del juego, y ese lleva el ajuste de color de las piezas del bosque (`Albedos3D`). Se quita solo en `terra_fina_plaza.gd` y `terra_fina_recorte.gd`; ya pasaba antes con tejados y helechos.
+- **Rendimiento** (RTX 4070 portátil, 1280×720, con otros Godot sin ventana abiertos en las dos medidas): media 60 → 60 fps, vista más pesada 40 → 48, llamadas de dibujo un 10 % menos en las vistas pesadas, vídeo 954 → 1272 MB, carga 33 → 32 s. Medido antes del arreglo del color.
+- **Pruebas:** 0 fallos en `prueba_terrafina_plaza` (95), `prueba_terrafina_casa_mid` (43), `prueba_terrafina_valle` (98) y `prueba_compila`.
+- **SIN JUGAR.** Se ve en `tools\probar_terrafina_plaza.cmd`. Lo flojo: a la puerta del toldo rojo, a la izquierda de la Casa de Mid, le falta la esquina de arriba (al arco de la maqueta ya le pasaba); los toldos son más estrechos que los de cajas; el cordón naranja del río parece flotar, y es de antes.

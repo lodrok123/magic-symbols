@@ -5,6 +5,8 @@ extends RefCounted
 ## También la casa de Mid por dentro (puerta 29): `casa_mid_interior.scn`, sin juntar mallas (llamas y telas se mueven en coordenadas propias).
 ## Todo queda en las coordenadas de la maqueta (Mid = 1,65); el nivel escala la raíz a 1/1,65.
 
+## Puertas, ventanas, balcones y demás piezas de Meshy que van en lugar de las cajas de la maqueta.
+const PiezasMeshy := preload("res://herramientas/terra_fina_codex/piezas_meshy.gd")
 const CARPETA := "res://arte/terra_fina_pueblo/"
 const PUERTA_MID := 29
 ## Caja de la plaza (unidades de la maqueta), por el CENTRO de cada pieza (o de cada triángulo en las grandes).
@@ -44,6 +46,7 @@ var _cuenta: Dictionary = {"plaza": 0, "fondo": 0, "baja": 0, "cierre": 0, "tapa
 ## Lo que la maqueta esconde cuando tapa a Mid (casas y rocas del talud, toldos, boca del túnel): va entero al nodo `Tapas` del barrio bajo,
 ## y el nivel le pone la transparencia alrededor de la jugadora.
 var _tapas: int = 0
+var _piezas_tapa: Array = []              ## [nodo, transformación] de las piezas de Meshy que van en Tapas
 var _tapa := ""                            ## "tapa" mientras se recoge una de ellas
 var _empedrado_bajo: Material              ## el del barrio bajo, en vez de la tierra pelada de la maqueta
 
@@ -67,6 +70,8 @@ func exportar(app: Object, world: Node3D) -> void:
 	(_raices["baja"] as Node3D).add_child(tapa)
 	tapa.owner = _raices["baja"]
 	_montar("tapa", tapa, _raices["baja"])
+	for par: Array in _piezas_tapa:
+		PiezasMeshy.colocar(par[0], par[1], tapa, _raices["baja"])
 	var plaza: Node3D = _raices["plaza"]
 	plaza.set_meta("faroles", _faroles["plaza"])
 	plaza.set_meta("puente_perfil", _perfil_puente(-5.02))
@@ -91,6 +96,7 @@ func exportar(app: Object, world: Node3D) -> void:
 	print("faroles: ", (_faroles["plaza"] as PackedVector3Array).size(), " + ", (_faroles["baja"] as PackedVector3Array).size(), " · tapas: ", _tapas, " · piezas: ", _cuenta, " · materiales: ", _por_clave.size())
 	print("suelo bajo: %.3f · puente bajo: %s" % [suelo, str(baja.get_meta("puente_perfil"))])
 	print("escalera: ", baja.get_meta("escalera_perfil"))
+	PiezasMeshy.imprimir()
 	print("EXPORTADO")
 	for r in _raices.values():
 		(r as Node).free()
@@ -234,6 +240,9 @@ func _recoger(nodo: Node, padre: Transform3D, galeria: bool) -> void:
 	if nodo.scene_file_path.begins_with("res://arte/modelos/"):
 		_vecino(n3, t, galeria)
 		return
+	if nodo.has_meta("pieza_meshy"):
+		_pieza(n3, t, galeria)
+		return
 	if nodo is OmniLight3D:
 		var d := _destino(t.origin, galeria)
 		if _tapa != "":
@@ -260,6 +269,21 @@ func _vecino(n: Node3D, t: Transform3D, galeria: bool) -> void:
 	npc.transform = t
 	(_raices[d] as Node3D).add_child(npc)
 	npc.owner = _raices[d]
+
+
+## Una pieza de Meshy va a la escena que le tocaría a la caja que sustituye; las de lo que se abre delante de Mid, a Tapas.
+func _pieza(n: Node3D, t: Transform3D, galeria: bool) -> void:
+	if _tapa != "":
+		_piezas_tapa.append([n, t])
+		return
+	var c := t.origin + Vector3.UP * 0.5
+	var d := _destino(c, galeria)
+	if d == "" and _en_cierre(c, t.origin.y):
+		d = "cierre"
+	if d == "":
+		_cuenta["fuera"] += 1
+		return
+	PiezasMeshy.colocar(n, t, _raices[d])
 
 
 func _malla(mi: MeshInstance3D, t: Transform3D, galeria: bool) -> void:

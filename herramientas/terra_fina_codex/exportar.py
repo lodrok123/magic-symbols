@@ -12,6 +12,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import piezas_meshy  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 VALLE_DE_SERIE = Path.home() / "Documents/Codex/2026-12-30/new-chat-4/Tanda_01/valle.gd"
 
@@ -66,6 +69,7 @@ def main() -> int:
     ap.add_argument("--con-ventana", action="store_true", help="sin --headless, por si algo no se construye sin ventana")
     ap.add_argument("--solo-interior", action="store_true", help="solo la casa de Mid: deja las escenas de la ciudad como están")
     ap.add_argument("--sin-interior", action="store_true", help="solo las escenas de la ciudad: deja la casa de Mid como está")
+    ap.add_argument("--sin-piezas", action="store_true", help="con las puertas, ventanas y balcones de cajas de la maqueta, sin las piezas de Meshy")
     args = ap.parse_args()
 
     valle = Path(args.valle)
@@ -78,6 +82,8 @@ def main() -> int:
             print(f"valle.gd ha cambiado: esperaba una sola vez {viejo!r} y hay {codigo.count(viejo)}")
             return 1
         codigo = codigo.replace(viejo, nuevo)
+    if not args.sin_piezas:
+        codigo = piezas_meshy.parchear(codigo)
 
     with tempfile.TemporaryDirectory(prefix="tf_export_") as tmp:
         copia = Path(tmp) / "valle_exportar.gd"
