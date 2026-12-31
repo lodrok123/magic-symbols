@@ -349,7 +349,8 @@ func _t_montacargas() -> void:
 		alto = maxf(alto, _y())
 	_ok("5.3 solución A: y una piedra de tierra encima la sube", alto > 1.8, "sube hasta %.2f; ahora %s y %.2f" % [alto, str(_l(celda_jugador())), _y()])
 	if alto > 1.8:
-		_ok("5.4 llega al cofre", await mover_hacia(_p(9, 3), 6.0, 0.15) and await _abre(id + "cofre", 6.0), "%s y %.2f" % [str(_l(celda_jugador())), _y()])
+		# en la Ladera es épico y su ceremonia tarda unos 8 s en dejarlo abierto (medido el 30/12): con 6 s salía como fallo
+		_ok("5.4 llega al cofre", await mover_hacia(_p(9, 3), 6.0, 0.15) and await _abre(id + "cofre", 12.0), "%s y %.2f" % [str(_l(celda_jugador())), _y()])
 	# nada: la grande sin más sube la plataforma vacía
 	await _sala(5, "montacargas")
 	var rg: BloqueEmpujable3D = _roca("rg")

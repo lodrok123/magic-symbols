@@ -20176,3 +20176,13 @@ Pablo: «Quita el arco de caza. Otro detalle que tienes que mirar mid hasta desp
 - **Decisión anotada:** `DECISIONES_VIGENTES` decía que el Brazal se ganaba en la cabaña del guardabosques (20/12); ahora, tras vencer al Canouro, como ya hacía `canouro_desenlace.gd`.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_terrafina_casa_mid` (29: dos nuevas, sin arco y sin brazal), `prueba_terrafina_plaza` (25: cuatro nuevas del brazal), `prueba_brazal_hud` (14) y `prueba_ruta_solo_fuego` (16). Las del brazal fallan con `pide_brazal = false` y la del arco con el `.scn` anterior.
 - **SIN JUGAR.** Se ve en `tools\probar_terrafina_plaza.cmd`. Lo flojo: una tanda de capturas sacó el círculo del brazal en la primera foto de la plaza; no se ha repetido en tres tandas más ni fotograma a fotograma con ventana, y no sé la causa. Bajo la cama de Meshy siguen la estrella, el aro y las muescas que Codex pintaba sobre la colcha de bloques; no se ven. MS-1130.
+
+## 31/12/2026 · Salas sin salida: la lista por mapa y su prueba (I-5)
+
+Pablo: «Salas sin salida / Listo lo que se puede perder en cada sala y hago su prueba».
+
+- **Qué hay:** `docs/SALAS_SIN_SALIDA_2026-12-30.md` (qué se pierde en cada mapa y qué lo devuelve) y `herramientas/prueba_sin_salida.gd`, que pierde cada pieza en el motor, busca los empujones que dejan una sala sin arreglo y carga la partida dentro de cada zona que se cierra. No cambia nada del juego.
+- **Resultado:** 0 fallos en once de los doce mapas. La ladera da **1 fallo real**: en el montacargas, empujar la piedra grande lo primero la deja en el plato y ya no vuelve hasta salir del nivel. Tarjeta MS-1135, para Pablo; la prueba sigue en fallo hasta que decida. Dos salas del Bosque 03 (`cat14` y `cat15`), sin veredicto ni con una hora de búsqueda cada una.
+- **Ojo:** la primera versión daba por buena esa sala porque el modelo dejaba la plataforma siempre abajo. Ahora sigue al peso del plato. No cuenta las jugadas que piden correr mientras la plataforma arranca.
+- **De paso:** `prueba_cuestas_ruinas` 5.4 esperaba 6 s un cofre épico que tarda unos 8 en abrirse; ahora espera 12. El pozo de la Torre vuelve seco al continuar (MS-1133).
+- **Pruebas:** `prueba_compila` 0 fallos; `prueba_cuestas_ruinas -- nivel=GondLadera montacargas` 0 fallos. **SIN JUGAR.**
