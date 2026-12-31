@@ -750,6 +750,7 @@ static func progresion(nombre: String) -> Dictionary:
 				p["paginas"] = int(h["paginas"])       # 29/12: la ruta dice cuántas páginas hay desde cada nivel (la cuarta, cerca del final)
 		p["capacidad"] = CAPACIDAD_RUTA_DEMO
 		p["glifos_por_pagina"] = HUECOS_RUTA_DEMO
+		p["huecos_minimos"] = int(h.get("huecos", 0))              # 31/12: el Bosque 01 se juega con 3, tenga o no el engarce de la cueva
 		return p
 	var clave: String = nombre if PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
 	return PROGRESIONES[clave]
@@ -766,6 +767,7 @@ static func aplicar_progresion(nombre: String) -> String:
 	# 29/12/2026: en la ruta de la demo las páginas las decide la ruta (`Niveles.HECHIZOS_RUTA`): 3 y, cerca del final, 4. Una hoja de grimorio no adelanta la cuarta
 	# (`Repertoire.tope_paginas`); fuera de la ruta las hojas suman hasta el tope del libro, como dice su tabla.
 	Repertoire.tope_paginas = int(p["paginas"]) if ruta else 0
+	Repertoire.huecos_minimos = int(p.get("huecos_minimos", 0))
 	Repertoire.engarce_suma = ruta           # 17/12: en la ruta cada engarce suma un hueco a la base (HUECOS_RUTA_DEMO)
 	# El libro avanzado se gana jugando (cofre → `Repertoire.cambiar_libro`): si ya se tiene, el nivel no lo pisa con su
 	# lámina ni con sus huecos base. Sin esto, una partida cargada con el avanzado volvía al «bosque» al montar el nivel.

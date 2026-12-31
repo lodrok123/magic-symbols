@@ -1,6 +1,6 @@
 {
 	"nodos": [
-		{"id": "boca", "tipo": "inicio", "titulo": "La salida de la cueva", "camino": "principal", "plantilla": "lugar_boca_tuneles", "a": "CuevaTerrafinaPrototipo01:llegada_m1"},
+		{"id": "boca", "tipo": "inicio", "titulo": "La salida de la cueva", "camino": "principal", "plantilla": "lugar_boca_tuneles", "a": "Cueva_Terrafina:llegada_m1"},
 		{"id": "limos", "tipo": "libre", "titulo": "El claro de los limos", "camino": "principal", "tam": [10, 8]},
 		{"id": "vereda", "tipo": "puzle", "titulo": "La vereda de las zarzas", "camino": "principal", "plantilla": "b1_vereda_zarzas"},
 		{"id": "tronco", "tipo": "puzle", "titulo": "Las cuatro antorchas del tronco", "camino": "ramal", "plantilla": "b1_antorchas_tronco"},

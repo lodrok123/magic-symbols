@@ -8,5 +8,5 @@
 ; (CuevaTerrafina.txt, sin guion bajo, es el plan de diseno anterior.)
 inicio  "Boca de la cueva"
 tramo   75
-salida  "Salida al bosque" a=BosqueProto01:desde_cueva llegada=llegada_m1
+salida  "Salida al bosque" a=Bosque01Prototipo01:inicio llegada=llegada_m1
 ramales 4

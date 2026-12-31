@@ -17,7 +17,7 @@ set "NIVEL=%~1"
 if not defined NIVEL (
 	echo Niveles de la demo:
 	echo    Cueva_Terrafina   tiene grafo
-	echo    BosqueProto01     solo mapa, sin grafo
+	echo    Bosque01Prototipo01  tiene grafo
 	echo    BosqueProto02     solo mapa, sin grafo
 	echo    BosqueCabana      solo mapa, sin grafo
 	echo MonteSumicio y PtCanouroJefe estan hechos a mano: el generador no los abre.

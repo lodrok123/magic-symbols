@@ -1,6 +1,6 @@
 {
 	"lote": "bosque01_prototipo",
-	"descripcion": "31/12/2026 (Pablo: «regeneramos»): el Bosque 01 de la demo, rehecho. El muro viene de la cueva, el rebote se da a mitad con su práctica y dos puzles más difíciles (vida y tinta), con lugares únicos y la hierba en focos. Nació el 17/12/2026 como prototipo del kit de ese día. No toca BosqueProto01 ni la ruta.",
+	"descripcion": "31/12/2026 (Pablo: «regeneramos»): el Bosque 01 de la demo, rehecho. El muro viene de la cueva, el rebote se da a mitad con su práctica y dos puzles más difíciles (vida y tinta), con lugares únicos y la hierba en focos. Nació el 17/12/2026 como prototipo del kit de ese día. Es el Bosque 01 de la ruta de la demo desde el 31/12/2026.",
 	"script": "herramientas/crear_bosque01_prototipo.gd",
 	"comun": {},
 	"niveles": [

@@ -56,11 +56,11 @@ func _escenario() -> void:
 	await _recorrer(not rapido)
 	_ok("5 Proto02: la otra salida (a_salida_2) apunta a Monte Sumicio y ese nivel existe", _destino_de("a_salida_2") == "MonteSumicio:desde_fraga" and Niveles.existe("MonteSumicio"), _destino_de("a_salida_2"))
 	# la vuelta
-	var ent_01: Vector2i = _entrada_de("BosqueProto01", "desde_proto02")
+	var ent_01: Vector2i = _entrada_de("Bosque01Prototipo01", "llegada_b2")          # 31/12: el Bosque 01 de la ruta ya no es BosqueProto01
 	vieja = maqueta
 	await _cruzar_salida("a_salida_1")
-	_ok("5 la vuelta: de Proto02 se regresa a Proto01", maqueta != vieja and _nivel_de(maqueta) == "BosqueProto01", _nivel_de(maqueta))
-	_ok("5 y se llega a la entrada «desde_proto02» de Proto01", celda_jugador() == ent_01, "%s / %s" % [str(celda_jugador()), str(ent_01)])
+	_ok("5 la vuelta: de Proto02 se regresa al Bosque 01 de la ruta", maqueta != vieja and _nivel_de(maqueta) == "Bosque01Prototipo01", _nivel_de(maqueta))
+	_ok("5 y se llega a la entrada «llegada_b2» del Bosque 01", celda_jugador() == ent_01, "%s / %s" % [str(celda_jugador()), str(ent_01)])
 	print("")
 	print("== CARGA Y MEMORIA (headless: la memoria es la estática de Godot, sin GPU) ==")
 	for m in _mediciones:

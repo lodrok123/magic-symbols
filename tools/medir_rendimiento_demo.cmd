@@ -12,7 +12,7 @@ if not exist "!GODOT!" set "GODOT=%~dp0Godot_v4.7.2-stable_win64.exe"
 set "SALIDA=%~1"
 if "%SALIDA%"=="" set "SALIDA=%CD%\output\rendimiento"
 if not exist "%SALIDA%" mkdir "%SALIDA%"
-for %%N in (TerraFina Cueva_Terrafina BosqueProto01 BosqueProto02 MonteSumicio BosqueCabana) do (
+for %%N in (TerraFina Cueva_Terrafina Bosque01Prototipo01 BosqueProto02 MonteSumicio BosqueCabana) do (
   echo ===== %%N =====
   "!GODOT!" --fixed-fps 60 --resolution 1600x900 --path . -s res://herramientas/medir_rendimiento_demo.gd -- %%N "%SALIDA%" > "%SALIDA%\%%N.log" 2>&1
 )

@@ -41,7 +41,7 @@ const ESCENAS: Dictionary = {
 	"BosqueProto01": "res://escenas/PruebaBosqueProto01.tscn",
 	"BosqueProto02": "res://escenas/PruebaBosqueProto02.tscn",
 	"PtCanouroJefe": "res://escenas/PruebaPtCanouroJefe.tscn",        # 16/12: la Cueva del Canouro, final de la demo
-	# 17/12: los prototipos (no son de la ruta): se dan de alta para que sus salidas viajen (la del Bosque 01 vuelve a la cueva prototipo).
+	# 17/12: los prototipos. El de la cueva no es de la ruta (se da de alta para que sus salidas viajen); el Bosque 01 sí, desde el 31/12.
 	"CuevaTerrafinaPrototipo01": "res://escenas/PruebaCuevaTerrafinaPrototipo01.tscn",
 	"Bosque01Prototipo01": "res://escenas/PruebaBosque01Prototipo01.tscn",
 }
@@ -49,11 +49,11 @@ const ESCENAS: Dictionary = {
 const NIVEL_INICIAL: String = "Cueva_Terrafina"
 ## 16/12/2026 · LA RUTA DE LA DEMO (Pablo, chat del 16/12: «cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro»). Sustituye a la del 11/12,
 ## que empezaba en el nivel TerraFina. Cada tramo: [nivel, salida que lleva al siguiente (id de pieza o de nodo), destino].
-## Los bosques 01 y 02 aún no tienen versión oficial: van PROVISIONALES los proto generados (cambiar aquí y en sus salidas cuando la haya). La cabaña es un lugar DENTRO de
+## El Bosque 02 aún no tiene versión oficial: va PROVISIONAL el proto generado (cambiar aquí y en sus salidas cuando la haya). La cabaña es un lugar DENTRO de
 ## BosqueCabana (sala 8 del generador). La demo acaba al vencer al Canouro (`FinDemo`). La comprueba herramientas/prueba_ruta_demo.gd.
 const RUTA_DEMO: Array = [
-	["Cueva_Terrafina", "a_salida_2", "BosqueProto01:desde_cueva"],        # provisional: Bosque 01
-	["BosqueProto01", "a_salida_2", "BosqueProto02:desde_proto01"],         # provisional: Bosque 01 → Bosque 02
+	["Cueva_Terrafina", "a_salida_2", "Bosque01Prototipo01:inicio"],
+	["Bosque01Prototipo01", "a_salida_2", "BosqueProto02:desde_proto01"],   # 31/12/2026 (Pablo): el Bosque 01 rehecho; antes, BosqueProto01 (sigue existiendo, fuera de la ruta)
 	["BosqueProto02", "a_salida_2", "MonteSumicio:desde_fraga"],
 	["MonteSumicio", "a_guardabosques", "BosqueCabana:desde_sumicio"],
 	["BosqueCabana", "a_salida_2", "PtCanouroJefe:inicio"],                 # la boca de la cueva, al norte de la cabaña
@@ -65,9 +65,14 @@ const RUTA_DEMO: Array = [
 ## 29/12/2026 (Pablo: «aumentar las páginas disponibles a 4 en la demo cerca del final»): la clave `paginas` dice cuántas páginas tiene el libro DESDE ese nivel
 ## (manda la del último nivel que la lleve; sin ninguna, las del kit «demo»). La cuarta llega en el Bosque del Guardabosques, el penúltimo nivel: se estrena con
 ## la cabaña a mano y se lleva a la Cueva del Canouro. Para moverla basta cambiar de fila esa clave.
+## 31/12/2026: el rebote ya no se trae al Bosque 01, se gana allí a mitad (cofre de la laxe); la ruta lo da por sabido desde el Bosque 02, con `buscar`,
+## `raido` (el pulso) y `suelo`. Estos dos los daba la cueva sin que nada los pidiera, y el pulso cruza las paredes: encendía por detrás los tres braseros de los puzles de rebote. La clave `huecos` = huecos de
+## glifo por página que hay COMO MÍNIMO desde ese nivel: el tercero lo da el elemental de la cueva, pero la cueva que hoy está en la ruta no lo tiene, y el doble rebote pide tres.
+## Es un mínimo, no una suma: cuando la cueva dé su engarce (2 + 1 = 3) esto no añade nada.
 const HECHIZOS_RUTA: Dictionary = {
-	"Cueva_Terrafina": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
-	"BosqueProto01": {"glifos": ["rebote", "buscar"]},
+	"Cueva_Terrafina": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "haz", "muro"]},
+	"Bosque01Prototipo01": {"huecos": 3},
+	"BosqueProto02": {"glifos": ["rebote", "buscar", "raido", "suelo"]},
 	"BosqueCabana": {"paginas": 4},
 }
 
@@ -87,7 +92,7 @@ static func en_ruta(nivel: String) -> bool:
 	return false
 
 
-## Los sellos y glifos con los que arranca `nivel` de la ruta: lo suyo y lo de todos los anteriores ({"sellos": [], "glifos": [], "paginas": n}). Vacío si no es de la ruta.
+## Los sellos y glifos con los que arranca `nivel` de la ruta: lo suyo y lo de todos los anteriores ({"sellos": [], "glifos": [], "paginas": n, "huecos": n}). Vacío si no es de la ruta.
 ## `paginas` = 0 si ningún nivel hasta él las fija (valen las del kit «demo»).
 static func hechizos_ruta(nivel: String) -> Dictionary:
 	if not en_ruta(nivel):
@@ -98,9 +103,11 @@ static func hechizos_ruta(nivel: String) -> Dictionary:
 	var sellos: Array = []
 	var glifos: Array = []
 	var paginas: int = 0
+	var huecos: int = 0
 	for n in orden:
 		var h: Dictionary = HECHIZOS_RUTA.get(n, {})
 		paginas = int(h.get("paginas", paginas))
+		huecos = maxi(huecos, int(h.get("huecos", 0)))
 		for s in h.get("sellos", []):
 			if not sellos.has(s):
 				sellos.append(s)
@@ -109,7 +116,7 @@ static func hechizos_ruta(nivel: String) -> Dictionary:
 				glifos.append(g)
 		if n == nivel:
 			break
-	return {"sellos": sellos, "glifos": glifos, "paginas": paginas}
+	return {"sellos": sellos, "glifos": glifos, "paginas": paginas, "huecos": huecos}
 const T_FUNDIDO: float = 0.35
 const CAPA_FUNDIDO: int = 100
 const NOMBRE_FUNDIDO: String = "FundidoNiveles"

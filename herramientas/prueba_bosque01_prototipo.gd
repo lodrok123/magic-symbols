@@ -1,7 +1,7 @@
 extends "res://herramientas/prueba_niveles_bosque.gd"
 ## 17/12/2026 (rehecho el 31/12 con el nivel regenerado) · EL BOSQUE 01 (lote bosque01_prototipo, nivel Bosque01Prototipo01), con la escena de verdad y sin ventana:
 ##   1 · carga, Puzle3D / Zonas3D no dan avisos, cada `; pieza` existe y hay un enemigo por cada W/A (lo de `prueba_niveles_bosque`);
-##   2 · se entra con lo ganado en la cueva: fuego, flecha, haz y MURO (31/12), 3 huecos por página; sin rebote;
+##   2 · es el Bosque 01 de la ruta: se entra con los hechizos de la ruta (lo de la cueva: fuego, flecha, haz, MURO…), 3 huecos por página aunque falte el engarce, y sin rebote;
 ##   3 · los catorce enemigos añadidos están montados;
 ##   4 · sin quemar la vereda de zarzas no se llega a la laxe; con las piezas resueltas se llega a cada claro y a la salida; sin la práctica no se llega al peto;
 ##   5 · el cofre de la laxe da el REBOTE; en la sala siguiente, fuego + flecha + rebote desde la losa enciende el brasero y abre la puerta (con flechas, no);
@@ -27,10 +27,11 @@ func _escenario() -> void:
 	if pz == null:
 		return
 	# 2 · el kit
-	_ok("2 el nivel usa el kit bosque01", Lanzador3D.progresion_de(maqueta) == "bosque01", Lanzador3D.progresion_de(maqueta))
+	_ok("2 el nivel usa los hechizos de la ruta", Lanzador3D.progresion_de(maqueta) == Lanzador3D.PREFIJO_RUTA + NIVEL, Lanzador3D.progresion_de(maqueta))
 	_ok("2 se entra con fuego, flecha, haz y muro", Repertoire.element_active("fuego") and Repertoire.sigil_active("flecha") and Repertoire.sigil_active("haz") and Repertoire.sigil_active("muro"),
 		"%s %s" % [str(Repertoire.active_elements()), str(Repertoire.active_sigils())])
 	_ok("2 sin rebote al entrar", not Repertoire.sigil_active("rebote"))
+	_ok("2 sin pulso (cruza las paredes y se saltaría los puzles de rebote)", not Repertoire.sigil_active("raido"))
 	_ok("2 tres huecos por página", Repertoire.max_sigils_per_page == 3, str(Repertoire.max_sigils_per_page))
 	# 3 · los añadidos
 	var faltan: Array = []
