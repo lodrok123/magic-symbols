@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/brasero_pared.glb" id="1_ms0yv"]
+
+[node name="brasero_pared" type="Node3D" unique_id=1222375696]
+metadata/id = "brasero_pared"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=166295445]
+
+[node name="brasero_pared2" type="Node3D" parent="modelo" unique_id=508501354 instance=ExtResource("1_ms0yv")]
+transform = Transform3D(2.8460233, 0, 0, 0, 2.8460233, 0, 0, 0, 2.8460233, 0, 0, 0)

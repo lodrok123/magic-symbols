@@ -78,6 +78,10 @@ const MODO: Dictionary = {
 	"cartel_runa_roja": "contorno", "cartel_runa_naranja": "contorno", "cartel_runa_verde": "contorno",
 	"cartel_runa_azul": "contorno", "cartel_runa_amarilla": "contorno", "cartel_runa_cian": "contorno",
 	"bloque_hierba": "contorno", "cubo_hielo": "contorno",
+	# 31/12: hoja «mecanismos_bosque». Los dos zarcillos tumbados se pisan y el brasero va colgado de una pared: sin cuerpo.
+	"zarza_barrera": "contorno", "tronco_trenzado": "contorno", "vasija_piedra_pico": "contorno", "postes_zarcillo": "contorno", "jardinera_brote": "contorno",
+	"tocon_raices": "contorno", "anfora_pico": "contorno", "pedestal_cuernos": "contorno", "fuente_concha": "contorno",
+	"zarcillos_tejido": "ninguna", "zarcillos_extremo": "ninguna", "brasero_pared": "ninguna",
 	# 4/11 (diario 353): las pociones de la alquimia se recogen o decoran: sin cuerpo (igual que la `pocion` de antes).
 	"pocion_alq_0": "ninguna", "pocion_alq_1": "ninguna", "pocion_alq_2": "ninguna", "pocion_alq_3": "ninguna", "pocion_grande": "ninguna",
 	# 4/11: rocas estilizadas. Las rocas y las dos piedras mayores bloquean; las otras tres (<= 0,32 u de alto) se pisan.

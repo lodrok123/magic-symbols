@@ -20402,3 +20402,14 @@ Pablo: «paso la lámina entera y meshy recorta cada item […] así gasto menos
 - **Descartado:** el MCP y el programa de consola de Meshy (peor para tandas; Node no está en este PC). Auto Split de Meshy: 10 créditos por algo que ya hacemos gratis.
 - **Pruebas:** `prueba_meshy_hojas.py` 94 comprobaciones y `prueba_recibir_hojas.py` bien. Recorrido completo con un Meshy simulado y la hoja real de Pablo (1,59 M de triángulos, 9 objetos, textura ampliada a 8192): 51 s, piezas de 4 a 14 MB, y Godot abre las 9.
 - **SIN PROBAR contra Meshy de verdad**: la primera hoja la lanza Pablo. En este PC se han instalado numpy, scipy y Pillow; en el sobremesa harán falta también.
+
+## 31/12/2026 · Las 12 piezas de «mecanismos del bosque», corregidas e instaladas
+
+Pablo: «Arreglar e instalar: corrijo las tres sin gastar créditos, te las enseño e instalo las 12». Es la primera hoja enviada de verdad a Meshy (35 créditos; saldo 938).
+
+- **Qué cambia:** hay doce piezas nuevas en `arte/meshy/piezas/` y `arte/piezas/`: `zarza_barrera`, `tronco_trenzado`, `vasija_piedra_pico`, `zarcillos_extremo`, `zarcillos_tejido`, `postes_zarcillo`, `jardinera_brote`, `tocon_raices`, `anfora_pico`, `brasero_pared`, `pedestal_cuernos`, `fuente_concha`. Tienen medida (`Pieza3D`) y colisión (`ColisionPieza`); los dos zarcillos se pisan y el brasero va colgado, sin cuerpo. **No están en ningún nivel.**
+- **Correcciones:** `arte/meshy/retocar_mecanismos_bosque.py`. La trasera del tronco salía de piedra gris y la de la concha con el naranja y el azul del ánfora: se repintan con los colores buenos de la propia pieza, conservando su dibujo. El tejido venía inclinado 29° y ahora está plano, con giro rígido. `zarcillos_extremo` va tumbado igual, para que casen.
+- **El puente de zarcillos NO cambia.** `puente_raices_3d.gd` cargaría solo `zarcillos_arranque`, `zarcillos_tramo` y `zarcillos_anclaje` si existieran, pero el puente recto ya tiene su tejido animado (`TejidoVivo`), posterior a aquel encargo. Por eso el tramo se llama `zarcillos_tejido` y las otras dos conservan su nombre. Usarlas en el puente lo decide Pablo.
+- `hoja_assets.gd` gana `escala=` (todas a la misma escala) y `ruta*0.58`.
+- **Pruebas:** `prueba_compila`, `prueba_colision_contorno`, `prueba_piezas_sin_duplicar`, `prueba_puente_zarcillos` y `prueba_puente_raices`, 0 fallos. `prueba_colisiones_proporcion` da los 6 de siempre (cuarentena, MS-1068) y ninguno es de estas piezas.
+- **SIN JUGAR.** Las medidas son de partida. Se ve en `output\meshy\mecanismos_bosque\en_godot.png` y `antes_despues.png`. Lo flojo: la zarza es plana por detrás, la vasija trae detrás adornos que no están en la lámina y `tocon_raices` pesa 24 MB (475.720 triángulos).

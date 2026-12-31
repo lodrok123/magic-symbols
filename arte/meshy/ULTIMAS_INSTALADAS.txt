@@ -1,2 +1,12 @@
-colmena
-nido
+zarza_barrera
+tronco_trenzado
+vasija_piedra_pico
+zarcillos_extremo
+zarcillos_tejido
+postes_zarcillo
+jardinera_brote
+tocon_raices
+anfora_pico
+brasero_pared
+pedestal_cuernos
+fuente_concha

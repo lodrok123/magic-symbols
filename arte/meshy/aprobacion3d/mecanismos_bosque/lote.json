@@ -1,0 +1,182 @@
+{
+ "zarza_barrera": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 304444,
+  "niveles": {
+   "304444": {
+    "archivo": "zarza_barrera.glb",
+    "tris": 304444,
+    "kb": 15206
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "",
+  "seg": 3.3
+ },
+ "tronco_trenzado": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 132216,
+  "niveles": {
+   "132216": {
+    "archivo": "tronco_trenzado.glb",
+    "tris": 132216,
+    "kb": 7851
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "retocada: retocar_mecanismos_bosque.py",
+  "seg": 2.8
+ },
+ "vasija_piedra_pico": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 154674,
+  "niveles": {
+   "154674": {
+    "archivo": "vasija_piedra_pico.glb",
+    "tris": 154674,
+    "kb": 10471
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "",
+  "seg": 3.4
+ },
+ "zarcillos_extremo": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 109574,
+  "niveles": {
+   "109574": {
+    "archivo": "zarcillos_extremo.glb",
+    "tris": 109574,
+    "kb": 6335
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "retocada: retocar_mecanismos_bosque.py",
+  "seg": 3.0
+ },
+ "zarcillos_tejido": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 151544,
+  "niveles": {
+   "151544": {
+    "archivo": "zarcillos_tejido.glb",
+    "tris": 151544,
+    "kb": 8112
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "retocada: retocar_mecanismos_bosque.py",
+  "seg": 3.3
+ },
+ "postes_zarcillo": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 106508,
+  "niveles": {
+   "106508": {
+    "archivo": "postes_zarcillo.glb",
+    "tris": 106508,
+    "kb": 6393
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "",
+  "seg": 3.1
+ },
+ "jardinera_brote": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 133884,
+  "niveles": {
+   "133884": {
+    "archivo": "jardinera_brote.glb",
+    "tris": 133884,
+    "kb": 8711
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "",
+  "seg": 3.4
+ },
+ "tocon_raices": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 475720,
+  "niveles": {
+   "475720": {
+    "archivo": "tocon_raices.glb",
+    "tris": 475720,
+    "kb": 24431
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "",
+  "seg": 5.3
+ },
+ "anfora_pico": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 114002,
+  "niveles": {
+   "114002": {
+    "archivo": "anfora_pico.glb",
+    "tris": 114002,
+    "kb": 7099
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "",
+  "seg": 3.3
+ },
+ "brasero_pared": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 192286,
+  "niveles": {
+   "192286": {
+    "archivo": "brasero_pared.glb",
+    "tris": 192286,
+    "kb": 10496
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "",
+  "seg": 3.4
+ },
+ "pedestal_cuernos": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 124578,
+  "niveles": {
+   "124578": {
+    "archivo": "pedestal_cuernos.glb",
+    "tris": 124578,
+    "kb": 8972
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "",
+  "seg": 3.0
+ },
+ "fuente_concha": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 104068,
+  "niveles": {
+   "104068": {
+    "archivo": "fuente_concha.glb",
+    "tris": 104068,
+    "kb": 6443
+   }
+  },
+  "origen": "mecanismos_bosque.glb",
+  "nota": "retocada: retocar_mecanismos_bosque.py",
+  "seg": 2.8
+ }
+}

@@ -8,7 +8,9 @@
 >    cierra la ventana: `MESHY_HOJA.cmd recoger`.
 > 3. Mirar `<hoja>_ver.png` y corregir ids en `<hoja>.piezas.json`.
 > 4. `recibir_assets.py lote <glb> --entero` (sin reducir triángulos; la textura de cada pieza lleva solo lo suyo), `marcar`, `instalar`
->    y `GENERAR_ESCENAS_PIEZAS.cmd`.
+>    y `GENERAR_ESCENAS_PIEZAS.cmd`. Antes de instalar, medida en `Pieza3D` y colisión en `ColisionPieza`.
+> 5. Mirar la trasera y el lado antes de aprobar: Meshy las pinta a veces con la textura de la pieza vecina, o deja inclinada una pieza
+>    plana. Se arregla sin créditos: ejemplo en `retocar_mecanismos_bosque.py`.
 >
 > De 3 a 4 objetos por hoja, separados y de tamaño parecido: comparten la textura. Personajes y jefes, solos.
 > Pruebas: `python herramientas\prueba_meshy_hojas.py` y `python herramientas\prueba_recibir_hojas.py`. Lo de abajo es historia.
