@@ -123,7 +123,7 @@ var _recientes: Array = []
 var _previas: Dictionary = {}
 var _cambio := ""
 var _memoria := {}
-const Cocina = preload("res://nucleo/cocina.gd")
+const Cocina = preload("res://jugador/cocina.gd")
 var cocina := preload("res://presentacion/ui/cocina.gd").new()
 var ficha := preload("res://presentacion/ui/morral_recetas.gd").new()
 var _pulsado: BolsaUI.Hueco

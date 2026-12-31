@@ -311,8 +311,8 @@ static func _sirve_aun(o: String, req: Dictionary, eleccion: Dictionary) -> bool
 
 ## Hace la receta si `puede`: quita de la bolsa EXACTAMENTE lo elegido (lo que sobra de potencia no se devuelve), cobra el oro y da lo que diga `da`. Si lo que da no cabe en la
 ## bolsa NO se hace nada (no se destruyen ingredientes sin dar algo): se avisa y todo queda como estaba.
-static func hacer(id: String, eleccion: Dictionary, donde: String = "", comer_al_preparar: Jugador3D = null) -> bool:
-	if comer_al_preparar != null and (donde != "cocina" or BD.receta(id).get("tipo") != "comida"):
+static func hacer(id: String, eleccion: Dictionary, donde: String = "", comer_al_preparar: Callable = Callable()) -> bool:
+	if comer_al_preparar.is_valid() and (donde != "cocina" or BD.receta(id).get("tipo") != "comida"):
 		return false
 	var p: Dictionary = puede(id, eleccion, donde)
 	if not bool(p["ok"]):
@@ -339,9 +339,9 @@ static func hacer(id: String, eleccion: Dictionary, donde: String = "", comer_al
 				e.almacen.erase(String(obj))
 	var da := resultado(id, eleccion)
 	var dado: bool = false
-	if comer_al_preparar != null:
+	if comer_al_preparar.is_valid():
 		# No hace falta un hueco libre para el plato que se come al momento.
-		comer_al_preparar.curar(float(Objetos.efecto(da.get_slice(":", 0))["cura"]))
+		comer_al_preparar.call(float(Objetos.efecto(da.get_slice(":", 0))["cura"]))
 		dado = true
 	elif da.begins_with("mejora:"):
 		dado = Mejoras.subir(da.substr(7))

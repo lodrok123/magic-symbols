@@ -1,7 +1,7 @@
 extends Control
 ## Capa del zurrón. Trabaja en las mismas coordenadas que la ficha del morral.
 signal al_cambiar
-const Cocina = preload("res://nucleo/cocina.gd")
+const Cocina = preload("res://jugador/cocina.gd")
 const ORO := Color("efd4a0")
 const LUZ := Color("ffefd1")
 const VERDE := Color("a6db9f")

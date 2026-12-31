@@ -40,6 +40,6 @@ static func preparar(j: Jugador3D, id: String, consumir: bool) -> String:
 	var ingredientes := Sintesis.sugerir(id)
 	if not Sintesis.puede(id, ingredientes, "cocina").ok:
 		return "Faltan ingredientes en el zurrón."
-	if not Sintesis.hacer(id, ingredientes, "cocina", j if consumir else null):
+	if not Sintesis.hacer(id, ingredientes, "cocina", j.curar if consumir else Callable()):
 		return "No hay espacio en el zurrón."
 	return ""

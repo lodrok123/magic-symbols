@@ -1,7 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cocina.gd
 ## Con ventana guarda una imagen de la bolsa abierta en el directorio de usuario.
-const Cocina = preload("res://nucleo/cocina.gd")
+const Cocina = preload("res://jugador/cocina.gd")
 
 
 func tecla(k: Key) -> void:

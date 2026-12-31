@@ -20388,3 +20388,7 @@ Pablo pidió «Vamos a implementar la fase 1 de la cocina y probarla en el Bosqu
 - Pruebas sobre la copia compartida, incluido el cambio de la sala cat6 de otra sesión. El parche de cocina solo toca los tres jarrones en el mapa. Pruebas de bolsa, morral, BD, botín y síntesis sin fallos. La batería general señala diferencias de hechizos en prueba_recetas_demo (linea_z).
 - SIN JUGAR a mano. Abrir tools\probar_cocina_bosque02.cmd. La prueba automatizada rompe los jarrones, simula el daño al jabalí y recoge el botín por código. Queda por valorar la frecuencia de comida y la presión sobre el espacio.
 - prueba_cocina en la escena real con eventos de teclado y ratón, 31 comprobaciones correctas sin ventana. Con ventana pasaron 30 y el precalentado superó el límite de 30 s (34,4 s). Captura revisada.
+
+### Cocina de viaje · Comprobación de capas (MS-1146)
+
+El control de combate vive en jugador/cocina.gd. Síntesis recibe una función para la cura inmediata. Repetidas prueba_cocina (31 correctas) y prueba_sintesis (136 correctas). En prueba_capas ya no quedan dependencias nuevas del núcleo. Persisten cuatro dependencias de laboratorios en escenarios ajenos a la cocina y el fallo agrupado. En la batería rápida, 23 de 25 pruebas en verde, con las diferencias de linea_z en prueba_recetas_demo y las dependencias de prueba_capas.
