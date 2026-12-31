@@ -20500,3 +20500,13 @@ Pablo, con la sala ya montada: «Aceptado. Lo apunto como aceptado; sigue fuera 
 - **Dónde consta:** `docs/conceptos/molino_soga/revision.json` (la versión 1 queda como no elegida) y MS-1115.
 - **Falta la hoja maestra:** fila `cat_gm_molino`, `decision_pablo` = Aceptar, y después `python tools/validacion_puzles.py sincronizar`. El portátil no tiene openpyxl. Hasta entonces `gm_molino.txt` sigue en «pendiente» a propósito: cambiar solo el `.txt` se deshace al sincronizar.
 - No hay registro de una partida suya en PtMolino, así que consta como aceptado y **SIN JUGAR**.
+
+## 31/12/2026 · Lámina de piezas de cueva por Meshy: las doce
+
+Pablo, sobre las once de botín: «Esta bien asi porque de frente se ven bien». Y sobre la de cueva: «Envíala» (35 créditos, textura 8k).
+
+- **Qué cambia:** doce piezas separadas con todos sus triángulos (49.000–267.000) en `arte/meshy/aprobacion3d/cueva_piezas`: cv_pared_recta, cv_pared_remate, cv_pilar_roca, cv_rincon, cv_talud, cv_repisa_musgo, cv_techo_estalactitas, cv_colada, cv_portico_mina, cv_pilar_trisquel, cv_vagoneta y cv_roca_zarpazo. **Sin instalar.**
+- **Traseras:** esta vez son roca o madera coherentes, sin colores de la vecina. La de cv_pared_recta vale como segunda cara de muro.
+- **Corregido sin créditos** (`retocar_cueva_piezas.py`, solo giros y copias): la vagoneta salió inclinada 14,5° y con dos ruedas; ahora está nivelada y con cuatro. Pared recta, remate, rincón y pilar con trisquel estaban girados 18–35° en planta y quedan alineados con la cuadrícula.
+- **Lo flojo:** la losa de las estalactitas está inclinada (solo para el fondo), el helecho de la repisa es un bulto de lado, la vagoneta no tiene barra de eje por debajo y la piedra tira a azul frente al gris cálido de la cueva. Con un solo tramo recto no se visten todos los muros, y repetido muchas veces hay que reducirlo.
+- **Pruebas:** triángulos, medidas y superficie de las piedras iguales; cuatro ruedas en y = 0. Sin abrir en Godot. **SIN JUGAR.** Hoja: `output/meshy/cueva_piezas/comparada_lamina.jpg`.
