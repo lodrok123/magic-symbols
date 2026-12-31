@@ -20458,3 +20458,13 @@ Pablo: «integra tambien estas en terrafina. Sustituyelas por lo que hay actualm
 - **Rendimiento** (RTX 4070 portátil, 1280×720): media 120 → 117 fps, vista más pesada 66 → 59, vídeo 834 → 1084 MB. Al principio eran 97 fps y 1502 MB, porque al importar sin editor las texturas se quedan sin comprimir: se arregla en su `.import`. Las doce de «mecanismos del bosque» están igual y habrá que hacerlo cuando entren en un nivel.
 - **Pruebas:** 0 fallos en `prueba_terrafina_valle` (98), `prueba_compila` y `prueba_piezas_sin_duplicar`. Sin pasar: `prueba_terrafina_plaza`.
 - **SIN JUGAR.** Se ve en `tools\probar_terrafina_valle.cmd`. Lo flojo: el portón sobresale unos centímetros de su arco y es bastante más claro que la madera del resto.
+
+## 31/12/2026 · Lámina de materiales de botín por Meshy: once de doce
+
+Pablo: «Sí, envíala» (30 créditos, textura 4k).
+
+- **Qué cambia:** once piezas separadas con todos sus triángulos (56.000–160.000) en `arte/meshy/aprobacion3d/materiales_botin`: colmillo_goblin, pelaje_loberno, bejin, jiron_escudo, garra_canouro, baya_suelta, baba_limo, resina, corteza, carbon y zanahoria. **Sin instalar:** espera a que Pablo las vea.
+- **Falta `ramas_haz`:** Meshy no la hizo (tampoco sale en su propia imagen) y aun así cobra la hoja entera. Para el haz ya está `ramas_suelo`.
+- **Traseras:** ocho piezas traían un corte plano pintado de otro color o manchas de la vecina. Corregidas sin créditos con `retocar_materiales_botin.py`; la malla y las UV son las de Meshy.
+- **Lo flojo, solo por detrás:** el óvalo de la baba, la zona mate del colmillo, el círculo del bejín y las facetas inventadas de la resina. Baba y resina son opacas: les falta un material translúcido al instalarlas.
+- **Pruebas:** malla comparada con la original, igual en las ocho. Sin abrir en Godot. **SIN JUGAR.** Hoja: `output/meshy/materiales_botin/comparada_lamina.jpg`.

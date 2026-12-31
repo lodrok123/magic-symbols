@@ -11,7 +11,8 @@
 >    y `GENERAR_ESCENAS_PIEZAS.cmd`. Antes de instalar, medida en `Pieza3D` y colisión en `ColisionPieza`.
 > 5. Mirar la trasera y el lado antes de aprobar: Meshy las pinta a veces con la textura de la pieza vecina, o deja inclinada una pieza
 >    plana. Se arregla sin créditos: ejemplos en `retocar_mecanismos_bosque.py` y, para rayas y cristales
->    encendidos, `retocar_terrafina_casas.py`.
+>    encendidos, `retocar_terrafina_casas.py`; para discos de corte en la espalda, `retocar_materiales_botin.py`.
+> 6. Contar las piezas: Meshy puede saltarse una y cobra la hoja entera (`materiales_botin`: 11 de 12, faltó el haz de ramas).
 >
 > De 3 a 4 objetos por hoja, separados y de tamaño parecido: comparten la textura. Personajes y jefes, solos.
 > Pruebas: `python herramientas\prueba_meshy_hojas.py` y `python herramientas\prueba_recibir_hojas.py`. Lo de abajo es historia.
