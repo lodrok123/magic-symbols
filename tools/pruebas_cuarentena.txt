@@ -100,7 +100,6 @@ prueba_cueva_recorrido ; MS-1061 ; primera pasada del recorrido de la cueva (11/
 prueba_ropa_capa ; MS-1061 ; mide la capa sobre jugadora_base. Desde el 3/12 la jugadora es jugadora_intermedia con otra ropa
 
 # ====================================================================================================
-# PRUEBA POR PONER AL DÍA. El juego cambió por una decisión y la prueba sigue midiendo lo de antes. (2)
+# PRUEBA POR PONER AL DÍA. El juego cambió por una decisión y la prueba sigue midiendo lo de antes. (1)
 # ====================================================================================================
 escenario_matriz_reactivos ; MS-1070 ; la prueba acierta: hay piezas nuevas sin medir en el muestrario y su cabecera obliga a medirlas
-escenario_puzles_fuego_tanda2 ; MS-1070 ; la barrera es un escudo que nace delante desde el 23/11. Hay que rehacer los casos F13 con el muro

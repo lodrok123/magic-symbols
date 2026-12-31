@@ -791,8 +791,11 @@ func _haz_cruza_matas(desde: Vector2, d: Vector2, max_m: float) -> Dictionary:
 	var previa: Vector2i = Terreno3D.celda_de(Vector3(desde.x, 0.0, desde.y))
 	var ultima: Vector2 = desde
 	var rec: float = paso
+	var y: float = Terreno3D.y_pies(previa) + Terreno3D.ALTO_NIVEL * 0.5
 	while rec <= max_m:
 		var q: Vector2 = desde + d * rec
+		if lanz._barrera_en(Vector3(q.x, y, q.y), 0):
+			break                                           # 31/12 (MS-1070): un muro levantado para el haz también delante de una mata (el dragón con la boca dentro de la casilla del muro)
 		var cq: Vector2i = Terreno3D.celda_de(Vector3(q.x, 0.0, q.y))
 		if cq != previa:
 			if Lanzador3D.celda_solida(cq, 0):
