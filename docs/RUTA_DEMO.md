@@ -4,7 +4,7 @@
 
 Esta es la ruta que hace el juego hoy, con dos jefes: el Xigantón y el Canouro. Hay un plan abierto con otro orden ([PLAN_PULIDO_RUTA_2026-12-26.md](PLAN_PULIDO_RUTA_2026-12-26.md)), pero su propia cabecera avisa de que se escribió sobre un `main` antiguo y de que varios apartados hay que rehacerlos: ese orden no está en el juego ni es el vigente.
 
-Pablo (20/12): «De momento Ruinas 02 (unas ruinas con identidad por definir) y el tránsito a pantano serían el final de la demo. Agua se daría después del Canouro y tierra después de Ruinas 01 (Gondemunde).» El 22/12 fijó el alcance de la entrega actual: «vamos a montar y pulir hasta goundemounde». **La build acaba en Gondemunde**, al cruzar la última reja del patio (`HiloDemo.FIN_DE_LA_BUILD = "Ruinas_01"`). Ruinas 02 y el pantano quedan aparcados como final deseado. Lo decidido de cada zona (hechizos, enemigos, puzles) está en `docs/DECISIONES_VIGENTES.md`.
+Pablo (20/12): «De momento Ruinas 02 (unas ruinas con identidad por definir) y el tránsito a pantano serían el final de la demo. Agua se daría después del Canouro y tierra después de Ruinas 01 (Gondemunde).» El 22/12 fijó el alcance de la entrega actual: «vamos a montar y pulir hasta goundemounde». El 31/12 fijó hasta dónde llega la primera ronda del playtest: «quiero acabarla con la vuelta a monte sumicio». **La build acaba en Monte Sumicio**, al tomar el camino de Gondemunde con el agua ganada (`HiloDemo.FIN_DE_LA_BUILD = "MonteSumicio"`). Gondemunde sigue montado y espera a la segunda ronda: con `"Ruinas_01"` la build acabaría al cruzar la última reja de su patio. Ruinas 02 y el pantano quedan aparcados como final deseado. Lo decidido de cada zona (hechizos, enemigos, puzles) está en `docs/DECISIONES_VIGENTES.md`.
 
 ## Recorrido
 
@@ -18,8 +18,8 @@ La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre e
 | 4 | `PuestoLeonardo`: **Bosque 03** (caseta, hojas y las tres salas de cuestas en un solo mapa). `BosqueCabana` queda fuera de la ruta | `escenas/PuestoLeonardo.tscn` | `a_hogar`, abierto por la escena de las vigas | `CuevaCanouro:inicio` |
 | 5 | `CuevaCanouro`: Cueva del Canouro. `PtCanouroJefe` queda fuera de la ruta | `escenas/CuevaCanouro.tscn` | `a_puesto`, al dejar la carta | `PuestoLeonardo:desde_cueva` → `a_bosque` → `BosqueProto02:desde_puesto` |
 | 6 | `BosqueProto02`, de vuelta: el portón de la muralla | (la de la fila 3) | `a_salida_2`, tras enseñar el grimorio a los guardias | `MonteSumicio:desde_fraga` |
-| 7 | `MonteSumicio`, donde se gana el agua | `escenas/PruebaMonteSumicio.tscn` | `a_gondemunde`, solo con el agua | `Ruinas_01:desde_sumicio` |
-| 8 | `Ruinas_01`: **Gondemunde**, con sus subniveles `GondCasas`, `GondPrision`, `GondTorre`, `GondLadera` y `GondTerrazas` (`Niveles.SUBNIVELES`) | `escenas/PruebaRuinas01.tscn` | `a_transito`, el umbral de la Mourindade | En esta build sale el final y no se viaja |
+| 7 | `MonteSumicio`, donde se gana el agua | `escenas/PruebaMonteSumicio.tscn` | `a_gondemunde`, solo con el agua | En esta build sale el final y no se viaja (si no, `Ruinas_01:desde_sumicio`) |
+| 8 | `Ruinas_01`: **Gondemunde**, con sus subniveles `GondCasas`, `GondPrision`, `GondTorre`, `GondLadera` y `GondTerrazas` (`Niveles.SUBNIVELES`) | `escenas/PruebaRuinas01.tscn` | `a_transito`, el umbral de la Mourindade | Fuera de esta build. `TransitoPantano:desde_ruinas01`, o el final si la build acaba aquí |
 
 - Hay vueltas atrás: de cada bosque al anterior, de Sumicio a Bosque 02 y de Gondemunde a Sumicio (`a_sumicio`).
 - El nivel `TerraFina` (el tutorial del 11/12) está fuera de la ruta. La cueva no tiene salida hacia él.
@@ -91,6 +91,6 @@ En los niveles de la ruta no responden las teclas de prueba (MS-75): ni la palet
 ## Comprobar y exportar
 
 - `tools\pruebas_ruta.cmd` pasa una prueba rápida por nivel de la tabla, de uno en uno, y deja una tabla en `output/pruebas_ruta/`.
-- `herramientas/prueba_ruta_demo.gd` recorre la ruta viajando de verdad y mira los hechizos y los huecos de cada nivel. Fuerza el final en el pantano (`HiloDemo.fin_de_prueba`) para recorrerla entera; el final de esta build lo prueba `herramientas/prueba_final_gondemunde.gd`.
+- `herramientas/prueba_ruta_demo.gd` recorre la ruta viajando de verdad y mira los hechizos y los huecos de cada nivel. Fuerza el final en el pantano (`HiloDemo.fin_de_prueba`) para recorrerla entera; el final de esta build, en Monte Sumicio, lo prueba `herramientas/prueba_sumicio_agua.gd`, y el de Gondemunde, `herramientas/prueba_final_gondemunde.gd`.
 - `herramientas/prueba_tercer_hueco.gd` abre el cofre del Xigantón y sigue la ceremonia entera.
 - `tools\preparar_demo.cmd` comprueba, exporta para Windows con el preset «Windows (demo)» de `export_presets.cfg`, abre cada nivel de la ruta en la build y deja un informe. Proceso entero: `docs/PROCESO_DEMO.md`.

@@ -1,6 +1,6 @@
 @echo off
 rem probar_ruta_demo.cmd - la ruta de la demo desde el principio, como en docs\RUTA_DEMO.md: Cueva de Terra Fina -> Bosque 01 -> Bosque 02 -> Bosque 03 (el puesto)
-rem -> Cueva del Canouro -> puesto -> Bosque 02 -> Monte Sumicio -> Gondemunde. La tabla esta en nucleo\niveles.gd (RUTA_DEMO).
+rem -> Cueva del Canouro -> puesto -> Bosque 02 -> Monte Sumicio, donde acaba esta build (HiloDemo.FIN_DE_LA_BUILD). La tabla esta en nucleo\niveles.gd (RUTA_DEMO).
 rem   probar_ruta_demo.cmd            empieza en la Cueva de Terra Fina (como Nueva partida)
 rem   probar_ruta_demo.cmd canouro    empieza en la Cueva del Canouro
 rem   probar_ruta_demo.cmd sumicio    empieza en Monte Sumicio

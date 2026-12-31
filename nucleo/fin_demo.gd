@@ -3,8 +3,8 @@ extends RefCounted
 ## 16/12/2026 · EL FINAL DE LA DEMO (`Niveles.RUTA_DEMO`). Lo llama el nivel que cierra la demo: pone la flag, emite el logro `nivel_completado`, enseña el rótulo
 ## grande y, a los `T_A_MENU` s, autoguarda y vuelve al menú principal.
 ## 21/12/2026: el final ya no es la Cueva del Canouro (la ruta sigue por Ruinas 01). Lo llama `escenas/transito_pantano.gd` al llegar la jugadora al borde de la ciénaga.
-## 22/12/2026: HAY TRES FINALES y la build elige uno (`HiloDemo.FIN_DE_LA_BUILD`, con su flag y su texto en `HiloDemo.FINALES`): «Ruinas_01» (cruzar la última reja del patio de Gondemunde;
-## esta entrega), «MonteSumicio» (tomar el camino de Gondemunde) y «TransitoPantano» (el borde de la ciénaga, aparcado). El que llama dice cuál es (`terminar(..., fin)`; sin decirlo, el del pantano,
+## 22/12/2026: HAY TRES FINALES y la build elige uno (`HiloDemo.FIN_DE_LA_BUILD`, con su flag y su texto en `HiloDemo.FINALES`): «Ruinas_01» (cruzar la última reja del patio de Gondemunde),
+## «MonteSumicio» (tomar el camino de Gondemunde; el de la primera ronda, 31/12) y «TransitoPantano» (el borde de la ciénaga, aparcado). El que llama dice cuál es (`terminar(..., fin)`; sin decirlo, el del pantano,
 ## que es como lo llama `transito_pantano.gd`). Para convertir una salida en final: `sustituir_salida` (no viaja, enseña el final).
 ## SE PUEDE REPETIR (22/12): ya no se bloquea por la flag sino por «hay un final en pantalla» (`en_marcha`). «Continuar» deja a la jugadora donde dice `FINALES[..].casilla` (el patio, delante de la reja),
 ## no en la salida: así no se vuelve a disparar sola. La flag se queda puesta (guardada) para saber que se llegó.

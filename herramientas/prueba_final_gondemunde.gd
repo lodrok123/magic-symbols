@@ -7,6 +7,7 @@ extends "res://herramientas/escenario_base.gd"
 ## 4. El final: con la reja cerrada no sale aunque se roce; abierta, sí; no sale dos veces a la vez; se repite; si se queda quieta encima no se vuelve a disparar.
 ## 5. «Continuar»: lo que se guarda deja a la jugadora en el patio, delante de la reja, y al cargar no se dispara nada.
 ## 6. LA TIERRA EN LA PLACA DEL UMBRAL (lo que pide el hito): se MIDE si la tierra sola pesa. No suma fallo (es una medida); sí lo es que la receta de siempre (tierra + muro) abra.
+## 31/12/2026: la build acaba en Monte Sumicio. Esta prueba sigue mirando el final de Gondemunde entero, puesto con `HiloDemo.fin_de_prueba`; el de Sumicio, andando, está en prueba_sumicio_agua.gd.
 ## 7. Los otros dos valores de FIN_DE_LA_BUILD, con `HiloDemo.fin_de_prueba`.
 ## No se comprueba aquí el temporizador de 12 s hasta el menú (en headless no existe): pausa y vuelta al menú, solo leídos en `FinDemo`.
 
@@ -26,6 +27,7 @@ func _escenario() -> void:
 	Partida.ruta_flags_v1 = CARPETA + "flags.json"
 	Partida.ruta_misiones_v1 = CARPETA + "misiones.json"
 	_datos()
+	HiloDemo.fin_de_prueba = HiloDemo.FIN_RUINAS01
 	_objetivos()
 	Flags.nuevo()
 	Estado.nuevo()
@@ -47,7 +49,7 @@ func _escenario() -> void:
 
 func _datos() -> void:
 	_ok("1.0 la build acaba en uno de los tres finales", HiloDemo.FINALES.has(HiloDemo.FIN_DE_LA_BUILD), HiloDemo.FIN_DE_LA_BUILD)
-	_ok("1.0b esta entrega acaba en Ruinas_01", HiloDemo.FIN_DE_LA_BUILD == "Ruinas_01", HiloDemo.FIN_DE_LA_BUILD)
+	_ok("1.0b esta entrega acaba en MonteSumicio", HiloDemo.FIN_DE_LA_BUILD == "MonteSumicio", HiloDemo.FIN_DE_LA_BUILD)
 	var flags: Array = []
 	for k in HiloDemo.FINALES:
 		var d: Dictionary = HiloDemo.FINALES[k]
@@ -350,7 +352,7 @@ func _otros_finales() -> void:
 	_ok("7.3 tomar el camino enseña el final de Sumicio, con su flag, y no viaja", fin != camino and FinDemo.fin_actual == HiloDemo.FIN_SUMICIO and FinDemo.terminada(HiloDemo.FIN_SUMICIO)
 		and not FinDemo.terminada(HiloDemo.FIN_RUINAS01) and not Niveles.en_curso)
 	FinDemo._quitar_rotulo(self)
-	HiloDemo.fin_de_prueba = ""
+	HiloDemo.fin_de_prueba = HiloDemo.FIN_RUINAS01
 
 
 # ---------------------------------------------------------------------------------------------------------------------

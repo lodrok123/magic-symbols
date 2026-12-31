@@ -10,6 +10,7 @@ extends SceneTree
 ## 5. Guardar y cargar punto por punto (la ranura real de `Partida`, en una carpeta propia): tras el guardia, tras la audiencia, tras el uniforme (también guardada DENTRO de la torre, en el
 ##    despacho), con el cofre aparecido, con el agua, y volver a montar el nivel con el sello ya ganado (viaje: el libro se reinicia al montar y Sumicio no pasa por Puzle3D).
 ##    En cada uno: el nivel monta, se llega a pie a lo siguiente, nada del agua se pierde, y nunca queda abierto el cofre sin el agua.
+## 6. El final de la primera ronda (31/12): tomar el camino de Gondemunde con el agua.
 ## Morir = cargar el último autoguardado (admisión, uniforme, agua): es el mismo camino que 5.
 
 const ESCENA := "res://escenas/PruebaMonteSumicio.tscn"
@@ -307,13 +308,14 @@ func _guardados() -> void:
 	_ok("5.7 cargar con el agua: sello y flag siguen, el agua está en el libro, el cofre abierto y el camino abierto", EncargoMarimanta.tiene_agua() and Repertoire.element_active("agua")
 		and Flags.i().tiene(EncargoMarimanta.COFRE_AGUA) and _maq().salida_gondemunde != null)
 	_ok("5.7b …y se llega a pie al camino de Gondemunde desde donde se cargó", _a_pie(_celda_mid()).has(_maq().celda_gondemunde))
+	await _final_de_la_ronda()
+	# Con la build acabando en Gondemunde (la ronda siguiente), la misma casilla viaja.
+	HiloDemo.fin_de_prueba = HiloDemo.FIN_RUINAS01
+	await _guardar_y_cargar(_maq().porton.global_position + Vector3(0, 0, -3.0))
+	_ok("3.10 si la build acaba en Gondemunde, el camino es una salida que viaja", _maq().salida_gondemunde != null and _maq().salida_gondemunde.get_script() != FinDemo.FinSalida)
 	await _andar_hasta_gondemunde()
-	# Viaje: se monta otra vez con las flags de ahora; `aplicar_progresion` deja el libro con solo el fuego y Sumicio no pasa por Puzle3D.
-	# …y con la reserva (la build acaba en Sumicio) la misma casilla es el final en vez del viaje.
-	HiloDemo.fin_de_prueba = HiloDemo.FIN_SUMICIO
-	await _remontar()
-	_ok("3.10 si la build acaba en Monte Sumicio, el camino enseña el final", _maq().salida_gondemunde != null and _maq().salida_gondemunde.get_script() == FinDemo.FinSalida)
 	HiloDemo.fin_de_prueba = ""
+	# Viaje: se monta otra vez con las flags de ahora; `aplicar_progresion` deja el libro con solo el fuego y Sumicio no pasa por Puzle3D.
 	await _remontar()
 	v = _visita()
 	var en_ruta: bool = Niveles.RUTA_DEMO.any(func(t: Array) -> bool: return String(t[1]) == "a_guardabosques")
@@ -338,6 +340,26 @@ func _guardados() -> void:
 
 
 ## ANDANDO con las teclas de verdad desde la cancela hasta el camino de Gondemunde: se llega y la salida se dispara (el viaje no se hace: se le cambia el destino por uno que no existe).
+## 31/12/2026 (Pablo: la primera ronda del playtest acaba en Monte Sumicio): se anda hasta el camino con la constante de la build, sale el final y no se viaja; «Continuar» deja
+## a la jugadora en el camino sin repetirlo solo, y volviendo a pisarlo sale otra vez.
+func _final_de_la_ronda() -> void:
+	_ok("6.0 la build acaba en Monte Sumicio y el camino es el final", HiloDemo.acaba_en(HiloDemo.FIN_SUMICIO) and _maq().salida_gondemunde.get_script() == FinDemo.FinSalida)
+	_ok("6.1 antes de llegar no ha salido", not FinDemo.en_marcha and not FinDemo.terminada())
+	await _andar_hasta_gondemunde()
+	_ok("6.2 al tomar el camino sale «Fin de la demo» de Sumicio", FinDemo.en_marcha and FinDemo.fin_actual == HiloDemo.FIN_SUMICIO and FinDemo.terminada(HiloDemo.FIN_SUMICIO)
+		and FinDemo.rotulo != null and FinDemo.rotulo.text == FinDemo.TITULO)
+	_ok("6.3 …y no se viaja a Gondemunde", not Niveles.en_curso and current_scene.get_node_or_null("Visita") != null)
+	await _guardar_y_cargar(_visita()._mid.global_position)
+	for i in 90:
+		await process_frame
+	_ok("6.4 «Continuar» la deja en el camino, con el agua, y el final no se repite solo", _maq().cerca_del_camino(_visita()._mid.global_position) and EncargoMarimanta.tiene_agua()
+		and FinDemo.terminada(HiloDemo.FIN_SUMICIO) and not FinDemo.en_marcha and int(_maq().salida_gondemunde.veces) == 0, str(_celda_mid()))
+	_ok("6.5 …y desde ahí se vuelve a pie al poblado", _a_pie(_celda_mid()).has(_frente_puerta_torre()))
+	await _guardar_y_cargar(_maq().porton.global_position + Vector3(0, 0, -3.0))
+	await _andar_hasta_gondemunde()
+	_ok("6.6 volviendo a tomarlo, sale otra vez", FinDemo.en_marcha and FinDemo.fin_actual == HiloDemo.FIN_SUMICIO)
+
+
 func _andar_hasta_gondemunde() -> void:
 	var v: Node = _visita()
 	var maq: Node = _maq()

@@ -108,7 +108,7 @@ func _reparto() -> void:
 func _sin_cofres_fuera() -> void:
 	var niveles: Array = [String(Niveles.RUTA_DEMO[0][0])]
 	for t in Niveles.RUTA_DEMO:
-		if niveles.has(HiloDemo.FIN_DE_LA_BUILD):
+		if niveles.has(HiloDemo.FIN_RUINAS01):      # 31/12: la ronda acaba antes (Monte Sumicio), pero el reparto es el de la demo entera
 			break
 		var destino: String = String(t[2]).get_slice(Niveles.SEPARADOR, 0)
 		if not niveles.has(destino):

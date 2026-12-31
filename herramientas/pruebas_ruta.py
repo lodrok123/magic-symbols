@@ -62,7 +62,12 @@ def fuera_de_la_build() -> list:
             orden += [n for n in (t.group(1), t.group(3).split(":")[0]) if n not in orden]
     if not m or m.group(1) not in orden:
         return []
-    return orden[orden.index(m.group(1)) + 1:]
+    fuera = orden[orden.index(m.group(1)) + 1:]
+    # 31/12/2026: con el final en Monte Sumicio, los subniveles de Gondemunde tampoco entran: van con su nivel padre.
+    sub = re.search(r"const SUBNIVELES\s*:\s*Dictionary\s*=\s*\{([^}]*)\}", texto)
+    if sub:
+        fuera += [n for n, padre in re.findall(r'"([^"]+)"\s*:\s*"([^"]+)"', sub.group(1)) if padre in fuera]
+    return fuera
 
 
 def godot() -> str:

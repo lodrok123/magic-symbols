@@ -20644,3 +20644,15 @@ Pablo: «Sala de prueba. Instalo las doce y visto una sala de la cueva, con tecl
 - **Coste:** entre 0 y 0,2 ms de GPU en las vistas medidas y unos 124 MB más de memoria de vídeo.
 - **Pruebas:** 0 fallos en `prueba_piezas_cueva` (nueva), `prueba_compila`, `prueba_colision_contorno`, `prueba_colisiones_forma`, `prueba_pasadizo_terrafina` y `prueba_cueva_terra_fina_escena`.
 - **SIN JUGAR.** Se ve en `tools\probar_piezas_cueva.cmd`. Lo flojo: las rocas de las salas vecinas siguen azuladas, la colada tira a naranja junto a las antorchas y el hueco que se abre si un muro tapa a la jugadora no se ha visto en pantalla.
+
+## 31/12/2026 · La primera ronda del playtest acaba en Monte Sumicio
+
+Pablo: «En el primer estado de playtest quiero acabarla con la vuelta a monte sumicio Ya que goundemounde tengo que terminar el recorrido de la historia.»
+
+- **Qué cambia:** `HiloDemo.FIN_DE_LA_BUILD` pasa de `"Ruinas_01"` a `"MonteSumicio"`. Vencido el Canouro se vuelve a Monte Sumicio, se gana el agua y, al tomar el camino de Gondemunde, sale «Fin de la demo» y no se viaja. Gondemunde no se toca: para la segunda ronda basta con devolver el valor.
+- **Lectura de Claude:** «la vuelta a Monte Sumicio» incluye la audiencia, el uniforme y el agua, porque ese final ya estaba montado y es lo decidido el 22/12. El final al llegar a la muralla (`Fraga`) es otro y sigue aparte.
+- **«Continuar»** deja a la jugadora en el camino; el final no se repite solo, se vuelve a pie al poblado y, si toma otra vez el camino, sale de nuevo.
+- **Pruebas ajustadas:** `prueba_final_gondemunde` sigue mirando entero el final de Gondemunde, puesto con `fin_de_prueba`; `prueba_reparto_cofres` cuenta la demo entera; `prueba_perfil_fraga` pregunta por el final de la build; `prueba_sumicio_agua` anda hasta el final nuevo y prueba «Continuar» (6.0 a 6.6). `pruebas_ruta.py` da por fuera de la build también los subniveles de Gondemunde.
+- **Resultado:** 0 fallos en `prueba_compila`, `prueba_sumicio_agua`, `prueba_final_gondemunde`, `prueba_reparto_cofres`, `prueba_ruta_demo`, `prueba_hilo_demo`, `prueba_agua_ceremonia`, `prueba_umbral_fraga`, `prueba_perfil_fraga` y `pruebas_ruta.py MonteSumicio`.
+- **En rojo, de antes:** `prueba_ruinas01_recorrido`, 16 fallos en cadena desde 2.b.8: resuelve la cañería de la prisión con el Pulso, que ya no se da en el Bosque 01 (apuntado el 30/12). La sala tiene otra solución. Por la cadena no llega a comprobar su última salida (6.2).
+- **SIN JUGAR.** Se ve con `tools\probar_ruta_demo.cmd sumicio`, o con `tools\probar_final_ruta.cmd` desde el Canouro.

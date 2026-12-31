@@ -208,7 +208,7 @@ func abrir_camino_gondemunde() -> bool:
 	salida_gondemunde.rotulo = "Gondemunde"
 	salida_gondemunde.preparar([celda_gondemunde], DESTINO_GONDEMUNDE, SalidaNivel3D.MODO_PISAR, true, get_parent())
 	get_parent().add_child(salida_gondemunde)
-	# Si la build acaba en Sumicio (HiloDemo.FIN_DE_LA_BUILD, la reserva), pisarla enseña el final en vez de viajar. Con los otros dos finales, no cambia nada.
+	# Si la build acaba en Sumicio (HiloDemo.FIN_DE_LA_BUILD, así desde el 31/12), pisarla enseña el final en vez de viajar. Con los otros dos finales, no cambia nada.
 	salida_gondemunde = FinDemo.sustituir_salida(salida_gondemunde, HiloDemo.FIN_SUMICIO) as SalidaNivel3D
 	return true
 

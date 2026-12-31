@@ -2,8 +2,8 @@ class_name HiloDemo
 extends RefCounted
 ## 22/12/2026 · EL HILO DE LA DEMO (sale del crítico de historia). Ruta de la primera ronda:
 ## BosqueProto02 → PuestoLeonardo → CuevaCanouro → PuestoLeonardo → BosqueProto02 → guardias → portón → MonteSumicio → audiencia →
-## camino de Gondemunde → Gondemunde (Ruinas_01 y sus casas, prisión y torre) → última reja del patio = FIN de la build (`FIN_DE_LA_BUILD`).
-## 22/12 (Pablo, 11:45: «vamos a montar y pulir hasta goundemounde»): Gondemunde ENTRA en esta build. El pantano (TransitoPantano) y Ruinas 02 siguen en el repo, aparcados.
+## camino de Gondemunde = FIN de la build (`FIN_DE_LA_BUILD`). Detrás, montado y fuera de esta ronda: Gondemunde (Ruinas_01 y sus casas, prisión y torre) → última reja del patio.
+## 31/12/2026 (Pablo: «En el primer estado de playtest quiero acabarla con la vuelta a monte sumicio»): Gondemunde espera a que termine el recorrido de la historia. El pantano y Ruinas 02, aparcados.
 ##
 ## POR QUÉ UN SOLO SITIO. Cada tramo (puesto, cueva, muralla, Sumicio) llamaba distinto a lo mismo y `Flags.poner` solo exige tres
 ## trozos con puntos: un nombre mal escrito no da error y la muralla no habría recibido nunca el grimorio. Aquí viven los nombres de flags,
@@ -39,14 +39,14 @@ const ENTRADA_PATIO: String = "desde_prision"                 ## Ruinas_01 (10,4
 
 ## --- DÓNDE ACABA LA BUILD (Pablo, 22/12: «el objetivo sigue siendo que acabemos en el pantano si conseguimos implementar gondemunde y ruinas 02»; 11:45: «hasta gondemunde») ---
 ## Es lo único que cambia entre builds. Tres valores:
-##   «Ruinas_01»       (ESTA ENTREGA) cruzar la última reja del patio, con la tierra ganada, enseña el final (`FinDemo`) y NO viaja al pantano.
-##   «MonteSumicio»    (reserva) el final sale al tomar el camino de Gondemunde en Sumicio y no se entra en Gondemunde.
+##   «Ruinas_01»       (la ronda siguiente) cruzar la última reja del patio, con la tierra ganada, enseña el final (`FinDemo`) y NO viaja al pantano.
+##   «MonteSumicio»    (ESTA RONDA, desde el 31/12) el final sale al tomar el camino de Gondemunde en Sumicio y no se entra en Gondemunde.
 ##   «TransitoPantano» (aparcado) como hasta ahora: la última reja lleva al pantano y el final sale en el borde de la ciénaga.
 ## Con «Ruinas_01» y «TransitoPantano» el camino de Gondemunde se abre de verdad al tener el agua y Monte Sumicio no enseña ningún final.
 const FIN_RUINAS01: String = "Ruinas_01"
 const FIN_SUMICIO: String = "MonteSumicio"
 const FIN_PANTANO: String = "TransitoPantano"
-const FIN_DE_LA_BUILD: String = "Ruinas_01"
+const FIN_DE_LA_BUILD: String = "MonteSumicio"
 ## Por final: la flag que deja (nivel.sala.hecho: sobrevive al guardado), el texto del rótulo y, si hay, dónde se deja a la jugadora al guardar para «Continuar» (nivel y casilla).
 ## Las flags nuevas no existen en partidas anteriores (como pasó con `demo.transito.fin`): una partida vieja no trae el final puesto.
 const FIN_FRAGA := "Fraga"
