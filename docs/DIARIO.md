@@ -20481,3 +20481,14 @@ Pablo: «La escala esta bien tiene que estar todo mas continuado para que parezc
 - **Flojo:** un cordón naranja cruza el río bajo, la terraza sur y los extremos están vacíos, la puerta del túnel es plana y la trama se nota al mirar al sur.
 - **Después de este commit** la sesión de Meshy cambia puertas, ventanas, balcones y toldos y vuelve a exportar las cuatro escenas: no exportarlas mientras tanto.
 - **SIN JUGAR.** `tools\probar_terrafina_plaza.cmd`.
+
+## 31/12/2026 · El molino (gm_molino), montado con la rueda en seco
+
+Pablo, sobre las dos propuestas de `docs/conceptos/molino_soga`: «La 2, rueda seca. Subo la compuerta, bajo la rueda y corrijo sus pruebas en el catálogo».
+
+- **Qué cambia:** en `gm_molino.txt` la compuerta pasa arriba, con la soga en un hueco del muro a su lado, y la rueda baja al tramo seco. Antes la soga caía dentro de la pared y el generador descartaba la sala entera.
+- **Pruebas de la plantilla:** cinco soluciones, todas cruzando hasta la salida: fuego a la soga (3,8 s), Haz de agua por el hueco o desde abajo (0,3 s) y flecha de agua por el hueco o desde abajo (2,3 y 2,1 s). La antigua `nada_agua` se quita: daba por imposible la flecha de agua a la rueda, y su agua cae al cauce y la mueve. `nada` comprueba ahora también la reja.
+- **Sala suelta nueva, PtMolino**, para jugarla: lote y receta `revision_gm_molino`, `crear_ptmolino.gd`. Fuego, agua, flecha y línea, cámara A. No está en la ruta.
+- **Pruebas:** 0 fallos en `comprobar_puzles_agua` (gm_molino), `prueba_generador_plantillas` y `prueba_compila`. `comprobar_plantillas` baja de 2 errores a 1 (`gs_cebo`, inofensivo). Siguen en rojo, sin nada del molino: `prueba_generador_regresion` (MS-1060), `prueba_generados_al_dia` (MS-1068) y `prueba_revision_puzles` (MS-1064). La regresión da dos mapas que no salían el 29/12: `PtBosque01Tanda`, con plantillas `b1_*` que otra sesión tiene a medias, y `CuevaTerrafinaRecorrido03`, sin causa mirada; ninguno lleva esta plantilla.
+- **Pendiente:** la hoja maestra, fila `cat_gm_molino` (aquí no hay openpyxl). La validación sigue en «pendiente» hasta que Pablo la juegue.
+- **SIN JUGAR.** `tools\probar_molino.cmd`. Lo flojo: sigue siendo de un solo hechizo, y nada une a la vista la soga con la compuerta, solo que están pegadas.
