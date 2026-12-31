@@ -20548,3 +20548,10 @@ Pablo: «MS1140 Me vale pero ahora poco a poco lo iria integrando naturalmente a
 - **Medido (`medir_gatipedro_captura.gd`, 24 casos):** sin sal no se le coge en 40 s, ni andando ni corriendo; con sal sí. Excepción nueva: en el pasillo de 2 con sal, entrando corriendo por un lado, antes caía en 8,1 s y ahora no.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_gatopedro`, `prueba_pt_gatipedro` y `prueba_gatipedro_{sal,huida,conducta,habilidades}`. `prueba_pt_despensa_gatipedros`: 151 bien y el 4a en cuarentena (el aguador recupera agua al pisar lo que moja).
 - **SIN JUGAR.** `tools\probar_despensa_gatipedros.cmd`.
+
+## 31/12/2026 · El sitio que pide reescribir, en el Bosque 01: aceptado (MS-729)
+
+Pablo, a si le gustó tener que reescribir el hechizo en la antorcha de los dos rebotes: «Sí, funciona. Cierro MS-729: la sala vale como sitio para reescribir».
+
+- La sala se queda como está. Los sitios de los demás niveles siguen siendo propuesta (MS-784).
+- Sin medir: si en una partida entera se dibuja más que antes. La prueba fue la sala suelta.
