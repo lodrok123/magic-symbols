@@ -627,7 +627,7 @@ func _parsear_cond(t: PackedStringArray) -> Dictionary:
 		if t.size() < 2 or not ["herido", "sano"].has(t[1]):
 			return {"err": "«%s»: se escribe `jugador herido|sano`" % txt}
 		return {"k": "jugador", "estado": t[1], "txt": txt}
-	if t[0] == "trampa":
+	if t[0] == "trampa" and (_id_pieza("trampa") == "" or (t.size() > 1 and _casilla(t[1]) != null)):        # 31/12 (MS-1069): si la plantilla tiene una pieza llamada «trampa», `trampa apagada` habla de ella
 		# 8/12: `trampa x:y armada` = hay una TRAMPA de suelo (agua + suelo, fuego + suelo…) plantada y sin disparar en esa casilla (`GlifoSuelo`, caso TRAMPA, activa).
 		var cel_t: Variant = _casilla(t[1]) if t.size() > 1 else null
 		if cel_t == null or t.size() < 3 or t[2] != "armada":
