@@ -147,6 +147,7 @@ var _t_bloqueo: float = 0.0                ## s plantado porque no hay por dónd
 var _t_rumbo: float = 0.0                  ## s que aún mantiene el rumbo de huida elegido
 var _rumbo_fijo: Vector3 = Vector3.ZERO
 var _retrocede: bool = false               ## retroceso en marcha (para hasta un margen más lejos)
+var _vel_mid: Vector3 = Vector3.ZERO       ## a dónde va Mid y a qué velocidad (u/s)
 var _acecho_quieto: bool = false
 # La sal
 var _tanteando: bool = false               ## solo al elegir rumbo: la sal que no conoce todavía no le parece pared
@@ -447,6 +448,7 @@ func _percibir(delta: float) -> void:
 		if vel_mid.length() > F.VEL_MID_TELEPORTE:
 			vel_mid = Vector3.ZERO
 	_pos_mid_prev = jugador.position if hay else Vector3(INF, 0.0, 0.0)
+	_vel_mid = vel_mid
 	var dormido_ya: bool = esta_dormido()
 	# Con margen para soltarla: en el borde del radio no alterna entre verla y no verla.
 	var radio: float = RADIO_SOLTAR if estado == "huye" else RADIO_DETECCION + (F.HIST_VISTA if estado in ["alerta", "acecha"] else 0.0)
@@ -559,7 +561,9 @@ func _braseros_recien_encendidos() -> Array:
 	return res
 
 
-## Acorralado = Mid cerca y a la vista, y ningún camino que no pase a su lado lleva lejos de ella.
+## Acorralado = Mid cerca y a la vista, y las paredes, el agua, la sal seca y lo sólido no dejan ningún camino que lleve lejos de ella (MS-1140).
+## En sitio abierto Mid solo cierra la casilla que ocupa de verdad (PASO_TAPADO): estar encima de él no basta. En un pasillo de hasta dos
+## casillas de ancho lo tapa de lado a lado (PASO_JUNTO_A_MID) desde delante; si ya la tiene encima, vuelve a contar solo lo que pisa.
 ## La búsqueda de salida se repite cada F.PERCEPCION_S (o al cambiar de casilla el gato o Mid), no cada fotograma.
 func _actualizar_acorralado(d: float) -> void:
 	var antes: bool = _acorralado
@@ -572,8 +576,9 @@ func _actualizar_acorralado(d: float) -> void:
 		var cm: Vector2i = Terreno3D.celda_de(jugador.position)
 		if _cache_acorralado.is_empty() or _cache_acorralado[0] != cg or _cache_acorralado[1] != cm or _t_vida >= float(_cache_acorralado[2]):
 			_cache_acorralado = [cg, cm, _t_vida + F.PERCEPCION_S]
-			_acorralado = Terreno3D.linea_libre(position, jugador.position) and not _hay_salida(jugador.position)
-			_salida = _buscar_salida(jugador.position, true) if _acorralado else {}
+			var tapa: float = (F.PASO_JUNTO_A_MID if d >= F.PASO_TAPADO and _ancho_de_paso(cm) <= 2 else F.PASO_TAPADO) + (F.HIST_TAPADO if antes else 0.0)
+			_acorralado = Terreno3D.linea_libre(position, jugador.position) and not _hay_salida(jugador.position, tapa)
+			_salida = _buscar_salida(jugador.position, true, F.DIST_SALIDA, tapa) if _acorralado else {}
 			if _acorralado and necesidades.sumar_miedo("acorralado", "acorralado"):
 				_decir("!", Color(1.0, 0.5, 0.2))
 				PlayLog.event("gatipedro_acorralado")
@@ -584,15 +589,32 @@ func _actualizar_acorralado(d: float) -> void:
 			necesidades.olvidar("acorralado")
 
 
-## ¿Puede ir, casilla a casilla y sin arrimarse a Mid (PASO_JUNTO_A_MID), hasta una que esté a DIST_SALIDA de ella? Busca unos pocos pasos:
-## un pasillo tapado no tiene salida aunque dentro quede sitio para dar un paso de lado.
-func _hay_salida(mid: Vector3) -> bool:
-	return not _buscar_salida(mid, false).is_empty()
+## Cuántas casillas de ancho tiene el paso en el que está `c`: la tira pisable más corta que la cruza, en horizontal o en vertical (se cuenta
+## hasta 3). La pared, el agua y la sal seca la cortan.
+func _ancho_de_paso(c: Vector2i) -> int:
+	var menor: int = 3
+	var nivel: int = Terreno3D.altura_en(c)
+	for eje: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+		var n: int = 1
+		for sentido in [1, -1]:
+			for k in range(1, 3):
+				var v: Vector2i = c + eje * (k * sentido)
+				if not Terreno3D.en_mapa(v) or not Terreno3D.pisable(v, nivel, false, nivel, false) or _sal_cierra(v):
+					break
+				n += 1
+		menor = mini(menor, n)
+	return menor
+
+
+## ¿Puede ir, casilla a casilla y sin meterse donde está Mid (a menos de `junto` de ella), hasta una que esté a DIST_SALIDA de ella? Busca unos
+## pocos pasos: un pasillo tapado no tiene salida aunque dentro quede sitio para dar un paso de lado.
+func _hay_salida(mid: Vector3, junto: float = F.PASO_TAPADO) -> bool:
+	return not _buscar_salida(mid, false, F.DIST_SALIDA, junto).is_empty()
 
 
 ## {meta, sal}: la casilla lejos de Mid a la que llega y la primera casilla de sal del camino ((-1,-1) si no cruza ninguna). {} si no hay
 ## salida. `cruzando_sal`: como si la sal no estuviera, para saber qué sal es la que le corta el paso.
-func _buscar_salida(mid: Vector3, cruzando_sal: bool, hasta: float = F.DIST_SALIDA) -> Dictionary:
+func _buscar_salida(mid: Vector3, cruzando_sal: bool, hasta: float = F.DIST_SALIDA, junto: float = F.PASO_JUNTO_A_MID) -> Dictionary:
 	var origen: Vector2i = Terreno3D.celda_de(position)
 	var vistas: Dictionary = {origen: Vector2i(-1, -1)}
 	var frente: Array = [origen]
@@ -606,7 +628,7 @@ func _buscar_salida(mid: Vector3, cruzando_sal: bool, hasta: float = F.DIST_SALI
 					continue
 				var p: Vector3 = Terreno3D.centro_de(n, Terreno3D.y_pies(n))
 				var lejos: float = Vector2(p.x - mid.x, p.z - mid.z).length()
-				if lejos < F.PASO_JUNTO_A_MID:
+				if lejos < junto:
 					continue
 				if not (super._puede_estar_desde(desde, p) if cruzando_sal else _puede_estar_desde(desde, p)):
 					continue
@@ -676,6 +698,8 @@ func _decidir(delta: float, vel: float) -> void:
 func _conducta_libre(delta: float, vel: float) -> void:
 	var banda: int = necesidades.banda()
 	if alimentarse():
+		return
+	if banda <= F.BANDA_ALERTA and _apartarse(delta, vel):
 		return
 	if estado == "vigila":
 		_vigilar(delta, vel)
@@ -1091,6 +1115,51 @@ func puede_pisar_copia(desde: Vector3, p: Vector3) -> bool:
 
 func _dist_de_casa(p: Vector3) -> float:
 	return Vector2(p.x - casa.x, p.z - casa.z).length()
+
+
+## Tranquilo y con Mid viniéndosele encima: se hace a un lado, andando y mirándola, para que no lo pise (MS-1140). No es una huida: ni miedo ni
+## cambio de estado. Elige el paso pisable que más lejos queda de por donde va ella. false = no hace falta, o no tiene a dónde.
+func _apartarse(delta: float, vel: float) -> bool:
+	if not _hay_mid() or _acorralado:
+		return false
+	var hacia: Vector3 = position - jugador.position
+	hacia.y = 0.0
+	var d: float = hacia.length()
+	if d > F.DIST_APARTARSE or (d > F.PASO_TAPADO * 0.6 and _vel_mid.dot(hacia.normalized()) < 0.2):
+		return false
+	var a: Vector3 = jugador.position
+	var b: Vector3 = a + _vel_mid                       # donde estará dentro de un segundo
+	var mejor: Vector3 = Vector3.ZERO
+	var mejor_p: float = -INF
+	for i in 16:
+		var dir: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0)
+		if not _puede_estar(position + dir * AVANCE_SONDEO):
+			continue
+		var p: Vector3 = position + dir * 1.2
+		var cerca: Vector2 = Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), Vector2(a.x, a.z), Vector2(b.x, b.z))
+		var punt: float = cerca.distance_to(Vector2(p.x, p.z)) + 0.5 * Vector2(p.x - a.x, p.z - a.z).length()      # en un pasillo manda lo segundo: seguir por delante, no volver hacia ella
+		var libres: int = 0                                 # que no se meta en un rincón: cuánto sitio le queda alrededor de ese paso
+		for k in 8:
+			if _puede_estar(p + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 8.0) * 1.4):
+				libres += 1
+		punt += 0.2 * libres
+		punt -= 0.25 * maxf(0.0, _dist_de_casa(p) - RADIO_CASA)
+		if _rumbo != Vector3.ZERO:
+			punt += 0.4 * dir.dot(_rumbo)              # histéresis
+		if punt > mejor_p:
+			mejor_p = punt
+			mejor = dir
+	if mejor == Vector3.ZERO:
+		return false
+	var v: float = clampf(_vel_mid.length() * 1.4, VEL_RETROCESO, F.VEL_APARTARSE_MAX) * vel
+	if not _mover_paso(mejor * v * delta):
+		return false
+	moviendo = 1
+	_vel_real = v
+	_rumbo = mejor
+	if d > 0.05:
+		mirada = -hacia.normalized()
+	return true
 
 
 ## Alerta y retroceso: se aparta andando sin darle la espalda.

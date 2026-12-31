@@ -20538,3 +20538,13 @@ Pablo, tras jugarla: «Sí, resuelta. Borro de la hoja la nota vieja «No es res
 - **Hoja maestra:** `cat_b1_doble_rebote` pasa a Aceptar y se borra la nota, que era de la primera versión (17/12). `cat_lf_eje_resina` pasa a Aceptar con su frase del 8/12, que solo estaba en la plantilla.
 - **Pruebas:** `prueba_generador_retoques` pasa (98 comprobaciones) y sale de la cuarentena. La hoja y las plantillas ya dicen lo mismo.
 - `tools\probar_dos_rebotes.cmd` aparece dentro de la sala: la casilla de antes es ahora la puerta de la antorcha escondida.
+
+## 31/12/2026 · El Gatipedro tranquilo se aparta: ya no se le atrapa andando hacia él sin sal (MS-1140)
+
+Pablo: «MS1140 Me vale pero ahora poco a poco lo iria integrando naturalmente a terrafina.»
+
+- **Causa:** tener a Mid encima contaba como estar acorralado, porque las casillas vecinas le quedaban a menos de `PASO_JUNTO_A_MID` (2,4 u, y la casilla mide 2,3).
+- **Qué cambia:** Mid solo tapa la casilla que ocupa (`PASO_TAPADO`, 1,5 u), salvo en un paso de hasta dos casillas de ancho, que sí tapa de lado a lado. Tranquilo y con ella viniéndosele encima, se hace a un lado andando, sin miedo ni huida (`_apartarse`). Solo cierran la pared, el agua, la sal seca y lo sólido.
+- **Medido (`medir_gatipedro_captura.gd`, 24 casos):** sin sal no se le coge en 40 s, ni andando ni corriendo; con sal sí. Excepción nueva: en el pasillo de 2 con sal, entrando corriendo por un lado, antes caía en 8,1 s y ahora no.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_gatopedro`, `prueba_pt_gatipedro` y `prueba_gatipedro_{sal,huida,conducta,habilidades}`. `prueba_pt_despensa_gatipedros`: 151 bien y el 4a en cuarentena (el aguador recupera agua al pisar lo que moja).
+- **SIN JUGAR.** `tools\probar_despensa_gatipedros.cmd`.

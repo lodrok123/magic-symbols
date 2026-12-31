@@ -170,7 +170,13 @@ const MIEDO_AL_DESPERTAR: float = 25.0           ## suelo de miedo al despertar 
 const DIST_ESPACIO: float = 2.5                  ## curioso: no deja que Mid se le eche encima
 const DIST_RETROCESO: float = 4.5                ## alerta: retrocede si Mid está más cerca
 const DIST_ACORRALADO: float = 3.0               ## con Mid más cerca y sin rumbo para alejarse, está acorralado
-const PASO_JUNTO_A_MID: float = 2.4              ## no hay salida por una casilla más cerca de Mid que esto
+const PASO_JUNTO_A_MID: float = 2.4              ## huyendo, correr en el sitio: no cuenta como camino una casilla más cerca de Mid que esto
+## MS-1140 (31/12): para darlo por ACORRALADO, Mid solo tapa lo que ocupa de verdad: la casilla cuyo centro le queda a menos de esto. Con 1,5 u tapa un pasillo o un hueco de una casilla,
+## pero en un rincón abierto no cierra de lejos las dos salidas (las dos a la vez quedan como poco a 1,63 u de ella): solo la pared, el agua, la sal seca y lo sólido cierran casillas.
+const PASO_TAPADO: float = 1.5
+const HIST_TAPADO: float = 0.2                   ## ya acorralado, se suelta con este margen (sin parpadeo en el borde)
+const DIST_APARTARSE: float = 2.4                ## tranquilo: si Mid se le viene encima, desde aquí se hace a un lado (sin susto ni huida)
+const VEL_APARTARSE_MAX: float = 2.4             ## u/s como mucho al apartarse (Mid andando 1,6)
 const DIST_SALIDA: float = 5.75                  ## salir es llegar a una casilla así de lejos de ella…
 const PASOS_SALIDA: int = 6                      ## …en estos pasos de casilla como mucho
 const DIST_AMENAZA: float = 6.0                 ## más lejos (o sin verla) está a salvo
