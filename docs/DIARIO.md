@@ -20492,3 +20492,11 @@ Pablo, sobre las dos propuestas de `docs/conceptos/molino_soga`: «La 2, rueda s
 - **Pruebas:** 0 fallos en `comprobar_puzles_agua` (gm_molino), `prueba_generador_plantillas` y `prueba_compila`. `comprobar_plantillas` baja de 2 errores a 1 (`gs_cebo`, inofensivo). Siguen en rojo, sin nada del molino: `prueba_generador_regresion` (MS-1060), `prueba_generados_al_dia` (MS-1068) y `prueba_revision_puzles` (MS-1064). La regresión da dos mapas que no salían el 29/12: `PtBosque01Tanda`, con plantillas `b1_*` que otra sesión tiene a medias, y `CuevaTerrafinaRecorrido03`, sin causa mirada; ninguno lleva esta plantilla.
 - **Pendiente:** la hoja maestra, fila `cat_gm_molino` (aquí no hay openpyxl). La validación sigue en «pendiente» hasta que Pablo la juegue.
 - **SIN JUGAR.** `tools\probar_molino.cmd`. Lo flojo: sigue siendo de un solo hechizo, y nada une a la vista la soga con la compuerta, solo que están pegadas.
+
+## 31/12/2026 · El molino de la rueda seca, aceptado
+
+Pablo, con la sala ya montada: «Aceptado. Lo apunto como aceptado; sigue fuera de la ruta».
+
+- **Dónde consta:** `docs/conceptos/molino_soga/revision.json` (la versión 1 queda como no elegida) y MS-1115.
+- **Falta la hoja maestra:** fila `cat_gm_molino`, `decision_pablo` = Aceptar, y después `python tools/validacion_puzles.py sincronizar`. El portátil no tiene openpyxl. Hasta entonces `gm_molino.txt` sigue en «pendiente» a propósito: cambiar solo el `.txt` se deshace al sincronizar.
+- No hay registro de una partida suya en PtMolino, así que consta como aceptado y **SIN JUGAR**.
