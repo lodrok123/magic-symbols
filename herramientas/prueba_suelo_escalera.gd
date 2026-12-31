@@ -65,6 +65,9 @@ func _limpiar() -> void:
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (el tramo llano quieto con la flecha): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	Flags.nuevo()
 	Estado.nuevo()
 	Engine.set_meta("lab_sin_raton", true)
@@ -86,6 +89,7 @@ func _escenario() -> void:
 	await _panel()
 	await _agua()
 	GlifoSuelo.ESCALERA = true
+	GlifoSuelo.SUELO_AVANZA = avanza_antes
 
 
 func _recetas() -> void:

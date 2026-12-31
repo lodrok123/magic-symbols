@@ -155,6 +155,9 @@ func _sumergir() -> void:
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (tapar las pozas con la losa quieta, apartado 7b): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA, true)
@@ -599,6 +602,7 @@ func _escenario() -> void:
 	co._cambiar(Coca3D.Fase.CALMA)
 	await avanzar(2)
 	_ok("8 calmada no hay ningún aviso rojo vivo (se forzó uno: había %d)" % con_aviso2, con_aviso2 == 1 and _avisos_vivos() == 0 and co.fase == Coca3D.Fase.CALMA)
+	GlifoSuelo.SUELO_AVANZA = avanza_antes
 
 
 func _runa_apagada() -> bool:

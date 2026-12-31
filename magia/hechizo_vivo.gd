@@ -53,22 +53,28 @@ extends "res://magia/hechizo_vivo/hechizo_vivo_vuelo.gd"
 ##   · R5 · ᚷ golpea AL CRECER: cada fase de crecimiento ya golpeaba las casillas NUEVAS que alcanza (`eventos_de` + `_vivir` + `tocados`: onda expansiva por casillas); y un volumen líquido que crece (`Hechizo.estalla`, ᛚ ᚷ…) ESTALLA al expirar
 ##     con daño en área de su tamaño final (`_estallar`, `Hechizo.radio_estallido`): lo que ya dibuja `AguaToy.area_al_impactar`.
 
+## La bola imantada del toque con Buscar.
+const ToqueIman = preload("res://magia/toque_iman.gd")
+
 ## Crea el hechizo vivo de una definición, lo materializa y devuelve el nodo (`casillas` = cuántas casillas ocupó; 0 = no se lanzó).
 ## `linaje` y `ya_golpeados` los pasa `crear_hijo` (los límites son del lanzamiento entero y un hijo no repite el golpe de su padre); `a_mano` = no avanza solo (pruebas).
 ## `copia` (24/10): qué proyectil de los `copias` del hechizo es éste. El que llama pasa 0 y `crear` lanza los demás (hermanos con el mismo linaje); solo el hechizo lanzado (profundidad 0)
 ## se multiplica, un hijo de `crear_hijo` no (ya lleva su propio abanico). `casillas` del devuelto suma las de todos los hermanos.
 ## 10/12 (HAZ SOSTENIDO): `haz_estado` no vacío = este HechizoVivo es un PASO de un haz que se sostiene (`Lanzador3D._avanzar_haz_sostenido`): vuelve a materializar el haz con el largo nuevo,
 ## sin repetir golpes ni marcas de las casillas ya cubiertas, sin sonido de impacto, sin temblor ni hitstop y sin los momentos del hechizo (al_nacer…: ya los dio el primero).
-## 30/12/2026: `salto` no vacío = este es un toque SALTADO por el Rebote ({celda, eje, y, quedan, vistos}): llega ya colocado y sin temblor ni hitstop.
-static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lanzador3D, linaje_: Linaje = null, ya_golpeados: Dictionary = {}, a_mano: bool = false, copia: int = 0, haz_estado: Dictionary = {}, salto: Dictionary = {}) -> HechizoVivo:
+## 31/12/2026: `colocado` = este es el toque que hace la bola imantada al llegar (`ToqueIman`): llega ya en su casilla y sin el temblor de la salida (ya se dio al lanzar la bola).
+static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lanzador3D, linaje_: Linaje = null, ya_golpeados: Dictionary = {}, a_mano: bool = false, copia: int = 0, haz_estado: Dictionary = {}, colocado: bool = false) -> HechizoVivo:
 	# 7/12/2026 (Pablo, D02): TOQUE BÁSICO: el hechizo nace en la casilla de delante de quien lo lanza (`Lanzador3D.ajustar_toque`), centrado en ella. Solo el lanzado (profundidad 0, copia 0): lo que ya
-	# llega ajustado (un hermano, un hijo, un salto) no se vuelve a mover.
-	var toque: Dictionary = salto
-	if salto.is_empty() and hechizo != null and hechizo.toque and hechizo.profundidad == 0 and copia == 0 and lanzador != null:
-		var del_toque: Dictionary = lanzador.ajustar_toque(hechizo, origen, dir)
-		toque = {"celda": del_toque["celda"], "eje": GlifoSuelo.paso_de(del_toque["dir"]), "y": origen.y, "quedan": hechizo.rebotes, "vistos": {}}
-		origen = del_toque["origen"]
-		dir = del_toque["dir"]
+	# llega ajustado (un hermano, un hijo, el toque de la bola) no se vuelve a mover.
+	var toque: Dictionary = {}
+	var pies := Vector2i.ZERO
+	if not colocado and hechizo != null and hechizo.toque and hechizo.profundidad == 0 and copia == 0 and lanzador != null:
+		toque = lanzador.ajustar_toque(hechizo, origen, dir)
+		pies = lanzador.celda_de(origen)
+	var y_lanzado: float = origen.y
+	if not toque.is_empty():
+		origen = toque["origen"]
+		dir = toque["dir"]
 	var nuevo: HechizoVivo = preparar(hechizo, lanzador)
 	nuevo.linaje = linaje_ if linaje_ != null else Linaje.new()
 	nuevo.linaje.vivos += 1
@@ -78,10 +84,8 @@ static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lan
 	nuevo._haz_estado = haz_estado
 	lanzador.add_child(nuevo)
 	nuevo.set_physics_process(not a_mano)
-	if not salto.is_empty():
-		nuevo._juice_impacto = true
-	if int(toque.get("quedan", 0)) > 0:
-		nuevo._preparar_salto(toque)        # antes de materializar: se mira a quién había ANTES de que el toque lo mate o lo gaste
+	if not toque.is_empty() and hechizo.busca > 0.0:
+		return nuevo._soltar_iman(toque, y_lanzado, pies, dir)      # 31/12: no estalla al nacer, queda la bola esperando
 	var n_proyectiles: int = copias_de_proyectil(hechizo)
 	if hechizo.proyectil:                      # 3/11 (R1): el volumen sólido que viaja (ᛜ + ᛇ) no es un proyectil: lo recorre `_materializar`
 		var salida: Dictionary = salida_de_copia(hechizo, copia, n_proyectiles, dir)
@@ -94,7 +98,7 @@ static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lan
 	if nuevo.casillas > 0 and haz_estado.is_empty():
 		# 28/11 (vídeo de Pablo en PtNuevos1: «tiembla la pantalla y me desplaza»): el retroceso, el hitstop y el temblor son de lo que lanza la JUGADORA. Una trampa de pared (dragón, flechas) lanza por
 		# su Lanzador con `linaje.ajeno`: sin este filtro cada chorro del dragón (uno cada 0,8 s, desde cualquier punto del nivel) la empujaba 1,6 u/s, la congelaba 3 fotogramas y sacudía su cámara.
-		if salto.is_empty() and copia == 0 and hechizo.profundidad == 0 and not nuevo.linaje.ajeno:
+		if not colocado and copia == 0 and hechizo.profundidad == 0 and not nuevo.linaje.ajeno:
 			Sensacion3D.juice_hechizo(hechizo.nivel_potencia, false, lanzador, dir, hechizo.haz)      # E1 (6/11): temblor e hitstop de la salida según su potencia; solo el hechizo lanzado, no sus hijos ni copias
 		nuevo.disparar_evento("al_nacer", origen, dir)
 		nuevo._arrancar_momentos(origen, dir)
@@ -108,29 +112,22 @@ static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lan
 			nuevo.casillas += hermano.casillas
 	return nuevo
 
-## 30/12/2026 · REBOTE en el toque: cuando el toque nace (tras su `retardo`), si en su casilla había a quién dar, `Hechizo.TOQUE_SALTO_S` después sale otro igual en el blanco más cercano sin tocar.
-func _preparar_salto(toque: Dictionary) -> void:
-	_despues(h.retardo, func() -> void:
-		var ids: Array[int] = []
-		if lanz != null:
-			ids = lanz.tocables_en(toque["celda"], h.elemento)
-		if ids.is_empty():
-			return
-		for id in ids:                      # lo que hay ahora queda tocado aunque el golpe lo mate antes de saltar
-			(toque["vistos"] as Dictionary)[id] = true
-		_despues(Hechizo.TOQUE_SALTO_S, func() -> void: _saltar(toque)))
+## 31/12/2026 · BUSCAR en el toque: este nodo se queda con la bola imantada (`ToqueIman`) y no materializa nada; el toque lo hace ella al llegar, con otro `crear` del mismo linaje.
+## Cuenta como una casilla: se ha lanzado. El temblor y el retroceso de la salida se dan aquí, como en cualquier toque.
+func _soltar_iman(donde: Dictionary, y: float, pies: Vector2i, dir: Vector3) -> HechizoVivo:
+	casillas = 1
+	_pendientes += 1
+	_nacido = true
+	if not linaje.ajeno:
+		Sensacion3D.juice_hechizo(h.nivel_potencia, false, lanz, dir, false)
+	var iman := ToqueIman.new()
+	add_child(iman)
+	iman.empezar(self, donde, y, pies)
+	return self
 
-## El salto se calcula en su momento (los enemigos se mueven). Sin la espera de la Carga (ya la pagó el primero), con el mismo linaje: el tope de la llama y `MAX_VIVOS` son del lanzamiento entero.
-func _saltar(toque: Dictionary) -> void:
-	if linaje.vivos >= Hechizo.MAX_VIVOS:
-		return
-	var sig: Dictionary = lanz.siguiente_toque(h, toque["celda"], toque["eje"], toque["vistos"], float(toque["y"]))
-	if sig.is_empty():
-		return
-	var otro: Hechizo = h.copiar()
-	otro.retardo = 0.0
-	HechizoVivo.crear(otro, sig["origen"], sig["dir"], lanz, linaje, {}, manual, 0, {},
-		{"celda": sig["celda"], "eje": GlifoSuelo.paso_de(sig["dir"]), "y": toque["y"], "quedan": int(toque["quedan"]) - 1, "vistos": toque["vistos"]})
+func _iman_acabado() -> void:
+	_pendientes -= 1
+	_revisar_fin()
 
 func _exit_tree() -> void:
 	_parar_sonido_vuelo()
@@ -142,12 +139,10 @@ static func prever(hechizo: Hechizo, lanzador: Lanzador3D, origen: Vector3, dir:
 	var res: Dictionary = {"golpes": [], "suelo": [], "fines": [], "causas": [], "rebotes": 0, "caminos": [], "volumenes": [], "cruces": []}     # B5: cruces = lo que haría el proyectil al pasar por zonas de otro hechizo · caminos (28/10, apuntado): los puntos del vuelo de cada copia, para dibujarlo
 	if hechizo == null or lanzador == null or lanzador.mundo == null or not lanzador.is_inside_tree():
 		return res
-	var saltos: Array[Dictionary] = []                 # 30/12/2026: los toques del Rebote que se prevén además del primero
 	if hechizo.toque and hechizo.profundidad == 0:
-		var cadena: Array[Dictionary] = lanzador.cadena_de_toque(hechizo, origen, dir)      # 7/12/2026 (Pablo, D02): se prevé donde nacerá, igual que `crear`
-		origen = cadena[0]["origen"]
-		dir = cadena[0]["dir"]
-		saltos = cadena.slice(1)
+		var donde: Dictionary = lanzador.recorrido_de_toque(hechizo, origen, dir).back()      # 7/12/2026 (Pablo, D02): se prevé donde caerá; 31/12: con Buscar, en el blanco que hay ahora
+		origen = donde["origen"]
+		dir = donde["dir"]
 	var copias: int = copias_de_proyectil(hechizo)
 	for i in range(copias if hechizo.proyectil else 1):
 		var v := HechizoVivo.new()
@@ -208,8 +203,6 @@ static func prever(hechizo: Hechizo, lanzador: Lanzador3D, origen: Vector3, dir:
 			(res["caminos"] as Array).append_array(v.prevision.get("hazes", []) as Array)
 		else:
 			v._materializar(origen, dir)
-			for t in saltos:
-				v._materializar(t["origen"], t["dir"])
 		(res["golpes"] as Array).append_array(v.prevision["golpes"] as Array)
 		(res["volumenes"] as Array).append_array(v.prevision.get("volumenes", []) as Array)
 		(res["suelo"] as Array).append_array(v.prevision["suelo"] as Array)

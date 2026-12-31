@@ -10,7 +10,7 @@
 ; diseno 22/12/2026 · Gondemunde, subniveles (Torre de Hedra). Arriba, el sello de tierra. Al otro lado del suelo caído, la grúa de los constructores todavía baja a la calle. Abandono: desmontado. Agua: tierra (primer uso). Lo escribe herramientas/montar_gondemunde.py.
 ; alternativa A Tender losas de tierra sobre el hueco.
 ; alternativa B Bajar por donde has subido.
-; prueba solucion A: golpe tierra 4:2 con suelo+flecha desde 4:3 | reposo 1.0 | cruza 4:3 a 4:1 | abre premio
+; prueba solucion A: golpe tierra 4:2 con suelo+flecha desde 4:3 | reposo 2.5 | cruza 4:1 a 3:1 | abre premio
 ; prueba nada: no_cruza 4:3 a 4:1
 ####.####
 #.......#

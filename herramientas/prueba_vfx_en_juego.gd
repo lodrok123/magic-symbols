@@ -410,6 +410,7 @@ func _carga_en_la_mano() -> void:
 		var tm: Node3D = _toys()[0] as Node3D
 		_l.conjuro_fase.emit("disparo", el, mano)
 		_lanzar(hm)
+		_l.lanzado.emit(el, "", 1)      # como `_disparar`, que acaba siempre así: es lo que apaga la carga de la mano (31/12, MS-1143)
 		await create_timer(0.8).timeout
 		var vivos: Array = _toys().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
 		if hm.es_plataforma_tierra() or hm.es_piedra_tierra():

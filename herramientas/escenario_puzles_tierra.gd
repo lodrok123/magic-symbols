@@ -21,6 +21,9 @@ var _d: Vector2 = Vector2.ZERO        ## hacia dónde empuja D
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (el puente quieto de losas, T4): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	await _recargar()
 	_ok("0 el mapa y las piezas del lab de tierra se montan sin avisos", (lab.get("_avisos") as Array).is_empty(), str(lab.get("_avisos")))
 	colocar_jugador(Vector2i(12, 5))
@@ -35,6 +38,7 @@ func _escenario() -> void:
 	await _t5()
 	await _t6()
 	await _t7()
+	GlifoSuelo.SUELO_AVANZA = avanza_antes
 
 
 # ---------------------------------------------------------------------------------------------------------------------

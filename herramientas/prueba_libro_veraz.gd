@@ -20,6 +20,7 @@ func _escenario() -> void:
 		_pulso(e)
 		_listas(e)
 		_posicion(e)
+		_fila_quieta(e)
 	_apagado()
 	Casillas.VERAZ = true
 	_notas_tiempo()
@@ -52,13 +53,13 @@ func _en_rama(e: String, receta: Array, ramas: Array) -> bool:
 
 
 func _rebote(e: String) -> void:
-	for caso in [[["flecha", "rebote"], ["proyectil"]], [["flecha", "linea_z", "rebote"], ["volumen"]], [["linea_x", "rebote"], ["haz"]]]:      # 29/12: el haz hereda los glifos
+	for caso in [[["flecha", "rebote"], ["proyectil"]], [["flecha", "linea_z", "rebote"], ["volumen"]], [["linea_x", "rebote"], ["haz"]], [["flecha", "suelo", "rebote"], ["suelo"]]]:      # 29/12: el haz hereda los glifos · 31/12: el suelo que avanza rebota
 		var receta: Array = caso[0]
 		if not _en_rama(e, receta, caso[1]):
 			continue
 		var nota: String = String(Casillas.calcular(_h(e, receta))["nota"])
 		_ok("rebote %s: promete rebotar" % _nombre(e, receta), nota.contains("rebota") and not nota.contains(Casillas.NOTA_REBOTE_NADA), nota)
-	for receta in [["linea_z", "rebote"], ["suelo", "rebote"], ["flecha", "suelo", "rebote"], ["rebote"]]:
+	for receta in [["linea_z", "rebote"], ["suelo", "rebote"], ["rebote"]]:
 		var h: Hechizo = _h(e, receta)
 		if h.proyectil and not h.suelo or h.volumen_viaja and not h.suelo:
 			_aviso("%s: el juego lo hace viajar (rama «%s»); no se comprueba como «no hace nada»" % [_nombre(e, receta), Casillas.rama_de(h)])
@@ -73,6 +74,11 @@ func _buscar(e: String) -> void:
 			continue
 		var si: String = String(Casillas.calcular(_h(e, caso[0]))["nota"])
 		_ok("buscar %s: persigue" % _nombre(e, caso[0]), si.contains("persigue") and not si.contains(Casillas.NOTA_BUSCAR_NADA), si)
+	# 31/12: el suelo que avanza busca, menos la tierra.
+	if _en_rama(e, ["flecha", "suelo", "buscar"], ["suelo"]):
+		var avance: String = String(Casillas.calcular(_h(e, ["flecha", "suelo", "buscar"]))["nota"])
+		var quiere: bool = avance.contains(Casillas.NOTA_BUSCAR_NADA) and not avance.contains("persigue") if e == "earth" else avance.contains("persigue") and not avance.contains(Casillas.NOTA_BUSCAR_NADA)
+		_ok("buscar %s: el suelo que avanza %s" % [_nombre(e, ["flecha", "suelo", "buscar"]), "no busca y lo dice" if e == "earth" else "persigue"], quiere, avance)
 	for receta in [["linea_z", "buscar"], ["suelo", "buscar"], ["flecha", "linea_z", "buscar"], ["buscar"]]:
 		var h: Hechizo = _h(e, receta)
 		var rama: String = Casillas.rama_de(h)
@@ -80,6 +86,9 @@ func _buscar(e: String) -> void:
 			_aviso("%s: el juego lo clasifica como «%s», donde Buscar sí actúa; no se comprueba" % [_nombre(e, receta), rama])
 			continue
 		var nota: String = String(Casillas.calcular(h)["nota"])
+		if h.toque:          # 31/12: en el toque Buscar es la bola imantada
+			_ok("buscar %s: espera y va al que se acerque" % _nombre(e, receta), nota.contains("espera en bola · va al que se acerque") and not nota.contains(Casillas.NOTA_BUSCAR_NADA) and not nota.contains("persigue"), nota)
+			continue
 		_ok("buscar %s: aquí no hace nada" % _nombre(e, receta), nota.contains(Casillas.NOTA_BUSCAR_NADA) and not nota.contains("persigue"), "rama %s · busca %.2f · %s" % [rama, h.busca, nota])
 
 
@@ -107,6 +116,8 @@ func _listas(e: String) -> void:
 		[["linea_x", "buscar"], []],
 		[["suelo", "rebote"], ["rebote"]],
 		[["suelo", "raido"], ["raido"]],
+		[["flecha", "suelo", "rebote"], []],
+		[["flecha", "suelo", "buscar"], ["buscar"] if e == "earth" else []],
 		[["linea_x", "rebote", "buscar"], []],
 		[["suelo", "buscar", "raido"], ["buscar", "raido"]],
 	]
@@ -131,11 +142,28 @@ func _posicion(e: String) -> void:
 		_ok("posición %s: la flecha sale del punto apuntado" % e, bien and bool(con["apuntas"]), "golpe %s · paso %s" % [str((con["golpe"] as Dictionary).keys()), str((con["paso"] as Dictionary).keys())])
 		_ok("posición %s: la casilla de salida de la flecha no se pinta como paso" % e, not (con["paso"] as Dictionary).has(Vector2i(d, 0)), str((con["paso"] as Dictionary).keys()))
 	if _en_rama(e, ["flecha", "suelo", "posicion"], ["suelo"]) and _en_rama(e, ["flecha", "suelo"], ["suelo"]):
-		var esperado: Array = [Vector2i(4, 0), Vector2i(5, 0)] if e == "earth" else [Vector2i(3, 0), Vector2i(4, 0)]
-		var con: Dictionary = Casillas.calcular(_h(e, ["flecha", "suelo", "posicion"]))["golpe"]
-		var sin: Dictionary = Casillas.calcular(_h(e, ["flecha", "suelo"]))["golpe"]
-		_ok("posición %s: la fila de Suelo sale del punto apuntado" % e, _mismas(con, _conjunto(esperado)), str(con.keys()))
-		_ok("posición %s: sin Posición la fila sigue en 1 y 2" % e, _mismas(sin, _conjunto([Vector2i(1, 0), Vector2i(2, 0)])), str(sin.keys()))
+		# 31/12: el suelo avanza. `golpe` es donde se queda la pieza (4 casillas) y `paso`, por donde pasa; con Posición se cuenta desde el punto apuntado.
+		var con: Dictionary = Casillas.calcular(_h(e, ["flecha", "suelo", "posicion"]))
+		var sin: Dictionary = Casillas.calcular(_h(e, ["flecha", "suelo"]))
+		_ok("posición %s: el suelo que avanza sale del punto apuntado" % e, _mismas(con["golpe"], _conjunto([Vector2i(d + 4, 0)])) and _mismas(con["paso"], _conjunto([Vector2i(d, 0), Vector2i(d + 1, 0), Vector2i(d + 2, 0), Vector2i(d + 3, 0)])),
+			"golpe %s · paso %s" % [str((con["golpe"] as Dictionary).keys()), str((con["paso"] as Dictionary).keys())])
+		_ok("posición %s: sin Posición avanza de 1 a 3 y se queda en 4" % e, _mismas(sin["golpe"], _conjunto([Vector2i(4, 0)])) and _mismas(sin["paso"], _conjunto([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])),
+			"golpe %s · paso %s" % [str((sin["golpe"] as Dictionary).keys()), str((sin["paso"] as Dictionary).keys())])
+
+
+## La regla ANTIGUA de Suelo + Flecha (la fila quieta), a propósito con `SUELO_AVANZA` apagado. Se restaura al acabar.
+func _fila_quieta(e: String) -> void:
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
+	var d: int = Casillas.DONDE_APUNTAS
+	var nota: String = String(Casillas.calcular(_h(e, ["flecha", "suelo", "rebote"]))["nota"])
+	_ok("quieto %s: flecha suelo rebote aquí no hace nada" % e, nota.contains(Casillas.NOTA_REBOTE_NADA) and not nota.contains("rebota "), nota)
+	var esperado: Array = [Vector2i(d + 1, 0), Vector2i(d + 2, 0)] if e == "earth" else [Vector2i(d, 0), Vector2i(d + 1, 0)]
+	var con: Dictionary = Casillas.calcular(_h(e, ["flecha", "suelo", "posicion"]))["golpe"]
+	var sin: Dictionary = Casillas.calcular(_h(e, ["flecha", "suelo"]))["golpe"]
+	_ok("quieto %s: la fila de Suelo sale del punto apuntado" % e, _mismas(con, _conjunto(esperado)), str(con.keys()))
+	_ok("quieto %s: sin Posición la fila sigue en 1 y 2" % e, _mismas(sin, _conjunto([Vector2i(1, 0), Vector2i(2, 0)])), str(sin.keys()))
+	GlifoSuelo.SUELO_AVANZA = avanza_antes
 
 
 ## Con `VERAZ` apagado, lo de antes.
@@ -217,7 +245,7 @@ func _notas_tiempo() -> void:
 	var orden: PackedStringArray = _notas("fire", ["posicion", "flecha", "permanencia"])
 	_ok("«donde apuntes» va lo último", orden.size() >= 2 and orden[orden.size() - 1] == Casillas.NOTA_DONDE and orden[0].begins_with("dura"), str(orden))
 	var f: Font = TemaInterfaz.fuente()
-	for x in ["tarda 1 s", "tarda 3 s", "pega ×1,5", "pega ×2,3", "pega ×3,4", "dura lo mismo", "dura 22 s", "dura 8,9 s", "dura 16 s", "luego: flecha", "luego: muro", "luego: haz"]:
+	for x in ["tarda 1 s", "tarda 3 s", "pega ×1,5", "pega ×2,3", "pega ×3,4", "dura lo mismo", "dura 22 s", "dura 8,9 s", "dura 16 s", "luego: flecha", "luego: muro", "luego: haz", "espera en bola", "va al que se acerque", Casillas.NOTA_REBOTE_NADA]:
 		var w: float = f.get_string_size(x, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		_ok("cabe «%s»" % x, w <= ANCHO_HUECO, "%.0f px" % w)
 	Casillas.TIEMPOS = false

@@ -13,6 +13,9 @@ var _pz: Puzle3D = null
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (el puente de tierra de un solo hechizo, LC3): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA, true)
@@ -30,6 +33,7 @@ func _escenario() -> void:
 	await _lc4()
 	await _lc3()
 	await _lc6()
+	GlifoSuelo.SUELO_AVANZA = avanza_antes
 
 
 # --- ayudas -----------------------------------------------------------------------------------------------------------

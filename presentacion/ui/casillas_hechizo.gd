@@ -49,14 +49,14 @@ static func rama_de(h: Hechizo) -> String:
 
 
 ## 27/12/2026 (MS-1041): los glifos de la receta que aquí no hacen nada, por su id. Es una pregunta sobre el juego: no depende de `VERAZ`. El Rebote actúa en lo que viaja (flecha y muro que viaja) y en el haz;
-## Buscar, en la flecha, en el haz (29/12: hereda los glifos, `HechizoVivo.HAZ_HEREDA_GLIFOS`) y en la órbita; los dos, en el toque (30/12: salta al siguiente / va al más cercano); el Pulso nunca lo suelta lo plantado con Suelo (ahí sigue contando para la potencia, como glifo ofensivo: lo que no hace es su onda).
+## Buscar, en la flecha, en el haz (29/12: hereda los glifos, `HechizoVivo.HAZ_HEREDA_GLIFOS`) y en la órbita; en el toque, Buscar sí (31/12: la bola espera y va al que se acerque) y el Rebote no; el Pulso nunca lo suelta lo plantado con Suelo (ahí sigue contando para la potencia, como glifo ofensivo: lo que no hace es su onda).
 static func sin_efecto(h: Hechizo) -> PackedStringArray:
 	var nada: PackedStringArray = PackedStringArray()
 	var rama: String = rama_de(h)
 	if rama == "":
 		return nada
 	var avanza: bool = rama == "suelo" and GlifoSuelo.es_avance(h)      # 31/12: el suelo que avanza rebota y (menos la tierra) busca
-	if h.rebotes > 0 and not (avanza or rama == "proyectil" or rama == "toque" or (rama == "volumen" and h.volumen_viaja) or (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS)):      # 26/12: el haz hereda los glifos
+	if h.rebotes > 0 and not (avanza or rama == "proyectil" or (rama == "volumen" and h.volumen_viaja) or (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS)):      # 26/12: el haz hereda los glifos
 		nada.append("rebote")
 	if h.busca > 0.0 and not (avanza and h.elemento != "tierra") and rama != "proyectil" and rama != "orbita" and rama != "toque" and not (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS):
 		nada.append("buscar")
@@ -114,9 +114,12 @@ static func calcular(h: Hechizo) -> Dictionary:
 		if nada.has("rebote"):
 			notas.append(NOTA_REBOTE_NADA)
 		else:
-			notas.append("%s %s" % ["salta" if h.toque else "rebota", "1 vez" if h.rebotes == 1 else "%d veces" % h.rebotes])
+			notas.append("rebota %s" % ["1 vez" if h.rebotes == 1 else "%d veces" % h.rebotes])
 	if h.busca > 0.0:
-		notas.append(NOTA_BUSCAR_NADA if nada.has("buscar") else ("al más cercano" if h.toque else "persigue"))
+		if h.toque:
+			notas.append_array(["espera en bola", "va al que se acerque"])      # dos cortas: juntas no caben en el hueco
+		else:
+			notas.append(NOTA_BUSCAR_NADA if nada.has("buscar") else "persigue")
 	if h.retorna and not h.orbita:
 		notas.append("vuelve")
 	if h.rafaga:

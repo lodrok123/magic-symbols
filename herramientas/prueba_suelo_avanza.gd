@@ -98,7 +98,7 @@ func _escenario() -> void:
 	var guion: GDScript = load("res://escenas/revision_hechizos.gd")
 	guion.set("ruta_de_prueba", RUTA)
 	var antes_interruptor: bool = GlifoSuelo.SUELO_AVANZA
-	_ok("0 el interruptor viene apagado de serie", not antes_interruptor)
+	_ok("0 el interruptor viene encendido de serie", antes_interruptor)
 	await cargar(ESCENA)
 	if lanzador == null:
 		return
@@ -145,7 +145,10 @@ func _alcances() -> void:
 
 
 func _apagado() -> void:
+	# Aquí se mira la regla ANTIGUA entera: sin suelo que avanza y sin la fila de la raya (`FILA_CON_RAYA`, de serie desde el 31/12).
 	GlifoSuelo.SUELO_AVANZA = false
+	var fila_antes: bool = GlifoSuelo.FILA_CON_RAYA
+	GlifoSuelo.FILA_CON_RAYA = false
 	var f: Hechizo = _h("fire")
 	var t: Hechizo = _h("earth")
 	_ok("B1 apagado: fuego+suelo+flecha es el reguero quieto y tierra el tramo", GlifoSuelo.es_reguero(f) and GlifoSuelo.es_tramo(t) and not GlifoSuelo.es_avance(f) and not GlifoSuelo.es_avance(t))
@@ -156,6 +159,7 @@ func _apagado() -> void:
 	await _limpiar()
 	_ok("B4 apagado: las notas de siempre", Lanzador3D.notas_de(f).has("Reguero: 2 casillas hacia donde apuntas"), str(Lanzador3D.notas_de(f)))
 	GlifoSuelo.SUELO_AVANZA = true
+	GlifoSuelo.FILA_CON_RAYA = fila_antes
 
 
 func _clasificacion_y_quietas() -> void:

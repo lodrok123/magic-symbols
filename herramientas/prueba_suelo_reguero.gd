@@ -97,6 +97,9 @@ func _tabla(nivel: String) -> void:
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (el reguero quieto): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	Flags.nuevo()
 	Estado.nuevo()
 	Engine.set_meta("lab_sin_raton", true)
@@ -119,6 +122,7 @@ func _escenario() -> void:
 	await _panel()
 	await _bosque()
 	GlifoSuelo.REGUERO = true
+	GlifoSuelo.SUELO_AVANZA = avanza_antes
 
 
 func _largos() -> void:

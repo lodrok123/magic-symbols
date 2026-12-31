@@ -295,8 +295,8 @@
 ; pieza cats18_luces contador 19 46 de=18,45+20,45 modelo=totem
 ; pieza cats18_luz_a brasero 18 45 luz=2.4 modelo=cueva
 ; pieza cats18_luz_b brasero 20 45 luz=2.4 modelo=cueva
-; pieza cats20_ra seto 23 32 rebrota=cats20 ventana=0.3
-; pieza cats20_rb seto 24 32 rebrota=cats20 ventana=0.3
+; pieza cats20_ra seto 23 32 rebrota=cats20 ventana=0.1
+; pieza cats20_rb seto 24 32 rebrota=cats20 ventana=0.1
 ; pieza cats21_bloque bloque 28 21 material=piedra
 ; pieza cats21_placa pulsador 28 19 modo=presencia peso=3 modelo=cueva
 ; puzle cats21_marca cuando=cats21_placa.pulsado hace=flag.poner(cuevaterrafinaconcepto01.cats21.hecho)

@@ -174,15 +174,10 @@ func _hay_algo_que_reacciona_en(c: Vector2i) -> bool:
 ## `dir` el eje de la casilla (cuatro direcciones, sin diagonales) y `origen` el punto del que hay que partir para que el volumen del toque (que se adelanta `GeometriaV2.adelanto` casillas, como todo
 ## volumen quieto) quede CENTRADO en la casilla: así cubre la casilla entera y no toca la de al lado. Un hechizo que no es toque sale tal cual (`celda` = la del origen). Lo llaman `HechizoVivo.crear`
 ## y `HechizoVivo.prever` (una sola vez cada uno: el resultado NO se vuelve a ajustar) y la previsión del indicador.
-## 30/12/2026: con BUSCAR nace en la casilla del blanco más cercano del cono de lo apuntado (`blanco_de_toque`); sin blanco, la de delante, como siempre.
+## Con BUSCAR es donde nace la bola imantada (31/12: `magia/toque_iman.gd`); dónde acaba lo dice `recorrido_de_toque`.
 func ajustar_toque(h: Hechizo, origen: Vector3, dir: Vector3) -> Dictionary:
 	if h == null or not h.toque:
 		return {"origen": origen, "dir": dir, "celda": celda_de(origen), "centro": origen}
-	if h.busca > 0.0 and Vector2(dir.x, dir.z).length() >= 0.001:
-		var pies: Vector2i = celda_de(origen)
-		var blanco: Node3D = blanco_de_toque(h, pies, dir, HechizoVivo.cos_de_busca(h.busca))
-		if blanco != null:
-			return _colocar_toque_hacia(h, pies, celda_de(blanco.global_position), origen.y)
 	return _colocar_toque(h, celda_de_toque(origen, dir), GlifoSuelo.paso_de(dir), origen.y)
 
 ## La colocación de un toque en la casilla `c`, mirando según `eje` (ver `ajustar_toque`).
@@ -192,39 +187,47 @@ func _colocar_toque(h: Hechizo, c: Vector2i, eje: Vector2i, y: float) -> Diction
 	var adelanto_u: float = GeometriaV2.adelanto(h.geo()) * Terreno3D.casilla
 	return {"origen": centro - d3 * adelanto_u, "dir": d3, "celda": c, "centro": centro}
 
-func _colocar_toque_hacia(h: Hechizo, desde: Vector2i, c: Vector2i, y: float) -> Dictionary:
+## El toque en la casilla `c` cuando nació en `desde`: mira desde una hacia la otra (en la misma, el `eje` con que se lanzó).
+func colocar_toque_en(h: Hechizo, desde: Vector2i, c: Vector2i, eje: Vector2i, y: float) -> Dictionary:
+	if c == desde:
+		return _colocar_toque(h, c, eje, y)
 	return _colocar_toque(h, c, GlifoSuelo.paso_de(Vector3(float(c.x - desde.x), 0.0, float(c.y - desde.y))), y)
 
-## 30/12/2026: el BLANCO de un toque desde la casilla `desde`: lo mismo que persigue Buscar en vuelo (`HechizoVivo._rumbo_buscado`: enemigo vivo y apuntable, o brasero que este hechizo encienda), a
-## `Hechizo.TOQUE_ALCANCE_CAS` casillas como mucho, a la misma altura y con la línea libre (el toque no atraviesa paredes ni rejas ni pasa por encima de muros bajos). `frente` y `cos_min` = el cono
-## (-1 = en cualquier dirección). `vistos`: ids que no cuentan. El más cercano; a igual distancia, el más de frente. null si no hay ninguno.
-func blanco_de_toque(h: Hechizo, desde: Vector2i, frente: Vector3, cos_min: float, vistos: Dictionary = {}) -> Node3D:
+## ¿Puede un toque con Buscar irse a por `n`? Lo mismo que persigue Buscar en vuelo (`HechizoVivo._rumbo_buscado`): enemigo vivo y apuntable, o brasero que este hechizo encienda.
+func es_blanco_de_toque(h: Hechizo, n: Variant) -> bool:
+	if not is_instance_valid(n) or not (n as Node).is_inside_tree() or (n as Node).is_queued_for_deletion():
+		return false
+	if (n as Node).is_in_group(Reactivo3D.GRUPO_BRASERO):
+		return n.has_method("reaccion_a") and n.reaccion_a(h.fuente, h) == "enciende"
+	return (n as Node).is_in_group("combate3d") and n.get("muerto") != true and not (n.has_method("apuntable") and not n.apuntable())
+
+## El BLANCO de la bola imantada que está en la casilla `desde`, mirando en todas direcciones: a `Hechizo.TOQUE_ALCANCE_CAS` casillas como mucho (la suya cuenta), a la misma altura y con la línea
+## libre (no atraviesa paredes ni rejas ni pasa por encima de muros bajos). El más cercano; a igual distancia, el más de frente. null si no hay ninguno. `pies` = la casilla de quien la lanzó:
+## si la bola nació DENTRO de algo que tapa (un seto, un jarrón), el blanco tiene que verse además desde ahí, o el toque se colaría por detrás.
+func blanco_de_toque(h: Hechizo, desde: Vector2i, frente: Vector3, pies: Vector2i) -> Node3D:
 	if not is_inside_tree():
 		return null
-	var candidatos: Array = []
-	for e in get_tree().get_nodes_in_group("combate3d"):
-		if is_instance_valid(e) and e.get("muerto") != true and not (e.has_method("apuntable") and not e.apuntable()):
-			candidatos.append(e)
-	for b in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_BRASERO):
-		if is_instance_valid(b) and b.has_method("reaccion_a") and b.reaccion_a(h.fuente, h) == "enciende":
-			candidatos.append(b)
+	var candidatos: Array = get_tree().get_nodes_in_group("combate3d") + get_tree().get_nodes_in_group(Reactivo3D.GRUPO_BRASERO)
+	var tapada: bool = Terreno3D.bloqueada(desde) and Terreno3D.letra_de(desde) != "~"
 	var f2: Vector2 = Vector2(frente.x, frente.z).normalized()
 	var mejor: Node3D = null
 	var mejor_d: float = INF
 	var mejor_frente: float = -INF
 	for n in candidatos:
-		if vistos.has((n as Object).get_instance_id()):
+		if not es_blanco_de_toque(h, n):
 			continue
 		var c: Vector2i = celda_de((n as Node3D).global_position)
-		if c == desde or not en_mapa(c) or Terreno3D.es_vacio(c) or Terreno3D.letra_de(c) == "#":
+		if not en_mapa(c) or Terreno3D.es_vacio(c) or Terreno3D.letra_de(c) == "#":
 			continue
 		var v := Vector2(c - desde)
 		var d: float = v.length()
-		var de_frente: float = f2.dot(v / d)
-		if d > Hechizo.TOQUE_ALCANCE_CAS or de_frente < cos_min - 0.0001 or Terreno3D.altura_en(c) != Terreno3D.altura_en(desde):
+		var de_frente: float = f2.dot(v / d) if d > 0.0 else 1.0
+		if d > Hechizo.TOQUE_ALCANCE_CAS or Terreno3D.altura_en(c) != Terreno3D.altura_en(desde):
 			continue
 		# La casilla del blanco puede estar bloqueada por él mismo (un brasero ocupa la suya): no cuenta como pared.
 		if not Terreno3D.linea_libre(centro_de(desde), centro_de(c), {c: true}):
+			continue
+		if tapada and c != desde and not Terreno3D.linea_libre(centro_de(pies), centro_de(c), {c: true}):
 			continue
 		# En diagonal a la casilla de al lado la línea pasa justo por el vértice: con las dos esquinas tapadas no se cuela.
 		if absi(c.x - desde.x) == 1 and absi(c.y - desde.y) == 1 and Terreno3D.bloqueada(Vector2i(c.x, desde.y)) and Terreno3D.bloqueada(Vector2i(desde.x, c.y)):
@@ -235,44 +238,16 @@ func blanco_de_toque(h: Hechizo, desde: Vector2i, frente: Vector3, cos_min: floa
 			mejor_frente = de_frente
 	return mejor
 
-## 30/12/2026 (Rebote): lo que hay en la casilla `c` a lo que un toque de `elemento` puede dar: enemigos vivos y reactivos (el agua o el hielo a secas no). Sus ids.
-func tocables_en(c: Vector2i, elemento: String) -> Array[int]:
-	var res: Array[int] = []
-	if not is_inside_tree():
+## Por dónde pasaría un toque lanzado desde `origen` hacia `dir` con lo que hay AHORA en el mundo: dónde nace (`ajustar_toque`) y, con Buscar, dónde caería si hay blanco fuera de esa casilla.
+## Para la guía (pinta las dos) y la previsión (prevé el golpe en la última).
+func recorrido_de_toque(h: Hechizo, origen: Vector3, dir: Vector3) -> Array[Dictionary]:
+	var nace: Dictionary = ajustar_toque(h, origen, dir)
+	var res: Array[Dictionary] = [nace]
+	if h == null or not h.toque or h.busca <= 0.0:
 		return res
-	var grupos: Array = ["combate3d", "reactivo3d", Reactivo3D.GRUPO_ARDE, HechizoVivo.GRUPO_TOCABLE]
-	if elemento == "agua":
-		grupos.append(HechizoVivo.GRUPO_TOCA_AGUA)
-	for grupo in grupos:
-		for n in get_tree().get_nodes_in_group(grupo):
-			if n is Node3D and not HechizoVivo.fuera_de_juego(n) and celda_de((n as Node3D).global_position) == c:
-				res.append((n as Object).get_instance_id())
-	return res
-
-## 30/12/2026 (Rebote): el toque que sigue al de la casilla `c` (colocación como la de `ajustar_toque`), o {} si no hay a quién saltar. Apunta en `vistos` lo que hay en `c`, que ya está tocado.
-## La usan el salto de verdad (`HechizoVivo._saltar`) y la previsión (`cadena_de_toque`).
-func siguiente_toque(h: Hechizo, c: Vector2i, eje: Vector2i, vistos: Dictionary, y: float) -> Dictionary:
-	for id in tocables_en(c, h.elemento):
-		vistos[id] = true
-	var blanco: Node3D = blanco_de_toque(h, c, Vector3(float(eje.x), 0.0, float(eje.y)), -1.0, vistos)
-	if blanco == null:
-		return {}
-	return _colocar_toque_hacia(h, c, celda_de(blanco.global_position), y)
-
-## 30/12/2026: los toques que daría `h` lanzado desde `origen` hacia `dir`, con lo que hay AHORA en el mundo: el primero (`ajustar_toque`) y los saltos del Rebote. Para la guía y la previsión.
-func cadena_de_toque(h: Hechizo, origen: Vector3, dir: Vector3) -> Array[Dictionary]:
-	var res: Array[Dictionary] = [ajustar_toque(h, origen, dir)]
-	if h == null or not h.toque:
-		return res
-	var vistos: Dictionary = {}
-	for i in h.rebotes:
-		var t: Dictionary = res.back()
-		if tocables_en(t["celda"], h.elemento).is_empty():
-			break
-		var sig: Dictionary = siguiente_toque(h, t["celda"], GlifoSuelo.paso_de(t["dir"]), vistos, origen.y)
-		if sig.is_empty():
-			break
-		res.append(sig)
+	var blanco: Node3D = blanco_de_toque(h, nace["celda"], nace["dir"], celda_de(origen))
+	if blanco != null and celda_de(blanco.global_position) != nace["celda"]:
+		res.append(colocar_toque_en(h, nace["celda"], celda_de(blanco.global_position), GlifoSuelo.paso_de(nace["dir"]), origen.y))
 	return res
 
 func _rechazo_anclaje_tierra(c: Vector2i) -> String:

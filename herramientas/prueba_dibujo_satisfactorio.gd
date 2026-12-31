@@ -229,7 +229,11 @@ func _tanda_3() -> void:
 		var m: Dictionary = Casillas.calcular(Hechizo.construir(fuego, {"linea_z": n}))
 		_ok("T3.12 un muro de %d rayas ocupa %d casillas" % [n, n], (m["golpe"] as Dictionary).size() == n, str((m["golpe"] as Dictionary).keys()))
 	var tramo: Hechizo = Hechizo.construir(tierra, {"suelo": 1, "flecha": 1})
-	_ok("T3.12 el tramo de losas mide lo que dice GlifoSuelo", (Casillas.calcular(tramo)["golpe"] as Dictionary).size() == GlifoSuelo.largo_tramo(tramo))
+	# 31/12/2026: el suelo avanza (de serie); el esquema pinta la losa donde se queda, no un tramo de dos.
+	var figura: Dictionary = SueloAvanza.figura(tramo)
+	var losa: Dictionary = Casillas.calcular(tramo)
+	_ok("T3.12 la losa que avanza se pinta entera y donde acaba su alcance", GlifoSuelo.es_avance(tramo) and (losa["golpe"] as Dictionary).size() == int(figura["ancho"]) * int(figura["largo"]) and _max_x(losa) == SueloAvanza.alcance(tramo),
+		"golpe %s · alcance %d" % [str((losa["golpe"] as Dictionary).keys()), SueloAvanza.alcance(tramo)])
 	_ok("T3.12 nada escrito, nada pintado", (Casillas.calcular(null)["golpe"] as Dictionary).is_empty())
 	# Todas las parejas de glifos con los tres sellos: que ninguna reviente ni salga vacía.
 	var vacias: PackedStringArray = []

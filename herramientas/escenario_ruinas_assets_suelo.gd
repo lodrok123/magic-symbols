@@ -4,6 +4,9 @@ extends "res://herramientas/escenario_base.gd"
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (la plataforma quieta sobre la grieta): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	kit_de_pruebas = false
 	await cargar("res://escenas/PruebaPtRuinasAssetsCompactas.tscn")
 	var puzles: Puzle3D = maqueta.get_node("Puzles") as Puzle3D
@@ -22,3 +25,4 @@ func _escenario() -> void:
 	colocar_jugador(hueco)
 	await avanzar_s(0.5)
 	_ok("el jugador se sostiene sin nadar", not jugador.nadando and Terreno3D.celda_de(jugador.position) == hueco and jugador.position.y > -0.5)
+	GlifoSuelo.SUELO_AVANZA = avanza_antes

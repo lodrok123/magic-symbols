@@ -344,7 +344,7 @@ func _calor_y_agua() -> void:
 			r.position = Lanzador3D.centro_de(Vector2i(4, 8), 0.0)
 			var h: Hechizo = _l.hechizo_de(_datos("water", n))
 			h.haz_de_jugadora = caso[1]
-			_l._haz_sost = {"hechizo": h, "origen": _origen(), "receptores_calor": {r.get_instance_id(): Vector2i(4, 8)}, "estado": {"tocados": {r.get_instance_id(): true}, "celdas": {}}}
+			_l._haz_sost = {"hechizo": h, "origen": _origen(), "receptores_calor": {r.get_instance_id(): Vector2i(4, 8)}, "receptores_chorro": {r.get_instance_id(): true}, "estado": {"tocados": {r.get_instance_id(): true}, "celdas": {}}}
 			_l._calentar_tocados(1.0)
 			_l._llenar_con_haz(1.0)
 			_l._haz_sost = {}

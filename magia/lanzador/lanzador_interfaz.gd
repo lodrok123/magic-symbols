@@ -332,11 +332,9 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 	var salida: Array[String] = []
 	if hechizo != null and hechizo.toque:
 		if hechizo.busca > 0.0:
-			salida.append("Toque: va al objetivo más cercano, a 2 casillas como mucho")
+			salida.append("Toque: la bola espera delante y va al que se acerque a 2 casillas")      # 31/12/2026 (Pablo)
 		else:
 			salida.append("Toque: actúa en la casilla de delante")      # 7/12/2026 (Pablo, D02)
-		if hechizo.rebotes > 0:
-			salida.append("Si acierta, salta al siguiente")
 	if hechizo != null and hechizo.en_punto:
 		salida.append("Nace donde apuntas")
 	if hechizo != null and hechizo.suelo:

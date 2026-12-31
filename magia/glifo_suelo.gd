@@ -55,13 +55,14 @@ const ESCALERA_MAX_CAS: int = 6                ## 27/12/2026: tope de casillas d
 const ESCALERA_VIDA_POR_PELDANO_S: float = 2.0 ## 27/12/2026: lo que cada peldaño alarga la vida de TODA la escalera (la tierra dura 8 s: con cuatro peldaños, 16 s). Toda caduca a la vez
 ## 26/12/2026 · interruptor de prototipo del SUELO DE VERDAD (ver la cabecera): con false, todo como antes.
 static var SUELO_REAL: bool = true
-## 27/12/2026 (MS-1018) · interruptor de prototipo: fuego, agua… + Suelo + una raya (sin flecha) planta una FILA de casillas vivas: el Haz hacia delante (como el reguero) y el Muro de través. Apagado de serie.
-static var FILA_CON_RAYA: bool = false
+## 27/12/2026 (MS-1018) · interruptor de prototipo: fuego, agua… + Suelo + una raya (sin flecha) planta una FILA de casillas vivas: el Haz hacia delante (como el reguero) y el Muro de través. 31/12/2026, Pablo: aceptado y encendido en la ruta. El interruptor se queda para comparar.
+static var FILA_CON_RAYA: bool = true
 ## 27/12/2026 (MS-1018) · interruptor de prototipo: la trampa con Pulso (ᚱ) suelta su onda desde su casilla al explotar. Apagado de serie (antes el Pulso no hacía nada en una trampa).
 static var PULSO_AL_SALTAR: bool = false
-## 31/12/2026 (Pablo: «Flecha mueve el suelo; Haz y Muro le dan forma») · PROTOTIPO, apagado de serie. Encendido: Suelo + Flecha AVANZA (`SueloAvanza`), y Suelo + Haz o Muro sin flecha da la forma quieta
-## (fuego, agua… una fila; tierra un tramo, el Muro de través). Manda sobre `REGUERO` y `FILA_CON_RAYA`. La escalera, el hielo, Suelo solo y Posición sin flecha no cambian.
-static var SUELO_AVANZA: bool = false
+## 31/12/2026 (Pablo: «Flecha mueve el suelo; Haz y Muro le dan forma») · ENCENDIDO DE SERIE: Pablo jugó ese día sus cuatro salas y lo aceptó. Suelo + Flecha AVANZA (`SueloAvanza`), y Suelo + Haz o Muro sin
+## flecha da la forma quieta (fuego, agua… una fila; tierra un tramo, el Muro de través). Manda sobre `REGUERO` y `FILA_CON_RAYA`. La escalera, el hielo, Suelo solo y Posición sin flecha no cambian.
+## El interruptor se queda para comparar: apagado, el reguero y el puente quietos de antes.
+static var SUELO_AVANZA: bool = true
 const REAL_FUEGO_CONTAGIA: bool = false        ## 26/12/2026: la casilla viva que prende hierba arde SOLA («el elemento se queda en la casilla»); true = el fuego salta a las vecinas como cualquier otro
 const REAL_TIC_S: float = 0.25                 ## 26/12/2026: cada cuánto mira la casilla viva su suelo (¿la han secado?, ¿la han mojado?)
 const QUIMICA_AGUA = preload("res://mundo/quimica_agua_3d.gd")

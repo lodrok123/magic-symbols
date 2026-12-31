@@ -53,8 +53,7 @@ func _escenario() -> void:
 		n += 1
 	await avanzar_s(1.0)
 	_ok("1b quince pruebas, usa su archivo de prueba y la demostración llega apagada", rev.piezas.size() == 15 and String(rev.ruta_revision) == RUTA and not bool(rev.demo_activa), "%d %s" % [rev.piezas.size(), rev.ruta_revision])
-	# 31/12: `SUELO_AVANZA` solo se enciende en sus cuatro salas (se comprueba en `_suelo_que_avanza`).
-	_ok("1c al entrar se encienden los interruptores que existen", _antes.keys().all(func(it: Array) -> bool: return it[1] == "SUELO_AVANZA" or bool((load(it[0]) as GDScript).get(it[1]))), "%d de %d existen" % [_antes.size(), lista.size()])
+	_ok("1c al entrar se encienden los interruptores que existen", _antes.keys().all(func(it: Array) -> bool: return bool((load(it[0]) as GDScript).get(it[1]))), "%d de %d existen" % [_antes.size(), lista.size()])
 	for i in rev.piezas.size():
 		if not rev.faltan(i).is_empty():
 			_aviso("interruptor que todavía no existe", "%s: %s" % [rev.piezas[i]["id"], ", ".join(rev.faltan(i))])
@@ -331,7 +330,7 @@ func _rebote() -> void:
 		var vc: float = c.health
 		var salio: bool = await _receta(k, NORTE)
 		await avanzar_s(0.5)
-		_ok("R%d la %d salta del primer goblin al segundo%s" % [k + 1, k + 1, " y enciende el brasero" if k == 1 else " y ahí para"], salio and a.health < va and c.health < vc and b.is_lit == (k == 1),
+		_ok("R%d la %d da al goblin de delante y no salta" % [k + 1, k + 1], salio and a.health < va and is_equal_approx(c.health, vc) and not b.is_lit,
 			"A %.1f → %.1f, B %.1f → %.1f, brasero %s" % [va, a.health, vc, c.health, b.is_lit])
 
 
@@ -449,9 +448,9 @@ func _suelo_que_avanza() -> void:
 	var mal: Array = []
 	for i in rev.piezas.size():
 		rev.ir_a(i)
-		if GlifoSuelo.SUELO_AVANZA != (String(rev.piezas[i]["id"]) in ["suelo_avanza", "suelo_ola", "suelo_gira", "losa_avanza"]):
+		if GlifoSuelo.SUELO_AVANZA != (not ["pulso", "fila"].has(String(rev.piezas[i]["id"]))):
 			mal.append(rev.piezas[i]["id"])
-	_ok("S el suelo que avanza solo está encendido en sus cuatro salas", mal.is_empty(), str(mal))
+	_ok("S el suelo que avanza está encendido (va de serie) en todas las salas salvo las del Pulso y la fila cruzada, que comparan con la regla antigua", mal.is_empty(), str(mal))
 	for caso in [["suelo_avanza", 0, ["avanza_goblin"]], ["suelo_ola", 0, ["ola_goblin_a", "ola_goblin_b", "ola_goblin_c"]], ["suelo_gira", 1, ["gira_goblin"]]]:
 		await _ir(_idx(caso[0]))
 		var goblins: Array = (caso[2] as Array).map(func(id: String) -> Combate3D: return rev._nodo_pieza(id))

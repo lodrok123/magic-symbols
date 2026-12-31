@@ -62,6 +62,9 @@ func _limpiar() -> void:
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (la losa quieta del tramo sobre el agua, apartado 5): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA)
@@ -177,3 +180,4 @@ func _escenario() -> void:
 		if n is TierraHundida:
 			quedan += 1
 	_ok("5.3 se borra sola", quedan == 0, str(quedan))
+	GlifoSuelo.SUELO_AVANZA = avanza_antes

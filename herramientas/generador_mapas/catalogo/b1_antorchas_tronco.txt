@@ -15,6 +15,7 @@
 ; prueba solucion A: golpe fuego 1:1 con linea_x desde 3:1 | reposo 2.0 | golpe fuego 5:1 con linea_x desde 3:1 | espera luces todos | max 3 | abre cofre
 ; prueba solucion B: golpe fuego 2:1 con flecha+raido desde 2:2 | reposo 1.7 | golpe fuego 4:1 con flecha+raido desde 4:2 | espera luces todos | max 3
 ; prueba solucion C: golpe fuego 1:1 con linea_x desde 3:1 | reposo 0.7 | golpe fuego 4:1 con flecha+raido desde 4:2 | espera luces todos | max 3
+; prueba solucion D: golpe fuego 1:1 con linea_x desde 3:2 sostener 2 barre 5:1 | reposo 2 | abre cofre
 ; prueba nada_un_haz: golpe fuego 5:1 con linea_x+linea_x+linea_x desde 3:1 | nunca luces todos | durante 3
 ; prueba nada_flechas_una_pagina: golpe fuego 1:1 con flecha desde 1:2 | reposo 0.7 | golpe fuego 2:1 con flecha desde 2:2 | reposo 0.7 | golpe fuego 4:1 con flecha desde 4:2 | reposo 0.7 | golpe fuego 5:1 con flecha desde 5:2 | nunca luces todos | durante 3
 ; prueba nada_cofre: nunca cofre cerrado | durante 4

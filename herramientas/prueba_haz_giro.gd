@@ -24,9 +24,10 @@ func _escenario() -> void:
 	await cargar(RUTA_SALA, true)
 	if maqueta == null or lanzador == null:
 		return
-	_ok("0 de serie apagado, 90 grados por segundo y barrido cada 8", not Hechizo.HAZ_GIRA and is_equal_approx(Hechizo.HAZ_GIRO_GRADOS_S, 90.0) and is_equal_approx(Hechizo.HAZ_GIRO_TRAZO_GRADOS, 8.0))
+	_ok("0 de serie encendido, 90 grados por segundo y barrido cada 8", Hechizo.HAZ_GIRA and is_equal_approx(Hechizo.HAZ_GIRO_GRADOS_S, 90.0) and is_equal_approx(Hechizo.HAZ_GIRO_TRAZO_GRADOS, 8.0))
 	_ok("0 el chorro corto y el mantenido vienen de serie", Hechizo.HAZ_CORTO and Hechizo.HAZ_MANTENIDO)
 	var paso_antes: float = Hechizo.HAZ_SOSTENIDO_PASO_S
+	Hechizo.HAZ_GIRA = false
 	await _apagado()
 	Hechizo.HAZ_GIRA = true
 	await _giro()
@@ -36,7 +37,6 @@ func _escenario() -> void:
 	await _agua_y_tierra()
 	await _rebote()
 	await _escudo()
-	Hechizo.HAZ_GIRA = false
 	Hechizo.HAZ_SOSTENIDO_PASO_S = paso_antes
 	if _dichos < 27:
 		_ok("la prueba ha llegado al final", false, "solo %d comprobaciones" % _dichos)

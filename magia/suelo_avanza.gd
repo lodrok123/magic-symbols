@@ -1,7 +1,7 @@
 class_name SueloAvanza
 extends Node3D
 
-## 31/12/2026 (Pablo: «Flecha mueve el suelo; Haz y Muro le dan forma») · PROTOTIPO, interruptor `GlifoSuelo.SUELO_AVANZA` (apagado de serie).
+## 31/12/2026 (Pablo: «Flecha mueve el suelo; Haz y Muro le dan forma») · interruptor `GlifoSuelo.SUELO_AVANZA`, encendido de serie desde que Pablo jugó sus cuatro salas ese día.
 ## Suelo + Flecha ya no deja una fila quieta: avanza. Un nodo por lanzamiento, con el reloj del juego (`Lanzador3D._avanzar_caducidades`), sin timers ni tweens en la lógica.
 ## La figura son CARRILES independientes: Haz = 1 carril de largo n; Muro = n carriles de largo 1; sin raya = 1 de 1. Cada carril guarda el camino de centros por los que pasa su cabeza (`camino[i]` = la casilla a
 ## `i` casillas del arranque), y su pieza `k` va `k` casillas por detrás EN ESE CAMINO: así gira y rebota como una serpiente.

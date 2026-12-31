@@ -55,6 +55,9 @@ func _esperar_losa(max_s: float) -> float:
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (la losa que se monta volviendo a pulsar la página): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA)
@@ -115,3 +118,4 @@ func _escenario() -> void:
 	var c3: Vector2i = Terreno3D.celda_de(j.position)
 	_ok("3.1 la losa entra en el agua con la jugadora y se hunde", monto3 and sobre_agua and TierraHundida.hundidas > h0, "sobre el agua %s · +%d" % [str(sobre_agua), TierraHundida.hundidas - h0])
 	_ok("3.2 la jugadora no cruza el agua: sigue en la orilla", c3 == _agua_orilla and _firme(c3), "está en %s" % str(c3))
+	GlifoSuelo.SUELO_AVANZA = avanza_antes

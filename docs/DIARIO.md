@@ -20555,3 +20555,16 @@ Pablo, a si le gustó tener que reescribir el hechizo en la antorcha de los dos 
 
 - La sala se queda como está. Los sitios de los demás niveles siguen siendo propuesta (MS-784).
 - Sin medir: si en una partida entera se dibuja más que antes. La prueba fue la sala suelta.
+
+## 31/12/2026 · Tres hechizos encendidos en la ruta: el suelo avanza, el haz gira y los glifos sueltos son un toque
+
+Pablo, tras jugar sus salas: «Los tres / También el haz que gira, repasando antes los puzles que saldrían barriendo» (MS-1142, MS-1132, MS-1020).
+
+- **Qué cambia:** `GlifoSuelo.SUELO_AVANZA`, `GlifoSuelo.FILA_CON_RAYA`, `Hechizo.HAZ_GIRA` y `Hechizo.TOQUE_CON_APOYO` van en `true` de serie. El toque con Buscar es una bola imantada (`magia/toque_iman.gd`).
+- **La bola de la mano** se apaga al salir cualquier hechizo (`_al_lanzado`): con tierra + Suelo se quedaba tapando a la jugadora (MS-1143).
+- **Puzles repasados con el haz barriendo:** `comprobar_puzles_agua` admite `barre x:y`. Retocados `b1_antorchas_tronco`, `b1_cortina_zarzas`, `b1_tres_braseros`, `gs_cima` y `muro_raices_dos`.
+- **Trampa de la herramienta:** con el giro de serie, el puntero suelto de la comprobación desviaba el chorro y `gm_pozo_claustro` parecía roto. Ahora, sin `barre`, el puntero se queda en el blanco.
+- **Fuera de la ruta** queda lo que contaba con Suelo + Flecha quieto con tierra: Coca, LabPuzlesTierra3D, LC3, PtRuinasAssetsCompactas y las plantillas `tierra_losa_viaja`, `tierra_regla_agua` y `tr_pinchos_fila`.
+- **Pruebas:** 0 fallos en `prueba_compila`, `haz_giro` (27), `suelo_avanza` (76), `entrega_hechizos` (174), `carga_mano_suelo` (39), `pt_hechizos` (135) y `haz_corto` (43). De las 25 rápidas fallan dos, conocidas: `prueba_recetas_demo` (9, la foto del muro, MS-1100) y `prueba_capas` (dependencias de `laboratorios/`, MS-1100).
+- **Puzles comprobados:** los de Gondemunde y los bosques con haz sostenido, bien. Fallan dos que no son de la ruta y no por el giro: `haz_fila_braseros` (ocho antorchas, haz de 2 casillas; MS-626) y `hz_limos_al_agua` (haz de tierra, que no gira; MS-1122).
+- **SIN JUGAR en la ruta** (sí en sus salas).

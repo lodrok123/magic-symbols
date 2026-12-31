@@ -557,8 +557,9 @@ sala('gs_cima', titulo='La cima', tipo='premio', necesita='tierra+suelo+flecha',
      piezas='''
 ; pieza cofre_tierra cofre 4 4 modelo=legendario sello=tierra abierto=$NIVEL.$ID.tierra
 ; pieza premio cofre 2 1 modelo=epico abierto=$NIVEL.$ID.cofre da=fragmento_savia:1''',
+     # 31/12/2026: el suelo avanza (GlifoSuelo.SUELO_AVANZA): la losa la lleva al otro lado y se deshace; ya no queda puente que cruzar andando.
      pruebas='''
-solucion A: golpe tierra 4:2 con suelo+flecha desde 4:3 | reposo 1.0 | cruza 4:3 a 4:1 | abre premio
+solucion A: golpe tierra 4:2 con suelo+flecha desde 4:3 | reposo 2.5 | cruza 4:1 a 3:1 | abre premio
 nada: no_cruza 4:3 a 4:1''')
 
 

@@ -30,6 +30,9 @@ var _antes: Dictionary = {}
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (el puente quieto que deja el tramo): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	await cargar()
 	Repertoire.activate_all()
 	Repertoire.max_sigils_per_page = 0
@@ -70,6 +73,7 @@ func _escenario() -> void:
 	await _reglas_del_tramo()
 	_restaurar()
 	_comprobar()
+	GlifoSuelo.SUELO_AVANZA = avanza_antes
 
 
 func _hueco(n: int) -> Array[Vector2i]:

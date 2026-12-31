@@ -92,7 +92,7 @@ static func accion_de(h: Hechizo, plural: bool, forma: String = "") -> String:
 		return "que vuelve" + n
 	if h.busca > 0.0:
 		return "que busca" + n
-	if h.rebota:
+	if h.rebota and not h.toque:          # 31/12: en el toque el Rebote no hace nada
 		return "que rebota" + n
 	if h.resuena > 0.0:
 		return "que pulsa" + n

@@ -89,6 +89,15 @@ func _escenario() -> void:
 			await _foto("%d_%s_015" % [n_foto, id])
 			await avanzar_s(0.45)
 			await _foto("%d_%s_060" % [n_foto, id])
+			if id == "toque_buscar":          # 31/12: la bola esperando, lejos del goblin y del brasero (con fuego y con agua)
+				var aparte: Vector2i = lanzador.celda_de(jugador.position) + Vector2i(0, 2)
+				for r in [[0, "fuego"], [2, "agua"]]:
+					await avanzar_s(3.5)
+					colocar_jugador(aparte)
+					rev.piezas[i]["demo_sitio"] = [null, -NORTE]
+					_ok("hechizo de espera con %s" % r[1], rev.demostrar("receta:%d" % int(r[0])))
+					await avanzar_s(1.0)
+					await _foto("%d_%s_espera_%s" % [n_foto, id, r[1]])
 		else:
 			await _foto("%d_%s_hecho" % [n_foto, id])
 		if id == "fila" or id == "pulso":

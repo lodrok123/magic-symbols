@@ -63,6 +63,9 @@ func _limpiar() -> void:
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (el tramo quieto que deja dos losas sobre la sima): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA)
@@ -186,3 +189,4 @@ func _escenario() -> void:
 	_ok("6.2 no pesa mientras está hundida (fuera del grupo «peso»)", not roca.is_in_group("peso"))
 	await avanzar_s(BloqueEmpujable3D.T_HUNDIDO + 1.5)
 	_ok("6.3 vuelve a formarse en su sitio", not roca.hundido_en_lava and roca.visible and roca.celda == _agua_orilla, "celda %s" % str(roca.celda))
+	GlifoSuelo.SUELO_AVANZA = avanza_antes

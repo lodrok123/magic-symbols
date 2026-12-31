@@ -48,13 +48,13 @@ var PRUEBAS: Array = [
 		"interruptores": [[HECHIZO, "TOQUE_CON_APOYO"]]},
 	{"id": "toque_buscar", "titulo": "Toque con Buscar", "desde": Vector2i(9, 94), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 88, 15, 9),
 		"recetas": [["fuego", ["buscar"]], ["fuego", ["buscar", "retardo"]], ["agua", ["buscar"]]],
-		"haz": "Apunta hacia el goblin y suelta. Luego apunta hacia el brasero apagado, a tu derecha.",
-		"pasa": "El toque sale solo sobre lo que haya a dos casillas hacia donde apuntas. El agua no busca el brasero: cae delante.",
+		"haz": "Suelta la 1 mirando al goblin y luego mirando al brasero apagado, a tu derecha. Después suéltala hacia atrás y mira cuánto espera.",
+		"pasa": "Sale una bola en la casilla de delante. Si tiene a alguien a dos casillas, va a por él (el brasero, solo con fuego); si no, espera tres segundos y estalla donde está.",
 		"interruptores": [[HECHIZO, "TOQUE_CON_APOYO"]]},
 	{"id": "toque_rebote", "titulo": "Toque con Rebote", "desde": Vector2i(9, 105), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 99, 15, 9),
 		"recetas": [["fuego", ["rebote"]], ["fuego", ["rebote", "rebote"]], ["fuego", ["buscar", "rebote"]]],
 		"haz": "Mira al goblin de delante y suelta la 1, la 2 y la 3.",
-		"pasa": "Con un Rebote el toque salta del primer goblin al segundo. Con dos, llega además al brasero y lo enciende.",
+		"pasa": "El Rebote no hace nada en un toque: la 1 y la 2 dan solo al goblin de delante. La 3 es la bola de Buscar: va al más cercano y ahí se queda.",
 		"interruptores": [[HECHIZO, "TOQUE_CON_APOYO"]]},
 	{"id": "fila", "titulo": "Fila cruzada en un paso", "desde": Vector2i(9, 35), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 27, 15, 11), "goblin": "fila_goblin",
 		"recetas": [["fuego", ["suelo", "linea_z"]], ["agua", ["suelo", "linea_z"]], ["fuego", ["suelo", "linea_x"]]],
@@ -182,8 +182,8 @@ func _poner(ruta: String, nombre: String, v: bool) -> void:
 		(load(ruta) as GDScript).set(nombre, v)
 
 
-## 31/12: estos solo se encienden mientras se está en una sala que los pide: `SUELO_AVANZA` cambia lo que hace Suelo + Flecha y rompería las salas del reguero y del Pulso.
-const SOLO_EN_SU_SALA: PackedStringArray = ["SUELO_AVANZA"]
+## 31/12: `SUELO_AVANZA` va encendido de serie (Suelo + Flecha avanza). Estas salas enseñan la regla de antes (el reguero quieto delante; en «fila», su ANTES, que con él encendido no cambiaba nada) y lo apagan mientras se está en ellas.
+const SALAS_CON_SUELO_QUIETO: PackedStringArray = ["pulso", "fila"]
 
 
 ## Al entrar: guarda cómo estaba cada interruptor y enciende los de las pruebas que se enseñan.
@@ -191,12 +191,14 @@ func _encender() -> void:
 	_guardados = []
 	var vistos: Array = []
 	for p in mostradas:
-		for it in p["interruptores"]:
+		var suyos: Array = p["interruptores"]
+		var quieto: bool = SALAS_CON_SUELO_QUIETO.has(String(p["id"]))
+		for it in (suyos + [[GLIFO_SUELO, "SUELO_AVANZA"]] if quieto else suyos):
 			var v: Variant = valor_de(it[0], it[1])
 			if v != null and not vistos.has(it):          # varias pruebas comparten interruptor: se guarda el valor de antes, no el ya encendido
 				vistos.append(it)
 				_guardados.append([it[0], it[1], v])
-				if not SOLO_EN_SU_SALA.has(it[1]):
+				if suyos.has(it):
 					_poner(it[0], it[1], true)
 
 
@@ -256,9 +258,11 @@ func ir_a(i: int) -> bool:
 			lz.close_book()
 		for s in lz.suelos_vivos():
 			(s as GlifoSuelo).retirar("revision")
-	for g in _guardados:          # los de una sola sala: como estaban, salvo en la suya
-		if SOLO_EN_SU_SALA.has(g[1]):
-			_poner(g[0], g[1], true if (piezas[destino]["interruptores"] as Array).any(func(it: Array) -> bool: return it[1] == g[1]) else g[2])
+	for g in _guardados:
+		if g[1] == "SUELO_AVANZA":
+			# Quieto en sus salas; en las demás, encendido si alguna de las mostradas lo enseña y, si no, como estaba al entrar.
+			var lo_ensena: bool = mostradas.any(func(p: Dictionary) -> bool: return (p["interruptores"] as Array).has([GLIFO_SUELO, "SUELO_AVANZA"]))
+			_poner(g[0], g[1], false if SALAS_CON_SUELO_QUIETO.has(String(piezas[destino]["id"])) else (true if lo_ensena else g[2]))
 	actual = -1          # para que `preparar_libro` de la base no use la prueba anterior
 	var bien: bool = super.ir_a(destino)
 	_quietos()

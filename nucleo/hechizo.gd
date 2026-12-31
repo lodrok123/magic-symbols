@@ -118,8 +118,8 @@ static var HAZ_CORTO_FACTOR_EFECTO: float = 0.5      ## multiplica el INCREMENTO
 static var HAZ_MANTENIDO: bool = true                ## el interruptor
 static var HAZ_MANTENIDO_SALE_S: float = 0.35        ## s REALES con la tecla mantenida: el chorro sale solo
 static var HAZ_CALIENTA_S: float = 0.6               ## s de calor que da el chorro recién lanzado sin sostenerlo
-## 30/12/2026 · EL CHORRO GIRA: el chorro sostenido gira despacio hacia el ratón, como una manguera pesada (`Lanzador3D._girar_haz`). APAGADO de serie: solo lo enciende la sala de PtHechizos. Las púas de tierra no giran.
-static var HAZ_GIRA: bool = false                     ## el interruptor
+## 30/12/2026 · EL CHORRO GIRA: el chorro sostenido gira despacio hacia el ratón, como una manguera pesada (`Lanzador3D._girar_haz`). ENCENDIDO DE SERIE desde el 31/12/2026 (Pablo, tras jugarlo: «También el haz que gira, repasando antes los puzles que saldrían barriendo»). Las púas de tierra no giran.
+static var HAZ_GIRA: bool = true                      ## el interruptor
 static var HAZ_GIRO_GRADOS_S: float = 90.0            ## grados por segundo como mucho
 static var HAZ_GIRO_TRAZO_GRADOS: float = 8.0         ## entre dos pasos, cada vez que gira esto se hace un trazo de barrido: golpea a lo que estrena sin dar pulsos, llenar, empujar ni dibujar
 const HAZ_ANCHO: float = 0.35                 ## m de grosor del dibujo (el golpe cubre la casilla entera)
@@ -454,9 +454,11 @@ const TOQUE_ELEMENTOS: PackedStringArray = ["fuego", "agua"]
 ## 7/12/2026 (Pablo: «son ahora demasiado grandes»): 0,5 (una casilla de diámetro, 2,3 u) dibujaba una columna de fuego y una esfera de agua enormes. Ahora 0,15: algo más que la
 ## esfera base de cualquier hechizo (`Sigils.RADIO_BASE_V2` 0,10). Lo que hace NO cambia: nace centrado en la casilla de delante y se rasteriza en esa casilla igual.
 const TOQUE_SEMIEJE_CAS: float = 0.15      ## semieje del toque en casillas (lo que se ve); actúa en toda la casilla de delante
-## 30/12/2026: toque con Buscar o Rebote. Alcance entre centros de casilla (dos casillas y las diagonales (2,1); no la (2,2)) y espera entre un toque y el salto siguiente.
+## 31/12/2026: toque con Buscar, la bola imantada (`magia/toque_iman.gd`). Alcance entre centros de casilla desde la bola (dos casillas y las diagonales (2,1); no la (2,2)), lo que espera a que
+## alguien se acerque (la Permanencia lo alarga) y a qué velocidad va a por él.
 const TOQUE_ALCANCE_CAS: float = 2.25
-const TOQUE_SALTO_S: float = 0.25
+static var TOQUE_ESPERA_S: float = 3.0
+static var TOQUE_IMAN_CAS_S: float = 5.0          ## casillas por segundo
 var toque: bool = false                    ## ¿es un toque básico? Lo marca `como_toque`; se copia con `copiar`
 
 
@@ -466,8 +468,8 @@ static func es_toque_de(elemento: String, n_glifos: int) -> bool:
 
 
 ## 27/12/2026 (MS-1020) · EL TOQUE CON APOYO: fuego o agua cuyos glifos son TODOS de apoyo (no le dan forma) sigue siendo un toque en la casilla de delante, y los glifos lo modifican (antes, con uno solo,
-## salía en la casilla de la jugadora: peor que no poner nada). Interruptor de prototipo, apagado de serie.
-static var TOQUE_CON_APOYO: bool = false
+## salía en la casilla de la jugadora: peor que no poner nada). 31/12/2026, Pablo: aceptado y encendido en la ruta. El interruptor se queda para comparar.
+static var TOQUE_CON_APOYO: bool = true
 const GLIFOS_DE_APOYO_TOQUE: PackedStringArray = ["retardo", "permanencia", "raido", "rebote", "buscar"]
 
 

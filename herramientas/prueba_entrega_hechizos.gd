@@ -104,8 +104,8 @@ func _escenario() -> void:
 	if lanzador == null:
 		return
 	await avanzar(20)
-	_ok("I0 de serie: toque con apoyo, fila con raya y pulso al saltar APAGADOS; muro en punto ENCENDIDO",
-		not Hechizo.TOQUE_CON_APOYO and not GlifoSuelo.FILA_CON_RAYA and not GlifoSuelo.PULSO_AL_SALTAR and Geo.MURO_EN_PUNTO_A_REJILLA)
+	_ok("I0 de serie: toque con apoyo y fila con raya ENCENDIDOS (31/12); pulso al saltar APAGADO; muro en punto ENCENDIDO",
+		Hechizo.TOQUE_CON_APOYO and GlifoSuelo.FILA_CON_RAYA and not GlifoSuelo.PULSO_AL_SALTAR and Geo.MURO_EN_PUNTO_A_REJILLA)
 	for n in get_nodes_in_group("combate3d"):
 		(n as Combate3D).quieto = true
 	lanzador.hechizo_vivo_creado.connect(func(v: HechizoVivo) -> void: nacidos.append(v._celdas_volumen.duplicate()))
@@ -122,11 +122,11 @@ func _escenario() -> void:
 	await _muro()
 	await _carga_en_zona()
 	await _muro_que_viaja()
-	Hechizo.TOQUE_CON_APOYO = false
-	GlifoSuelo.FILA_CON_RAYA = false
+	Hechizo.TOQUE_CON_APOYO = true
+	GlifoSuelo.FILA_CON_RAYA = true
 	GlifoSuelo.PULSO_AL_SALTAR = false
 	Geo.MURO_EN_PUNTO_A_REJILLA = true
-	_ok("I9 interruptores restaurados", not Hechizo.TOQUE_CON_APOYO and not GlifoSuelo.FILA_CON_RAYA and not GlifoSuelo.PULSO_AL_SALTAR and Geo.MURO_EN_PUNTO_A_REJILLA)
+	_ok("I9 interruptores como de serie", Hechizo.TOQUE_CON_APOYO and GlifoSuelo.FILA_CON_RAYA and not GlifoSuelo.PULSO_AL_SALTAR and Geo.MURO_EN_PUNTO_A_REJILLA)
 
 
 # ----------------------------------------------------------------------------------------------------------- 1 · toque
@@ -219,27 +219,30 @@ func _toque() -> void:
 			if glifo == "raido":
 				var ps: Array = on["pulsos"]
 				_ok("T4 %s: suelta su onda desde la casilla de delante" % n, not ps.is_empty() and ps.all(func(p: Dictionary) -> bool: return p["origenes"] == [DELANTE]), "%d pulsos, %s" % [ps.size(), str(ps[0]["origenes"]) if not ps.is_empty() else "-"])
-		# `buscar` se mira aparte: solo dónde nace
+		# `buscar` se mira aparte (bloque B): aquí solo que es toque
 		Hechizo.TOQUE_CON_APOYO = true
-		var hb: Hechizo = _pagina(archivo, ["buscar"])
-		var mb: Dictionary = await _medir(hb)
-		_ok("T5 %s + buscar: toque en la casilla de delante" % archivo, hb.toque and mb["celdas"] == [DELANTE], str(mb["celdas"]))
+		_ok("T5 %s + buscar: es toque" % archivo, _pagina(archivo, ["buscar"]).toque)
 		for malo in ["suelo", "posicion", "flecha", "altura"]:
 			_ok("T6 %s + %s (y con la Carga): NO es toque" % [archivo, malo], not _pagina(archivo, [malo]).toque and not _pagina(archivo, ["retardo", malo]).toque)
 	Hechizo.TOQUE_CON_APOYO = false
 
 
-# ----------------------------------------------------------------------------------------- 1b · toque con Buscar y Rebote (30/12)
+# ----------------------------------------------------------------------------------------- 1b · toque con Buscar (bola imantada) y con Rebote (31/12)
 
-var toques: Array = []                   ## de cada toque que nace: {celdas, t}
+var toques: Array = []                   ## de cada toque que estalla: {celdas, t}
+var linajes: Array = []                  ## el linaje de cada hechizo lanzado
 
 func _apuntar_toque(_estado: String, _elemento: String, volumen: Dictionary, _origen: Vector3, _dir: Vector3, _props: Dictionary) -> void:
 	toques.append({"celdas": (volumen["celdas"] as Array).duplicate(), "t": reloj.t})
 
 
+func _apuntar_linaje(v: HechizoVivo) -> void:
+	linajes.append(v.linaje)
+
+
 func _donde(h: Hechizo, dir: Vector3 = NORTE) -> Array:
 	colocar_jugador(YO)
-	return lanzador.cadena_de_toque(h, (jugador as Node3D).position, dir).map(func(t: Dictionary) -> Vector2i: return t["celda"])
+	return lanzador.recorrido_de_toque(h, (jugador as Node3D).position, dir).map(func(t: Dictionary) -> Vector2i: return t["celda"])
 
 
 func _nacidos() -> Array:
@@ -249,8 +252,12 @@ func _nacidos() -> Array:
 	return r
 
 
-## Planta goblins en `celdas`, lanza `h` desde YO, espera `s` y devuelve {celdas, guia, danos, jugadora, tiempos}.
-func _tirar(h: Hechizo, celdas: Array, dir: Vector3 = NORTE, s: float = 1.6) -> Dictionary:
+func _bolas() -> Array:
+	return get_nodes_in_group("bola_imantada")
+
+
+## Planta goblins en `celdas`, lanza `h` desde YO, espera `s` y devuelve {celdas, guia, danos, jugadora, tiempos, pulsos}.
+func _tirar(h: Hechizo, celdas: Array, dir: Vector3 = NORTE, s: float = 3.8) -> Dictionary:
 	colocar_jugador(YO)
 	await avanzar(3)
 	var pares: Array = []
@@ -276,6 +283,10 @@ func _tirar(h: Hechizo, celdas: Array, dir: Vector3 = NORTE, s: float = 1.6) -> 
 	return r
 
 
+func _t1(r: Dictionary) -> float:
+	return float(r["tiempos"][0]) if not (r["tiempos"] as Array).is_empty() else -1.0
+
+
 func _brasero(c: Vector2i) -> Reactivo3D:
 	var b := Reactivo3D.new()
 	b.preparar("brasero", c, "", lanzador.fx, null)
@@ -288,143 +299,254 @@ func _brasero(c: Vector2i) -> Reactivo3D:
 func _sueltos() -> void:
 	Hechizo.TOQUE_CON_APOYO = true
 	lanzador.hechizo_v2.connect(_apuntar_toque)
+	lanzador.hechizo_vivo_creado.connect(_apuntar_linaje)
 	var buscar: Hechizo = _pagina("fire", ["buscar"])
 	var rebote: Hechizo = _pagina("fire", ["rebote"])
 	var rebote2: Hechizo = _pagina("fire", ["rebote", "rebote"])
 	var cuatro: Hechizo = _pagina("fire", [])
 	var carga: Hechizo = _pagina("fire", ["retardo"])
-	var lejos := Vector2i(8, 23)          ## a 3 casillas
-	var dos := Vector2i(8, 24)            ## a 2
-	var libres: Array = [DELANTE, dos, lejos, Vector2i(9, 25), Vector2i(10, 25), Vector2i(10, 24), Vector2i(6, 26), Vector2i(9, 26), Vector2i(10, 23)]
+	var dos := Vector2i(8, 24)            ## a 1 casilla de la bola, que nace en DELANTE
+	var lejos := Vector2i(8, 23)          ## a 2
+	var libres: Array = [DELANTE, dos, lejos, Vector2i(9, 25), Vector2i(10, 25), Vector2i(11, 25), Vector2i(10, 24), Vector2i(10, 26), Vector2i(9, 24), Vector2i(9, 26), Vector2i(10, 23)]
 	_ok("B0 las casillas de estas pruebas son suelo libre y a la misma altura", libres.all(func(c: Vector2i) -> bool: return not Terreno3D.bloqueada(c) and not Terreno3D.es_vacio(c) and Terreno3D.altura_en(c) == 0), str(libres))
-	_ok("B0 toque con Buscar y con Rebote, con 1 y 2 saltos", buscar.toque and buscar.busca > 0.0 and rebote.toque and rebote.rebotes == 1 and rebote2.rebotes == 2, "%.1f %d %d" % [buscar.busca, rebote.rebotes, rebote2.rebotes])
+	_ok("B0 toque con Buscar y con Rebote; espera 3 s y va a 5 casillas/s", buscar.toque and buscar.busca > 0.0 and rebote.toque and rebote.rebotes == 1 and rebote2.rebotes == 2
+		and is_equal_approx(Hechizo.TOQUE_ESPERA_S, 3.0) and is_equal_approx(Hechizo.TOQUE_IMAN_CAS_S, 5.0), "%.1f %d %d" % [buscar.busca, rebote.rebotes, rebote2.rebotes])
 
-	# --- Buscar
-	var r: Dictionary = await _tirar(buscar, [dos, Vector2i(9, 25)])
-	_ok("B1 elige el más cercano del cono", r["celdas"] == [Vector2i(9, 25)] and float(r["danos"][1]) > 0.0 and is_zero_approx(float(r["danos"][0])), str(r))
-	_ok("B1 la guía pinta la casilla en la que cae", r["guia"] == r["celdas"], str(r["guia"]))
-	r = await _tirar(buscar, [dos], Vector3(1, 0, 0))
-	_ok("B2 apuntando al este, el del norte queda fuera del cono: delante", r["celdas"] == [Vector2i(9, 26)] and is_zero_approx(float(r["danos"][0])), str(r))
-	r = await _tirar(buscar, [dos])
-	_ok("B3 a 2 casillas sí", r["celdas"] == [dos] and float(r["danos"][0]) > 0.0, str(r))
-	r = await _tirar(buscar, [Vector2i(10, 25)], Vector3(1, 0, -1).normalized())
-	_ok("B3 y en (2,1) sí, apuntando hacia él", r["celdas"] == [Vector2i(10, 25)] and float(r["danos"][0]) > 0.0, str(r))
-	r = await _tirar(buscar, [Vector2i(10, 25)])
-	_ok("B2 apuntando recto al norte, el (2,1) queda a 63° y no entra en el cono de 60°", r["celdas"] == [DELANTE], str(r))
-	r = await _tirar(buscar, [lejos])
-	_ok("B3 a 3 no: delante", r["celdas"] == [DELANTE] and is_zero_approx(float(r["danos"][0])), str(r))
-	r = await _tirar(buscar, [Vector2i(10, 24)])
-	_ok("B3 en (2,2) no: delante", r["celdas"] == [DELANTE], str(r))
-	Lanzador3D.bloquear_celda(DELANTE)
-	r = await _tirar(buscar, [dos])
-	_ok("B4 con pared en medio no", not r["celdas"].has(dos) and is_zero_approx(float(r["danos"][0])), str(r))
-	# en diagonal, con las dos casillas de la esquina tapadas, la línea pasa por el vértice: tampoco
-	Lanzador3D.bloquear_celda(Vector2i(9, 26))
-	r = await _tirar(buscar, [Vector2i(9, 25)])
-	_ok("B4 ni por el vértice de una esquina cerrada", not r["celdas"].has(Vector2i(9, 25)) and is_zero_approx(float(r["danos"][0])), str(r))
-	Lanzador3D.liberar_celda(Vector2i(9, 26))
-	Lanzador3D.liberar_celda(DELANTE)
-	r = await _tirar(buscar, [Vector2i(9, 25)])
-	_ok("B4 con la esquina abierta sí", r["celdas"] == [Vector2i(9, 25)], str(r))
-	Terreno3D.fijar_altura(dos, 1)
-	_ok("B5 a otra altura no", _donde(buscar) == [DELANTE], "")
-	var par: Array = _goblin(dos)
+	# --- la bola nace delante y espera
+	colocar_jugador(YO)
 	await avanzar(3)
-	_ok("B5 …con el goblin arriba", _donde(buscar) == [DELANTE], str(_donde(buscar)))
+	toques.clear()
+	linajes.clear()
+	var vida_j: float = float(jugador.get("vida"))
+	lanzador.lanzar_hechizo(buscar.copiar(), (jugador as Node3D).position, NORTE)
+	await avanzar_s(1.0)
+	var bs: Array = _bolas()
+	var toy: Node3D = bs[0].bola if bs.size() == 1 else null
+	_ok("B1 al lanzar no estalla: una bola esperando en la casilla de delante", bs.size() == 1 and bs[0].celda == DELANTE and toques.is_empty(), "%d bolas, %d toques" % [bs.size(), toques.size()])
+	_ok("B1 y se ve: un FuegoToy sobre esa casilla", toy is FuegoToy and toy.is_visible_in_tree() and Terreno3D.celda_de(toy.global_position) == DELANTE, str(toy))
+	await avanzar_s(3.0)
+	_ok("B1 sin nadie estalla delante a los 3 s", _nacidos() == [DELANTE], str(_nacidos()))
+	await avanzar_s(1.5)
+	_ok("B1 después no queda bola, ni su dibujo, ni hechizo vivo en el linaje", _bolas().is_empty() and not is_instance_valid(toy) and linajes.size() == 1 and (linajes[0] as HechizoVivo.Linaje).vivos == 0,
+		"%d bolas, linaje %s" % [_bolas().size(), str(linajes.map(func(l: Variant) -> int: return l.vivos))])
+	_ok("B1 la jugadora no pierde vida", is_equal_approx(float(jugador.get("vida")), vida_j))
+	await _limpiar()
+	var r: Dictionary = await _tirar(buscar, [])
+	_ok("B1 a los 3,0 s (±0,1)", r["celdas"] == [DELANTE] and r["guia"] == [DELANTE] and absf(_t1(r) - 3.0) < 0.1, "%.2f s %s" % [_t1(r), r])
+
+	# --- ya hay alguien cerca: sale enseguida, en cualquier dirección
+	r = await _tirar(buscar, [DELANTE])
+	_ok("B2 con el goblin en la casilla de delante estalla ahí en el acto", r["celdas"] == [DELANTE] and float(r["danos"][0]) > 0.0 and _t1(r) < 0.2, "%.2f s %s" % [_t1(r), r])
+	r = await _tirar(buscar, [lejos])
+	_ok("B2 a 2 casillas de la bola: sale enseguida y llega en 0,4 s", r["celdas"] == [lejos] and float(r["danos"][0]) > 0.0 and absf(_t1(r) - 0.4) < 0.12, "%.2f s %s" % [_t1(r), r])
+	_ok("B2 la guía pinta la de delante y la del blanco", r["guia"] == [DELANTE, lejos], str(r["guia"]))
+	r = await _tirar(buscar, [Vector2i(10, 26)])
+	_ok("B2 también hacia atrás y de lado, en (2,1)", r["celdas"] == [Vector2i(10, 26)] and float(r["danos"][0]) > 0.0, str(r))
+	r = await _tirar(buscar, [lejos, Vector2i(9, 25)])
+	_ok("B2 entre dos, el más cercano a la bola", r["celdas"] == [Vector2i(9, 25)] and float(r["danos"][1]) > 0.0 and is_zero_approx(float(r["danos"][0])), str(r))
+	r = await _tirar(buscar, [YO])
+	_ok("B2 un blanco en tu casilla: le da a él y tú no pierdes vida", r["celdas"] == [YO] and float(r["danos"][0]) > 0.0 and is_zero_approx(float(r["jugadora"])), str(r))
+	for fuera in [Vector2i(11, 25), Vector2i(10, 23)]:
+		r = await _tirar(buscar, [fuera])
+		_ok("B3 %s queda fuera de alcance: estalla delante a los 3 s" % [fuera], r["celdas"] == [DELANTE] and is_zero_approx(float(r["danos"][0])) and _t1(r) > 2.8 and r["guia"] == [DELANTE], str(r))
+
+	# --- el que ENTRA en el alcance después de lanzar, y el que se mueve
+	colocar_jugador(YO)
+	var par: Array = _goblin(Vector2i(10, 23))
+	await avanzar(3)
+	var vida0: float = (par[0] as Combate3D).health
+	toques.clear()
+	lanzador.lanzar_hechizo(buscar.copiar(), (jugador as Node3D).position, NORTE)
+	await avanzar_s(1.2)
+	_ok("B4 lejos, la bola sigue esperando", toques.is_empty() and _bolas().size() == 1, str(_nacidos()))
+	(par[0] as Node3D).position = _punto(Vector2i(9, 24))
+	await avanzar_s(0.8)
+	_ok("B4 al entrar en el alcance va y le da", _nacidos() == [Vector2i(9, 24)] and (par[0] as Combate3D).health < vida0 and _bolas().is_empty(), "%s, daño %.2f" % [_nacidos(), vida0 - (par[0] as Combate3D).health])
+	(par[0] as Node3D).position = _punto(lejos)
+	await avanzar_s(0.5)
+	vida0 = (par[0] as Combate3D).health
+	toques.clear()
+	lanzador.lanzar_hechizo(buscar.copiar(), (jugador as Node3D).position, NORTE)
+	await avanzar_s(0.15)
+	bs = _bolas()
+	var a_medias: Vector3 = bs[0].bola.global_position if bs.size() == 1 else Vector3.ZERO
+	_ok("B5 la bola que se ve se ha movido hacia él", bs.size() == 1 and a_medias.z < _punto(DELANTE).z - 0.5 and a_medias.z > _punto(lejos).z, "z %.2f (delante %.2f, blanco %.2f)" % [a_medias.z, _punto(DELANTE).z, _punto(lejos).z])
+	(par[0] as Node3D).position = _punto(Vector2i(10, 24))
+	await avanzar_s(1.0)
+	_ok("B5 si se mueve, lo sigue hasta donde está", _nacidos() == [Vector2i(10, 24)] and (par[0] as Combate3D).health < vida0, str(_nacidos()))
 	await _quitar(par)
-	Terreno3D.fijar_altura(dos, 0)
-	var sitio := Vector2i(6, 26)
+	await _limpiar()
+
+	# --- paredes, esquinas y alturas
+	Lanzador3D.bloquear_celda(dos)
+	r = await _tirar(buscar, [lejos])
+	_ok("B6 con pared en medio no", r["celdas"] == [DELANTE] and is_zero_approx(float(r["danos"][0])) and _t1(r) > 2.8, str(r))
+	# en diagonal, con las dos casillas de la esquina tapadas, la línea pasa por el vértice: tampoco
+	Lanzador3D.bloquear_celda(Vector2i(9, 25))
+	r = await _tirar(buscar, [Vector2i(9, 24)])
+	_ok("B6 ni por el vértice de una esquina cerrada", r["celdas"] == [DELANTE] and is_zero_approx(float(r["danos"][0])), str(r))
+	Lanzador3D.liberar_celda(Vector2i(9, 25))
+	r = await _tirar(buscar, [Vector2i(9, 24)])
+	_ok("B6 con la esquina abierta sí", r["celdas"] == [Vector2i(9, 24)] and float(r["danos"][0]) > 0.0, str(r))
+	Lanzador3D.liberar_celda(dos)
+	colocar_jugador(YO)
+	par = _goblin(lejos)
+	await avanzar(3)
+	vida0 = (par[0] as Combate3D).health
+	toques.clear()
+	lanzador.lanzar_hechizo(buscar.copiar(), (jugador as Node3D).position, NORTE)
+	await avanzar_s(0.05)
+	Lanzador3D.bloquear_celda(dos)
+	await avanzar_s(0.4)
+	_ok("B6 si se le cruza una pared en el camino, hace el toque donde está", _nacidos() == [DELANTE] and is_equal_approx((par[0] as Combate3D).health, vida0) and _bolas().is_empty(), str(_nacidos()))
+	Lanzador3D.liberar_celda(dos)
+	await _quitar(par)
+	await _limpiar()
+	Terreno3D.fijar_altura(lejos, 1)
+	r = await _tirar(buscar, [])
+	par = _goblin(lejos)
+	await avanzar(3)
+	_ok("B7 a otra altura no", _donde(buscar) == [DELANTE], str(_donde(buscar)))
+	toques.clear()
+	lanzador.lanzar_hechizo(buscar.copiar(), (jugador as Node3D).position, NORTE)
+	await avanzar_s(3.5)
+	_ok("B7 …y el lanzamiento tampoco sube", _nacidos() == [DELANTE], str(_nacidos()))
+	await _quitar(par)
+	await _limpiar()
+	Terreno3D.fijar_altura(lejos, 0)
+
+	# --- braseros
+	var sitio := Vector2i(10, 25)
 	var b: Reactivo3D = _brasero(sitio)
 	await avanzar(5)
-	_ok("B6 brasero apagado: el fuego lo busca y el agua no", _donde(buscar, OESTE) == [sitio] and _donde(_pagina("water", ["buscar"]), OESTE) != [sitio],
-		"fuego %s, agua %s" % [_donde(buscar, OESTE), _donde(_pagina("water", ["buscar"]), OESTE)])
-	r = await _tirar(buscar, [], OESTE)
-	_ok("B6 y lo enciende", r["celdas"] == [sitio] and b.is_lit, str(r))
-	_ok("B6 encendido ya no atrae", _donde(buscar, OESTE) != [sitio], str(_donde(buscar, OESTE)))
+	var agua: Hechizo = _pagina("water", ["buscar"])
+	_ok("B8 brasero apagado: el fuego lo busca y el agua no", _donde(buscar) == [DELANTE, sitio] and _donde(agua) == [DELANTE], "fuego %s, agua %s" % [_donde(buscar), _donde(agua)])
+	r = await _tirar(agua, [])
+	_ok("B8 el agua estalla delante", r["celdas"] == [DELANTE] and not b.is_lit, str(r))
+	r = await _tirar(buscar, [])
+	_ok("B8 el fuego va y lo enciende", r["celdas"] == [sitio] and b.is_lit and _t1(r) < 1.0, str(r))
+	_ok("B8 encendido ya no atrae", _donde(buscar) == [DELANTE], str(_donde(buscar)))
 	b.queue_free()
 	Lanzador3D.liberar_celda(sitio)
 	await avanzar(10)
-	r = await _tirar(buscar, [])
-	_ok("B7 sin nadie, delante", r["celdas"] == [DELANTE], str(r))
 
-	# --- Rebote
-	r = await _tirar(rebote, [DELANTE, lejos])
-	_ok("R1 con un Rebote salta una vez y le da al segundo", r["celdas"] == [DELANTE, lejos] and float(r["danos"][0]) > 0.0 and float(r["danos"][1]) > 0.0, str(r))
-	_ok("R1 la guía y el lanzamiento dan las mismas casillas", r["guia"] == r["celdas"], "guía %s" % [r["guia"]])
-	var paso_s: float = float(r["tiempos"][1]) - float(r["tiempos"][0]) if (r["tiempos"] as Array).size() > 1 else -1.0
-	_ok("R1 el salto sale a los 0,25 s", absf(paso_s - Hechizo.TOQUE_SALTO_S) < 0.08, "%.3f" % paso_s)
-	_ok("R1 la jugadora no pierde vida", is_zero_approx(float(r["jugadora"])), str(r["jugadora"]))
-	r = await _tirar(rebote2, [DELANTE, lejos, Vector2i(10, 23)])
-	_ok("R2 con dos, salta dos veces", r["celdas"] == [DELANTE, lejos, Vector2i(10, 23)] and (r["danos"] as Array).all(func(d: float) -> bool: return d > 0.0) and r["guia"] == r["celdas"], str(r))
-	r = await _tirar(rebote2, [DELANTE, lejos])
-	_ok("R2 no repite blanco", r["celdas"] == [DELANTE, lejos] and r["guia"] == r["celdas"], str(r))
-	r = await _tirar(rebote, [lejos])
-	_ok("R3 si no acierta no salta", r["celdas"] == [DELANTE] and is_zero_approx(float(r["danos"][0])) and r["guia"] == r["celdas"], str(r))
-	Lanzador3D.bloquear_celda(dos)
-	r = await _tirar(rebote, [DELANTE, lejos])
-	_ok("R4 no salta tras una pared", r["celdas"] == [DELANTE] and is_zero_approx(float(r["danos"][1])), str(r))
-	Lanzador3D.liberar_celda(dos)
-	r = await _tirar(rebote, [DELANTE, YO])
-	_ok("R5 aunque el salto caiga en tu casilla, no te hiere", r["celdas"] == [DELANTE, YO] and is_zero_approx(float(r["jugadora"])), str(r))
-	# el que se mueve entre el toque y el salto: el salto se calcula en su momento
+	# --- Permanencia, Carga, agua y Pulso
+	var perma: Hechizo = _pagina("fire", ["buscar", "permanencia"])
+	r = await _tirar(perma, [], NORTE, 3.0 + perma.permanencia + 0.8)
+	_ok("B9 con Permanencia espera lo que suma el glifo", perma.permanencia > cuatro.permanencia and absf(_t1(r) - (3.0 + perma.permanencia)) < 0.1, "%.2f s, permanencia %.2f (toque solo %.2f)" % [_t1(r), perma.permanencia, cuatro.permanencia])
+	var cb: Hechizo = _pagina("fire", ["buscar", "retardo"])
+	r = await _tirar(cb, [lejos], NORTE, cb.retardo + 1.0)
+	_ok("B10 Carga + Buscar: primero la carga y luego va", r["celdas"] == [lejos] and float(r["danos"][0]) > 0.0 and absf(_t1(r) - (cb.retardo + 0.4)) < 0.15, "%.2f s, carga %.2f" % [_t1(r), cb.retardo])
+	r = await _tirar(cb, [], NORTE, cb.retardo + 3.8)
+	_ok("B10 sin nadie, la carga y los 3 s", r["celdas"] == [DELANTE] and absf(_t1(r) - (cb.retardo + 3.0)) < 0.12, "%.2f s" % _t1(r))
+	for k in range(120):
+		if Terreno3D.agua_sim.profundidad_casilla(lejos) < 0.001:
+			break
+		await avanzar_s(0.25)
 	colocar_jugador(YO)
-	var uno: Array = _goblin(DELANTE)
-	var otro: Array = _goblin(lejos)
+	par = _goblin(lejos)
 	await avanzar(3)
 	toques.clear()
-	lanzador.lanzar_hechizo(rebote.copiar(), (jugador as Node3D).position, NORTE)
+	var agua_antes: float = Terreno3D.agua_sim.profundidad_casilla(lejos)
+	lanzador.lanzar_hechizo(agua.copiar(), (jugador as Node3D).position, NORTE)
 	await avanzar_s(0.1)
-	(otro[0] as Node3D).position = _punto(Vector2i(10, 25))
-	await avanzar_s(1.0)
-	_ok("R6 si se mueve, el salto va a donde está", _nacidos() == [DELANTE, Vector2i(10, 25)], str(_nacidos()))
-	await _quitar(uno)
-	await _quitar(otro)
+	bs = _bolas()
+	_ok("B11 con agua la bola es de agua", bs.size() == 1 and bs[0].bola is AguaToy, str(bs.size()))
+	var agua_max: float = 0.0
+	for k in range(24):
+		await avanzar_s(0.1)
+		agua_max = maxf(agua_max, Terreno3D.agua_sim.profundidad_casilla(lejos))
+	_ok("B11 y va a por él y echa allí su agua", _nacidos() == [lejos] and agua_antes < 0.001 and agua_max > 0.001, "%s, agua %.4f → %.4f" % [_nacidos(), agua_antes, agua_max])
+	await _quitar(par)
 	await _limpiar()
+	r = await _tirar(_pagina("fire", ["buscar", "raido"]), [lejos])
+	var origenes: Array = (r["pulsos"] as Array).map(func(p: Dictionary) -> Variant: return p["origenes"])
+	_ok("B12 el Pulso suena donde estalla", r["celdas"] == [lejos] and origenes == [[lejos]], str(origenes))
+
+	# --- la previsión, y la misma bola de la mano
+	colocar_jugador(YO)
+	par = _goblin(lejos)
+	await avanzar(3)
+	var previstos: Array = (HechizoVivo.prever(buscar, lanzador, (jugador as Node3D).position, NORTE)["golpes"] as Array).map(func(gp: Dictionary) -> Object: return gp["obj"])
+	_ok("B13 la previsión da el golpe en el que hay al alcance", previstos.has(par[0]), str(previstos.size()))
+	await _quitar(par)
+	await _limpiar()
+	var vfx: VfxToyJuego = lanzador.mundo.get_node_or_null("VfxToyJuego") as VfxToyJuego
+	if vfx == null:
+		_ok("B14 el nivel tiene VfxToyJuego", false)
+	else:
+		colocar_jugador(YO)
+		vfx._empezar_carga("fuego", (jugador as Node3D).position + Vector3(0, 1, 0))
+		var en_mano: Node3D = vfx._carga
+		lanzador.lanzar_hechizo(buscar.copiar(), (jugador as Node3D).position, NORTE)
+		bs = _bolas()
+		_ok("B14 la bola que flota es la misma que se cargaba en la mano", en_mano != null and bs.size() == 1 and bs[0].bola == en_mano and vfx._carga == null)
+		await avanzar_s(0.5)
+		_ok("B14 …y acaba en su casilla", Terreno3D.celda_de(en_mano.global_position) == DELANTE, str(Terreno3D.celda_de(en_mano.global_position)))
+		await avanzar_s(3.5)
+		await _limpiar()
+
+	# --- limpieza: muerta, otro nivel, lanzamiento borrado
+	for caso in ["muerta", "nivel", "borrado"]:
+		colocar_jugador(YO)
+		await avanzar(3)
+		toques.clear()
+		var mundo_antes: Node3D = Terreno3D.mundo_s
+		var otro_mundo := Node3D.new()
+		lanzador.lanzar_hechizo(buscar.copiar(), (jugador as Node3D).position, NORTE)
+		await avanzar_s(0.5)
+		bs = _bolas()
+		var suyo: Node3D = bs[0].bola if bs.size() == 1 else null
+		var tenia: bool = suyo != null            # una vez liberada, comparar con null ya no sirve
+		if caso == "muerta":
+			jugador.set("_t_muerte", 30.0)          # sin esto reaparece en el primer fotograma de física
+			jugador.set("muerto", true)
+		elif caso == "nivel":
+			Terreno3D.mundo_s = otro_mundo
+		else:
+			(bs[0].vivo as Node).queue_free()
+		await avanzar(3)
+		var quedaban: int = _bolas().size()
+		jugador.set("muerto", false)
+		Terreno3D.mundo_s = mundo_antes
+		otro_mundo.free()
+		await avanzar_s(3.5)
+		_ok("B15 %s: la bola se apaga sin golpe y no queda nada" % caso, tenia and quedaban == 0 and not is_instance_valid(suyo) and _bolas().is_empty() and toques.is_empty(),
+			"había %s, a los 3 fotogramas %d, al final %d bolas y %d toques %s" % [tenia, quedaban, _bolas().size(), toques.size(), _nacidos()])
+
+	# --- Rebote: no hace nada en el toque
+	var solo: Dictionary = await _tirar(cuatro, [DELANTE, lejos], NORTE, 1.6)
+	for caso in [["×1", rebote], ["×2", rebote2], ["de agua", _pagina("water", ["rebote"])]]:
+		r = await _tirar(caso[1], [DELANTE, lejos], NORTE, 1.6)
+		_ok("R1 Rebote %s: un solo toque, delante" % caso[0], r["celdas"] == [DELANTE] and r["guia"] == [DELANTE] and is_zero_approx(float(r["danos"][1])), str(r))
+		if caso[0] != "de agua":
+			_ok("R2 Rebote %s: el mismo golpe que sin él" % caso[0], float(solo["danos"][0]) > 0.0 and absf(float(r["danos"][0]) - float(solo["danos"][0])) < 0.01, "%.2f / %.2f" % [r["danos"][0], solo["danos"][0]])
 	var br: Reactivo3D = _brasero(dos)
 	await avanzar(5)
-	r = await _tirar(rebote, [DELANTE])
-	_ok("R7 salta de un goblin a un brasero apagado y lo enciende", r["celdas"] == [DELANTE, dos] and br.is_lit, str(r))
+	r = await _tirar(rebote, [DELANTE], NORTE, 1.6)
+	_ok("R3 no salta a un brasero apagado", r["celdas"] == [DELANTE] and not br.is_lit, str(r))
 	br.queue_free()
 	Lanzador3D.liberar_celda(dos)
 	await avanzar(10)
-	var prevision: Dictionary = {}
-	par = _goblin(DELANTE)
-	var par2: Array = _goblin(lejos)
-	await avanzar(3)
-	colocar_jugador(YO)
-	prevision = HechizoVivo.prever(rebote, lanzador, (jugador as Node3D).position, NORTE)
-	var previstos: Array = (prevision["golpes"] as Array).map(func(gp: Dictionary) -> Object: return gp["obj"])
-	_ok("R8 la previsión incluye el primer toque y el salto", previstos.has(par[0]) and previstos.has(par2[0]), str(previstos.size()))
-	await _quitar(par)
-	await _quitar(par2)
-	await _limpiar()
-
-	# --- juntos
 	r = await _tirar(_pagina("fire", ["buscar", "rebote"]), [Vector2i(9, 25), Vector2i(9, 23)])
-	_ok("J1 Buscar + Rebote: al más cercano y de ahí al otro", r["celdas"] == [Vector2i(9, 25), Vector2i(9, 23)] and r["guia"] == r["celdas"], str(r))
-	var cb: Hechizo = _pagina("fire", ["buscar", "retardo"])
-	r = await _tirar(cb, [dos], NORTE, cb.retardo + 1.0)
-	_ok("J2 Carga + Buscar: espera la carga y cae en el que busca", r["celdas"] == [dos] and float(r["danos"][0]) > 0.0, str(r))
+	_ok("J1 Buscar + Rebote: va al más cercano y ahí se queda", r["celdas"] == [Vector2i(9, 25)] and r["guia"] == [DELANTE, Vector2i(9, 25)], str(r))
 	var cr: Hechizo = _pagina("fire", ["rebote", "retardo"])
 	r = await _tirar(cr, [DELANTE, lejos], NORTE, cr.retardo + 1.2)
-	var entre: float = float(r["tiempos"][1]) - float(r["tiempos"][0]) if (r["tiempos"] as Array).size() > 1 else -1.0
-	_ok("J3 Carga + Rebote: el salto no repite la espera", r["celdas"] == [DELANTE, lejos] and float(r["danos"][1]) > 0.0, "%s, entre toques %.3f" % [r, entre])
-	var pr: Hechizo = _pagina("fire", ["raido", "rebote"])
-	r = await _tirar(pr, [DELANTE, lejos])
-	var origenes: Array = (r["pulsos"] as Array).map(func(p: Dictionary) -> Variant: return p["origenes"])
-	_ok("J4 Pulso + Rebote: cada toque suelta su onda", r["celdas"] == [DELANTE, lejos] and origenes == [[DELANTE], [lejos]], str(origenes))
-	r = await _tirar(_pagina("water", ["rebote"]), [DELANTE, lejos])
-	_ok("J5 el agua también salta", r["celdas"] == [DELANTE, lejos], str(r))
+	_ok("J3 Carga + Rebote: un solo toque, tras la carga", r["celdas"] == [DELANTE] and float(r["danos"][0]) > 0.0 and is_zero_approx(float(r["danos"][1])), str(r))
+	r = await _tirar(_pagina("fire", ["raido", "rebote"]), [DELANTE, lejos], NORTE, 1.6)
+	origenes = (r["pulsos"] as Array).map(func(p: Dictionary) -> Variant: return p["origenes"])
+	_ok("J4 Pulso + Rebote: una sola onda", r["celdas"] == [DELANTE] and origenes == [[DELANTE]], str(origenes))
 
 	# --- notas, libro y nombre
 	var casillas: GDScript = load("res://presentacion/ui/casillas_hechizo.gd")
-	_ok("N1 en el toque Rebote y Buscar tienen efecto", casillas.sin_efecto(rebote).is_empty() and casillas.sin_efecto(buscar).is_empty())
-	_ok("N2 notas cortas del libro", String(casillas.calcular(rebote)["nota"]).contains("salta 1 vez") and String(casillas.calcular(rebote2)["nota"]).contains("salta 2 veces") and String(casillas.calcular(buscar)["nota"]).contains("al más cercano"),
-		"%s / %s" % [casillas.calcular(rebote2)["nota"], casillas.calcular(buscar)["nota"]])
+	_ok("N1 en el toque Rebote no tiene efecto y Buscar sí", casillas.sin_efecto(rebote) == PackedStringArray(["rebote"]) and casillas.sin_efecto(buscar).is_empty(), "%s / %s" % [casillas.sin_efecto(rebote), casillas.sin_efecto(buscar)])
+	var nr: String = casillas.calcular(rebote)["nota"]
+	var nb: String = casillas.calcular(buscar)["nota"]
+	_ok("N2 notas cortas del libro", nr.contains(casillas.NOTA_REBOTE_NADA) and not nr.contains("salta") and nb.contains("espera en bola · va al que se acerque"), "%s / %s" % [nr, nb])
 	_ok("N3 la Carga del toque dice que pega ×1,5", String(casillas.calcular(carga)["nota"]).contains("pega ×1,5"), casillas.calcular(carga)["nota"])
-	_ok("N4 notas del lanzador", Lanzador3D.notas_de(buscar).has("Toque: va al objetivo más cercano, a 2 casillas como mucho") and Lanzador3D.notas_de(rebote).has("Si acierta, salta al siguiente"),
+	_ok("N4 notas del lanzador", Lanzador3D.notas_de(buscar).has("Toque: la bola espera delante y va al que se acerque a 2 casillas") and Lanzador3D.notas_de(rebote) == Lanzador3D.notas_de(cuatro),
 		"%s %s" % [Lanzador3D.notas_de(buscar), Lanzador3D.notas_de(rebote)])
-	_ok("N5 se llama «Toque de fuego…»", NombreHechizo.automatico(buscar) == "Toque de fuego que busca" and NombreHechizo.automatico(rebote) == "Toque de fuego que rebota" and NombreHechizo.automatico(carga).begins_with("Toque de fuego"),
+	_ok("N5 se llama «Toque de fuego…», sin prometer rebote", NombreHechizo.automatico(buscar) == "Toque de fuego que busca" and NombreHechizo.automatico(rebote) == "Toque de fuego" and NombreHechizo.automatico(carga).begins_with("Toque de fuego"),
 		"%s / %s / %s" % [NombreHechizo.automatico(buscar), NombreHechizo.automatico(rebote), NombreHechizo.automatico(carga)])
 
 	# --- medidas: tinta y golpe de cada uno frente al toque sin glifos
@@ -432,17 +554,14 @@ func _sueltos() -> void:
 		var hm: Hechizo = caso[1]
 		var m: Dictionary = await _tirar(hm, [DELANTE], NORTE, hm.retardo + 3.0)
 		print("  MEDIDA fuego %s: tinta %.2f, daño a un goblin delante %.2f" % [caso[0], hm.coste_tinta, m["danos"][0]])
-	for caso in [["buscar", buscar, [dos]], ["rebote", rebote, [DELANTE, lejos]]]:
-		var mm: Dictionary = await _tirar(caso[1], caso[2], NORTE, 3.0)
-		print("  MEDIDA fuego %s con sus blancos: daños %s" % [caso[0], mm["danos"]])
 
 	# --- apagado: como antes
 	Hechizo.TOQUE_CON_APOYO = false
 	for glifo in ["rebote", "buscar"]:
 		var off: Hechizo = _pagina("fire", [glifo])
-		_ok("A1 APAGADO fuego + %s: no es toque y la cadena no cambia nada" % glifo, not off.toque and _donde(off) == [YO], str(_donde(off)))
+		_ok("A1 APAGADO fuego + %s: no es toque y el recorrido no cambia nada" % glifo, not off.toque and _donde(off) == [YO], str(_donde(off)))
 	lanzador.hechizo_v2.disconnect(_apuntar_toque)
-
+	lanzador.hechizo_vivo_creado.disconnect(_apuntar_linaje)
 
 # ----------------------------------------------------------------------------------------------------------- 2 · fila
 
@@ -457,6 +576,8 @@ func _planta(h: Hechizo, desde: Vector2i, dir: Vector3 = NORTE, apunta: Variant 
 
 
 func _fila() -> void:
+	var avanzaba: bool = GlifoSuelo.SUELO_AVANZA      # manda sobre la fila: estas reglas se miden con él apagado
+	GlifoSuelo.SUELO_AVANZA = false
 	GlifoSuelo.FILA_CON_RAYA = false
 	for par in [["muro", {"suelo": 1, "linea_z": 1}], ["haz", {"suelo": 1, "linea_x": 1}]]:
 		var r: Array = await _planta(_h("fire", par[1]), YO)
@@ -497,6 +618,7 @@ func _fila() -> void:
 	_ok("F10 flecha + raya + suelo: como siempre, hacia delante", con_flecha == con_flecha_off and con_flecha == [DELANTE, DELANTE + Vector2i(0, -1), DELANTE + Vector2i(0, -2)], "%s / apagado %s" % [con_flecha, con_flecha_off])
 	_ok("F11 tierra y hielo siguen sin ser reguero", not GlifoSuelo.es_reguero(_h("earth", {"suelo": 1, "linea_z": 1})) and not GlifoSuelo.es_reguero(_h("ice", {"suelo": 1, "linea_z": 1})))
 	GlifoSuelo.FILA_CON_RAYA = false
+	GlifoSuelo.SUELO_AVANZA = avanzaba
 
 
 # ----------------------------------------------------------------------------------------------------------- 3 · pulso
@@ -516,6 +638,8 @@ func _saltar(archivo: String, salta: Vector2i) -> Array:
 func _pulso_trampa() -> void:
 	var c1: Vector2i = DELANTE
 	var c3: Vector2i = DELANTE + Vector2i(0, -2)
+	var avanzaba: bool = GlifoSuelo.SUELO_AVANZA      # la trampa del reguero de antes (suelo + flecha quieto)
+	GlifoSuelo.SUELO_AVANZA = false
 	GlifoSuelo.PULSO_AL_SALTAR = false
 	var off: Array = await _saltar("water", c1)
 	_ok("P1 APAGADO: la trampa salta y no suelta onda", off.is_empty() and _trampas().size() == 2, "%d pulsos, quedan %s" % [off.size(), _celdas()])
@@ -531,6 +655,7 @@ func _pulso_trampa() -> void:
 	await _limpiar()
 	_ok("P4 sin saltar no hay onda (ni al plantar ni al retirarse)", pulsos.is_empty())
 	GlifoSuelo.PULSO_AL_SALTAR = false
+	GlifoSuelo.SUELO_AVANZA = avanzaba
 
 
 # ----------------------------------------------------------------------------------------------- el golpe de la Carga

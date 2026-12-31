@@ -6,7 +6,8 @@ extends Node
 ## (`desde_hechizo(h)`: figura, semiejes y vuelo salen del Hechizo, sin tocar nada a mano por hechizo) en lugar de `VfxElemento3D` (que con el ajuste a true se calla para esos elementos; «magma» se pregunta con su nombre, no con el de su pieza padre)
 ## y de la forma en la mano de `ConjuroVfx3D` (que tampoco la dibuja: la carga la hace el toy). Con false este nodo no hace nada: el juego dibuja lo de siempre. Los demás elementos no cambian.
 ## «La lógica decide, el VFX representa»: este nodo solo ESCUCHA y nunca toca la lógica. Lo que escucha:
-##   · `Lanzador3D.conjuro_fase("forma")`  →  `empezar_carga` (brillo y chispas en la mano; datos del Hechizo en `Lanzador3D.conjuro_actual`);  «runa» o «disparo» sin hechizo → se cancela.
+##   · `Lanzador3D.conjuro_fase("forma")`  →  `empezar_carga` (brillo y chispas en la mano; datos del Hechizo en `Lanzador3D.conjuro_actual`);  «runa» → se cancela lo que quedara.
+##   · `Lanzador3D.lanzado` (el disparo ya salió)  →  lo que siga en la mano se apaga (ni lo tomó un proyectil ni lo estalló un haz: p. ej. todo lo de Suelo).
 ##   · `child_entered_tree` (un HechizoVivo con `velocidad` > 0)  →  PROYECTIL: `soltar` la bola de la mano (o un toy nuevo con `desde_hechizo`) y sigue su posición, su dirección y su tamaño (`crece`).
 ##   · `HechizoVivo.terminado(causa, pos, normal, material)`  →  `finalizar`: golpe / muro / suelo = `impactar_en` con la normal; alcance / tiempo / frenado = `terminar_sin_choque`; retorno = `cancelar_carga`.
 ##   · `HechizoVivo.rebotado(pos, normal)`  →  `rebotar`.
@@ -144,6 +145,8 @@ static func conectar(lanzador: Object, mundo: Node3D) -> VfxToyJuego:
 		lanzador.connect("tierra_deshecha", v._al_tierra_deshecha)
 	if lanzador != null and lanzador.has_signal("plataforma_tierra_lanzada"):
 		lanzador.connect("plataforma_tierra_lanzada", v._retirar_carga)
+	if lanzador != null and lanzador.has_signal("lanzado"):
+		lanzador.connect("lanzado", v._al_lanzado)
 	if lanzador != null and lanzador.has_signal("modo_cambiado"):
 		lanzador.connect("modo_cambiado", v._al_modo)
 	if lanzador is Node:
@@ -532,6 +535,14 @@ func _carga_perdida(ref: WeakRef) -> void:
 		_retirar_carga()
 
 
+## 31/12/2026 (MS-1143) · REGLA GENERAL: cuando el disparo ha salido, la carga de la mano no sobrevive. Lo que no la toma (`_proyectil`, la bola imantada) ni la retira (el haz, la losa sola)
+## se apaga aquí: lo que se planta con Suelo dejaba la bola en la mano hasta `CARGA_PERDIDA_S`. Sale de `lanzado` (fin de `_disparar`) y no de la fase «disparo», que va ANTES de crear
+## el hechizo; y se aplaza, porque el proyectil toma la bola en diferido y esa llamada ya está en la cola. Solo apaga LA carga de este disparo, no una que empiece después.
+func _al_lanzado(_elemento: String, _forma: String, _n: int) -> void:
+	if _carga != null and is_instance_valid(_carga):
+		_carga_perdida.call_deferred(weakref(_carga))
+
+
 ## Se encoge y se apaga lo que haya en la mano (el hechizo no salió o no es un proyectil: lo que nace lo dibuja otro toy).
 func _retirar_carga() -> void:
 	if _carga != null and is_instance_valid(_carga):
@@ -776,8 +787,7 @@ func _en_hechizo(_estado: String, elemento: String, g: Dictionary, origen: Vecto
 		var r_boca: float = clampf(Hechizo.HAZ_ANCHO * Terreno3D.casilla * 0.5 * HazGas.escala_de(hv.h) * FuegoToy.HAZ_ABRE, 0.2, 0.5)      # el radio del chorro (FuegoToy._haz), con tope
 		if int((g["haz"] as Dictionary).get("tramo", 0)) == 0:      # 28/12: un tramo doblado no vuelve a soltar la carga de la mano
 			_estallar_carga_haz(elemento, (g["haz"] as Dictionary).get("desde", origen) as Vector3, r_boca)
-	else:
-		_retirar_carga()                           # la carga de la mano se apaga: lo que nace lo dibujan los toys de abajo
+	# Lo demás NO toca la mano (31/12): la carga de su disparo ya se apagó con `lanzado` (`_al_lanzado`), y lo que nace tarde (la bola imantada del toque) apagaba la del conjuro siguiente.
 	if _vivos >= MAX_VIVOS:
 		return
 	var vida: float = clampf(maxf(float(g.get("vida_total", 0.0)), float(g.get("persiste", 0.0))), VIDA_MIN, VIDA_MAX)

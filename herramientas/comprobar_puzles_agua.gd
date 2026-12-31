@@ -20,8 +20,9 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##       Una prueba. `solucion A:`, `solucion B:` … deben RESOLVER; cualquier otro nombre (p. ej. `nada:`) suele llevar un `nunca` y debe NO resolver.
 ##       Los pasos se hacen en orden. Se pueden usar los comodines de la plantilla `$XC`, `$X1` y `$Y1`. Las casillas se escriben `x:y` (locales de la plantilla; sirven sumas y restas sencillas, p. ej. `$XC-1:3`).
 ##   Pasos:
-##     golpe <elemento> <pieza|x:y> [con <glifo>[+<glifo>…]] [desde x:y] [sostener <s>] [, otro golpe …]
+##     golpe <elemento> <pieza|x:y> [con <glifo>[+<glifo>…]] [desde x:y] [sostener <s> [barre x:y]] [, otro golpe …]
 ##         11/12: `sostener <s>` = HAZ SOSTENIDO: el haz sale en rápido y se mantiene la tecla `s` segundos (crece 4 casillas/s hasta 10; el golpe no termina hasta soltar: el tiempo de `espera` cuenta desde ahí).
+##         31/12: `barre x:y` = EL CHORRO QUE GIRA (`Hechizo.HAZ_GIRA`): sale hacia el blanco y, mientras se sostiene, el ratón está en esa otra casilla.
 ##         20/12: con tierra + suelo + flecha, `sostener <s>` monta la LOSA QUE TE LLEVA (`Lanzador3D.montar_losa`) y espera `s` segundos.
 ##         Lanza ese hechizo (por defecto con el glifo `flecha`) a la casilla de la pieza, en orden y separados por `,`. `desde` fija la casilla de tiro (la orilla de entrada);
 ##         sin él se usa la casilla pisable más cercana al blanco (mejor ponerlo: si no, puede elegir una orilla que la jugadora no alcanza). Con el glifo `barrera` (la
@@ -606,6 +607,9 @@ func _parsear_golpe(txt: String) -> Dictionary:
 		elif t[k] == "sostener" and k + 1 < t.size() and t[k + 1].is_valid_float():
 			g["sostener"] = t[k + 1].to_float()            # 11/12: HAZ SOSTENIDO: tras lanzar el haz en rápido se mantiene la tecla esos segundos (ver `_lanzar_sostenido`)
 			k += 2
+		elif t[k] == "barre" and k + 1 < t.size() and _casilla(t[k + 1]) != null:
+			g["barre"] = _casilla(t[k + 1])
+			k += 2
 		else:
 			return {"err": "«%s»: no entiendo «%s»" % [txt, t[k]]}
 	return g
@@ -754,7 +758,7 @@ func _golpear(g: Dictionary) -> String:
 	if en_punto:
 		salio = await _lanzar_en_punto(elem, glifos, objetivo, desde)
 	elif float(g.get("sostener", 0.0)) > 0.0:
-		salio = await _lanzar_sostenido(elem, glifos, objetivo, desde, float(g["sostener"]))
+		salio = await _lanzar_sostenido(elem, glifos, objetivo, desde, float(g["sostener"]), g.get("barre"))
 	else:
 		salio = lanzar_a_celda(elem, glifos, objetivo, desde)
 	return "" if salio else "golpe «%s»: el hechizo no sale (desde %s al blanco %s)" % [g["txt"], str(desde), str(objetivo)]
@@ -763,7 +767,23 @@ func _golpear(g: Dictionary) -> String:
 ## 11/12/2026 · HAZ SOSTENIDO (`golpe … sostener <s>`): lo mismo que hace la jugadora con la tecla de la página (mantener y soltar = lanzamiento RÁPIDO; volver a pulsar con el haz a la vista y MANTENER lo
 ## alarga 4 casillas/s hasta 10, 3 s como mucho: magia/lanzador_3d.gd, `_empezar_haz_sostenido`). Aquí se pasa por los mismos métodos del lanzador (sin teclado): el hechizo sale como en `lanzar_pagina_ya`
 ## pero marcado `haz_sostenible` (lo que pone `_soltar` en el modo rápido), se abre la ventana del sostén, se empieza a sostener y se espera `seg` s de reloj; luego se suelta. Devuelve true si salió el haz.
-func _lanzar_sostenido(elem: String, glifos: Array, objetivo: Vector2i, desde: Vector2i, seg: float) -> bool:
+func _lanzar_sostenido(elem: String, glifos: Array, objetivo: Vector2i, desde: Vector2i, seg: float, barre: Variant = null) -> bool:
+	var gira_antes: bool = Hechizo.HAZ_GIRA
+	var puntero_antes: Callable = lanzador.puntero_externo
+	if barre != null:
+		Hechizo.HAZ_GIRA = true
+	# Sin `barre`, el ratón se queda en el blanco: con el giro de serie, el puntero suelto de la prueba desviaba el chorro (gm_pozo_claustro).
+	if Hechizo.HAZ_GIRA:
+		var meta: Vector3 = Terreno3D.centro_de((objetivo if barre == null else barre) as Vector2i, 0.0)
+		lanzador.puntero_externo = func() -> Vector2:
+			return lanzador.camara.unproject_position(Vector3(meta.x, float(jugador.call("y_pies_actual")), meta.z))
+	var salio: bool = await _sostener(elem, glifos, objetivo, desde, seg)
+	Hechizo.HAZ_GIRA = gira_antes
+	lanzador.puntero_externo = puntero_antes
+	return salio
+
+
+func _sostener(elem: String, glifos: Array, objetivo: Vector2i, desde: Vector2i, seg: float) -> bool:
 	colocar_jugador(desde)
 	var dir: Vector3 = Terreno3D.centro_de(objetivo, 0.0) - Terreno3D.centro_de(desde, 0.0)
 	dir = Vector3(dir.x, 0.0, dir.z).normalized()

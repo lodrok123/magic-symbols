@@ -146,9 +146,9 @@
 ; pieza haz_tintero tintero 36 31 vena=haz_vena glifo=haz abierto=cueva_terrafina.haz.tintero.escrito
 ; pieza haz_raiz_1 seto 38 30 rebrota=raices_haz ventana=0.3
 ; pieza haz_raiz_2 seto 39 30 rebrota=raices_haz ventana=0.3
-;  · SALA DEL MURO, «Las raíces de dos»: el cofre (cofre_m1) da el muro; las raíces van UNA AL LADO DE OTRA (el muro de dos rayas prende las dos a la vez; el haz, solo una).
-; pieza muro_raiz_1 seto 69 7 rebrota=raices_muro ventana=0.3
-; pieza muro_raiz_2 seto 69 8 rebrota=raices_muro ventana=0.3
+;  · SALA DEL MURO, «Las raíces de dos»: el cofre (cofre_m1) da el muro; las raíces van UNA AL LADO DE OTRA (el muro de dos rayas prende las dos a la vez; el haz, solo una). 31/12/2026: `ventana=0.1` (antes 0.3): el haz que gira las barría en 0,3 s y se llegaba al Xigantón sin el muro.
+; pieza muro_raiz_1 seto 69 7 rebrota=raices_muro ventana=0.1
+; pieza muro_raiz_2 seto 69 8 rebrota=raices_muro ventana=0.1
 ; pieza puerta_1 puerta 19 41
 ; pieza puerta_3 puerta 49 25
 ; pieza tesoro cofre 64 15 abierto=cueva_terrafina.tesoro.cofre da=oro:60+esquirla_cristal:2+pocion:1
