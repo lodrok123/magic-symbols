@@ -20319,3 +20319,13 @@ Pablo: «Prepara una tanda larga sin revisión» y «Lánzala entera / Hago los 
 - **Tiempos:** `prueba_barrido_hechizos` tarda 933 s con la máquina cargada, `prueba_cuestas` 888 s y `escenario_matriz_reactivos` hasta 1.041 s: lanzarlas con `-Segundos 1800` o más.
 - **Pruebas:** `tools\pruebas_ruta.cmd`, los 13 niveles bien. `tools\pruebas_rapidas.cmd`, 23 de 25: las dos en rojo son de antes, `prueba_recetas_demo` (9, la foto del muro, MS-1100) y `prueba_capas` (3: `escenas/cueva_terrafina_concepto.gd` y `presentacion/maqueta/maqueta_cueva_ruinas.gd` dependen de `laboratorios/`). Diez pruebas salen de la cuarentena.
 - **SIN JUGAR y sin escuchar.** Lo que se nota, en MS-1139.
+
+## 31/12/2026 · El molino (gm_molino): propuesta de dónde va la soga
+
+Pablo: «Arregla el molino. Propongo dónde va la soga de gm_molino y te lo enseño antes de montar».
+
+- **Qué hay:** tanda `docs/conceptos/molino_soga` con dos láminas; falta que Pablo elija. La plantilla no se ha tocado.
+- **Medido** (`comprobar_puzles_agua` con `+catalogo=` y plantillas temporales): la original no se puede montar (el generador no le encuentra sala). Versión 1, un hueco en el muro para la soga: 2,1 s con fuego. Versión 2, compuerta arriba y rueda en seco debajo: 3,8 s con fuego; con haz de agua, 0,3 s; con flecha de agua, 2,3 s.
+- **Ojo:** aunque la rueda lleve `hechizo=no`, una flecha de agua mete agua en el cauce y la hace girar de 6 a 10 s: basta para abrir la reja en las dos. La prueba `nada_agua` de la plantilla es falsa y habrá que cambiarla al montar.
+- **Recomendada la 2:** se ve que a la rueda le falta agua. El molino de la ruta (Ruinas 01) es otro y no cambia.
+- **SIN MONTAR y SIN JUGAR.** Se ve en `tools\revisar_conceptos_molino_soga.cmd`.
