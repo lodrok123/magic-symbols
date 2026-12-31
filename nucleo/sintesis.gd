@@ -52,9 +52,13 @@ static var USA_ALMACEN: bool = true
 
 
 ## Cuántas unidades de `id` hay para sintetizar: mochila + (si `USA_ALMACEN`) cofre mágico.
-static func disponible(id: String, e: Estado = null) -> int:
+static func usa_cofre(receta: String) -> bool:
+	return USA_ALMACEN and (receta == "" or BD.receta(receta).get("tipo") != "comida")
+
+
+static func disponible(id: String, e: Estado = null, receta: String = "") -> int:
 	var est: Estado = e if e != null else Estado.i()
-	return est.cuenta(id) + (est.en_almacen(id) if USA_ALMACEN else 0)
+	return est.cuenta(id) + (est.en_almacen(id) if usa_cofre(receta) else 0)
 
 
 ## El nombre de una receta para mostrarlo («Poción de vida»); el id si la tabla no trae nombre.
@@ -223,11 +227,11 @@ static func puede(id: String, eleccion: Dictionary, donde: String = "") -> Dicti
 		if f > 0:
 			(res["falta"] as Dictionary)[et] = f
 	var anc: String = ancla(id)
-	if anc != "" and (int(eleccion.get(anc, 0)) <= 0 or disponible(anc, e) <= 0):
+	if anc != "" and (int(eleccion.get(anc, 0)) <= 0 or disponible(anc, e, id) <= 0):
 		res["ancla_falta"] = anc
 	res["oro_falta"] = maxi(0, int(r.get("oro", 0)) - e.oro)
 	for obj in eleccion:
-		var sobra: int = int(eleccion[obj]) - disponible(String(obj), e)
+		var sobra: int = int(eleccion[obj]) - disponible(String(obj), e, id)
 		if sobra > 0:
 			(res["no_hay"] as Dictionary)[String(obj)] = sobra
 	var motivo: String = ""
@@ -266,11 +270,11 @@ static func sugerir(id: String) -> Dictionary:
 	var e: Estado = Estado.i()
 	var req: Dictionary = requisitos(id)
 	var anc: String = ancla(id)
-	if anc != "" and disponible(anc, e) > 0:
+	if anc != "" and disponible(anc, e, id) > 0:
 		eleccion[anc] = 1
 	var cand: Array = []
 	var ids: Array = e.items.keys()
-	if USA_ALMACEN:
+	if usa_cofre(id):
 		for k in e.almacen.keys():
 			if not ids.has(k):
 				ids.append(k)
@@ -289,7 +293,7 @@ static func sugerir(id: String) -> Dictionary:
 		var pb: int = Objetos.potencia(b)
 		return pa < pb or (pa == pb and a < b))
 	for o in cand:
-		while disponible(o, e) > int(eleccion.get(o, 0)) and _sirve_aun(o, req, eleccion):
+		while disponible(o, e, id) > int(eleccion.get(o, 0)) and _sirve_aun(o, req, eleccion):
 			eleccion[o] = int(eleccion.get(o, 0)) + 1
 	return eleccion
 
@@ -307,7 +311,9 @@ static func _sirve_aun(o: String, req: Dictionary, eleccion: Dictionary) -> bool
 
 ## Hace la receta si `puede`: quita de la bolsa EXACTAMENTE lo elegido (lo que sobra de potencia no se devuelve), cobra el oro y da lo que diga `da`. Si lo que da no cabe en la
 ## bolsa NO se hace nada (no se destruyen ingredientes sin dar algo): se avisa y todo queda como estaba.
-static func hacer(id: String, eleccion: Dictionary, donde: String = "") -> bool:
+static func hacer(id: String, eleccion: Dictionary, donde: String = "", comer_al_preparar: Jugador3D = null) -> bool:
+	if comer_al_preparar != null and (donde != "cocina" or BD.receta(id).get("tipo") != "comida"):
+		return false
 	var p: Dictionary = puede(id, eleccion, donde)
 	if not bool(p["ok"]):
 		i().aviso.emit(_texto_motivo(String(p["motivo"])))
@@ -333,7 +339,11 @@ static func hacer(id: String, eleccion: Dictionary, donde: String = "") -> bool:
 				e.almacen.erase(String(obj))
 	var da := resultado(id, eleccion)
 	var dado: bool = false
-	if da.begins_with("mejora:"):
+	if comer_al_preparar != null:
+		# No hace falta un hueco libre para el plato que se come al momento.
+		comer_al_preparar.curar(float(Objetos.efecto(da.get_slice(":", 0))["cura"]))
+		dado = true
+	elif da.begins_with("mejora:"):
 		dado = Mejoras.subir(da.substr(7))
 	else:
 		var par: PackedStringArray = da.split(":")

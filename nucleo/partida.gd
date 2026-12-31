@@ -684,6 +684,10 @@ static func autoguardar_seguro(arbol: SceneTree, motivo: String = "", en_pausa: 
 static func posicion_dudosa(arbol: SceneTree, jug: Node, nivel: Node) -> bool:
 	if jug.get("en_suelo") == false or jug.get("nadando") == true:
 		return true
+	return jefe_activo(arbol, jug, nivel)
+
+
+static func jefe_activo(arbol: SceneTree, jug: Node, nivel: Node) -> bool:
 	var pos: Vector3 = (jug as Node3D).global_position
 	for n in arbol.get_nodes_in_group("combate3d"):
 		if not is_instance_valid(n) or bool(n.get("muerto")) or not (n is Node3D):

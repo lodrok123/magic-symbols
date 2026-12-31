@@ -459,9 +459,13 @@ func _ui() -> void:
 	capa.layer = 56
 	add_child(capa)
 	capa.process_mode = Node.PROCESS_MODE_ALWAYS
+	# Los mensajes del mundo quedan bajo la Bolsa (capa 30), el diálogo conserva su prioridad.
+	var mensajes := CanvasLayer.new()
+	mensajes.layer = 29
+	add_child(mensajes)
 	for alto in [.115,.78]:
 		var l := Label.new()
-		capa.add_child(l)
+		mensajes.add_child(l)
 		l.anchor_left = .05
 		l.anchor_right = .95
 		l.anchor_top = alto

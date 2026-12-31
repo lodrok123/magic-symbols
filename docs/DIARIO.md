@@ -20378,3 +20378,13 @@ Pablo, tras jugar las dos salas: «Hecho el bloque 2 creo que estan confundidos 
 - **Medido** (`medir_chaman_guardia.gd`, una flecha cada 1,2 s al mismo guerrero, 3 semillas): con fuego cae en 11,8 s de frente (9,3 a 10,3 antes) y en 7,5 a 8,8 s sin tapadera (5,6 antes). Con agua y sin tapadera, 28,7 s o más de 30 con el chamán vivo, y 13,8 a 16,3 s con él muerto. Con agua de frente no cae nunca, tampoco sin chamán: la tapadera lo para todo.
 - **Pruebas:** 0 fallos en `prueba_chaman_guardia` (nueva, 39), `prueba_chaman_combate` (47), `chaman_v2`, `enganche_chaman_druida`, `naturaleza_chaman`, `druida`, `ritmo_goblin`, `linea_mira`, `rig_chaman`, `animaciones_chaman_druida` y `prueba_compila`. `prueba_vfx_chaman_druida` da 73 OK, aunque el lanzador la marca SIN RESULTADO por su formato. La 3.3 de `prueba_chaman_combate` pedía que no hubiera ningún escudo tras romper el ritual; ahora mira el del ritual.
 - **SIN JUGAR ni oír.** Se ve en `tools\probar_chaman.cmd`. Lo flojo: a un compañero que ya arde, la hoja se le quema enseguida; el gesto solo se ha visto en fotos.
+
+## 31/12/2026 · Cocina de viaje en Bosque 02
+
+Pablo pidió «Vamos a implementar la fase 1 de la cocina y probarla en el Bosque 02.»
+
+- La Bolsa abre Cocina con K. Enter guarda el plato, E lo prepara y lo come, y Enter sobre comida o bayas en el zurrón recupera vida. Se usan las pilas de la partida. El cofre sigue disponible para la síntesis en los talleres.
+- La demo usa BosqueProto02. Jarrones 3, 2 y 1 con verduras y botín del verraco por separado de la reserva de vakamulo del horno. Guiso de 20 con una carne y patata o zanahoria.
+- Pruebas sobre la copia compartida, incluido el cambio de la sala cat6 de otra sesión. El parche de cocina solo toca los tres jarrones en el mapa. Pruebas de bolsa, morral, BD, botín y síntesis sin fallos. La batería general señala diferencias de hechizos en prueba_recetas_demo (linea_z).
+- SIN JUGAR a mano. Abrir tools\probar_cocina_bosque02.cmd. La prueba automatizada rompe los jarrones, simula el daño al jabalí y recoge el botín por código. Queda por valorar la frecuencia de comida y la presión sobre el espacio.
+- prueba_cocina en la escena real con eventos de teclado y ratón, 31 comprobaciones correctas sin ventana. Con ventana pasaron 30 y el precalentado superó el límite de 30 s (34,4 s). Captura revisada.

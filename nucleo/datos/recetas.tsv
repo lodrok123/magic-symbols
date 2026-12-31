@@ -43,3 +43,8 @@ esencia_resina	Esencia de fuego	consumible	calor>=3,tinta>=2	resina	0	esencia_re
 esencia_baba	Esencia de tierra	consumible	toxico>=2,vital>=1	baba_limo	0	esencia_baba:1	alquimista,hoguera	tener:gema_baba	Baba de lesma y musgo de cueva
 esencia_humo	Esencia de humo	consumible	viento>=3,vital>=1	esporas	0	esencia_humo:1	alquimista,hoguera	tener:gema_humo	Esporas y pluma
 esencia_rocio	Esencia de agua	consumible	agua>=3,tinta>=1	raiz_hinchada	0	esencia_rocio:1	alquimista,hoguera	tener:gema_rocio	Raíz hinchada y musgo de cueva
+patata_asada	Patata asada	comida	verdura>=1	patata	0	patata_asada:1	cocina	siempre	Cocina portátil
+carne_asada	Carne asada	comida	carne>=1	-	0	carne_asada:1	cocina	siempre	Cocina portátil
+sopa_setas	Sopa de setas	comida	comestible>=2	-	0	sopa_setas:1	cocina	siempre	Cocina portátil
+caldo_verduras	Caldo de verduras	comida	verdura>=2	-	0	caldo_verduras:1	cocina	siempre	Cocina portátil
+guiso_jabali	Guiso de jabalí	comida	carne>=1,verdura>=1	carne_jabali	0	guiso_jabali:1	cocina	siempre	Cocina portátil

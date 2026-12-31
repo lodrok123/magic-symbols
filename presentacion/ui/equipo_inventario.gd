@@ -21,6 +21,10 @@ func cuero_exterior() -> void:
 func cabecera() -> void:
 	for y in [56, 593]:
 		draw_line(Vector2(70,y),Vector2(1082,y),ORO,1,true)
+	# La cocina es modal: E prepara el plato y no cambia a Equipo.
+	if solo_marco and menu != null and menu.cocina.activa:
+		texto("Bolsa   ·   Cocina",576,41,24,LUZ)
+		return
 	for i in PAGINAS.size():
 		var r := pestana_rect(i)
 		var activa_tab := i == pag_activa

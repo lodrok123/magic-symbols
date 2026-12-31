@@ -90,3 +90,6 @@ vibora	gota_veneno	0.3	1	1	27/12: tirada propia del 30 %, como el chamán	si
 canouro	oro	1	8	8	11/11: siempre	si
 canouro	garra_canouro	55	1	1	-	-
 canouro	nada	45	0	0	-	-
+verraco	carne_jabali	1	1	1	Carne garantizada	si
+verraco	carne_jabali	35	1	1	Segunda ración	-
+verraco	nada	65	0	0	-	-

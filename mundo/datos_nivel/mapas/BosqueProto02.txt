@@ -238,9 +238,9 @@
 ; zona 84,51..90,56 fuego mezcla=1 id=campamento_1 titulo=El_campamento_rateiro botin=campamento
 ; pieza jefe1_cofre cofre 84 36 modelo=epico aparece_si=flag.bosqueproto02.jefe1.limpio+flag.fraga.caza.acorazado abierto=bosqueproto02.jefe1.cofre da=fragmento_savia:1+oro:80
 ; pieza jefe1_vigia vigia 79 31 de=79,31..89,43 flag=bosqueproto02.jefe1.limpio
-; pieza jarron_1 jarron 7 22 botin=zona
-; pieza jarron_2 jarron 12 27 botin=zona
-; pieza jarron_3 jarron 1 26 botin=zona
+; pieza jarron_1 jarron 7 22 botin=patata
+; pieza jarron_2 jarron 12 27 botin=zanahoria
+; pieza jarron_3 jarron 1 26 botin=patata
 ; pieza jarron_4 jarron 86 10 botin=zona
 ; pieza jarron_5 jarron 79 10 botin=zona
 ; pieza jarron_6 jarron 78 1 botin=zona

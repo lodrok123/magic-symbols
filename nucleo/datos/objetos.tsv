@@ -1,6 +1,6 @@
 id	nombre	categoria	calidad	pila	etiquetas	potencia	uso	efecto	zona	forma	color	modelo	estado	desc	usos
 oro	Oro	botin	comun	999	-	0	moneda	-	todas	moneda	#FFD94D	moneda	hay	Moneda de oro	-
-seta	Seta	hongo	comun	20	vital	1	ingrediente	-	todas	seta	#D9BF99	setas_rojas	hay	Una seta del bosque	-
+seta	Seta	hongo	comun	20	vital,comestible	1	ingrediente	-	todas	seta	#D9BF99	setas_rojas	hay	Una seta del bosque	-
 seta_asada	Seta asada	hongo	comun	20	vital,calor	2	ingrediente	-	todas	seta	#D97333	setas_rojas	hay	Huele a brasa	-
 seta_humeda	Seta empapada	hongo	comun	20	vital,agua	2	ingrediente	-	todas	seta	#73A6F2	setas_azules	hay	Chorrea agua	-
 seta_helada	Seta helada	hongo	comun	20	vital,frio	2	ingrediente	-	todas	seta	#99E6FF	setas_azules	hay	Cubierta de escarcha	-
@@ -17,7 +17,7 @@ flor_chispa	Flor cargada	planta	comun	20	tinta,electrico	2	ingrediente	-	bosque	
 flor_escarcha	Flor de escarcha	planta	comun	20	tinta,frio	2	ingrediente	-	bosque	flor	#B3F2FF	flor_luna	hay	Fría y quebradiza	-
 petalos	Pétalos al viento	planta	comun	20	tinta,viento	2	ingrediente	-	bosque	cristal	#FFBFE6	flor_luna	hay	Ligeros como el aire	-
 lavanda	Lavanda	planta	comun	20	vital,viento	1	ingrediente	-	bosque	flor	#B38CF2	planta_violeta	hay	Huele a calma	Ingrediente de síntesis (próximamente)|Calma a las criaturas del bosque
-baya	Bayas	planta	comun	20	vital	1	ingrediente	-	bosque	baya	#D9335A	arbusto_bayas	hay	Dulces y rojas	Ingrediente de síntesis (próximamente)
+baya	Bayas	planta	comun	20	vital	1	ingrediente	cura=3	bosque	baya	#D9335A	arbusto_bayas	hay	Dulces y rojas. Recuperan 3 de vida.	También sirven para síntesis
 helecho	Helecho	planta	comun	20	vital	1	ingrediente	-	bosque	hoja	#59BF66	helecho	hay	Hojas frescas. Base de la Infusión de brezo	Ingrediente de síntesis (próximamente)|Base de la Infusión de brezo
 flor_silvestre	Flor silvestre	planta	comun	20	tinta	1	ingrediente	-	bosque	flor	#FFE666	flores_colores	hay	Crece por todo el prado	-
 alga_cueva	Alga de cueva	planta	comun	20	agua,vital	2	ingrediente	-	cueva	hoja	#59B39E	alga_cueva	hay	Atrapada en el hielo de la charca	-
@@ -133,3 +133,11 @@ gema_resina	Gema de fuego	clave	epico	1	-	0	clave	-	bosque	cristal	#FF7315	-	nue
 gema_baba	Gema de tierra	clave	epico	1	-	0	clave	-	cueva	cristal	#E3A34E	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de tierra.	-
 gema_humo	Gema de humo	clave	epico	1	-	0	clave	-	bosque	cristal	#BB57FF	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de humo.	-
 gema_rocio	Gema de agua	clave	epico	1	-	0	clave	-	bosque	cristal	#21E5FF	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de agua.	-
+carne_jabali	Carne de jabalí	animal	comun	20	carne	1	ingrediente	-	bosque	esfera	#C95843	-	nuevo	Asa la carne o guísala con una verdura.	-
+patata	Patata	raiz	comun	20	verdura	1	ingrediente	-	bosque	raiz	#DBAC65	-	nuevo	Una patata de la Fraga.	-
+zanahoria	Zanahoria	raiz	comun	20	verdura	1	ingrediente	-	bosque	raiz	#EF8438	-	nuevo	Para caldos y guisos.	-
+patata_asada	Patata asada	comida	comun	5	-	0	comer	cura=5	todas	cuenco	#DBAC65	-	nuevo	Patata dorada a las brasas. Recupera 5 de vida.	-
+carne_asada	Carne asada	comida	comun	5	-	0	comer	cura=10	todas	cuenco	#B66241	-	nuevo	Carne de monte a la brasa. Recupera 10 de vida.	-
+sopa_setas	Sopa de setas	comida	comun	5	-	0	comer	cura=12	todas	cuenco	#DEC38E	-	nuevo	Una sopa espesa de setas de la Fraga. Recupera 12 de vida.	-
+caldo_verduras	Caldo de verduras	comida	comun	5	-	0	comer	cura=15	todas	cuenco	#92B864	-	nuevo	Caldo de la huerta. Recupera 15 de vida.	-
+guiso_jabali	Guiso de jabalí	comida	comun	5	-	0	comer	cura=20	todas	cuenco	#E38541	-	nuevo	Carne de jabalí guisada con verduras. Recupera 20 de vida.	-

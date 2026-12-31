@@ -28,7 +28,7 @@ static func progreso(rid: String) -> Dictionary:
 	# Contar también los materiales que requieren elección manual en el taller.
 	var e := Estado.i()
 	var opciones := e.items.duplicate()
-	if Sintesis.USA_ALMACEN:
+	if Sintesis.usa_cofre(rid):
 		for id in e.almacen:
 			opciones[id] = Sintesis.disponible(id,e)
 	var p := Sintesis.puede(rid,opciones)
@@ -39,11 +39,13 @@ static func progreso(rid: String) -> Dictionary:
 		filas.append([et,mini(req[et],suma.get(et,0)),req[et]])
 	var base := Sintesis.ancla(rid)
 	if base != "":
-		filas.append([base, int(Sintesis.disponible(base)>0),1])
+		filas.append([base, int(Sintesis.disponible(base,e,rid)>0),1])
 	var oro := int(BD.receta(rid).get("oro",0))
 	if oro > 0:
 		filas.append(["oro",mini(Estado.i().oro,oro),oro])
 	var estado := "Lista para preparar" if "hoguera" in BD.receta(rid).donde else "Lista con el alquimista"
+	if "cocina" in BD.receta(rid).donde:
+		estado = "Lista en la cocina"
 	match p.motivo:
 		"ancla": estado = "Falta " + Objetos.nombre(base).to_lower()
 		"oro": estado = "Falta oro · %d" % p.oro_falta
@@ -214,7 +216,9 @@ func _material() -> void:
 		var x := 202 + (i-(ets.size()-1)*0.5)*paso
 		sello(ets[i],Vector2(x-paso/2+21,303))
 		texto("%s +%d" % [NOMBRES.get(ets[i],String(ets[i]).capitalize()),Objetos.potencia(id)],309,17,TINTA,x+18,paso-41,true)
-	if not recetas.is_empty():
+	if id == "baya" and datos.aviso:
+		texto(datos.aviso,383,17)
+	elif not recetas.is_empty():
 		texto("Recetas conocidas",357,20,TINTA,202,340,true)
 		var n := mini(5,recetas.size())
 		for j in n:
@@ -222,7 +226,10 @@ func _material() -> void:
 		if recetas.size()>n:
 			texto("+%d" % (recetas.size()-n),395,15,TINTA,365,40)
 	else:
-		texto("Sin recetas conocidas",383,17)
+		if BD.objeto(id).get("uso") == "comer":
+			texto(datos.aviso if datos.aviso else "Enter  ·  Comer",383,17)
+		else:
+			texto("Sin recetas conocidas",383,17)
 	texto("%d en el zurrón" % datos.cantidad + ("   ·   %d en el cofre" % datos.en_cofre if datos.en_cofre else ""),446,15)
 
 func _lista() -> void:
@@ -274,7 +281,8 @@ func _requisitos() -> void:
 			sello(et,Vector2(72,y))
 		texto(nombre,y+6,18,TINTA,182,174,true)
 		texto("%d / %d" % [fila[1],fila[2]],y+6,18,VERDE if fila[1]>=fila[2] else FALTA,313,90)
-	texto("Hoguera o alquimista" if "hoguera" in BD.receta(rid).donde else "Solo con el alquimista",376,16)
+	var lugar := "Hoguera o alquimista" if "hoguera" in BD.receta(rid).donde else "Solo con el alquimista"
+	texto("Bolsa · Cocina (K)" if "cocina" in BD.receta(rid).donde else lugar,376,16)
 	BolsaUI._caja(VERDE,Color("ad8552"),2,9).draw(get_canvas_item(),Rect2(64,397,276,43))
 	texto("Dejar de seguir" if Estado.i().receta_fijada==rid else "Fijar objetivo",425,19,Color("fff0d4"),202,260,true)
 

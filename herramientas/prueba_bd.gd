@@ -7,13 +7,13 @@ extends "res://herramientas/base_prueba.gd"
 ##   godot --headless --path . --script res://herramientas/prueba_bd.gd
 ## o, desde la raíz del repo:  tools\prueba_una.cmd prueba_bd
 
-const ETIQUETAS_BD: Array = ["calor", "frio", "agua", "electrico", "tierra", "viento", "resonante", "vital", "tinta", "raro", "toxico", "proteccion"]
+const ETIQUETAS_BD: Array = ["carne", "verdura", "comestible", "calor", "frio", "agua", "electrico", "tierra", "viento", "resonante", "vital", "tinta", "raro", "toxico", "proteccion"]
 const ELEMENTOS: Array = ["fuego", "agua", "tierra", "hielo", "rayo", "viento"]
 const VIAS_FIJAS: Array = ["pulso", "E", "golpe", "romper", "abrir", "sintesis", "oro", "recompensa", "segar", "consumido", "bordado", "escudo ardiendo", ""]
 ## Las `de` de fuentes.tsv que no son un objeto: plantas del mundo, reactivos, enemigos, cofres, vendedores y prendas.
 const PIEZAS: Array = ["seta", "flor", "raiz", "alga", "bayas", "lavanda", "helecho", "flor_silvestre", "rocas_pequenas", "musgo", "helecho_cueva", "seta_palida",
 	"veta", "cristal_resonante", "jarron", "lava", "geoda", "hierba", "arbol", "colmena", "nido", "telarana", "seto", "goblin", "goblin_escudo", "limo", "chaman", "druida",
-	"golem", "elemental", "loberno", "canouro", "vibora", "cofre", "cofre_epico", "cofre_legendario", "alquimista", "librera", "guardabosques", "basalto", "esquirla_cristal", "seta_resonante", "capa",
+	"golem", "elemental", "loberno", "verraco", "canouro", "vibora", "cofre", "cofre_epico", "cofre_legendario", "alquimista", "librera", "guardabosques", "basalto", "esquirla_cristal", "seta_resonante", "capa",
 	"tunica", "capucha", "tronco_resina", "ramas", "bejin", ""]      # 7/12: las tres plantas nuevas cuyo objeto tiene otro nombre
 ## Los 36 ids que tenía `Objetos.DATOS` antes de F0 (sacados de `git show HEAD:nucleo/objetos.gd`).
 const IDS_DE_ANTES: Array = ["oro", "pocion", "tonico_tinta", "balsamo_protector", "infusion_brezo", "lavanda", "baya", "helecho", "piedra", "flor_silvestre",

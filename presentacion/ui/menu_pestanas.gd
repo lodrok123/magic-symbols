@@ -123,6 +123,8 @@ var _recientes: Array = []
 var _previas: Dictionary = {}
 var _cambio := ""
 var _memoria := {}
+const Cocina = preload("res://nucleo/cocina.gd")
+var cocina := preload("res://presentacion/ui/cocina.gd").new()
 var ficha := preload("res://presentacion/ui/morral_recetas.gd").new()
 var _pulsado: BolsaUI.Hueco
 var _inicio := Vector2.ZERO
@@ -340,6 +342,18 @@ func _construir_inventario() -> void:
 	ficha.menu = self
 	ficha.size = _detalle.size
 	_detalle.add_child(ficha)
+	_pag_inv.add_child(cocina)
+	cocina.al_cambiar.connect(_actualizar_cocina)
+
+
+func _actualizar_cocina() -> void:
+	_refrescar(false)
+	_marco_mochila.queue_redraw()
+
+
+func _jugadora_cocina() -> Jugador3D:
+	var l := get_tree().get_first_node_in_group("spellcaster") as Lanzador3D
+	return l.jugador as Jugador3D if l != null else null
 
 
 func _construir_vestuario() -> void:
@@ -708,6 +722,8 @@ static func color_tipo(cal: String) -> Color:
 
 
 func pista() -> String:
+	if cocina.activa:
+		return TemaInterfaz.pie([["↑↓","Receta"],["Enter","Cocinar"],["E","Cocinar y comer"],["Esc","Volver"]])
 	match pestana:
 		INDICE_INVENTARIO:
 			if ficha.nivel == 1:
@@ -722,7 +738,9 @@ func pista() -> String:
 			if _cambio != "":
 				return TemaInterfaz.pie([["← →", "Elegir frasco"], ["Enter", "Sustituir"], ["Esc", "Cancelar"]])
 			if not d.is_empty():
-				if Atuendos.es_atuendo(d.id):
+				if Cocina.se_come(d.id):
+					partes.append(["Enter", "Comer"])
+				elif Atuendos.es_atuendo(d.id):
 					partes.append(["Enter", "Equipar"])
 				elif d.zona == "bolsillo":
 					if d.cantidad > 0:
@@ -732,7 +750,7 @@ func pista() -> String:
 				elif Objetos.es_consumible(d.id):
 					partes.append(["Enter", "Al bolsillo" if Estado.i().bolsillo.has("") else "Cambiar frasco"])
 				if not ficha.recetas.is_empty():
-					partes.append(["C" if Objetos.es_consumible(d.id) or Atuendos.es_atuendo(d.id) else "Enter","Recetas"])
+					partes.append(["C" if Cocina.se_come(d.id) or Objetos.es_consumible(d.id) or Atuendos.es_atuendo(d.id) else "Enter","Recetas"])
 				if d.zona != "cordel":
 					partes.append(["V","Quitar favorito" if Estado.i().favoritos.has(d.id) else "Favorito"])
 			partes.append_array([["F", "Filtrar"], ["R", "Ordenar"], ["Esc", "Cerrar"]])
@@ -881,6 +899,8 @@ func abrir(p_pestana: int = INDICE_INVENTARIO) -> void:
 
 
 func cerrar() -> void:
+	cocina.activa = false
+	cocina.queue_redraw()
 	if not abierta:
 		return
 	_cambio = ""
@@ -909,6 +929,8 @@ func _libro_abierto() -> bool:
 
 
 func cambiar_pestana(i: int) -> void:
+	cocina.activa = false
+	cocina.queue_redraw()
 	_finalizar_gesto()
 	_cancelar_cambio()
 	var n: int = PESTANAS.size()
@@ -1041,6 +1063,10 @@ func _ocultar() -> void:
 
 func _input(event: InputEvent) -> void:
 	var en_bolsa := abierta and pestana == INDICE_INVENTARIO
+	if en_bolsa and _pulsado == null and _mover_desde < 0 and _cambio == "" and ficha.nivel == 0:
+		if cocina.entrada(event, _jugadora_cocina()):
+			get_viewport().set_input_as_handled()
+			return
 	if en_bolsa and event is InputEventMouse and _raton(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -1223,6 +1249,11 @@ func accion() -> void:
 		_cambio = ""
 		if d.zona == "bolsillo" and Estado.i().cuenta(pendiente)>0:
 			al_bolsillo(pendiente,_hebillas.find(hueco(_sel)))
+		return
+	if Cocina.se_come(d.id):
+		_aviso_bolsa = Cocina.comer(_jugadora_cocina(), d.id)
+		_detalle.mostrar(detalle())
+		Sfx.clic_menu("ui_cambiar" if _aviso_bolsa == "" else "ui_volver")
 		return
 	if Objetos.es_consumible(String(d["id"])) and String(d["zona"]) == "zurron":
 		# 2/12 (tanda 2): un consumible del zurrón va al bolsillo (a la primera hebilla libre) y se equipa. Con el bolsillo lleno, «no puedes».
