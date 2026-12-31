@@ -20240,3 +20240,12 @@ Pablo: «MS-1135: sí, que la piedra vuelva arriba».
 - **Prueba:** `prueba_sin_salida` pregunta por ese dato igual que el juego. `prueba_cuestas_ruinas` lleva 5.51 (cerca, no vuelve) y 5.52 (lejos, vuelve).
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_cuestas_ruinas montacargas` (en La ladera y en su sala) y `prueba_sin_salida GondLadera solo=3`.
 - **SIN JUGAR.** Se ve en `tools\probar_gondemunde.cmd ladera`, en el montacargas. Lo flojo: con ella dentro de la sala no pasa nada, hay que salir para que vuelva, y eso no se dice.
+
+## 31/12/2026 · Tanda larga sin revisión, preparada
+
+Pablo: «Prepara una tanda larga sin revisión.»
+
+- **Qué hay:** `docs/TANDA_LARGA_2026-12-31.md`, 31 tareas en cuatro bloques: fallos del juego con causa conocida (12), pruebas y herramientas (12), papeles (4) y medidas con la máquina libre (3). **Sin empezar.** No cambia nada del juego.
+- **Por qué esas:** solo entra lo que tiene una respuesta correcta que una prueba confirma. Lo de gusto, reglas, puzles, balance y mapas retocados queda fuera, con su motivo en el §5.
+- **Comprobado en el código:** siguen vivos A1, A2, A3, A4, A5, A8, B2 y B3. El resto se apoya en su tarjeta o en la cuarentena; cada tarea empieza por reproducir el fallo.
+- **Choques:** los archivos de los bloques A y B nombrados en el documento no tienen cambios de otra sesión a esta hora. Los ocupados están en el §5. Los Gatipedros los lleva la sesión «Plan de acción de la demo».
