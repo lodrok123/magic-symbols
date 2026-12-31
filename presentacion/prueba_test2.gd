@@ -9,9 +9,9 @@ extends Node3D
 ## Teclas: WASD mover · Shift correr · + / - zoom (la inclinación está fija, ver INCLINACION; 27/11/2026 PRUEBA de Pablo: 45º, antes 60º, bloqueada desde el 6/10; para volver, poner 60) · H sombras · P partículas
 ##         K decorado on/off · G hierba 3D on/off · L luz plana/suave de personajes · [ / ] tamaño de la chibi
 ##
-## Rendimiento (docs/PLAN_ACCION_TEST2.md §1.3): el decorado va por LOTES (un MultiMesh por pieza y malla, no un
+## Rendimiento: el decorado va por LOTES (un MultiMesh por pieza y malla, no un
 ## nodo por casilla), la hierba en bloques que Godot descarta fuera de cámara y sin sombra, y la sombra del sol
-## llega a 30 m. El HUD enseña llamadas de dibujo, primitivas y memoria de vídeo para la tabla de §1.2.
+## llega a 30 m. El HUD enseña llamadas de dibujo, primitivas y memoria de vídeo.
 
 const TEST2 = preload("res://mundo/datos_nivel/datos_test2.gd")
 const TINTE_PIEDRA = preload("res://presentacion/tinte_piedra_3d.gd")     # 7/12: piedra cálida de Terra Fina (`piedra_calida`)
@@ -911,7 +911,7 @@ void light() {
 }
 """
 
-## Agua estilizada (docs/IMPLEMENTAR_TECNICAS.md Paso 2): claro en la orilla y hondo en el centro por la
+## Agua estilizada: claro en la orilla y hondo en el centro por la
 ## DISTANCIA A LA ORILLA de cada celda (no hay lecho bajo el agua: el depth buffer daría una profundidad
 ## constante), espuma rota junto a tierra, ondas con dos normales que se cruzan y hielo cuando B (helado) sube.
 const CODIGO_AGUA: String = """
@@ -6954,8 +6954,7 @@ func _cartel_plano(ruta: String, p: Vector3, tam: float, aditivo: bool, color: C
 
 
 ## --- Estado del suelo -------------------------------------------------------------------------------------
-## Las reglas son las de docs/ESTADOS_SUELO.md (sacadas del 2D); si difieren de IMPLEMENTAR_TECNICAS.md Paso 1,
-## manda aquel. B2: el estado (R quemado · G mojado · B helado) es `Terreno3D.estados`, el oficial; aquí solo se escribe el AVANCE visual del quemado
+## Las reglas son las de docs/ESTADOS_SUELO.md. B2: el estado (R quemado · G mojado · B helado) es `Terreno3D.estados`, el oficial; aquí solo se escribe el AVANCE visual del quemado
 ## (`_poner_quemado`) y lo PISADO (solo aspecto, `_img_pisado`).
 
 func _celda_de(p: Vector3) -> Vector2i:

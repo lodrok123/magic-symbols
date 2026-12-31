@@ -1,5 +1,7 @@
 # Asesoramiento de dirección (2/11/2026): dónde está el proyecto y por dónde seguir
 
+> **Historial (2/11/2026).** Fotografía de ese día. Lo que da por pendiente en VFX, progresión y arranque está hecho en su mayor parte. El estado actual está en [CONTEXTO.md](CONTEXTO.md) y la demo en [RUTA_DEMO.md](RUTA_DEMO.md).
+
 Encargo de Pablo: «asesórame en la dirección: lee todo lo que está ya implementado y dime direcciones donde podría implementar». Hecho sobre `E:\magic-symbols` en `main` (`8cc1a83e`) más `origin/main`, los documentos de `docs/` (auditoría del 24/10, `PLAN_VFX_ELEMENTOS`, `DISENO_FUTURO`, `PENDIENTES`, `DECISIONES_CHATS`, diario hasta la 318) y cuatro lecturas del código en paralelo (núcleo, contenido y presentación, ramas). Solo lectura; nada se ha cambiado en el juego.
 
 ## 1. Dónde está el proyecto, en una página

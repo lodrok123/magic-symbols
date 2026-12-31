@@ -32,17 +32,14 @@ Cuando una decisión se pase a su documento natural, se borra de aquí.
 - Cámara inclinada.
 - Kenney descartado por «muy low poly».
 
-**5/10.** Arte validado; el canon es la elfa chibi (ver `RETIRADA_ARTE_ANTERIOR.md`).
+**5/10.** Arte validado; el canon es la elfa chibi.
 
 **La vuelta a 2D que se planeó no se hizo:** el juego se quedó en 3D (Jolt, `.glb`, piezas `.tscn`).
-
-> **Deuda de documentación:** `ARQUITECTURA.md` (Animación, Vista isométrica, Arte) y la cabecera y §3–§8 de `ARTE.md` todavía describen la era 2D.
 
 ## 3. Diseño de juego
 
 - **Penalizar los hechizos poderosos lanzados sin preparación** (playtest del 29/09): «cualquiera podría parar el juego, convocar un meteorito y seguir». La tinta y la recarga lo cubren en parte, pero el principio no está escrito como regla.
 - **Ideas aparcadas sobre acumular glifos iguales:** 2 flechas = chorro continuo, 6 flechas = rayo largo, varias barreras = barreras de distinto radio. La regla vigente (18/10) es otra: el 1.er glifo activa y los siguientes suman alcance o persistencia. Esto queda como posible evolución.
-- **Elementos compuestos al estilo Magicka** (fuego + tierra = meteorito): solo aparece «magma, por definir» en DISENO_FUTURO.
 
 ## 4. Estilo y arte
 
@@ -91,7 +88,7 @@ Cuando una decisión se pase a su documento natural, se borra de aquí.
   - Sobremesa: `C:\Users\pablo\Documents\magic-symbols`.
   - Portátil / PC del trabajo: `C:\Users\paranda\Documents\GitHub\magic-symbols`.
   - Antes de escribir hay que comprobar cuál está enlazada.
-- **Sincronización:** GitHub (`SUBIR_A_GITHUB.cmd` / `BAJAR_DE_GITHUB.cmd`). OneDrive se probó el 5/10 y se descartó ese mismo día. `SUBIR_A_ONEDRIVE.cmd`, `BAJAR_DE_ONEDRIVE.cmd` y `ORDENAR_DOCS.cmd` siguen en la raíz, pero ya no se usan.
+- **Sincronización:** GitHub (`SUBIR_A_GITHUB.cmd` / `BAJAR_DE_GITHUB.cmd`). OneDrive se probó el 5/10 y se descartó ese mismo día.
 - **Organización de los chats en claude.ai:**
   - JUEGO (código de juego).
   - PIPELINE (arte, VFX, audio).
@@ -103,4 +100,4 @@ Cuando una decisión se pase a su documento natural, se borra de aquí.
 
 - **Objetivo:** «Al saber como se ha hecho antes no se parte a ciegas». Se estudia cómo resolvió los problemas técnicos, **sin copiar assets**.
 - **Síntesis:** `docs/ANALISIS_EOW.md`. Anexos en `docs/estudios/eow/`.
-- **Plan:** `docs/PLAN_EOW.md`. Pendiente pasarlo a `PLAN_ARREGLOS.md` como Fase 15.
+- **Plan:** `docs/PLAN_EOW.md`.

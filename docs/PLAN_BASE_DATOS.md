@@ -1,5 +1,7 @@
 # Plan · Base de datos del juego: objetos, botín, síntesis, guardado y estados del mundo
 
+> **Historial.** Plan del 29/10. Las tablas de botín, la síntesis (`presentacion/ui/sintesis_ui.gd`) y el guardado (`nucleo/partida.gd`) ya están en el juego: donde dice «no existe» o «nada está cableado», lee «no existía entonces».
+
 29/10/2026 · propuesta para que Pablo la valide y la programe **Sonnet** por fases. Sale de leer el proyecto tal como está hoy
 (`nucleo/objetos.gd`, `estado.gd`, `flags.gd`, `misiones.gd`, `tinta.gd`, `consumibles.gd`, `objetos/recolectable_3d.gd`,
 `rompible_3d.gd`, `enemigos/botin_goblin.gd`, `escenas/puzle.gd`, `docs/RECOGIBLES_DB.md`, `MATERIALES_CUEVA.md`,

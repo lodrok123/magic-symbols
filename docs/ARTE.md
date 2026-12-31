@@ -1,7 +1,7 @@
 # Dirección de arte
 
 **Diorama 3D de fantasía, chibi y pastel**, visto con una cámara
-ortogonal fija a 60° que gira en pasos de 90° (`ARQUITECTURA.md`, *Vista
+ortogonal fija, inclinada 45° y mirando al norte (`ARQUITECTURA.md`, *Vista
 3D*). Modelos de Meshy (`.glb`) colocados en casillas de 2,3 u como piezas
 `.tscn`, con una paleta cerrada bajo una sola luz.
 
@@ -17,8 +17,8 @@ Wisdom (diorama, desenfoque, agua), Little Goody Two Shoes (luz y
 saturación), Genshin, Tears of the Kingdom (marco del inventario).
 
 **Reglas que salieron de los chats (§4 de `DECISIONES_CHATS.md`):**
-- Personajes **chibi**; el canon es la elfa chibi (5/10;
-  `docs/RETIRADA_ARTE_ANTERIOR.md`). El tamaño de referencia es el del
+- Personajes **chibi**; la jugadora es `jugadora_intermedia`,
+  de proporción algo menos chibi (3/12). El tamaño de referencia es el del
   personaje **corriendo**, no en idle.
 - Goblins de piel verde oscuro, todos con la altura del guerrero.
 - Árboles sin rojo («se ve de pegote»): verdes y amarillos en degradado;
@@ -32,11 +32,9 @@ paletas de bioma) siguen vigentes. Lo 3D: §9 piezas de puzle · §10 paleta cer
 presentación · §11 escritura, bolsa y diario (2D de interfaz) · §12–§15 y §17–§18 láminas de
 Meshy separadas en piezas · §13 conjuro · §16 páginas del grimorio · §19
 mano 3D que escribe · §20 retoques del Bosque 01 · §21 rejilla guía ·
-§22 glifos · §23 recortador de láminas. §3–§8 son **historia de la era
-2D** y están resumidas en un solo párrafo.
-
-La referencia visual de la era 2D era `docs/guia_arte.png`; de ella salen
-los colores medidos de §1 y §2, que se conservan.
+§22 glifos · §23 recortador de láminas. §3–§8 describían los sprites de la
+era 2D y se retiraron; los demás números no cambian porque los cita el
+código. Los colores de §1 y §2 se midieron sobre `docs/guia_arte.png`.
 
 ---
 
@@ -85,20 +83,11 @@ Medidas sobre las tiras de color de la guía, en su orden.
 | Cueva volcánica | `#141F2B` `#F9851E` `#90403D` `#55202B` |
 | Desierto | `#D29850` `#DBA256` `#D59958` `#AC7748` `#7A5537` |
 
-En la era 2D el ambiente de cada uno estaba en `Glow.AMBIENTE`; en 3D la
-luz por zona la pone `presentacion/luz_zona_3d.gd` (`ZONAS`) y el Bosque
+La luz por zona la pone `presentacion/luz_zona_3d.gd` (`ZONAS`) y el Bosque
 usa la paleta cerrada de §10. La idea sigue: el ambiente no es decoración:
 **decide qué elemento importa**. En la cueva volcánica casi no se ve, así
 que el fuego deja de ser un arma y pasa a ser la vista; en el desierto
 apenas oscurece, así que allí el fuego no da nada que no tuvieras.
-
----
-
-## 3–8. Historia: era 2D (hasta el 4/10)
-
-> Estas secciones describían el arte de sprites, y **nada de lo que contaban está ya en el juego**. Se resumen aquí; el texto completo sigue en el historial de git.
-
-Hasta el 4/10/2026 el juego era **isométrico 2.5D en sprites**, de «fantasía pintada», con piezas del pack Sketch Town como parche mientras se buscaba la dirección y `docs/guia_arte.png` como referencia. **§3** fijaba el contrato de una hoja de personaje para `actor_animator.gd`: celdas de 64×64, 8 filas = 8 direcciones (E, SE, S, SO, O, NO, N, NE, con la vertical desaplastada ×2,109), columnas por clip (`walk` por distancia recorrida, el resto por reloj) y pies en y = 52. **§4** era la protagonista de entonces: la elfa de dos trenzas y capa azul de `docs/referencia_personaje.png` (se descartó el pelo suelto porque pedía animación propia), dibujada en 5 vistas y espejada a 8, con la lección de pasar siempre la imagen de referencia a la generación; solo llegó a tener `idle`. **§5** ordenaba el trabajo pendiente de esos 500 dibujos (vistas limpias, `idle`, `walk`, `cast`). **§6** era el contrato de losa: rombo de 128×64 con la cara de arriba en y = 33 (antes, 256×352 de Sketch Town), encogido en el juego a 116×55 por `IsoGrid`, con luz plana y sin detalles que delataran la repetición. **§7** proponía carpetas por categoría (`characters/protagonista/rita_maga/`, `environments/<bioma>/`, `vfx/<elemento>/`, `ui/`) a medida que llegara arte. **§8** separaba los VFX en proyectil, área e impacto por elemento, sobre hojas de sprites en `RuneData`. Todo eso se abandonó con el paso a 3D: el acabado de los personajes no se acercaba al terreno, se notaba el tono plastificado del render y las animaciones en sprites eran inviables de mantener (`docs/DECISIONES_CHATS.md` §2). Lo que sustituye a cada parte: personajes y animación en `ARQUITECTURA.md` (*Animación*), suelo y piezas en *Vista 3D* y *Arte* de ese mismo documento y §9–§23 de este; el canon de personaje es la elfa chibi (`docs/RETIRADA_ARTE_ANTERIOR.md`).
 
 ---
 

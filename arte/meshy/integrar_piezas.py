@@ -3,7 +3,7 @@
 
   1. Descarga el GLB de Meshy y déjalo en  poc_25d\\meshy\\entrada\\  con el NOMBRE DEL ID:
          cartel.glb, baldosa_guardado.glb, pasadero.glb, seto_seco.glb, arbusto.glb...
-     (el id es el de docs/PLAN_ACCION_TEST2.md §2.1 / meshy/REGENERAR.md; los "_texture" de Meshy se quitan solos)
+     (el id es el de arte/meshy/REGENERAR.md; los "_texture" de Meshy se quitan solos)
   2. Doble clic en INTEGRAR_PIEZAS.cmd
   3. En Godot: CatalogoAssets.tscn (F6) y tecla H = hoja de contacto: cada pieza nueva junto a la chibi,
      a la medida de la maqueta. Si está bien, PruebaTest2 ya la usa en lugar de la de la lámina.

@@ -33,9 +33,9 @@ Ambos pueden ser usados indistintivamente.
 
 | Carpeta | Qué hay |
 |---|---|
-| `nucleo/` | datos puros sin nodo: `runes.gd`, `rune_data.gd`, `sigils.gd`, `spell_recipe.gd`, `estado.gd`, `objetos.gd`, `repertoire.gd`, `playlog.gd`, `playlog_3d.gd`, gestos (`gesture_*`), `*_rune.tres` (**`sfx.gd` y `sonidos.gd` son del Pipeline**, ver sección 2) |
+| `nucleo/` | datos puros sin nodo: `runes.gd`, `rune_data.gd`, `sigils.gd`, `hechizo.gd`, `dano.gd`, `partida.gd`, `niveles.gd`, `estado.gd`, `objetos.gd`, `repertoire.gd`, `playlog.gd`, `playlog_3d.gd`, gestos (`gesture_*`), `*_rune.tres` (**`sfx.gd` y `sonidos.gd` son del Pipeline**, ver sección 2) |
 | `magia/` | `lanzador_3d.gd` (Lanzador3D, GeometriaHechizo, Receta3D), `hechizo_vivo.gd`, `formas_3d.gd`; `spellcaster.gd`: **muerto, pendiente de borrar** (solo lo cargan dos herramientas, `herramientas/captura_libro_bosque.gd` y `herramientas/prueba_receta_v2.gd`; el grupo «spellcaster» que usa el resto del juego es un nombre de grupo del `Lanzador3D`, no este script) |
-| `mundo/` | `terreno_3d.gd`, `mundo_3d.gd`, `estados_suelo_3d.gd`, `agua_sim_3d.gd`, `hornear_nivel.gd`, `marcador_3d.gd`, `pieza_3d.gd`, `vista_suelo_editor.gd`, `datos_nivel/datos_test2.gd` |
+| `mundo/` | `terreno_3d.gd`, `mundo_3d.gd`, `estados_suelo_3d.gd`, `agua_sim_3d.gd`, `hornear_nivel.gd`, `marcador_3d.gd`, `pieza_3d.gd`, `datos_nivel/datos_test2.gd` |
 | `objetos/` | `objetos_3d.gd` (Reactivo3D), `surtidor_3d.gd`, `emisor_rayo_3d.gd`, `puente_reactivo_3d.gd`, `enredadera_3d.gd`, `flotador_3d.gd` |
 | `enemigos/` | `combate_3d.gd` e IA |
 | `jugador/` | `jugador_3d.gd`, `pj_3d.gd`, `equipo_3d.gd`, `proporcion_chibi.gd` |
@@ -45,7 +45,8 @@ Ambos pueden ser usados indistintivamente.
 | `laboratorios/` (parte) | `lab_agua_3d.gd`, `LabAgua3D.tscn` |
 | Shaders del suelo | el sombreado del suelo de la maqueta (`CODIGO_SUELO` en `presentacion/prueba_test2.gd`, con `presentacion/albedos_3d.gd` y la lámina de tiras de `arte/suelo_meshy/`): lo actualiza Pablo |
 | `tools/` (parte) | `podar_gestos.py`, `grafo.py`, `pruebas.cmd`, `limpieza_mover.ps1`, `reorganizar.ps1` |
-| `docs/` (parte) | `NUEVOS_SISTEMAS.md`, `TEST2_CONCLUSIONES.md`, `QA_ARTE.md`, `ESTADOS_SUELO.md`, `LIMPIEZA.md`, `ARQUITECTURA_MODULAR.md`, `ENCARGOS_LIMPIEZA.md` |
+| `docs/` (parte) | `ESTADOS_SUELO.md`, `ARQUITECTURA_MODULAR.md` |
+
 **No toca**: nada de la sección 2. Si necesita un dato de la maqueta, lo pide
 como método de la fachada (`Mundo3D` / `Terreno3D`) en el diario; **nunca**
 `get("_algo")` ni `call("_algo")` sobre nodos del Pipeline.
@@ -59,14 +60,14 @@ como método de la fachada (`Mundo3D` / `Terreno3D`) en el diario; **nunca**
 
 | Carpeta | Qué hay |
 |---|---|
-| `presentacion/` (salvo `presentacion/vfx/toy/`, que es de Godot, sección 2b) | la maqueta (`prueba_test2.gd`), `vfx_3d.gd`, `vfx_kit_3d.gd`, `vfx_elementos/`, `vfx/`, el dibujo del agua (`agua_render_3d.gd`, `agua_ondas_3d.gd`, `agua_metaballs_3d.gd`, `costra_hielo_3d.gd`, `canal_3d.gd`), `hierba_3d.gd`, `ocluso_3d.gd`, `hilo_luz_3d.gd`, `grimorio/`, `ui/laminas/` (**salvo los cuatro `.gd` de `ui/` listados en la sección 1**) |
+| `presentacion/` (salvo `presentacion/vfx/toy/`, que es de Godot, sección 2b) | la maqueta (`prueba_test2.gd`), `vfx_3d.gd`, `vfx_kit_3d.gd`, `vfx_elementos/`, `vfx/`, el dibujo del agua (`agua_render_3d.gd`, `agua_ondas_3d.gd`, `agua_metaballs_3d.gd`, `costra_hielo_3d.gd`, `canal_3d.gd`), `hierba_3d.gd`, `ocluso_3d.gd`, `hilo_luz_3d.gd`, `ui/laminas/` (**salvo los cuatro `.gd` de `ui/` listados en la sección 1**) |
 | `arte/` | `modelos/` (los `.glb` y texturas), `piezas/`, `meshy/`, `suelo_meshy/`, `equipo/`, `COPIAR_MODELOS.cmd` |
 | **Audio, entero** (14/10, Pablo): `audio/` (los sonidos y su `LICENCIAS.md`), `nucleo/sfx.gd` y `nucleo/sonidos.gd` (qué suena, cuándo y cómo: posicional en 3D) | sonidos y música. El Juego solo **llama** a `Sfx.play` / `Sonidos.play` con un nombre; si falta un sonido, lo pide por el diario |
 | `art/ui/`, `art/fx/` | iconos del grimorio y de elemento |
-| `laboratorios/` (parte) | `lab_vfx_3d.gd`, `lab_gato_3d.gd`, `lab_grandmaster_3d.gd`, `lab_humanoide_3d.gd`, sus `.tscn`, `catalogo_assets.gd`, `CatalogoAssets.tscn` |
+| `laboratorios/` (parte) | `lab_vfx_3d.gd`, `lab_gato_3d.gd`, `lab_humanoide_3d.gd`, sus `.tscn`, `catalogo_assets.gd`, `CatalogoAssets.tscn` |
 | `herramientas/` (parte) | `generador_piezas.gd`, `generar_piezas_cli.gd`, `generar_piezas_editor.gd` |
 | `mundo/datos_nivel/suelo_tipos.tres` | la paleta del GridMap |
-| `docs/` (parte) | `ARTE.md`, `ANIMACION.md`, `PERSONAJE.md`, `ASSETS_PENDIENTES.md`, `maqueta_3d/LEEME.md`, `docs/*.png` (referencias) |
+| `docs/` (parte) | `ARTE.md`, `ASSETS_PENDIENTES.md`, `maqueta_3d/LEEME.md`, `docs/*.png` (referencias) |
 
 **No toca**: ningún archivo de la sección 1. En particular, la maqueta **no
 llama a estáticos nuevos de `Lanzador3D`** ni expone campos privados para el
@@ -105,7 +106,6 @@ Juego: lo que el Juego necesite se pide por el diario y se pone en la fachada.
 | `README.md`, `ARQUITECTURA.md`, `docs/CONTEXTO.md`, `docs/DISENO_FUTURO.md`, `docs/PLAN_ARREGLOS.md`, `docs/Estructura del codigo/`, este archivo | Son la fuente de verdad para los dos contextos |
 | `mundo/datos_nivel/` (los `Nivel_*.tscn` horneados, `mapas/*.txt`, `luz_juego.tscn`) | Los niveles los edita Pablo en Godot; el Juego solo `datos_test2.gd`, el Pipeline solo `suelo_tipos.tres` |
 | `.godot/`, `*.import`, `*.uid` | Los genera Godot; se tocan abriendo el editor, no a mano |
-| `_a_eliminar/` | Lo que está pendiente de borrar; nadie lee ni escribe ahí |
 
 Si un contexto cree que uno de estos debe cambiar (p. ej. `main_scene`),
 **lo propone** con el cambio exacto y Pablo lo aplica.
@@ -122,7 +122,7 @@ editando el mismo archivo. Los vigentes:
 | Objetos reactivos: `on_spell_hit(rune, dir)`, `spell_reacts(rune)`, `carried_element()`, `nivel_altura()`, `punto_activacion()` | Juego (`Reactivo3D`) | Pipeline (maqueta, al colocar piezas) | `objetos/objetos_3d.gd` cabecera; diario 6/10 y 12/10 |
 | Consultas de mundo: `Terreno3D.*` (`celda_de`, `y_pies`, `es_agua`, `bloquear_celda`…), `Mundo3D` (`terreno`, `agua`, `estados`, señales `casilla_cambio`, `impacto`) | Juego | Pipeline | `docs/ARQUITECTURA_MODULAR.md` §3; diario 13/10 |
 | Agua: `AguaSim3D.textura()` (RGBAF: R superficie, G profundidad, B/A corriente), `textura_hielo()`, `textura_mojado()`, `imagen_hielo()` | Juego | Pipeline (`AguaRender3D`) | `mundo/agua_sim_3d.gd` cabecera |
-| Maqueta → Juego: `poner_agua`, `marcar_estado`, `chorro_agua`, `salpicadura_agua`, `hielo_desde`, `kit`, `agua_fisica`, `_es_canal`/`_abre_hacia` (hasta M2) | Pipeline | Juego | `docs/maqueta_3d/LEEME.md`; diario 10–13/10 |
+| Maqueta → Juego: `poner_agua`, `marcar_estado`, `chorro_agua`, `salpicadura_agua`, `hielo_desde`, `kit`, `agua_fisica`, `_es_canal`/`_abre_hacia` | Pipeline | Juego | `presentacion/prueba_test2.gd`; diario 10–13/10 |
 | Marcadores de nivel (letras y `Marcador3D`) | Pipeline define, Pablo coloca | Juego | `mundo/marcador_3d.gd` |
 | Colores de elemento | Pipeline | Juego | `docs/ARTE.md` §1 |
 | Nombres de sonido (`Sfx.play(nodo, "golpe")`, `Sonidos.play(nodo, "bolsa", …)`): la lista de nombres vigentes y su archivo | Pipeline | Juego | cabecera de `nucleo/sfx.gd` y `nucleo/sonidos.gd` |
@@ -148,7 +148,8 @@ Las firmas **no cambian sin entrada en el diario**.
    `C:\Users\paranda\Documents\magic-symbols` (botiquinmadrid-pc). Si la
    carpeta conectada es otra, decirlo y no escribir. Si el repo no está al
    día (`git pull`), avisar.
-5. **No commitear ni hacer push.** Lo hace Pablo.
+5. **No commitear ni hacer push** salvo que el encargo lo diga. En ese caso, solo los
+   ficheros propios y nunca directamente a `main`.
 6. **Godot cerrado cuando un script mueva o renombre archivos.** El editor
    guarda lo que recuerda de sus pestañas y pisa lo movido (13/10:
    `PruebaJugabilidad3D.tscn` acabó con el contenido de `LabVfx3D`).
@@ -179,18 +180,21 @@ Las firmas **no cambian sin entrada en el diario**.
 
 | documento | para qué | dueño |
 |---|---|---|
+| `README.md` | portada: qué es, cómo se juega y cómo se arranca | Pablo |
 | `ARQUITECTURA.md` | lo que el código hace hoy | Pablo |
-| `docs/ARQUITECTURA_MODULAR.md` | capas, contratos y plan M1–M5 | Juego escribe, Pipeline lee |
+| `docs/ARQUITECTURA_MODULAR.md` | capas, contratos y estado de M1–M5 | Juego escribe, Pipeline lee |
+| `docs/GDD.md` | qué juego es y qué está decidido | Dirección |
+| `docs/RUTA_DEMO.md` | niveles, hechizos y final de la demo | Pablo |
 | `docs/DISENO_FUTURO.md` | lo que se quiere, con prioridad P0–P3 | Pablo |
-| `docs/PLAN_ARREGLOS.md` | **el único plan**: tareas, responsable, casilla | Pablo |
-| `docs/LIMPIEZA.md`, `docs/ENCARGOS_LIMPIEZA.md` | catálogo y encargos de la limpieza del 13/10 (se integran en el plan y se retiran cuando acabe) | Juego |
-| `docs/DIARIO.md` | lo que un contexto le dice al otro | los dos escriben |
-| `docs/CONTEXTO.md`, `docs/Estructura del codigo/`, este archivo | reglas y diseño | Pablo |
-| `docs/NUEVOS_SISTEMAS.md`, `docs/TEST2_CONCLUSIONES.md`, `docs/QA_ARTE.md` | referencia del Juego | Juego |
-| `docs/ASSETS_PENDIENTES.md`, `docs/ARTE.md` | referencia del Pipeline | Pipeline |
-| `docs/ESTADOS_SUELO.md` | contrato de reglas del suelo | Juego escribe, Pipeline lee |
-| `docs/maqueta_3d/LEEME.md` | estado de la maqueta 3D y reparto para M5 | Pipeline |
+| `docs/ESTADOS_SUELO.md` | contrato de reglas del suelo y de los estados | Juego escribe, Pipeline lee |
+| `docs/ARTE.md`, `docs/ASSETS_PENDIENTES.md` | dirección de arte; clips mínimos por personaje | Pipeline |
+| `docs/maqueta_3d/LEEME.md` | guía para editar niveles en Godot | Pipeline |
+| `docs/CONTEXTO.md`, `docs/Estructura del codigo/`, este archivo | reglas de trabajo | Pablo |
+| `docs/LEEME.md` | índice de la documentación | quien añada un documento |
+| `docs/DIARIO.md` | lo que un contexto le dice al otro; solo se añade al final | todos |
 | `docs/Playtests/` | un archivo por sesión de juego, solo conclusiones | Pablo |
+
+**Las tareas se llevan en el tablero de Pablo** (`tablero/`, solo en su ordenador, fuera de git; tarjetas `MS-nnn`). `docs/PENDIENTES.md` y `docs/PLAN_ARREGLOS.md` son historial.
 
 **Regla.** Los documentos nuevos van fechados `docs/NOMBRE_AAAA-MM-DD.md` y se
 enlazan desde `docs/LEEME.md`. Los que no están en la tabla son fotografías de
@@ -199,4 +203,4 @@ sustituyen por uno nuevo con otra fecha.
 
 Antes de empezar la primera iteración después de un cambio de ordenador (paranda/pablo) revisar que la versión es la más actualizada para iterar desde ahí. En caso de detectarse cualquier cosa informar.
 
-**Firmas del diario.** Los contextos que firman son `Juego`, `Pipeline`, `Godot` y `Dirección`.
+**Firmas del diario.** Cada entrada lleva la fecha y quién la escribe: `Juego`, `Pipeline`, `Godot`, `Dirección` o `Claude`.

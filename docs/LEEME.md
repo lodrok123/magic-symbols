@@ -1,185 +1,388 @@
-# docs/ — cómo está organizado
-
-- **[La ruta de la demo, vigente (16/12/2026)](RUTA_DEMO.md)**: cueva de Terra Fina → Bosque 01 → Bosque 02 → Monte Sumicio → Guardabosques y cabaña → Cueva del Canouro. Incluye los hechizos de cada nivel, el final, el encargo de Marimanta y la exportación. Los documentos de rutas y kits anteriores llevan el aviso «Superado».
-
-- [Gamefeel del libro de hechizos (29/12/2026)](GAMEFEEL_LIBRO_2026-12-29.md): tinta en el trazo, pluma al escribir, relleno automático sello → glifos, raspador al borrar y color del elemento en los sellos; interruptores, capturas y lo que falta por oír. [Páginas: 4 en la demo y cómo llegar a 16](PAGINAS_LIBRO_ESCALADO_2026-12-29.md): capítulos de 4 ya hechos y cinco alternativas comparadas.
-
-- [Mecanismos y conjuntos con lógica física (8/12/2026)](REVISION_MECANISMOS_2026-12-08.md): contrapeso/reja, depósito/canal/cubo y balanza; [integrados con los assets existentes](INTEGRACION_ASSETS_MECANISMOS_2026-12-08.md), banco F6, 49 comprobaciones y 13 capturas nuevas. Revisión de los montajes antiguos y límites de integración.
-
-- [Cuarta tanda de SFX · decisiones registradas (6/12/2026)](REVISION_SFX_CUARTA_TANDA_2026-12-06.html): 14 respuestas guardadas; N02/N05/N06/N08 conservan actual, N13 sigue pendiente y N12 A queda elegido con nivel mucho más suave. [Registro y muestras elegidas](DECISIONES_CUARTA_REVISION_SFX_2026-12-06.md) · [Comparar solo el nivel de curación](REVISION_SFX_CURACION_SUAVE_2026-12-06.html) · [Auditoría y cobertura](AUDITORIA_SFX_AMPLIADA_2026-12-06.md). Sin integrar al juego.
-
-- [Tercera tanda de SFX · cerrada (6/12/2026)](REVISION_SFX_TERCERA_TANDA_2026-12-06.html): elegidas T01 B (cuerdas suaves ×0,84), T02 A (agua −3 dB) y T03 C (punteo mágico corto). [Registro y muestras elegidas](DECISIONES_TERCERA_REVISION_SFX_2026-12-06.md) · [Historial de segunda tanda](DECISIONES_SEGUNDA_REVISION_SFX_2026-12-06.md). R06, R11 y R16 se mantienen pendientes; sin integrar al juego.
-
-- [Segunda tanda de SFX (6/12/2026)](REVISION_SFX_SEGUNDA_TANDA_2026-12-06.html): 16 fichas y 48 muestras tras las notas de Pablo; impactos elementales reforzados, esquiva de viento, avisos por amenaza, referencias de arco, progreso, agua recuperada y ajustes por material. [44 decisiones y reglas de uso](DECISIONES_SFX_2026-12-06.md). Sin integrar al juego.
-
-- [Revisión de SFX y cobertura (6/12/2026)](REVISION_SFX_Y_COBERTURA_2026-12-06.html): 11 láminas con 24 candidatos de sustitución y 20 eventos sin señal propia o con cobertura parcial; comparaciones actual/A/B, nivel igualado y exportación de decisiones. Propuestas con los packs existentes, sin integrar cambios. [Informe](REVISION_SFX_Y_COBERTURA_2026-12-06.md) · [PDF](../output/revision_sfx_2026-12-06/laminas/revision_sfx_2026-12-06.pdf).
-
-- [Prueba de arte V9 frente a V8 (6/12/2026)](PILOTO_ARTE_V9_2026-12-06.html): diez comparaciones con cortinilla y cámaras iguales; matorral propio, hierba curva y ribera terrestre. Escena independiente sobre el mapa V8, con controles de relieve, bloqueos y agua. [Abrir V9](../tools/probar_piloto_arte_v9.cmd).
-
-- [24 salas de combate para los glifos demo (5/12/2026)](SALAS_COMBATE_GLIFOS_DEMO_2026-12-05.html): revisión de enemigos, atlas con filtros y coordenadas, 48 colocaciones con sus reflejos y 48 apoyos opcionales añadidos al escenario. Geodas, coberturas, braseros, hierba y la nueva tinaja de agua rompible amplían las opciones sin imponer una solución. Plantillas `gd01–gd24` y niveles `PtGlifos01–24`, pendientes de playtest. [Seis planos prioritarios](SALAS_COMBATE_GLIFOS_DEMO_2026-12-05.svg).
-
-- [Mecanismos de ruinas, bosque y cueva: conceptos (3/12/2026)](CONCEPTOS_MECANISMOS_BIOMAS_2026-12-03.html): ocho tipos solicitados, diez PNG contando las variantes de brasero de una, dos y tres muescas; cuatro láminas de máximo tres elementos. Receptores de agua vacíos, braseros sin llama, fuente y prompts en `arte/conceptos/mecanismos_biomas_2026-12-03/`; sin generar GLB ni integrar en juego.
-
-- [Nueve conceptos por pieza para trampas de ruinas (3/12/2026)](CONCEPTOS_RUINAS_TRAMPAS_PIEZAS_2026-12-03.html): PNG independientes con transparencia siguiendo `arte/meshy/PROMPTS_RUINAS_TRAMPAS.md`; piezas fijas y móviles separadas, prensa sin dintel y mazo de un pilar. Imágenes y prompts en `arte/conceptos/ruinas_trampas_piezas_2026-12-03/`; sin generar GLB ni integrar en juego.
-
-- [Conceptos para los placeholders de ruinas · color actualizado (3/12/2026)](ANALISIS_PLACEHOLDERS_RUINAS_2026-12-02.html#conceptos-nuevos): cinco imágenes nuevas de pinchos, mazo, prensa, indicador de nivel y balsa. Corregidas con la captura actual de Pablo: gris con matiz violáceo, musgo oliva e hierro casi negro. Imágenes, referencia y prompts en `conceptos_ruinas_2026-12-03/`; sin integrar en juego.
-
-- [Laboratorio y nivel jugable del agua de referencia (3/12/2026)](LAB_AGUA_REFERENCIA_2026-12-03.md): ensayo A/B y nivel con protagonista, grimorio, vadeo, dos piscinas y flotadores. Nivel F6: `escenas/PruebaAguaReferencia.tscn`; lanzador: `tools/probar_agua_jugable.cmd`. Conserva también el laboratorio de material original y sus capturas.
-
-- [Revisión del nivel de agua jugable: A, B y Echoes (3/12/2026)](REVISION_AGUA_JUGABLE_2026-12-03.md): con la luz del juego B pierde el centelleo y A tiene manchas lechosas (su especular); el agua somera no se ve en ninguna. Propuesta: modo C con brillo de sol virtual, agua somera visible y lecho teñido.
-
-- [El agua frente a la industria (3/12/2026)](COMPARATIVA_AGUA_INDUSTRIA_2026-12-03.md): Echoes of Wisdom, Link's Awakening, Ocarina of Time 2026, Wind Waker, Sea of Thieves, Croakwood…; qué nos separa (centelleo, color de diorama) y siete pasos para acercarnos.
-
-- [Análisis del ejecutable Godot 4 Water test (3/12/2026)](ANALISIS_AGUA_IWS_2026-12-03.html): extracción verificada de 198 recursos, DLL y shaders, once capturas y comparador de capas; normales, óptica, espuma, flotación, costes y comparación con el agua actual. [Informe técnico](ANALISIS_AGUA_IWS_2026-12-03.md).
-
-- [Referencias de juegos para mejorar el agua (3/12/2026)](ANALISIS_REFERENCIAS_AGUA_2026-12-03.md): ocho referencias con fuentes primarias, comparación con la simulación y presentación actuales, prioridades y seis propuestas de salas de volumen, corriente y cambios de estado.
-
-- [Ensayo completo de agua y vapor (2/12/2026)](ENSAYO_COMPLETO_AGUA_VAPOR_2026-12-02.html): comparación simultánea actual/ensayo, orillas dinámicas, texturas/regiones, vapor suave y tres variantes, gas con densidad 3D y chorros volumétricos; capturas y costes medidos. F6: `laboratorios/LabAguaVaporCompleto.tscn`. [Informe técnico](ENSAYO_COMPLETO_AGUA_VAPOR_2026-12-02.md).
-
-- [Propuesta de Norn y laboratorio de mecánicas y efectos (2/12/2026)](PROPUESTA_NORN_Y_POC_2026-12-02.html): condensación, baba sólida y selección contextual de ataques; comparación de mallas/shaders actuales con ensayos de agua y gas. Entrada F6: `laboratorios/LabNornPoC.tscn`. [Propuesta técnica y fuentes](PROPUESTA_NORN_Y_POC_2026-12-02.md).
-
-- [Placeholders de las 30 salas de ruinas: propuesta de assets (2/12/2026)](ANALISIS_PLACEHOLDERS_RUINAS_2026-12-02.html): 33 piezas provisionales en 11 familias, 26 candidatos capturados en Godot, variantes y mapa de sustituciones por sala. Distingue modelos reutilizables de trampas que necesitan composición o piezas nuevas; sin integrar cambios de juego.
-
-- [Variantes 3D de setas desde la textura base (1/12/2026)](VARIANTES_SETAS_3D_2026-12-01.html): 10 estados capturados en Godot frente a los iconos glossy; siete mapas UV editados con image_gen, materiales por variante y feedback de esporas. Escenas nuevas en `arte/variantes_ingredientes_2026-12-01/setas/`; originales conservados y sin conectar al juego.
-
-- [Packs recientes: fuentes 3D y resultados 2D (1/12/2026)](REVISION_PACKS_INGREDIENTES_2026-12-01.html): 28 candidatos capturados de Pure Nature, Stylescape, SH, Lost Cave y Provencal, con revisión visual, usos concretos, descartes y enlaces a ingredientes. Plan de producción: 13 fuentes recolectables, 22 resultados reactivos, 9 materiales de fuentes reactivas y 11 de botín compartido; sin exigir malla exclusiva de cada resultado. Integrado como notas y enlaces en la comparación.
-
-- [Láminas de ingredientes con acabado 3D brillante (1/12/2026)](LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html): conjunto de 40 propuestas, con las setas corregidas como referencia y tres láminas nuevas de flores, algas/raíces y minerales/criaturas. Transparencia, nombres e IDs; conserva la alternativa pintada y no sustituye iconos del juego.
-
-- [Láminas 2D de ingredientes (1/12/2026)](LAMINAS_INGREDIENTES_2D_2026-12-01.html): cuatro PNG transparentes con 40 propuestas para ingredientes sin icono propio. Galería con nombres/IDs, fondo claro/oscuro y mapa de posiciones. Assets y prompts en `arte/laminas/ingredientes_2d_2026-12-01/`; sin sustituir iconos del juego.
-
-- [Comparación 3D / 2D nuevo / 2D actual de los 55 ingredientes (1/12/2026)](INVENTARIO_VISUAL_INGREDIENTES_2026-12-01.html): actualizada con las 40 propuestas glossy y las setas corregidas. Cada ingrediente enlaza a su lámina/celda, imagen 2D actual, captura y archivo 3D disponible. Conserva los 15 PNG propios y distingue candidatos sin integrar. Filtros, propiedades y obtención; datos en `docs/inventario_visual_ingredientes_2026-12-01/`.
-
-- [Primer filtro de combinaciones de hechizos de la demo](FILTRO_COMBINACIONES_DEMO_2026-12-01.html): 5.148 recetas, buscador y 11 dudas para Pablo con pasos de comprobación. [Informe técnico y límites](FILTRO_COMBINACIONES_DEMO_2026-12-01.md).
-
-- [Prueba de avisos naturales (1/12/2026)](PRUEBA_AVISOS_NATURALES_2026-12-01.html): comparación anterior/prueba para goblin, gólem y limo. [Integración provisional](PRUEBA_AVISOS_NATURALES_2026-12-01.md).
-
-- [Loot de bosque/ruinas y prototipo de síntesis (1/12/2026)](PROTOTIPO_LOOT_SINTESIS_2026-12-01.html): inventario de 111 objetos y 40 recetas; cuatro listas de loot (enemigos/suelo por bioma), simulación por semilla y mesa de mezclas. Épicos y legendarios fijos. Fuente editable: `nucleo/datos/loot_biomas_prototipo.tsv`. Exportaciones en `docs/loot_sintesis_2026-12-01/`. Prototipo aislado, sin cambiar el loot activo.
-
-- [Avisos de ataque de enemigos · revisión SFX (1/12/2026)](REVISION_AVISOS_ENEMIGOS_2026-12-01.html): 10 familias, 31 muestras actuales y alternativas; decisiones por familia o aviso común.
-
-- [Hechizos de la demo sin glifos · revisión automatizada](REVISION_HECHIZOS_DEMO_2026-12-01.md) y [tres fichas de revisión](PLANTILLAS_REVISION_HECHIZOS_DEMO_2026-12-01.html): fuego/agua se rechazan sin glifos; tierra se permite. Resultados, límites y comprobaciones manuales pendientes.
-
-- [Elemental · elecciones finales EB05, EB15 y EB18](REVISION_SFX_ELEMENTAL_REVISION2_2026-12-01.html): C, B y B aceptadas e integradas. [Integración de los 18 eventos](SFX_ELEMENTAL_INTEGRACION_2026-12-01.md).
-
-- [Revisión SFX del elemental del bosque (1/12/2026)](REVISION_SFX_ELEMENTAL_2026-12-01.html): 18 eventos y 33 muestras actuales o propuestas; decisiones y resumen para el chat.
-
-- [Escucha SFX · tanda 15 (83–88)](ESCUCHA_SFX_TANDA15_2026-11-30.html): gólem, loberno, división del limo y raíces; elecciones aceptadas e integradas.
-
-- [Escucha SFX · tanda 14 (77–82)](ESCUCHA_SFX_TANDA14_2026-11-30.html): propuestas pendientes de validación, con 14 muestras y notas de decisión.
-
-- [Integración de los SFX aprobados (30/11/2026)](REVISION_INTEGRACION_SFX_2026-11-30.md): sustituciones, rutas corregidas y pruebas de los sonidos autorizados.
-
-**Empieza por aquí (2/11/2026):**
-
-- [`GDD.md`](GDD.md): qué juego es, pilares, bucle, qué está decidido y qué no (dos páginas).
-- [`DIRECCION_2026-11-02.md`](DIRECCION_2026-11-02.md): dónde está el proyecto y por dónde seguir.
-- [`CONTEXTO.md`](CONTEXTO.md) y [`PROPIETARIOS.md`](PROPIETARIOS.md): cómo se trabaja y quién toca qué.
-
-**VFX de hechizos (13/11/2026):**
-
-- [`VFX_HECHIZOS_VIGENTE_2026-11-13.md`](VFX_HECHIZOS_VIGENTE_2026-11-13.md): cómo se dibuja hoy un hechizo (enganche, toys, capas, ajustes y topes).
-- [`VFX_MATRIZ_COBERTURA_2026-11-13.md`](VFX_MATRIZ_COBERTURA_2026-11-13.md): qué dibuja cada elemento en cada figura y en cada tiempo, y los huecos.
-
-Los documentos nuevos van fechados `NOMBRE_AAAA-MM-DD.md` y se enlazan desde este archivo.
-
-> Aviso: la tabla de carpetas de abajo (`proyecto/`, `arte/`, `sistemas/`) es de la reorganización del 5/10 y **no refleja la disposición actual**: hoy los documentos están sueltos en `docs/`, con `qa/`, `Playtests/`, `capturas/` y `maqueta_3d/` como subcarpetas. Sin reescribir por no estar en el encargo; las rutas de abajo (`proyecto/PROPIETARIOS.md`, `poc_25d/LEEME.md`) ya no existen.
-
-Cuatro carpetas por tema. Un documento vive en una sola; si no sabes dónde
-va, es que no hace falta crearlo (regla 7 de `proyecto/PROPIETARIOS.md`).
-
-| carpeta | qué hay | dueño |
-|---|---|---|
-| `proyecto/` | reglas y estado: `CONTEXTO.md`, `PROPIETARIOS.md`, `PLAN_ARREGLOS.md` (el único plan), `DIARIO.md`, `DISENO_FUTURO.md` | Pablo (el diario lo escriben los dos contextos) |
-| `arte/` | dirección de arte y assets: `ARTE.md`, `ASSETS_PENDIENTES.md`, `PERSONAJE.md`, `ANIMACION.md`, las referencias PNG, y los borradores de hoy sobre estilo | Pipeline |
-| `sistemas/` | contratos y guías de sistemas de juego: `NUEVOS_SISTEMAS.md`, `ESTADOS_SUELO.md`, `runas.png`, y los borradores de técnicas para la maqueta 3D | Juego (lo que es contrato lo lee el Pipeline) |
-| `qa/` | lo medido: `QA_ARTE.md`, `TEST2_CONCLUSIONES.md`, `playtests/` (un archivo por sesión de juego) | Juego; los playtests, Pablo |
-
-Fuera de `docs/`, en la raíz: `ARQUITECTURA.md` (lo que el código hace hoy) y
-`README.md`. El contrato del pipeline con Godot está en
-`export_godot/CONTRATO_GODOT.md`, y el estado de la maqueta 3D en
-`poc_25d/LEEME.md`.
-
-**Borradores.** Los documentos creados el 5/10 que no aparecen en la tabla
-de `proyecto/PROPIETARIOS.md` §7 están en su carpeta de tema pero son
-borradores: su dueño los integra en los vivos y los borra.
-
-- [Previsión durante el casteo](PROPUESTA_PREVISION_CASTEO_2026-11-22.md): siluetas funcionales durante la preparación y verificación.
-- [Revisión de SFX](REVISION_SFX_2026-11-24.md): 156 entradas clasificadas y argumentadas, mediciones de 352 archivos y catálogo con reproductores; evaluación técnica provisional, pendiente de escucha.
-- [Revisión visual de assets](REVISION_ASSETS_2026-11-24.html): inventario técnico de 1.017 archivos 3D y 2.538 imágenes; 500 entradas renderizadas, 28 acciones prioritarias y 11 mejoras opcionales, con capturas y CSV en output/revision_assets/.
-- [Reprocesado de assets](REPROCESADO_ASSETS_2026-11-24.html): 30 variantes LeLu y la estalagmita corregidas por código; causas, pruebas y comparación antes/después.
-- [Paleta natural: lote 2](PALETA_NATURALES_2026-11-24.html): seis assets ajustados por código, lámina antes/después y comparación dentro del Bosque 01 y Lost Cave.
-- [Sustituciones: lote 3](SUSTITUCIONES_ASSETS_2026-11-24.html): opción A aplicada a setas, cajas y barril decorativo; comparación previa y barril de pólvora conservado.
-- [Combustión de objetos](COMBUSTION_OBJETOS_2026-11-24.html): telaraña y barril de madera, frente desde el impacto, llamas de superficie, apagado y restos; laboratorio y lámina de seis fases.
-- [Revisión de interacciones](REVISION_INTERACCIONES_2026-11-24.html): 251 comprobaciones, nueve capturas y prioridades; colmena vacía, cuerda ardiendo y discrepancia de la seta resonante.
-- [Colmena y cuerda: revisión aplicada](COLMENA_CUERDA_2026-11-24.html): panal y soporte separados por código, estado vacío consistente al recargar y cuerda con combustión progresiva; ocho capturas.
-- [Reacciones de setas](REACCIONES_SETAS_2026-11-24.html): esporas con viento, escarcha con hielo, gotas y humedad con agua; pulso seguido de viento/hielo, ingredientes y lámina de seis estados.
-- [Interacciones por código: siete lotes](INTERACCIONES_CODIGO_2026-11-25.html): inventario de 28 actuaciones, componentes reutilizables, laboratorio con 18 muestras, pruebas y tanda posterior de Blender.
-- [Tanda de Blender: 12 variantes](BLENDER_INTERACCIONES_2026-11-25.html): fragmentos, frutos separados, deformaciones, agotados y tapa articulada; editables y comparativas.
-- [Variantes conectadas al juego](CONEXION_BLENDER_2026-11-25.html): agotamiento del cristal, restos quemados persistentes, roca destructible, caldera dañable y barril abrible; laboratorio y lámina.
-- [Prueba integrada en Bosque02](REVISION_ZONA_BLENDER_2026-11-25.html): doce capturas y recarga real del nivel, con lámina, corrección de prioridad de E y carbonización parcial persistente.
-- [Primera escucha de SFX](ESCUCHA_SFX_2026-11-25.html): barrido técnico actualizado de 160 entradas y seis candidatos con reproductores, variantes y notas para validar con Pablo.
-- [Cambios tras validar los SFX](VALIDACION_SFX_2026-11-25.html): recortes de papel, escritura con el elemento, variantes de interfaz elegidas y piedra aprobada con nivel sutil.
-- [Segunda escucha de SFX](ESCUCHA_SFX_TANDA2_2026-11-25.html): casos 7–12, pasos de madera y goblin, impacto de veneno, congelación, voltereta y muerte por tierra; variantes y notas para validar.
-- [Segunda tanda aplicada](VALIDACION_SFX_TANDA2_2026-11-25.html): variantes 7–11 fijadas; veneno más grave y voltereta más discreta. Desmoronamiento del caso 12 sustituido por el recorte corto aprobado.
-- [Tercera escucha de SFX](ESCUCHA_SFX_TANDA3_2026-11-25.html): casos 13–18, pasos en hierba/tierra/roca, cierre de puerta, maullidos y equipamiento; lista, variantes y notas para validar.
-- [Tercera tanda aplicada](VALIDACION_SFX_TANDA3_2026-11-25.html): seis variantes aceptadas, cierre de puerta 3 dB más bajo y preescucha de las selecciones.
-- [Cuarta escucha de SFX](ESCUCHA_SFX_TANDA4_2026-11-25.html): casos 19–24, rechazo de interfaz, alerta del goblin, salida de veneno, apertura de puerta, cierre de libro y daño de la jugadora.
-- [Cuarta tanda aplicada](VALIDACION_SFX_TANDA4_2026-11-25.html): goblin, impacto de veneno y daño más bajos, apertura elegida, libro conservado y rechazo sutil C aprobado e integrado.
-- [Quinta escucha de SFX](ESCUCHA_SFX_TANDA5_2026-11-25.html): casos 25–30, golpe y rotura de escudo, recarga lista, rechazo en el mundo y muertes de goblin y limo.
-- [Quinta tanda revisada](VALIDACION_SFX_TANDA5_2026-11-25.html): ajustes 27–30 aplicados y propuestas de madera y rotura para validar los casos 25–26.
-- [Rotura de madera y variedad del goblin](VALIDACION_SFX_TANDA5_REVISION2_2026-11-25.html): golpes de madera y burbuja aprobados integrados; nuevas fracturas C/D y variantes de montaje para la muerte del goblin, otros 5 dB más baja.
-- [Referencia de madera y goblin aprobado](VALIDACION_SFX_MADERA_GOBLIN_2026-11-25.html): recorte de 0,9 s del vídeo de referencia para validar; tres muertes del goblin integradas a −18 dB.
-- [Nueva madera y goblin corto](VALIDACION_SFX_MADERA_GOBLIN_CORTO_2026-11-25.html): 26A aceptado e integrado para madera; tres muertes del goblin cortas aceptadas, a −18 dB.
-- [Sexta escucha de SFX](ESCUCHA_SFX_TANDA6_2026-11-25.html): casos 31–36, impactos de carne, piedra y limo, fractura de hielo, explosión de puzle y golpe de maza; trece muestras para validar.
-- [Sexta tanda aceptada](VALIDACION_SFX_TANDA6_2026-11-25.html): seis casos aprobados; piedra con variantes 1 y 2, hielo con variante 1 y resto conservado.
-- [Séptima escucha de SFX](ESCUCHA_SFX_TANDA7_2026-11-25.html): casos 37–42, apertura de libro, inventario, beber poción, recompensa de cofre, puzle resuelto y pantalla de muerte.
-- [Séptima tanda revisada](VALIDACION_SFX_TANDA7_2026-11-25.html): 37–41 aceptados; opción B aceptada e integrada para la pantalla de muerte.
-- [Octava escucha de SFX](ESCUCHA_SFX_TANDA8_2026-11-26.html): casos 43–48, señales generales de fuego, agua, hielo, rayo, viento y tierra; 23 variantes para validar.
-- [Octava tanda revisada](VALIDACION_SFX_TANDA8_2026-11-26.html): impactos de agua 2 sutil, hielo 3, rayo 1, viento A y tierra 1; fuego A para carga y bucles de fuego ardiendo.
-- [Novena escucha de SFX](ESCUCHA_SFX_TANDA9_2026-11-26.html): casos 49–53, inicio de carga de agua, hielo, rayo, viento y tierra. Fuego ya aprobado; continuación sostenida y salidas pendientes de revisión separada.
-- [Novena tanda revisada](VALIDACION_SFX_TANDA9_2026-11-26.html): cinco inicios de carga aceptados: agua más grave, hielo A, rayo A, viento 10 dB más sutil y tierra conservada.
-- [Décima escucha de SFX](ESCUCHA_SFX_TANDA10_2026-11-26.html): bucles de carga sostenida 54–58 aceptados e integrados para agua, hielo, rayo, viento y tierra; reutilizados también para persistencia por indicación de Pablo.
-- [Salida de hechizos: tanda 11](ESCUCHA_SFX_TANDA11_2026-11-26.html): casos 59–64, salida de fuego, agua, hielo, rayo, viento y tierra. Hielo distingue flecha y otras formas; 27 muestras actuales para validar este uso.
-- [Salidas de flecha aceptadas](VALIDACION_SFX_TANDA11_2026-11-26.html): casos 59–64 integrados con variante 1 de los seis elementos, únicamente para flechas que viajan.
-- [Vuelo de flechas: tanda 12](ESCUCHA_SFX_TANDA12_2026-11-26.html): seis vuelos 65–70 aceptados e integrados; siguen al proyectil y se cortan al terminar. Escucha de tres segundos.
-- [Finalización de efectos: tanda 13](ESCUCHA_SFX_TANDA13_2026-11-26.html): seis finales 71–76 aceptados e integrados, con B para hielo; una vez al terminar la última manifestación del hechizo.
-- [Agua fluyendo: referencia enlazada](AGUA_FLUJO_2026-11-29.html): nuevo ambiente extraído del vídeo de Pablo, bucle de 2,25 s con cruce de 300 ms y comparativa con el anterior.
-
-- [Inventario de objetos y lógica para recompensas](INVENTARIO_OBJETOS_2026-11-30.html): 106 objetos cruzados con fuentes, recetas, mejoras y representación; registro de 3.341 archivos 3D y 309 escenas propias, filtros y TSV. Asignaciones futuras pendientes de diseño.
-
-- [VFX de los doce lanzables: muestras animadas](VFX_LANZABLES_2026-11-30.html): galería con doce GIF, lámina y laboratorio Godot. Propuestas visuales sin conexión a jugabilidad.
-
-- [VFX revisados con las referencias de Pablo](VFX_REFERENCIAS_LANZABLES_2026-11-30.html): humo reutilizado del vapor, proyectil/impacto de veneno, alternativa radial para el chamán y raíces animadas en Blender. Cuatro muestras sin cambios de jugabilidad.
-
-- [Lanzables 01–04: muestras desde Blender](VFX_BLENDER_LANZABLES_01_04_2026-11-30.html): cuatro editables y GLB animados; luz fija con halo, resina con gravedad e impacto pequeño, hielo con audio del juego y chispa suave. Vídeos individuales con audio y GIF.
-
-- [Base elemental integrada y laboratorio visual](BASE_ELEMENTAL_Y_LABORATORIO_2026-12-02.html): once estaciones, agua/vapor/chorros conectados al juego, perfiles y reutilización, vapor recuperable guardable y taller de materiales, sólidos y selección contextual. [Detalle técnico](BASE_ELEMENTAL_Y_LABORATORIO_2026-12-02.md).
-
-- [Shaders, texturas y mallas con referencia Norn](REVISION_RECURSOS_NORN_2026-12-02.html): inventario visual de recursos, material completo compartido entre laboratorio y juego, espuma de contacto, vapor corregido y geometría indexada. [Auditoría técnica y fuentes](REVISION_RECURSOS_NORN_2026-12-02.md).
-
-- [Patio de materiales: nivel jugable](MUESTRA_JUGABLE_MATERIALES_2026-12-02.html): babas, condensador y líquidos integrados al catálogo, hechizos y guardado; anexo accesible desde Bosque 02, seis capturas y lanzador MUESTRA_MATERIALES.cmd. [Detalle y gramática](MUESTRA_JUGABLE_MATERIALES_2026-12-02.md).
-
-- [Elegir assets para materiales](ELEGIR_ASSETS_MATERIALES_2026-12-02.html): 14 muestras propias numeradas para elegir baba, tapón, recipientes y escombro; selección local copiable para responder en el chat. No modifica la muestra jugable.
-
-- [Originales de Norn: referencia visual](REFERENCIA_ORIGINAL_NORN_2026-12-02.html): 28 materiales, 9 prefabs elementales, 8 texturas enlazadas y 11 capturas originales de Unity; archivos con procedencia y SHA256, separados de la campaña. Abrir con REFERENCIA_NORN.cmd. [Alcance y límites](REFERENCIA_ORIGINAL_NORN_2026-12-02.md).
-
-- [Recipientes en la prueba jugable](RECIPIENTES_PRUEBA_2026-12-02.html): caldera, pila receptora y frascos conectados al contenido del patio; abrir MUESTRA_MATERIALES.cmd. [Detalle](RECIPIENTES_PRUEBA_2026-12-02.md).
-
-- [Shaders Norn adaptados: prueba A/B](ADAPTACION_SHADERS_NORN_2026-12-02.html): doce muestras aisladas y comparación en el patio con F8. PRUEBA_NORN.cmd / LAB_NORN_SHADERS.cmd. [Fuentes, alcance y validación](ADAPTACION_SHADERS_NORN_2026-12-02.md).
-
-- [Prueba controlada con recursos del juego](CONTROL_RECURSOS_JUEGO_2026-12-02.html): nueve casos A/B con paleta y texturas propias, reloj fijo, carga visual 1/9, comparador deslizante y medición CPU/GPU. PRUEBA_CONTROLADA_GODOT.cmd. [Protocolo y límites](CONTROL_RECURSOS_JUEGO_2026-12-02.md).
-
-- [Un mapa por concepto de puzzle](MAPAS_CONCEPTOS_PUZLES_2026-12-05.html): atlas de 20 prototipos independientes con el kit demo, planos, pistas y favoritos. Abrir con `tools\probar_puzles_concepto.cmd` y elegir 1–20; R reinicia, RePág/AvPág cambian de mapa y F1 muestra la pista. Pendientes de playtest.
-
-- [Ruinas: diez puzzles con los assets nuevos y el kit demo](PROPUESTA_PUZLES_RUINAS_ASSETS_2026-12-06.html): seis salas 3x3 y cuatro instalaciones opcionales, planos, soluciones, atajos y favoritos. Diez plantillas nativas, dos recetas y dos recorridos exportados. Abrir `tools/probar_ruinas_assets_demo.cmd`; Alt + número cambia de sala. Pendientes de playtest.
-
-- [Quinta revisión SFX: 13 casos nuevos](REVISION_SFX_QUINTA_TANDA_2026-12-06.html): guardia mágica, veneno/lavado, objetivo intermedio, fin de nivel, conversación y los nuevos avisos provisionales de combate. Cuatro láminas y 39 muestras; [evidencia y límites](AUDITORIA_SFX_QUINTA_TANDA_2026-12-06.md). Propuestas sin integrar; decisiones anteriores conservadas.
-
-- [Decisiones de la quinta revisión SFX](DECISIONES_QUINTA_REVISION_SFX_2026-12-06.md): doce casos cerrados y P10 para revisar. [Voz grabada para P10](REVISION_SFX_VOZ_GRABADA_2026-12-06.html): fragmento humano continuo y seis sílabas montadas de una grabación instalada, tono natural; comparación con las tres voces actuales. Sin integración.
-
-- [Jugadora: segunda pasada de animaciones](REVISION_JUGADORA_SEGUNDA_PASADA_2026-12-06.md): diez clips corregidos, 21 aceptados ocultos y una animación pendiente. Historial conservado; volver a validar en REVISION_ANIMACIONES.cmd.
-
-- [Jugadora: tercera pasada](REVISION_JUGADORA_TERCERA_PASADA_2026-12-06.md): 28 aceptadas y cuatro casos ajustados de nuevo; comentarios e historial conservados.
-
-- [Goblin guerrero: segunda pasada](REVISION_GOBLIN_SEGUNDA_PASADA_2026-12-06.md): porra orientada según la referencia, golpe y sacudida al fuego corregidos, Walk002 en la aproximación. Tres casos para volver a validar y respuestas conservadas.
+# docs/ — índice de la documentación
+
+Los documentos están sueltos en `docs/`, salvo los de las carpetas del final. **Un documento con fecha es una fotografía de ese día** y puede haberse quedado atrás; los vivos se corrigen. Los nuevos van como `NOMBRE_AAAA-MM-DD.md` y se añaden aquí, arriba del todo en su tema.
+
+## Documentos vivos
+
+| documento | para qué |
+|---|---|
+| [GDD](GDD.md) | qué juego es y qué está decidido |
+| [RUTA_DEMO](RUTA_DEMO.md) | la demo: niveles, hechizos y final |
+| [CONTEXTO](CONTEXTO.md) | cómo se trabaja y vocabulario |
+| [PROPIETARIOS](PROPIETARIOS.md) | quién toca qué archivo |
+| [ARQUITECTURA](../ARQUITECTURA.md) | lo que el código hace hoy (en la raíz) |
+| [ARQUITECTURA_MODULAR](ARQUITECTURA_MODULAR.md) | capas y contratos entre módulos |
+| [DISENO_FUTURO](DISENO_FUTURO.md) | lo que se quiere y lo que falta decidir |
+| [DECISIONES_CHATS](DECISIONES_CHATS.md) | decisiones de Pablo que solo estaban en los chats |
+| [ESTADOS_SUELO](ESTADOS_SUELO.md) | reglas de los estados del suelo y de los personajes |
+| [GLIFOS_RECETA](GLIFOS_RECETA.md), [ESPEC_HECHIZO](ESPEC_HECHIZO.md), [HECHIZO_CLASE](HECHIZO_CLASE.md) | qué hace cada glifo y cómo se construye un hechizo |
+| [DANO_Y_TINTA](DANO_Y_TINTA.md) | cuánto daña y cuánto cuesta |
+| [VFX_HECHIZOS_VIGENTE](VFX_HECHIZOS_VIGENTE_2026-11-13.md) | cómo se dibuja un hechizo |
+| [ARTE](ARTE.md), [ASSETS_PENDIENTES](ASSETS_PENDIENTES.md) | dirección de arte; clips mínimos por personaje |
+| [Editar un nivel en Godot](maqueta_3d/LEEME.md) | guía paso a paso |
+| [CREDITOS](CREDITOS.md) | licencias; genera la pantalla de créditos |
+| [DIARIO](DIARIO.md) | lo que hizo cada sesión; solo se añade al final |
+
+Las tareas se llevan en el tablero de Pablo, fuera de git.
+
+## Por temas
+
+Dentro de cada tema, lo más reciente primero; al final, los que no llevan fecha.
+
+### Hechizos, libro y dibujo
+
+- [Páginas del libro: de 3 a 4 en la demo, y cómo llegar a 16](PAGINAS_LIBRO_ESCALADO_2026-12-29.md) (29/12)
+- [Gamefeel del libro de hechizos](GAMEFEEL_LIBRO_2026-12-29.md) (29/12)
+- [Revisión de hechizos de la demo sin glifos](REVISION_HECHIZOS_DEMO_2026-12-01.md) (1/12)
+- [Hechizos de la demo: tres fichas de revisión](PLANTILLAS_REVISION_HECHIZOS_DEMO_2026-12-01.html) (1/12)
+- [Primer filtro de combinaciones de la demo](FILTRO_COMBINACIONES_DEMO_2026-12-01.md) · [visual](FILTRO_COMBINACIONES_DEMO_2026-12-01.html) (1/12)
+- [Previsión durante el casteo](PROPUESTA_PREVISION_CASTEO_2026-11-22.md) (22/11)
+- [Libro rojo: composición del conjuro y transiciones por trazado](PROPUESTA_LIBRO_ROJO_Y_TRANSICIONES_2026-11-22.md) (22/11)
+- [Plan de HECHIZOS Y LIBRO](PLAN_HECHIZOS_2026-11-22.md) (22/11) — **superado**
+- [Mejoras propuestas para los hechizos de Magic Symbols](MEJORAS_HECHIZOS_MYSTRALIA_2026-11-22.md) (22/11)
+- [¿Dibujar funciona en el juego? Cómo responderlo](DIBUJAR_EN_GAMEPLAY_2026-11-21.md) (21/11)
+- [Libro avanzado: 2 sellos + 6 glifos](LIBRO_AVANZADO_2026-11-06.md) (6/11)
+- [Síntesis elemental](SINTESIS_ELEMENTAL.md)
+- [Prompt resumen: especificación de los hechizos](PROMPT_RESUMEN_HECHIZOS.md)
+- [Plan: mejorar el sistema de hechizos](PLAN_SISTEMA_HECHIZOS.md)
+- [Plan · El Pulso resonante: la recompensa legendaria de la Cueva](PLAN_PULSO_RESONANTE.md)
+- [Hechizos que se sienten poderosos: cast points + reacción de enemigos](LAB_CASTPOINT.md)
+- [Cómo se genera un hechizo en Magic Symbols (con su VFX y sus reacciones)](COMO_SE_GENERA_UN_HECHIZO.md)
+- [El aspecto del apuntado](APUNTADO.md)
+
+### VFX
+
+- [Base elemental integrada y laboratorio visual](BASE_ELEMENTAL_Y_LABORATORIO_2026-12-02.md) · [visual](BASE_ELEMENTAL_Y_LABORATORIO_2026-12-02.html) (2/12)
+- [VFX revisados con las referencias de Pablo](VFX_REFERENCIAS_LANZABLES_2026-11-30.html) (30/11)
+- [VFX de los doce lanzables: muestras animadas](VFX_LANZABLES_2026-11-30.html) (30/11)
+- [Lanzables 01–04: muestras desde Blender](VFX_BLENDER_LANZABLES_01_04_2026-11-30.html) (30/11)
+- [Impactos de Effekseer traducidos a nuestras piezas](IMPACTOS_EFFEKSEER_2026-11-25.md) (25/11)
+- [El haz de fuego y de agua revisado con Laser01 / Laser02 de Effekseer](HAZ_EFFEKSEER_2026-11-25.md) (25/11)
+- [Formas de fuego, agua y tierra revisadas con el repositorio de Effekseer](FORMAS_EFFEKSEER_2026-11-25.md) (25/11)
+- [Cómo monta Mages of Mystralia los VFX de los hechizos](MYSTRALIA_VFX_HECHIZOS_CODIGO_2026-11-24.md) (24/11)
+- [Secuencia de mejoras para los VFX de hechizos](VFX_SECUENCIA_MEJORAS_2026-11-19.md) (19/11)
+- [Revisión de VFX en laboratorio](VFX_REVISION_LAB_2026-11-19.md) (19/11)
+- [Flecha de agua: prueba de nacimiento e impacto](VFX_FLECHA_AGUA_LAB_2026-11-19.md) (19/11)
+- [Revisiones pendientes — VFX de los elementos](REVISIONES_PENDIENTES_2026-11-18.md) (18/11)
+- [VFX de hechizos: matriz de cobertura](VFX_MATRIZ_COBERTURA_2026-11-13.md) (13/11)
+- [Viento y rayo con el gas volumétrico (y dónde queda el agua)](GAS_VIENTO_RAYO_2026-11-11.md) (11/11)
+- [Técnicas del repo de gas para los OTROS elementos](TECNICAS_REPO_GAS_OTROS_ELEMENTOS_2026-11-10.md) (10/11)
+- [Haz de gas: port fiel a Godot 4.7 de la demo de gas 3D de three.js](HAZ_GAS_PORT_2026-11-09.md) (9/11)
+- [Haz de fuego: nuestro haz contra la demo de gas de three.js](HAZ_FUEGO_VS_DEMO_2026-11-09.md) (9/11)
+- [Humo toon (referencia de Pablo)](HUMO_TOON_2026-11-06.md) (6/11)
+- [Propuesta: agua «toy»](PROPUESTA_AGUA_TOY_2026-11-02.md) (2/11)
+- [Enganche de FuegoToy y AguaToy al juego (A1)](ENGANCHE_VFX_TOY_2026-11-02.md) (2/11)
+- [Prueba 3 de VFX: cinco efectos de fuego estilo Link's Awakening / Echoes of Wisdom, por tres caminos](PRUEBA3_VFX_TOY_2026-11-01.md) (1/11)
+- [Prueba 2 de VFX: fuego toon con referencia, método libre, Godot y Unreal](PRUEBA2_VFX_TOON_2026-11-01.md) (1/11)
+- [Comparativa de VFX: Godot (a la manera de Unreal) frente a una POC en Unreal](COMPARATIVA_VFX_GODOT_UNREAL_2026-11-01.md) (1/11)
+- [VFX de rayo y hielo: diagnóstico y propuesta](VFX_RAYO_HIELO.md)
+- [Plan · VFX de los elementos y estado del mundo](PLAN_VFX_ELEMENTOS.md)
+
+### Agua, física y reactividad
+
+- [Química y física aplicadas a Magic Symbols](QUIMICA_FISICA_APLICADA_2026-12-15.md) (15/12)
+- [R−1 · Alcance real de la copia local de TOTK y contraste de componentes](R_MENOS_1_TOTK_2026-12-14.md) (14/12)
+- [Química y reacciones de TOTK · Lectura del RomFS local](ROMFS_REACTIVIDAD_TOTK_2026-12-14.md) (14/12)
+- [Auditoría de reactividad · 14 de diciembre de 2026](PRUEBAS_REACTIVIDAD_2026-12-14.md) (14/12)
+- [Plan de reactividad de Magic Symbols](PLAN_REACTIVIDAD_2026-12-14.md) (14/12)
+- [Qué hace creíble un mundo reactivo](INVESTIGACION_BOTW_TOTK_2026-12-14.md) (14/12)
+- [Flujo de trabajo para diseñar, probar y promover reacciones](FLUJO_REACTIVIDAD_2026-12-14.md) (14/12)
+- [Ocho expedientes de reactividad · Magic Symbols](EXPEDIENTES_REACTIVIDAD_2026-12-14.md) (14/12)
+- [Elementos reactivos: qué requiere revisión y plan de mejora](PLAN_REACTIVOS_2026-12-12.md) (12/12)
+- [Revisión del nivel «agua jugable»: A (actual), B (referencia) y Echoes of Wisdom](REVISION_AGUA_JUGABLE_2026-12-03.md) (3/12)
+- [Laboratorio del efecto de agua de referencia](LAB_AGUA_REFERENCIA_2026-12-03.md) (3/12)
+- [El agua de Magic Symbols frente a las mejores aguas de la industria](COMPARATIVA_AGUA_INDUSTRIA_2026-12-03.md) (3/12)
+- [Referencias de juegos para mejorar el agua de Magic Symbols](ANALISIS_REFERENCIAS_AGUA_2026-12-03.md) (3/12)
+- [Análisis del agua de Godot 4 Water test](ANALISIS_AGUA_IWS_2026-12-03.md) · [visual](ANALISIS_AGUA_IWS_2026-12-03.html) (3/12)
+- [Ensayo completo de agua y vapor](ENSAYO_COMPLETO_AGUA_VAPOR_2026-12-02.md) · [visual](ENSAYO_COMPLETO_AGUA_VAPOR_2026-12-02.html) (2/12)
+- [Prueba integrada en Bosque02](REVISION_ZONA_BLENDER_2026-11-25.html) (25/11)
+- [Interacciones por código: siete lotes](INTERACCIONES_CODIGO_2026-11-25.html) (25/11)
+- [Variantes conectadas al juego](CONEXION_BLENDER_2026-11-25.html) (25/11)
+- [Tanda de Blender: 12 variantes](BLENDER_INTERACCIONES_2026-11-25.html) (25/11)
+- [Revisión de interacciones](REVISION_INTERACCIONES_2026-11-24.html) (24/11)
+- [Reacciones de setas](REACCIONES_SETAS_2026-11-24.html) (24/11)
+- [Combustión de objetos](COMBUSTION_OBJETOS_2026-11-24.html) (24/11)
+- [Colmena y cuerda: revisión aplicada](COLMENA_CUERDA_2026-11-24.html) (24/11)
+- [Magic Symbols — Sistema de reacciones elementales con el entorno](REACCIONES_ENTORNO_PROPUESTA_PABLO_2026-11-06.md) (6/11)
+- [Reacciones con el entorno: cobertura actual e integración](REACCIONES_ENTORNO_2026-11-06.md) (6/11)
+- [Rocas empujables y placas de peso](ROCAS_EMPUJABLES_2026-11-05.md) (5/11)
+- [Barril de pólvora: explosión y área de efecto](BARRIL_EXPLOSION_2026-11-04.md) (4/11)
+- [Transformaciones físicas](TRANSFORMACIONES_FISICAS.md)
+- [Matriz de reactivos: qué hace cada pieza con cada estímulo](MATRIZ_REACTIVOS.md)
+- [Eco · percepción y lógica de sala](LAB_ECO.md)
+- [Inventario de reactividad del mundo](INVENTARIO_REACTIVIDAD_MUNDO.md)
+- [Hierba 3D — por qué bloquea y cómo no cargar todo el mapa (5 de octubre de 2026)](HIERBA_OPTIMIZACION.md)
+- [Empujar bloques](EMPUJAR_BLOQUES.md)
+- [Agua: problemas de la mecánica de fluidos, pruebas con objetos reales y puzles para el testeo](AGUA_PUZLES.md)
+
+### Combate y enemigos
+
+- [Propuesta: rediseño de los avisos de ataque](PROPUESTA_AVISOS_ENEMIGOS_2026-12-06.html) (6/12)
+- [24 salas de combate para los glifos demo](SALAS_COMBATE_GLIFOS_DEMO_2026-12-05.html) (5/12)
+- [Avisos de ataque de enemigos · revisión SFX](REVISION_AVISOS_ENEMIGOS_2026-12-01.html) (1/12)
+- [Prueba de tres avisos naturales](PRUEBA_AVISOS_NATURALES_2026-12-01.md) · [visual](PRUEBA_AVISOS_NATURALES_2026-12-01.html) (1/12)
+- [Propuesta: jefes Elemental del bosque y Gólem](PROPUESTA_JEFES_ELEMENTAL_GOLEM_2026-12-01.md) (1/12)
+- [Plan de combate](PLAN_COMBATE_2026-11-22.md) (22/11)
+- [Enemigos de mitología celta e íbera](ENEMIGOS_MITOLOGIA_2026-11-22.md) (22/11)
+- [Puntos débiles de los cuatro elementos y propuestas](DEBILIDADES_ELEMENTOS_2026-11-21.md) (21/11)
+- [Propuestas de mejora del combate](PROPUESTAS_COMBATE_2026-11-06.md) (6/11)
+- [Trampas de pared que lanzan hechizos](TRAMPAS_PARED_2026-11-05.md) (5/11)
+- [Propuesta de combate: apuntado, objetos y enemigos](PROPUESTA_COMBATE.md)
+- [Canouro · Último combate de fuego](CANOURO_ACCIONES_GLIFOS.md)
+
+### Puzles y generador de mapas
+
+- [Principios de diseño de puzles y plan de desarrollo](PRINCIPIOS_PUZLES_2026-12-16.md) (16/12)
+- [Fase 0: los 44 puzles aceptados frente a R1–R5](FASE0_REVISION_PUZLES_R1_R5_2026-12-16.md) (16/12)
+- [Generar niveles únicos y con coherencia: referencias y propuesta](INVESTIGACION_GENERACION_COHERENTE_2026-12-11.md) (11/12)
+- [La sala única del haz: conceptos](CONCEPTOS_SALA_HAZ_2026-12-10.md) (10/12)
+- [Los dos puzles de línea de la cueva](PUZLES_LINEA_CUEVA_2026-12-07.md) (7/12)
+- [Ruinas: diez puzzles con los assets nuevos y el kit demo](PROPUESTA_PUZLES_RUINAS_ASSETS_2026-12-06.html) (6/12)
+- [Contrapropuesta de salas combinadas, tanda 3](CONTRAPROPUESTA_PUZLES_COMBINADOS_T3_2026-12-06.html) (6/12)
+- [Contrapropuesta de salas combinadas, tanda 2](CONTRAPROPUESTA_PUZLES_COMBINADOS_T2_2026-12-06.html) (6/12)
+- [Contrapropuesta de salas combinadas, tanda 1](CONTRAPROPUESTA_PUZLES_COMBINADOS_2026-12-06.html) (6/12)
+- [Un mapa por concepto de puzzle](MAPAS_CONCEPTOS_PUZLES_2026-12-05.html) (5/12)
+- [Puzles + combate en otros juegos: números para el generador](REFERENCIAS_PUZLE_COMBATE_2026-12-04.md) (4/12)
+- [Generador de mapas: claridad y escala](ANALISIS_GENERADOR_USABILIDAD_2026-12-03.md) (3/12)
+- [Ruinas: 20 salas rehechas, interior de mazmorra, cámara y placeholders](PROPUESTA_RUINAS_REHECHAS_2026-12-02.md) (2/12)
+- [Análisis del generador de mapas](ANALISIS_GENERADOR_2026-12-02.md) (2/12)
+- [Catálogo de puzles del generador: ruinas (pulsadores y trampas) y cueva (agua y tierra)](CATALOGO_PUZLES_2026-11-27.md) (27/11)
+- [Catálogo de puzles del generador: revisión y ampliación](CATALOGO_PUZLES_2026-11-26.md) (26/11)
+- [Puzles para Lost Cave](PUZLES_LOSTCAVE_2026-11-24.md) (24/11)
+- [Plan de puzles](PLAN_PUZLES_2026-11-22.md) (22/11)
+- [Puzles para la demo de tres sellos: inventario y diseño](PUZLES_DEMO_TRES_SELLOS_2026-11-20.md) (20/11)
+- [Puzles de la demo, en el orden de la ruta](PUZLES_DEMO_RUTA_2026-11-20.md) (20/11) — **superado**
+- [Salas irregulares · 05–09](salas_05_09.html)
+- [Magic Symbols · 20 puzles](salas_01_20.html)
+- [Magic Symbols · 15 puzles](salas_01_15.html)
+- [Puzles de Magic Symbols](PUZLES_LOGICA_Y_ASSETS.md)
+- [Playtest de los puzles del catálogo](PLAYTEST_PUZLES.md)
+
+### Niveles
+
+- [Revisión del pueblo de Monte Sumicio frente al PPTX](REVISION_PUEBLO_SUMICIO_2026-12-12.md) (12/12)
+- [Revisión del interior de la Torre Verde](REVISION_TORRE_INTERIOR_2026-12-11.md) (11/12)
+- [Revisión de Monte Sumicio](REVISION_MONTE_SUMICIO_2026-12-11.md) (11/12)
+- [Cueva de Terra Fina: recorrido nuevo y cuatro cambios](CONCEPTO_RECORRIDO_TERRAFINA_2026-12-10.md) (10/12)
+- [Cueva de Terra Fina: ¿podemos montar una escena con todo?](ESCENA_TERRAFINA_INVENTARIO_2026-12-09.md) (9/12)
+- [Concepto de alturas y revisión de sus texturas](CONCEPTO_ALTURAS_2026-12-08.md) (8/12)
+- [Identidad de la Cueva de Terra Fina: el pasadizo enterrado (propuesta)](IDENTIDAD_CUEVA_TERRAFINA_2026-12-07.md) (7/12)
+- [Escala de los mapas y de la arena del jefe](ESCALA_MAPAS_Y_ARENAS_2026-12-07.md) (7/12)
+- [Cueva de Terra Fina rehecha: pasillo con ramales](CUEVA_TERRAFINA_2026-12-07.md) (7/12)
+- [Concepto · El pasadizo de Terra Fina](CONCEPTO_PASADIZO_TERRAFINA_2026-12-06.md) (6/12)
+- [Cueva de Terra Fina: 40 pruebas de suelo y 5 finalistas](CUEVA_SUELO_PRUEBAS_2026-12-04.md) (4/12)
+- [Análisis de cámara: ¿mejora el juego si la cambiamos?](ANALISIS_CAMARA_2026-12-04.md) (4/12)
+- [Cueva de Terra Fina: prueba de luz y coherencia visual](CUEVA_TERRAFINA_LUZ_2026-12-03.md) (3/12)
+- [Niveles de bosque de la sección jugable: BosqueGen01 → BosqueGen02 → BosqueCabana](NIVELES_BOSQUE_2026-11-26.md) (26/11) — **superado**
+- [Bosque 01 mejorado: puzles y campamento goblin](BOSQUE_01_MEJORADO_PROPUESTA_2026-11-21.md) (21/11)
+- [Cámara confinada en las cuevas reales](PRUEBA_CAMARA_CUEVAS_2026-11-19.md) (19/11)
+- [Prueba de cámara en bordes de bosque y cueva](PRUEBA_CAMARA_BORDES_BOSQUE_2026-11-19.md) (19/11)
+- [Plan de nivel · Monte Sumicio](PLAN_MONTE_SUMICIO.md)
+- [Plan · El Bosque y la Cueva al estilo de Echoes of Wisdom](PLAN_BOSQUE_EOW.md)
+- [Plan · Bosque v02 «El corazón del Bosque» — lo que hay construido](PLAN_BOSQUE_02.md) — **superado**
+- [Plan · «Bosque 01 v01»: el Bosque 01 con la forma abierta de Echoes of Wisdom](PLAN_BOSQUE_01_V01.md)
+- [Pantano y Bosque · Objetos, puzles y enemigos](PANTANO_OBJETOS_Y_ENCUENTROS.md)
+- [Monte Sumicio · Inventario de implementación](INVENTARIO_MONTE_SUMICIO.md)
+- [La Gruta de la Permanencia — la barrera ya aprendida (idea guardada)](GRUTA_PERMANENCIA.md)
+- [La Gruta Batida — la mazmorra que enseña ᛜ antes de darlo](GRUTA_BATIDA.md)
+- [Interiores de Monte Sumicio: pallozas y Torre Verde](DISENO_INTERIORES_SUMICIO.md)
+- [La Cueva Resonante — la Cueva como mazmorra de EoW](CUEVA_RESONANTE.md)
+
+### Objetos, cofres y síntesis
+
+- [Revisión de mecanismos y conjuntos con lógica física](REVISION_MECANISMOS_2026-12-08.md) (8/12)
+- [Conjuntos mecánicos con los assets existentes](INTEGRACION_ASSETS_MECANISMOS_2026-12-08.md) (8/12)
+- [Interactuables: qué podemos reutilizar para que algo se recoja o se use](REUTILIZAR_INTERACTUABLES_2026-12-07.md) (7/12)
+- [Rediseño de objetos poco claros: propuesta inicial](PROPUESTA_REDISENO_OBJETOS_POCO_CLAROS_2026-12-07.md) (7/12)
+- [Mecanismos de ruinas, bosque y cueva: conceptos](CONCEPTOS_MECANISMOS_BIOMAS_2026-12-03.html) (3/12)
+- [Variantes 3D de setas desde la textura base](VARIANTES_SETAS_3D_2026-12-01.html) (1/12)
+- [Packs recientes: fuentes 3D y resultados 2D](REVISION_PACKS_INGREDIENTES_2026-12-01.html) (1/12)
+- [Loot de bosque/ruinas y prototipo de síntesis](PROTOTIPO_LOOT_SINTESIS_2026-12-01.html) (1/12)
+- [Láminas de ingredientes con acabado 3D brillante](LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html) (1/12)
+- [Láminas 2D de ingredientes](LAMINAS_INGREDIENTES_2D_2026-12-01.html) (1/12)
+- [Comparación 3D / 2D nuevo / 2D actual de los 55 ingredientes](INVENTARIO_VISUAL_INGREDIENTES_2026-12-01.html) (1/12)
+- [Inventario de objetos y lógica para recompensas](INVENTARIO_OBJETOS_2026-11-30.html) (30/11)
+- [Concepto: el temporizador](CONCEPTO_TEMPORIZADOR_2026-11-21.md) (21/11)
+- [Concepto: notas manuscritas y el cuaderno del grimorio](CONCEPTO_NOTAS_CUADERNO_2026-11-20.md) · [visual](CONCEPTO_NOTAS_CUADERNO_2026-11-20.html) (20/11)
+- [Inventario y acciones: cofres con estrellas y ceremonia del libro](PLAN_IMPLEMENTACION_COFRES_2026-11-19.md) (19/11)
+- [Concepto: apertura de cofres épicos y legendarios](CONCEPTO_APERTURA_COFRES_2026-11-19.md) (19/11)
+- [Cofres: implementación y prueba](COFRES_IMPLEMENTACION_Y_PRUEBA_2026-11-19.md) (19/11)
+- [Iconos de inventario de la lámina de Pablo](ICONOS_INVENTARIO_2026-11-05.md) (5/11)
+- [Recoger cosas del suelo y lanzarlas](RECOGER_LANZAR_2026-11-04.md) (4/11)
+- [Revisión del sistema de objetos y síntesis](REVISION_OBJETOS_SINTESIS.md)
+- [Base de datos de recogibles (propuesta para la síntesis)](RECOGIBLES_DB.md)
+- [Propuesta de consumibles](PROPUESTA_CONSUMIBLES.md)
+- [Plan · Romper con plantillas y fundir la base de las piezas](PLAN_ROMPIBLES_Y_BASES.md)
+- [Plan · Base de datos del juego: objetos, botín, síntesis, guardado y estados del mundo](PLAN_BASE_DATOS.md)
+- [Materiales de la Cueva](MATERIALES_CUEVA.md)
+- [Cofre legendario · Alternativa B2](COFRE_LEGENDARIO_GUION_B2.md)
+
+### Animación y personajes
+
+- [Grimorio, carga y apuntado en marcha](RESULTADOS_GRIMORIO_MS_2026-12-15.md) (15/12)
+- [Pisadas y continuidad de zancada · A0, A1 y A2](RESULTADOS_APOYOS_MS_2026-12-15.md) (15/12)
+- [Plan de ejecución de animación para Magic Symbols](PLAN_ANIMACION_MS_2026-12-15.md) (15/12)
+- [Lista de animaciones para generar con Kimodo](KIMODO_LISTA_ANIMACIONES_2026-12-15.md) (15/12)
+- [Cómo organiza Tears of the Kingdom la animación del jugador](ESTUDIO_ANIMACION_TOTK_2026-12-15.md) (15/12)
+- [Animación de Tears of the Kingdom aplicada a Magic Symbols](ANIMACION_TOTK_2026-12-15.md) (15/12)
+- [Animaciones: qué falta y qué se puede mejorar](ANIMACIONES_PENDIENTES_2026-12-15.md) (15/12)
+- [Lámina de concepto · cast de la jugadora](LAMINA_CAST_JUGADORA_2026-12-09.html) (9/12)
+- [Concepto: el cast de la jugadora, «de la página a la mano»](CONCEPTO_CAST_JUGADORA_2026-12-09.md) (9/12)
+- [Concepto: animación de casteo con el libro](CONCEPTO_CASTEO_LIBRO_2026-12-08.md) (8/12)
+- [Fuentes externas de animaciones](FUENTES_ANIMACIONES_2026-12-07.md) (7/12)
+- [Catálogo de animaciones](CATALOGO_ANIMACIONES_2026-12-07.md) (7/12)
+- [Jugadora: tercera pasada](REVISION_JUGADORA_TERCERA_PASADA_2026-12-06.md) (6/12)
+- [Jugadora: segunda pasada de animaciones](REVISION_JUGADORA_SEGUNDA_PASADA_2026-12-06.md) (6/12)
+- [Goblin guerrero: segunda pasada](REVISION_GOBLIN_SEGUNDA_PASADA_2026-12-06.md) (6/12)
+- [Santa Compaña: inventario de animaciones](SANTA_COMPANA_CLIPS_2026-11-21.md) (21/11)
+- [Animales de cuatro patas: movimiento del CANOURO (hiena) y del LOBERNO (lobo)](ANIMALES_MOVIMIENTO_2026-11-04.md) (4/11)
+- [Plan de rigging común · rigs propios sin depender del autorig](PLAN_RIGGING.md)
+- [Continuar la revisión de animaciones en otro PC](CONTINUAR_ANIMACIONES.md)
+- [Clips de Mixamo que podríamos incluir](CLIPS_MIXAMO_CANDIDATOS.md)
+
+### Arte, packs y rendimiento
+
+- [Estilo «pintado»: cómo acercar el juego a la lámina del molino](ESTILO_PINTADO_2026-12-17.md) (17/12)
+- [Terreno y mapa de Tears of the Kingdom aplicados a Magic Symbols](TERRENO_TOTK_2026-12-15.md) (15/12)
+- [Assets provisionales o hechos con código](REVISION_ASSETS_PROVISIONALES_2026-12-08.md) (8/12)
+- [Piloto de arte de las ruinas V2](PILOTO_RUINAS_V2_2026-12-07.md) (7/12)
+- [Piloto de arte de la cueva V5](PILOTO_CUEVA_V5_2026-12-07.md) (7/12)
+- [Piloto de arte de la cueva V4](PILOTO_CUEVA_V4_2026-12-07.md) (7/12)
+- [Piloto de arte de la cueva V3](PILOTO_CUEVA_V3_2026-12-07.md) (7/12)
+- [Piloto de arte de las ruinas V1](PILOTO_RUINAS_V1_2026-12-06.md) (6/12)
+- [Piloto de arte de la cueva · V2](PILOTO_CUEVA_V2_2026-12-06.md) (6/12)
+- [Piloto de arte de la cueva · V1](PILOTO_CUEVA_V1_2026-12-06.md) (6/12)
+- [Prueba de arte V9 frente a V8](PILOTO_ARTE_V9_2026-12-06.html) (6/12)
+- [Revisión de arte V8 · 5 diciembre 2026](REVISION_ARTE_V8_2026-12-05.html) (5/12)
+- [Piloto de arte V8 · análisis frente a las referencias y plan](PLAN_PILOTO_ARTE_V8_2026-12-05.md) (5/12)
+- [Plan de trabajo · Piloto de arte V7 (bosque)](PLAN_PILOTO_ARTE_V7_2026-12-05.md) (5/12)
+- [Diagnóstico y plan de arte del entorno](PLAN_ARTE_ENTORNO_2026-12-05.md) (5/12)
+- [Bosque antiguo · Piloto de arte V2](PILOTO_BOSQUE_ANTIGUO_V2_2026-12-05.md) (5/12)
+- [Piloto de arte V7 · fases A a D](PILOTO_ARTE_V7_2026-12-05.md) (5/12)
+- [Piloto de arte V6 y revisión de mejoras](PILOTO_ARTE_V6_2026-12-05.md) (5/12)
+- [Piloto de arte V5 con relieve continuo](PILOTO_ARTE_V5_2026-12-05.md) (5/12)
+- [Piloto de arte V4](PILOTO_ARTE_V4_2026-12-05.md) (5/12)
+- [Piloto de arte V3 · bosque de tarde dorada con santuario castreño](PILOTO_ARTE_V3_2026-12-05.md) (5/12)
+- [Piloto de arte del entorno](PILOTO_ARTE_ENTORNO_2026-12-05.md) (5/12)
+- [Optimización del piloto V7 · desglose y carga](OPTIMIZACION_PILOTO_V7_2026-12-05.md) (5/12)
+- [Coherencia visual entre packs · análisis y estilo común](COHERENCIA_VISUAL_PACKS_2026-12-05.md) (5/12)
+- [Análisis visual del piloto de arte V3](ANALISIS_PILOTO_ARTE_V3_2026-12-05.md) (5/12)
+- [Nueve conceptos por pieza para trampas de ruinas](CONCEPTOS_RUINAS_TRAMPAS_PIEZAS_2026-12-03.html) (3/12)
+- [Shaders, texturas y mallas del laboratorio: revisión con Norn](REVISION_RECURSOS_NORN_2026-12-02.md) · [visual](REVISION_RECURSOS_NORN_2026-12-02.html) (2/12)
+- [Assets originales de Norn como referencia](REFERENCIA_ORIGINAL_NORN_2026-12-02.md) · [visual](REFERENCIA_ORIGINAL_NORN_2026-12-02.html) (2/12)
+- [Recipientes para la prueba jugable](RECIPIENTES_PRUEBA_2026-12-02.md) · [visual](RECIPIENTES_PRUEBA_2026-12-02.html) (2/12)
+- [Propuesta de mecánicas y efectos a partir de Norn](PROPUESTA_NORN_Y_POC_2026-12-02.md) · [visual](PROPUESTA_NORN_Y_POC_2026-12-02.html) (2/12)
+- [Materiales integrados y patio jugable](MUESTRA_JUGABLE_MATERIALES_2026-12-02.md) · [visual](MUESTRA_JUGABLE_MATERIALES_2026-12-02.html) (2/12)
+- [Inventario de los packs «Fantasy Environment» y «Stylescape HD»](INVENTARIO_PACKS_FANTASY_STYLESCAPEHD_2026-12-02.md) (2/12)
+- [Elegir assets para materiales](ELEGIR_ASSETS_MATERIALES_2026-12-02.html) (2/12)
+- [Prueba controlada con recursos del juego](CONTROL_RECURSOS_JUEGO_2026-12-02.md) · [visual](CONTROL_RECURSOS_JUEGO_2026-12-02.html) (2/12)
+- [Placeholders de las 30 salas de ruinas: propuesta de assets](ANALISIS_PLACEHOLDERS_RUINAS_2026-12-02.html) (2/12)
+- [Shaders Norn adaptados para la prueba](ADAPTACION_SHADERS_NORN_2026-12-02.md) · [visual](ADAPTACION_SHADERS_NORN_2026-12-02.html) (2/12)
+- [Revisión de assets de las ruinas y la cueva](REVISION_ASSETS_CUEVA_RUINAS_2026-11-27.md) (27/11)
+- [Inventario de assets traídos de Unreal](INVENTARIO_ASSETS_UNREAL_2026-11-26.md) (26/11)
+- [Sustituciones: lote 3](SUSTITUCIONES_ASSETS_2026-11-24.html) (24/11)
+- [Revisión visual de assets](REVISION_ASSETS_2026-11-24.html) (24/11)
+- [Reprocesado de assets](REPROCESADO_ASSETS_2026-11-24.html) (24/11)
+- [Paleta natural: lote 2](PALETA_NATURALES_2026-11-24.html) (24/11)
+- [Propuesta · assets de los biomas prototipo y sus packs GLB](PROPUESTA_BIOMAS.md)
+- [Inventario para construir niveles: atrezo del pack «SH assets»](INVENTARIO_ATREZO_SH.md)
+- [V16 · Perfiles visuales de bioma](BIOMAS_VISUALES_V16.md)
+
+### Gamefeel y referencias
+
+- [Auditoría de gamefeel](AUDITORIA_GAMEFEEL_2026-12-06.md) (6/12)
+- [Plan de gamefeel](PLAN_GAMEFEEL_2026-11-22.md) (22/11)
+- [Catálogo de lo que YA HAY: gamefeel, hechizos y combate](CATALOGO_EXISTENTE_2026-11-22.md) (22/11)
+- [Inventario de referencias: gamefeel, hechizos y combate](REFERENCIAS_JUEGOS_2026-11-21.md) (21/11)
+- [Propuestas de la sesión de referencias](PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md) (21/11) — **superado**
+- [Mages of Mystralia: análisis a fondo y qué aprovechar](MAGES_OF_MYSTRALIA_2026-11-21.md) (21/11)
+- [Echoes of Mystralia: análisis y qué aprovechar](ECHOES_OF_MYSTRALIA_2026-11-21.md) (21/11)
+- [Revisión de gamefeel  y tareas de programación](REVISION_GAMEFEEL_30-10.md)
+- [Prompt resumen: el gamefeel del juego](PROMPT_RESUMEN_GAMEFEEL.md)
+- [Plan EoW (2.ª parte) · aspecto visual y nivel de pruebas](PLAN_EOW_VISUAL.md)
+- [Plan de acción · lo aprendido de *Echoes of Wisdom*](PLAN_EOW.md)
+- [Mejoras: sonido, VFX, suelo, assets, reactividad y glifos](MEJORAS_POTENCIA.md)
+- [Ficha de estudio: Mages of Mystralia (para rellenar jugando)](FICHA_ESTUDIO_MYSTRALIA.md)
+- [Análisis de *Echoes of Wisdom*: qué aprender para Magic Symbols](ANALISIS_EOW.md)
+
+### Sonido
+
+- [Revisión de SFX y cobertura](REVISION_SFX_Y_COBERTURA_2026-12-06.md) · [visual](REVISION_SFX_Y_COBERTURA_2026-12-06.html) (6/12)
+- [SFX: voz grabada para el caso P10](REVISION_SFX_VOZ_GRABADA_2026-12-06.html) (6/12)
+- [Tercera tanda de SFX · cerrada](REVISION_SFX_TERCERA_TANDA_2026-12-06.html) (6/12)
+- [Segunda tanda de SFX](REVISION_SFX_SEGUNDA_TANDA_2026-12-06.html) (6/12)
+- [Quinta revisión SFX: 13 casos nuevos](REVISION_SFX_QUINTA_TANDA_2026-12-06.html) (6/12)
+- [SFX: comparar el nivel de la curación](REVISION_SFX_CURACION_SUAVE_2026-12-06.html) (6/12)
+- [Cuarta tanda de SFX · decisiones registradas](REVISION_SFX_CUARTA_TANDA_2026-12-06.html) (6/12)
+- [Elecciones de la tercera revisión SFX](DECISIONES_TERCERA_REVISION_SFX_2026-12-06.md) (6/12)
+- [Decisiones de SFX](DECISIONES_SFX_2026-12-06.md) (6/12)
+- [Decisiones de la segunda revisión SFX](DECISIONES_SEGUNDA_REVISION_SFX_2026-12-06.md) (6/12)
+- [Decisiones de la quinta revisión SFX](DECISIONES_QUINTA_REVISION_SFX_2026-12-06.md) (6/12)
+- [Decisiones de la cuarta revisión SFX](DECISIONES_CUARTA_REVISION_SFX_2026-12-06.md) (6/12)
+- [Auditoría SFX · Quinta tanda](AUDITORIA_SFX_QUINTA_TANDA_2026-12-06.md) (6/12)
+- [Auditoría ampliada de SFX](AUDITORIA_SFX_AMPLIADA_2026-12-06.md) (6/12)
+- [SFX del elemental — decisiones e integración](SFX_ELEMENTAL_INTEGRACION_2026-12-01.md) (1/12)
+- [Elemental · elecciones finales EB05, EB15 y EB18](REVISION_SFX_ELEMENTAL_REVISION2_2026-12-01.html) (1/12)
+- [Revisión SFX del elemental del bosque](REVISION_SFX_ELEMENTAL_2026-12-01.html) (1/12)
+- [Integración de los SFX aprobados](REVISION_INTEGRACION_SFX_2026-11-30.md) (30/11)
+- [Escucha SFX · tanda 15 (83–88)](ESCUCHA_SFX_TANDA15_2026-11-30.html) (30/11)
+- [Escucha SFX · tanda 14 (77–82)](ESCUCHA_SFX_TANDA14_2026-11-30.html) (30/11)
+- [Agua fluyendo: referencia enlazada](AGUA_FLUJO_2026-11-29.html) (29/11)
+- [Novena tanda revisada](VALIDACION_SFX_TANDA9_2026-11-26.html) (26/11)
+- [Octava tanda revisada](VALIDACION_SFX_TANDA8_2026-11-26.html) (26/11)
+- [Salidas de flecha aceptadas](VALIDACION_SFX_TANDA11_2026-11-26.html) (26/11)
+- [Novena escucha de SFX](ESCUCHA_SFX_TANDA9_2026-11-26.html) (26/11)
+- [Octava escucha de SFX](ESCUCHA_SFX_TANDA8_2026-11-26.html) (26/11)
+- [Finalización de efectos: tanda 13](ESCUCHA_SFX_TANDA13_2026-11-26.html) (26/11)
+- [Vuelo de flechas: tanda 12](ESCUCHA_SFX_TANDA12_2026-11-26.html) (26/11)
+- [Salida de hechizos: tanda 11](ESCUCHA_SFX_TANDA11_2026-11-26.html) (26/11)
+- [Décima escucha de SFX](ESCUCHA_SFX_TANDA10_2026-11-26.html) (26/11)
+- [Séptima tanda revisada](VALIDACION_SFX_TANDA7_2026-11-25.html) (25/11)
+- [Sexta tanda aceptada](VALIDACION_SFX_TANDA6_2026-11-25.html) (25/11)
+- [Rotura de madera y variedad del goblin](VALIDACION_SFX_TANDA5_REVISION2_2026-11-25.html) (25/11)
+- [Quinta tanda revisada](VALIDACION_SFX_TANDA5_2026-11-25.html) (25/11)
+- [Cuarta tanda aplicada](VALIDACION_SFX_TANDA4_2026-11-25.html) (25/11)
+- [Tercera tanda aplicada](VALIDACION_SFX_TANDA3_2026-11-25.html) (25/11)
+- [Segunda tanda aplicada](VALIDACION_SFX_TANDA2_2026-11-25.html) (25/11)
+- [Nueva madera y goblin corto](VALIDACION_SFX_MADERA_GOBLIN_CORTO_2026-11-25.html) (25/11)
+- [Referencia de madera y goblin aprobado](VALIDACION_SFX_MADERA_GOBLIN_2026-11-25.html) (25/11)
+- [Cambios tras validar los SFX](VALIDACION_SFX_2026-11-25.html) (25/11)
+- [Séptima escucha de SFX](ESCUCHA_SFX_TANDA7_2026-11-25.html) (25/11)
+- [Sexta escucha de SFX](ESCUCHA_SFX_TANDA6_2026-11-25.html) (25/11)
+- [Quinta escucha de SFX](ESCUCHA_SFX_TANDA5_2026-11-25.html) (25/11)
+- [Cuarta escucha de SFX](ESCUCHA_SFX_TANDA4_2026-11-25.html) (25/11)
+- [Tercera escucha de SFX](ESCUCHA_SFX_TANDA3_2026-11-25.html) (25/11)
+- [Segunda escucha de SFX](ESCUCHA_SFX_TANDA2_2026-11-25.html) (25/11)
+- [Primera escucha de SFX](ESCUCHA_SFX_2026-11-25.html) (25/11)
+- [Revisión de SFX del juego](REVISION_SFX_2026-11-24.md) · [visual](REVISION_SFX_2026-11-24.html) (24/11)
+- [Inventario de SFX](INVENTARIO_SFX_2026-11-13.md) (13/11)
+- [Escucha Sonniss](escucha_sonniss.html)
+- [Ambiente de bosque: escucha](escucha_amb_bosque.html)
+
+### Proyecto: análisis, historial y registros cerrados
+
+- [Revisión ambiciosa y plan de implantación de capacidades](PLAN_CAPACIDADES_2026-12-17.md) (17/12)
+- [Auditoría de capacidades: Godot 4.7 + Magic Symbols](AUDITORIA_CAPACIDADES_2026-12-17.md) (17/12)
+- [Asesoramiento de dirección: dónde está el proyecto y por dónde seguir](DIRECCION_2026-11-02.md) (2/11) — **superado**
+- [Migración a Unreal: coste y tiempo, con datos medidos](MIGRACION_UNREAL_COSTE_2026-11-01.md) (1/11)
+- [Limpieza del 30/10 — qué se ha quitado, qué queda por decidir](LIMPIEZA_2026-10-30.md) (30/10)
+- [Estructura del código: arquitectura de módulos](ESTRUCTURA_CODIGO_2026-10-30.md) (30/10)
+- [Plan: laboratorio de hechizos + animación, VFX y agua](PLAN_TRES_FRENTES.md)
+- [Plan de arreglos — octubre 2026](PLAN_ARREGLOS.md) — **superado**
+- [Pendientes abiertos](PENDIENTES.md) — **superado**
+- [Fase 14 · Presentación, HUD, escritura de runas, animación y laboratorio de fuego](FASE14_PRESENTACION.md)
+
+## Carpetas
+
+| carpeta | qué hay |
+|---|---|
+| [`ANALISIS_DIRECCION_24-10/`](ANALISIS_DIRECCION_24-10/00_INFORME_DIRECCION.md) | auditoría del 24/10 en siete partes |
+| `Estructura del codigo/` | documento de estructura de Pablo (Word) |
+| `Playtests/` | conclusiones de cada sesión de juego |
+| `estudios/` | estudios de otros juegos y de arte |
+| `fisica_local/` | la batería de física del segundo PC ([PLAN_PC2](fisica_local/PLAN_PC2.md)) |
+| `rendimiento/` | mediciones de diciembre |
+| `esquemas/`, `esqueletos/`, `laminas_puzles/`, `laminas_sala_haz/` | planos y láminas de niveles |
+| `conceptos/`, `conceptos_ruinas_2026-12-03/`, `diseno_grimorios/`, `libro_rojo/`, `propuesta_interfaz_2026-12-02/` | conceptos y propuestas visuales |
+| `capturas/`, `qa/`, `pruebas/` | imágenes y medidas de las pruebas |
+| el resto, con fecha en el nombre | imágenes y datos del documento del mismo nombre |

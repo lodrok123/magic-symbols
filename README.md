@@ -1,10 +1,10 @@
 # Magic Symbols
 
-Juego 3D de puzles y aventura de magia por dibujo de runas, hecho en **Godot 4.7** (Forward+). La protagonista es una elfa chibi; la cámara es ortogonal, inclinada 60°, y gira de 90° en 90°.
+Juego 3D de puzles y aventura de magia por dibujo de runas, hecho en **Godot 4.7** (Forward+). La protagonista es una elfa chibi; la cámara es ortogonal, fija e inclinada 45°.
 
-Abres el libro, dibujas un sello (el elemento) y glifos (la forma), y lanzas el hechizo desde la jugadora. El elemento cambia el mundo de forma física: el fuego quema la hierba, el agua moja y, con más agua, hiela, el calor funde el hielo, el rayo se conduce por el agua.
+Abres el libro, dibujas un sello (el elemento) y glifos (la forma), y lanzas el hechizo desde la jugadora. El elemento cambia el mundo de forma física: el fuego quema la hierba, el hielo congela el agua, el calor funde el hielo y el rayo se conduce por el agua.
 
-Referencias: *Magicka* (combinar elementos), *Witch Hat Atelier* (que dibujar importe), *Echoes of Wisdom*, *Link's Awakening*, *Wizard of Legend*, *Kena* y *Noita*. El resumen de diseño está en **`docs/GDD.md`**.
+Referencias: *Magicka* (combinar elementos), *Witch Hat Atelier* (que dibujar importe), *Echoes of Wisdom*, *Link's Awakening*, *Wizard of Legend*, *Kena* y *Noita*. El resumen de diseño está en [`docs/GDD.md`](docs/GDD.md).
 
 ---
 
@@ -19,22 +19,26 @@ Las teclas se pueden reasignar desde el menú de pausa; estas son las de serie (
 | `Espacio` | saltar |
 | `Ctrl` | voltereta |
 | `F` | golpe cuerpo a cuerpo |
+| `C` o clic derecho (mantener) | guardia |
 | `E` | interactuar (hablar, recoger, abrir) |
-| `T` | abrir / cerrar el libro de hechizos |
-| `1` `2` `3` | con el libro cerrado, lanzar la página 1, 2 o 3; con el libro abierto, cambiar de página |
-| `I` / `J` | mochila / misiones |
+| `T` / `H` | abrir y cerrar el libro de hechizos |
+| `1` a `4` | con el libro cerrado, mantener para apuntar y soltar para lanzar esa página; con el libro abierto, cambiar de página |
 | `Q` / `R` | usar consumible / cambiar consumible |
+| `G` | lanzar el objeto elegido |
+| `I` / `J` / `M` | mochila / misiones / mapa |
 | `Esc` | pausa |
 
 **Con el libro abierto el tiempo va al 30 %**: tienes tiempo para dibujar, pero el mundo sigue vivo. El hechizo siempre sale de la jugadora.
 
 Con el libro abierto:
 
-- Dibuja en el **núcleo** (el círculo central) para elegir el **sello**, es decir el elemento: fuego, agua, tierra, rayo, hielo o viento.
-- Dibuja en un **sector** (uno de los que rodean el núcleo) para añadir un **glifo**. Los glifos se combinan: nadie ha programado «barrera + flecha», sale de que cada glifo aporte lo suyo al hechizo.
-- Al cerrar el libro con `T`, se lanza la página abierta. Hay tres páginas (cuatro cerca del final de la demo, teclas `1`-`4`); no se gastan, se recargan. Los hechizos cuestan tinta (se empieza con 100, el tope es 300).
+- Dibuja en el **círculo de la izquierda** para elegir el **sello**, es decir, el elemento. Caben dos por página y algunas parejas reaccionan: fuego y tierra dan magma.
+- Dibuja en el **círculo de la derecha** para añadir un **glifo**, hasta seis. Los glifos se combinan: nadie ha programado «barrera + flecha», sale de que cada uno aporte lo suyo al hechizo.
+- Al cerrar el libro con `T` pasas a apuntar la página abierta: el hechizo sale al soltar el clic izquierdo, y el derecho lo cancela.
 
-Los dibujos de cada runa están en `docs/runas.png`.
+Las páginas no se gastan, se recargan. En la demo hay tres, y cuatro desde la cabaña del guardabosques. Los hechizos cuestan tinta: se empieza con 100 y el tope es 300. Mantener la tecla de la página más de 0,8 s sobrecarga el hechizo: pega más y cuesta el doble.
+
+Los dibujos de cada runa están en [`docs/runas.png`](docs/runas.png).
 
 ### Modo de grabación
 
@@ -46,8 +50,8 @@ Dentro del libro, `G` entra y sale del modo de grabación, donde dibujar **no la
 
 La idea que sostiene el proyecto es que **el comportamiento son datos, no código**.
 
-- **Hechizo** (`nucleo/hechizo.gd`): elemento + glifos dan tres semiejes X/Y/Z, una figura, si viaja y si es un haz. Los glifos están en `nucleo/sigils.gd`; el elemento decide su **materia** (sólido, líquido, plasma, energía, gas) y `magia/hechizo_vivo.gd` la ejecuta.
-- **Mundo con estado** (`mundo/`): cada casilla puede estar helada, electrificada, quemada, mojada o segada, y las transiciones son una tabla (`mundo/estados_suelo_3d.gd`).
+- **Hechizo** (`nucleo/hechizo.gd`): elemento + glifos dan tres semiejes X/Y/Z, una figura y si viaja. Los glifos están en `nucleo/sigils.gd`; el elemento decide su **materia** (sólido, líquido, plasma, energía, gas) y `magia/hechizo_vivo.gd` la ejecuta.
+- **Mundo con estado** (`mundo/`): cada casilla puede estar mojada, helada, electrificada, quemada o segada, entre otros estados, y las transiciones son una tabla (`mundo/estados_suelo_3d.gd`).
 - **Enemigos** (`enemigos/`): comparten `combate_3d.gd` (vida, debilidades, estados, empuje por masa).
 - **Gesto** (`nucleo/gesture_*`): el reconocedor es **$P (Point-Cloud Recognizer)** de Vatavu, Anthony y Wobbrock (ICMI 2012), licencia New BSD.
 - **Nivel**: un plano de letras en `mundo/datos_nivel/mapas/` más una escena en `escenas/`; las reglas de puzle están en `escenas/puzle.gd`.
@@ -55,40 +59,39 @@ La idea que sostiene el proyecto es que **el comportamiento son datos, no códig
 
 Documentos:
 
-- **`docs/GDD.md`**: qué juego es y qué está decidido.
-- **`ARQUITECTURA.md`**: lo que el código hace hoy, con el porqué (partes de la era 2D están desfasadas, ver `docs/DECISIONES_CHATS.md` §2).
-- **`docs/DISENO_FUTURO.md`**: lo que se quiere hacer.
-- **`docs/DIRECCION_2026-11-02.md`**: dónde está el proyecto y por dónde seguir.
-- **`docs/PROPIETARIOS.md`**: quién toca qué.
-- **`docs/CONTEXTO.md`**: cómo se trabaja.
+- [`docs/LEEME.md`](docs/LEEME.md): índice de toda la documentación.
+- [`docs/GDD.md`](docs/GDD.md): qué juego es y qué está decidido.
+- [`docs/RUTA_DEMO.md`](docs/RUTA_DEMO.md): los niveles de la demo y qué se lleva en cada uno.
+- [`ARQUITECTURA.md`](ARQUITECTURA.md): lo que el código hace hoy, con el porqué.
+- [`docs/DISENO_FUTURO.md`](docs/DISENO_FUTURO.md): lo que se quiere hacer.
+- [`docs/CONTEXTO.md`](docs/CONTEXTO.md) y [`docs/PROPIETARIOS.md`](docs/PROPIETARIOS.md): cómo se trabaja y quién toca qué.
 
 ---
 
 ## Seguir en otro ordenador
 
-1. Instala **Godot 4.7** y clona este repositorio (`BAJAR_DE_GITHUB.cmd` y `SUBIR_A_GITHUB.cmd` hacen la subida y la bajada).
-2. Abre la carpeta desde el gestor de proyectos de Godot.
-3. La primera apertura tarda: Godot reconstruye `.godot/` reimportando las texturas. Es normal y solo pasa una vez.
-4. Escena de arranque: `escenas/MenuPrincipal.tscn` (menú principal); «Nueva partida» entra en `escenas/PruebaBosque01_v01.tscn`. Cada nivel se prueba con F6 sobre su escena `Prueba*.tscn`.
+1. Instala **Godot 4.7** y clona este repositorio (`BAJAR_DE_GITHUB.cmd` y `SUBIR_A_GITHUB.cmd` hacen la bajada y la subida).
+2. Copia aparte los packs comprados: no están en git. Cada uno tiene un `LEEME.md` en su carpeta de `arte/` que dice de dónde sale y cómo se instala.
+3. Abre la carpeta desde el gestor de proyectos de Godot. La primera apertura tarda, porque reconstruye `.godot/` reimportando las texturas.
+4. Pulsa F5: se abre el menú, y «Nueva partida» empieza en la Cueva de Terra Fina. Cada nivel se puede probar suelto con F6 sobre su escena de `escenas/`.
+
+El ejecutable de Godot, los vídeos y los zips tampoco se suben: están en `.gitignore`, porque GitHub rechaza archivos de más de 100 MB.
 
 ### Lanzar las pruebas
 
-Sin ventana, desde la raíz del repo:
+Sin ventana, desde la raíz del repo. La ruta a Godot se escribe en `tools\godot_local.txt`.
 
-- `tools\pruebas.cmd` lanza todas las pruebas `herramientas/prueba_*.gd` y los escenarios, y resume el resultado (busca Godot en `tools\godot_local.txt`).
-- `tools\pruebas.cmd solo <trozo de nombre>` lanza un subconjunto; `tools\prueba_una.cmd` lanza una sola.
-- Un módulo nuevo nace con su `herramientas/prueba_<modulo>.gd` y se da por bueno con `TOTAL DE FALLOS: 0`.
+- `tools\pruebas_rapidas.cmd`: la batería corta, menos de 10 minutos, para antes de cada commit.
+- `tools\pruebas.cmd`: todas las pruebas `herramientas/prueba_*.gd` y los escenarios.
+- `tools\pruebas.cmd solo <trozo de nombre>`: un subconjunto. `tools\prueba_una.cmd` lanza una sola.
+
+Un módulo nuevo nace con su `herramientas/prueba_<modulo>.gd` y se da por bueno con `TOTAL DE FALLOS: 0`.
 
 ---
 
 ## Créditos de recursos
 
-- **Kenney** (CC0): interfaz, runas y partículas.
-- **Personajes, enemigos y piezas del juego**: modelos 3D de Meshy (`arte/modelos/`, `arte/meshy/`).
-- **Sonidos**: `audio/`, con sus licencias en `audio/LICENCIAS.md`.
-- Reconocedor de gestos **$P** de Vatavu, Anthony y Wobbrock (New BSD).
-
-> **Atribución pendiente de comprobar.** El árbol `tree_ghibli_01` figuraba como **CC-BY-4.0** (autor «Alex Ace», Sketchfab), con atribución obligatoria. Si sigue en el juego, su crédito tiene que figurar aquí y en el juego. No se ha podido comprobar en este checkout porque el catálogo del que salía ya no está en el repositorio.
+La lista completa, con licencias y atribuciones obligatorias, está en [`docs/CREDITOS.md`](docs/CREDITOS.md). De ella sale la pantalla de créditos del juego: si la cambias, ejecuta `python tools/generar_creditos.py`. Las licencias de sonido están en `audio/LICENCIAS.md`.
 
 ---
 
@@ -96,14 +99,16 @@ Sin ventana, desde la raíz del repo:
 
 | herramienta | qué hace |
 |---|---|
-| `pruebas.cmd`, `prueba_una.cmd`, `resumen_prueba.ps1` | lanzan y resumen las pruebas sin ventana |
+| `pruebas_rapidas.cmd`, `pruebas.cmd`, `prueba_una.cmd` | pruebas sin ventana |
+| `probar_ruta_demo.cmd` | juega la demo desde el principio o desde un nivel |
+| `probar_*.cmd` | abren un nivel o una prueba concreta |
+| `exportar_demo.cmd` | exporta la demo para Windows (lleva escritas las rutas del PC de Pablo) |
+| `medir_rendimiento_demo.cmd` | mide el rendimiento de la demo |
 | `grabar_laboratorio.bat` | graba un laboratorio con el modo Movie Maker de Godot |
-| `subir_a_github.bat` | comprobaciones y subida a GitHub |
+| `generar_creditos.py` | genera los créditos del juego |
 | `podar_gestos.py` | quita muestras dispersas y nombres muertos de `gesture_library.tres` |
 | `grafo.py` | grafo de dependencias entre scripts |
-| `limpieza_mover.ps1`, `reorganizar.ps1` | scripts de limpieza del 13/10 |
-| `gen_pasos_suaves.py`, `gen_sonidos_ambiente.py` | generadores de sonido |
-| `ampliar_bosque_01.py`, `hoja_a_nivel.py` | utilidades de niveles |
-| `autorig_chaman.py`, `autorig_golem.py`, `separar_orbe_baston.py` | utilidades de modelos |
+| `autorig_*.py`, `separar_*.py` | utilidades de modelos |
+| `preparar_*.py`, `ue_*.py` | importan los packs comprados |
 
-> `tools/` contiene además un `Godot_v4.7.2-stable_win64.exe` de unos 180 MB, vídeos y un zip. GitHub rechaza archivos de más de 100 MB: comprobar con `git ls-files tools` si están versionados (en este checkout el ejecutable y los vídeos no figuran en `git ls-files`).
+En la raíz, los `LAB_*.cmd` abren cada laboratorio y los `REVISAR_*.cmd`, las herramientas de revisión.

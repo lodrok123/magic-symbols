@@ -211,6 +211,6 @@ rompe cosas que no estaban en la lista de ese día.
 ## 8. Lo que este playtest no decide
 
 Si una cámara es divertida, si el hielo es un comodín, si relámpago debe ser
-fuego + viento: eso es `TEST2_CONCLUSIONES.md` y `DISENO_FUTURO.md`. Aquí
+fuego + viento: eso es `DISENO_FUTURO.md`. Aquí
 solo se mira si lo que había sigue estando. Mezclar las dos cosas en una
 sesión es la forma más rápida de no medir ninguna.
