@@ -126,6 +126,9 @@ func _esquiva_con_premio() -> void:
 
 ## Lanza el elegido de la rueda. `hacia` = dónde apunta (Vector3.INF = el ratón). Devuelve el proyectil o null (y avisa por qué).
 func lanzar_objeto(hacia: Vector3 = Vector3.INF) -> Lanzable3D:
+	# 31/12 (Pablo: «Bloquea también los lanzables en la ciudad»): en un nivel `sin_hechizos` la G no lanza ni infunde la guardia, y no gasta el objeto. Sin aviso, como el libro.
+	if mundo != null and mundo.get("sin_hechizos") == true:
+		return null
 	if muerto or _t_beber > 0.0 or _t_roll > 0.0 or lleva_carga() or nadando or esta_aturdida():
 		return null
 	if guardia_alzada():

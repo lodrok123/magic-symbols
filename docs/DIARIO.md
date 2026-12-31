@@ -20206,3 +20206,12 @@ Pablo: «Encoge también la plaza». Y después: «Desactiva en la ciudad se pue
 - **Por qué así:** el interruptor es del nivel, como `pide_brazal`, y no una regla para Terra Fina. La lámina de estados se queda sin tocar: sin hechizos el suelo de la ciudad no cambia.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_terrafina_plaza` (45), `prueba_terrafina_casa_mid` (39), `prueba_brazal_hud` (14), `prueba_interfaz_libro` (28); informadas por el subagente, `prueba_haz_mantenido` (34), `prueba_guardia` (148) y `prueba_libro_rojo` (102). Fallan cuando deben: con `sin_hechizos := false`, con 1/1,65 y con las barreras sin meter. **Ajena:** `prueba_cast_fase_a` da 1 («5 al apuntar hay un círculo de glifos», `modo_lanzar false`); falla igual sin el corte de `pulsar_pagina`. Pasadas con cambios sin confirmar de otra sesión en `magia/`.
 - **SIN JUGAR.** `tools\probar_terrafina_plaza.cmd`. Lo flojo: los vecinos de adorno se ven a dos tercios de Mid; la cinta «Glifos» y el pie «T glifos» siguen pintados en el menú aunque no abren nada; los lanzables (G) no se han bloqueado; Bestiario y Diario sin probar; `medir_terrafina_plaza` dio una vez SIN RESULTADO al cambiar de nivel, sin causa conocida. MS-1130.
+
+## 31/12/2026 · En la ciudad tampoco se lanzan objetos
+
+Pablo: «Bloquea también los lanzables en la ciudad».
+
+- **Qué cambia:** en un nivel `sin_hechizos` la G no lanza el objeto de la rueda, no infunde la guardia y no gasta el objeto. Sin aviso, como el libro. El corte está en `Jugador3D.lanzar_objeto` (`jugador/jugador/jugador_acciones.gd`), por donde pasan la tecla y las llamadas por código. Beber con Q sigue igual.
+- **Por qué así:** el mismo interruptor del nivel, no otro: «en la ciudad no se lanza nada» es una sola regla.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_terrafina_plaza` (49), `prueba_terrafina_casa_mid` (43) y `escenario_consumibles_tanda` (52, los lanzables en un nivel normal). Con el corte quitado, la de la casa da 2 fallos («la G no lanza el objeto de la rueda», «el objeto no se gasta»).
+- **SIN JUGAR.** `tools\probar_terrafina_plaza.cmd`. MS-1130.

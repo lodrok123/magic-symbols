@@ -45,6 +45,29 @@ static func comprobar(t: SceneTree) -> void:
 	var hud: Object = t.get_first_node_in_group("hud_eow")
 	t.call("_ok", "6 sin tinta en pantalla; la vida y el círculo de consumibles (Q/R) se quedan", hud != null and not hud.get("_tinta").visible and hud.get("_circulo").visible and hud.get("_vida").visible)
 
+	# Los objetos de la rueda (G) tampoco se lanzan, y no se gastan. El fruto chispa es un lanzable de verdad: en otro nivel saldría.
+	var e: Estado = Estado.i()
+	var tenia: int = e.cuenta("fruto_chispa")
+	var rueda_antes: Array = e.rueda.duplicate()
+	var elegido_antes: int = e.rueda_elegido
+	e.agregar("fruto_chispa", 1)
+	e.poner_en_rueda("fruto_chispa", 0)
+	e.elegir_hueco(0)
+	var jug: Jugador3D = t.get("jugador") as Jugador3D
+	t.call("_ok", "6 el objeto de prueba se podría lanzar: no es la rueda vacía lo que lo impide", Lanzables.motivo_no("fruto_chispa") == "", Lanzables.motivo_no("fruto_chispa"))
+	await _pulsar(t, KEY_G)
+	var en_vuelo: int = 0
+	for n: Node in jug.mundo.get_children():
+		if n is Lanzable3D:
+			en_vuelo += 1
+	t.call("_ok", "6 la G no lanza el objeto de la rueda", en_vuelo == 0, "%d en vuelo" % en_vuelo)
+	t.call("_ok", "6 por código tampoco sale", jug.lanzar_objeto(jug.position + Vector3(3.0, 0.0, 0.0)) == null)
+	t.call("_ok", "6 el objeto no se gasta", e.cuenta("fruto_chispa") == tenia + 1, "%d, tenía %d" % [e.cuenta("fruto_chispa"), tenia])
+	e.quitar("fruto_chispa")
+	e.rueda = rueda_antes
+	e.rueda_elegido = elegido_antes
+	await t.call("avanzar", 30)
+
 	# El libro de hechizos (T) no se abre; las páginas de anotaciones y la bolsa, sí.
 	await _pulsar(t, KEY_T)
 	t.call("_ok", "6 el libro de hechizos no se abre", not lz.libro_abierto() and not lz.libro_nuevo_abierto() and not t.paused)
