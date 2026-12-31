@@ -404,7 +404,7 @@ func _dibujar() -> void:
 	for c in rampas:
 		_cuesta(st, c)
 	_malla("Tapa", st, mat)
-	var estilo: String = String(m.get("estilo"))
+	var estilo: String = str(m.get("estilo"))        # str(): un mundo sin `estilo` da null y String(null) revienta
 	var pared := ParedAltura3D.new()
 	pared.name = "Pared"
 	add_child(pared)
