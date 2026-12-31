@@ -20612,3 +20612,13 @@ Pablo: «Un detalle Tipi y Collo sustituyen al guarda de monte sumicio» y «Ten
 - **Pruebas:** 0 fallos en `prueba_compila`, `agua_ceremonia` (38, nueva), `sumicio_guardias` (46, nueva), `sumicio_agua` (58), `cofres_ceremonia` (157), `libro_gamefeel` (86) y `encargo_marimanta` (29). `prueba_partida` da 1 ajeno (`pulso_adquirible`, MS-1138).
 - **Flojo:** Marimanta dice «dibújalo como dibujas el fuego» cuando el sello ya se ha dibujado; el aviso amarillo dura mucho.
 - **SIN JUGAR ni oír.** `tools\probar_monte_sumicio.cmd`.
+
+## 31/12/2026 · Terra Fina: dos puertas de la plaza alta salen de la roca
+
+Pablo: «arregla la esquina de la puerta del toldo rojo».
+
+- **Qué cambia:** la puerta del toldo rojo, a la izquierda de la Casa de Mid, ya se ve entera. La verde del extremo este estaba casi enterrada por el mismo motivo y también sale.
+- **Por qué pasaba:** los resaltes de roca de la ladera (`_mo_stacks` en la maqueta) caían encima de esas dos puertas y sobresalían hasta medio metro de la hoja. `exportar.py` (parche 5) los retira hacia el fondo con su musgo y sus helechos, sin cambiar su forma.
+- **Comprobado:** en las siete puertas de la plaza alta no queda roca del fondo delante de la hoja ni del arco. Solo cambian dos trozos de `mourindade_fondo.scn` y uno de `mourindade_plaza.scn`. 0 fallos en `prueba_terrafina_plaza` (95) y `prueba_terrafina_casa_mid` (43).
+- **Rendimiento de las piezas de Meshy**, medido alternando las cajas y las piezas en la misma partida: en la ciudad la gráfica trabaja un 15 % menos que con cajas; en el valle, un 2 % más. Vale más que la medida suelta de la entrada anterior.
+- **SIN JUGAR.** Se ve en `tools\probar_terrafina_plaza.cmd`.

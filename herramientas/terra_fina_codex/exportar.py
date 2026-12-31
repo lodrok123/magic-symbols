@@ -51,7 +51,22 @@ ARCO = (" for i in [-1,1]:\n"
         "  fam7_line(d,Vector3(x,y+.584,z),.027,\"ece6bd\")\n"
         " tf_block(x,y,z,.371,.097,.097,\"623b26\")\n"
         " for i in [-1,1]:tf_block(x+i*.182,y,z,.084,.137,.147,\"e4a750\")\n")
-PARCHES.append((ARCO, " if not OS.has_environment(\"TF_EXPORT\"):\n" + "".join(" " + linea + "\n" for linea in ARCO.splitlines())))
+# 5. Dos puertas de la plaza alta quedaban dentro de la roca de detrás: la del toldo rojo (le comía la esquina de arriba) y la verde del
+#    extremo este (casi entera). Esos resaltes, con su musgo y sus helechos, se retiran hacia el fondo una vez puestos: así no cambian de forma.
+PARCHES += [
+    ("  var h=5.54+1.41*cos(x*.69)\n",
+     "  var h=5.54+1.41*cos(x*.69)\n"
+     "  var antes_tf=world.get_child_count()\n"),
+    ("   use_mesh(\"meshy/piezas/helechos_cueva\",x,8.48,z+2.42,1.96,1.53,1.81)\n",
+     "   use_mesh(\"meshy/piezas/helechos_cueva\",x,8.48,z+2.42,1.96,1.53,1.81)\n"
+     "  var atras_tf=.8 if s<0 and j==5 else (1.3 if s>0 and j>=7 else 0.0)\n"
+     "  for i in range(antes_tf,world.get_child_count()):world.get_child(i).position.z-=atras_tf\n"),
+    ("   boulder(xx,4.4,-16.46,6.84,5.54,5.9,basalt).set_meta(\"fis\",\"ignore\")\n",
+     "   var peña_tf=boulder(xx,4.4,-16.46,6.84,5.54,5.9,basalt)\n"
+     "   peña_tf.set_meta(\"fis\",\"ignore\")\n"
+     "   if side>0 and j==3:peña_tf.position.z-=.9\n"),
+]
+PARCHES.append((ARCO," if not OS.has_environment(\"TF_EXPORT\"):\n" + "".join(" " + linea + "\n" for linea in ARCO.splitlines())))
 
 
 def buscar_godot() -> str:
