@@ -1,7 +1,7 @@
-; Terra Fina, la plaza alta de la Mourindade (fase 1: el trozo sacado de la maqueta de Codex). Escena: escenas/PrototipoTerraFinaPlaza.tscn.
+; Terra Fina, la Mourindade (fase 1: plaza alta, escaleras y barrio bajo, sacados de la maqueta de Codex). Escena: escenas/PrototipoTerraFinaPlaza.tscn.
 ; Solo dice lo PISABLE: R = empedrado, S = la jugadora, # = fuera, espacio = barranco del río (no se pisa).
-; La maqueta va a 1/2,2: x = 0 (el río) es el centro de la columna 6 y el puente, la fila 5. Las casillas sobran a propósito: dónde se para
-; Mid (barandas, fachadas, borde sur, extremos y atrezo) lo dicen las barreras de escenas/terra_fina_plaza.gd.
+; La maqueta va a 1/2,2: x = 0 (el río) es el centro de la columna 6; el puente alto es la fila 5 y el bajo, la 8. Las casillas sobran a propósito: dónde se para
+; Mid (barandas, fachadas, talud, extremos y atrezo) lo dicen las barreras de escenas/terra_fina_plaza.gd.
 ; material 0,0..12,12 roca
 ; La puerta de la Casa de Mid (el disparo fino lo hace escenas/terra_fina_plaza.gd; con E también vale).
 ; pieza casa_mid entrada 4 4 mira=s
@@ -16,4 +16,9 @@
 ##RRSR RRRR##
 ##RRRRRRRRR##
 ##RRRR RRRR##
+##RRRR RRRR##
+##RRRRRRRRR##
+##RRRR RRRR##
+##RRRR RRRR##
 ###### ######
+#############

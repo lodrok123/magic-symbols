@@ -20468,3 +20468,16 @@ Pablo: «Sí, envíala» (30 créditos, textura 4k).
 - **Traseras:** ocho piezas traían un corte plano pintado de otro color o manchas de la vecina. Corregidas sin créditos con `retocar_materiales_botin.py`; la malla y las UV son las de Meshy.
 - **Lo flojo, solo por detrás:** el óvalo de la baba, la zona mate del colmillo, el círculo del bejín y las facetas inventadas de la resina. Baba y resina son opacas: les falta un material translúcido al instalarlas.
 - **Pruebas:** malla comparada con la original, igual en las ocho. Sin abrir en Godot. **SIN JUGAR.** Hoja: `output/meshy/materiales_botin/comparada_lamina.jpg`.
+
+## 31/12/2026 · Terra Fina: la Mourindade se anda seguida, de la plaza alta al barrio bajo
+
+Pablo: «La escala esta bien tiene que estar todo mas continuado para que parezca una ciudad entera.»
+
+- **Qué cambia:** `TerraFinaPlaza` ya no acaba en el talud. Se baja por las dos escaleras a la terraza de abajo (hogar común, mercado y segundo puente), sin carga ni corte. Lados y sur, cerrados con roca, galerías y casas que solo se ven; el Túnel de los custodios, tapiado con tablones.
+- **Cómo:** el exportador saca cuatro escenas (`mourindade_{plaza,baja,fondo,cierre}.scn`) y mide las alturas en la geometría; van a `Terreno3D.perfil_relieve`. El cero del juego es la terraza baja: con relieve negativo no se podía pasar de casilla. No se usan `; rampa` ni `; desnivel` porque las escaleras son curvas.
+- **Lo que tapa a Mid** se abre en trama (`_fundible`), solo en los trozos que quedan entre la cámara y ella.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_terrafina_plaza` y `prueba_terrafina_casa_mid`, ya con la puerta al valle (dd894d2e3). Pasadas sobre la copia de trabajo, que lleva cambios de otras tareas.
+- **Rendimiento, por repetir:** media 91 fps (antes 105) y peor p95 20,5 ms en el barrio bajo, con otros Godot abiertos. La sombra del sol es casi la mitad de las llamadas de dibujo. La carga pasó de 10 a 28 s; `_fundible` crea un shader por material y compartirlos ahorró 3,6 s en el valle (MS-1149).
+- **Flojo:** un cordón naranja cruza el río bajo, la terraza sur y los extremos están vacíos, la puerta del túnel es plana y la trama se nota al mirar al sur.
+- **Después de este commit** la sesión de Meshy cambia puertas, ventanas, balcones y toldos y vuelve a exportar las cuatro escenas: no exportarlas mientras tanto.
+- **SIN JUGAR.** `tools\probar_terrafina_plaza.cmd`.

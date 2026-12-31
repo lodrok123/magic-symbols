@@ -1,6 +1,6 @@
 extends RefCounted
-## Recoge de la maqueta de Codex (ya construida, sin juntar) la plaza alta de la Mourindade y su fondo, junta las mallas por material
-## y las guarda en res://arte/terra_fina_pueblo/. NO se lanza solo: lo llama la copia parcheada de `valle.gd` que escribe `exportar.py`.
+## Recoge de la maqueta de Codex (ya construida, sin juntar) la Mourindade (plaza alta, barrio bajo, fondo y cierre), junta las mallas por
+## material y las guarda en res://arte/terra_fina_pueblo/. NO se lanza solo: lo llama la copia parcheada de `valle.gd` que escribe `exportar.py`.
 ##
 ## También la casa de Mid por dentro (puerta 29): `casa_mid_interior.scn`, sin juntar mallas (llamas y telas se mueven en coordenadas propias).
 ## Todo queda en las coordenadas de la maqueta (Mid = 1,65); el nivel escala la raíz a 1/1,65.
@@ -15,14 +15,18 @@ const PLAZA_Y := Vector2(1.2, 11.2)
 const FONDO_X := 31.0
 const FONDO_Z := Vector2(-60.0, 4.0)
 const FONDO_Y := Vector2(-6.0, 13.6)
-## El talud al sur de la plaza alta, que en la maqueta se ve pelado desde la cámara A (no se pisa). Se siembra con piezas de la propia
-## maqueta, a escala UNIFORME, y nada asoma por encima de SUR_TOPE (se hunde lo que haga falta).
-## [pieza, ancho mínimo, ancho máximo, peso]
-const SUR_PIEZAS := [
-	["roca_musgosa", 1.5, 2.7, 3], ["helecho_ancho", 1.0, 1.6, 3], ["arbusto", 1.0, 1.7, 2], ["arbusto_flores", 0.9, 1.4, 1],
-	["helechos_cueva", 1.0, 1.5, 2], ["setas_azules", 0.8, 1.3, 1],
-]
-const SUR_TOPE := 4.95
+## Caja del barrio bajo (terraza, puente bajo, casas-cueva del talud, mercado y hogar común): lo que no es galería, al sur de la plaza.
+const BAJA_Z := Vector2(4.0, 27.0)
+const BAJA_Y := Vector2(-2.0, 11.2)
+## El cierre (`mourindade_cierre.scn`, solo se ve): todo lo demás que rodea la ciudad y empieza por debajo de la segunda galería:
+## galerías y roca del sur, paredes de este y oeste y la roca de continuidad bajo el paseo.
+const CIERRE_X := 50.0
+const CIERRE_Z := Vector2(-25.0, 50.0)
+const CIERRE_TOPE := 13.6
+## Escalera y terraza: el centro (|x|) de las dos escaleras de la plaza alta y por dónde bajan.
+const ESCALERA_X := 5.46
+const ESCALERA_Z := Vector2(-1.35, 5.65)
+const NOMBRES: Array[String] = ["plaza", "fondo", "baja", "cierre"]
 ## A partir de este tamaño en planta una malla no se decide por su centro: se reparte triángulo a triángulo.
 const GRANDE := 8.0
 ## Ancho de los trozos en que se junta (para que la cámara descarte lo que no ve).
@@ -31,11 +35,17 @@ const TROZO := 14.0
 var _app: Object
 var _materiales: Dictionary = {}          ## material original -> material propio
 var _por_clave: Dictionary = {}           ## huella del material -> material propio
-var _lotes: Dictionary = {"plaza": {}, "fondo": {}}
+var _lotes: Dictionary = {"plaza": {}, "fondo": {}, "baja": {}, "cierre": {}, "tapa": {}}
 var _raices: Dictionary = {}
-var _faroles := PackedVector3Array()
-var _puente: Array = []                   ## triángulos (mundo) del puente, para su perfil
-var _cuenta: Dictionary = {"plaza": 0, "fondo": 0, "fuera": 0}
+var _faroles: Dictionary = {"plaza": PackedVector3Array(), "baja": PackedVector3Array()}
+var _puente: Array = []                   ## triángulos (mundo) de los puentes, para su perfil
+var _pisos: Array = []                    ## triángulos (mundo) de escaleras y terraza baja, para sus alturas
+var _cuenta: Dictionary = {"plaza": 0, "fondo": 0, "baja": 0, "cierre": 0, "tapa": 0, "fuera": 0}
+## Lo que la maqueta esconde cuando tapa a Mid (casas y rocas del talud, toldos, boca del túnel): va entero al nodo `Tapas` del barrio bajo,
+## y el nivel le pone la transparencia alrededor de la jugadora.
+var _tapas: int = 0
+var _tapa := ""                            ## "tapa" mientras se recoge una de ellas
+var _empedrado_bajo: Material              ## el del barrio bajo, en vez de la tierra pelada de la maqueta
 
 
 func exportar(app: Object, world: Node3D) -> void:
@@ -43,35 +53,68 @@ func exportar(app: Object, world: Node3D) -> void:
 	if OS.has_environment("TF_SOLO_INTERIOR"):
 		exportar_interior(app)
 		return
-	for nombre in ["plaza", "fondo"]:
+	for nombre in NOMBRES:
 		var r := Node3D.new()
-		r.name = "Mourindade" + String(nombre).capitalize()
+		r.name = "Mourindade" + nombre.capitalize()
 		_raices[nombre] = r
-	_sembrar_sur(app)
+	_cerrar_tunel(app)
 	for hijo in world.get_children():
 		_recoger(hijo, Transform3D.IDENTITY, false)
-	for nombre in ["plaza", "fondo"]:
-		_montar(nombre)
+	for nombre in NOMBRES:
+		_montar(nombre, _raices[nombre])
+	var tapa := Node3D.new()
+	tapa.name = "Tapas"
+	(_raices["baja"] as Node3D).add_child(tapa)
+	tapa.owner = _raices["baja"]
+	_montar("tapa", tapa, _raices["baja"])
 	var plaza: Node3D = _raices["plaza"]
-	plaza.set_meta("faroles", _faroles)
-	plaza.set_meta("puente_perfil", _perfil_puente())
+	plaza.set_meta("faroles", _faroles["plaza"])
+	plaza.set_meta("puente_perfil", _perfil_puente(-5.02))
+	var baja: Node3D = _raices["baja"]
+	baja.set_meta("faroles", _faroles["baja"])
+	baja.set_meta("puente_perfil", _perfil_puente(9.98))
+	var suelo := _suelo_bajo()
+	baja.set_meta("suelo_bajo", suelo)
+	baja.set_meta("escalera_perfil", _perfil_escalera(suelo))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CARPETA))
-	for nombre in ["plaza", "fondo"]:
+	for nombre in NOMBRES:
 		var raiz: Node3D = _raices[nombre]
 		var escena := PackedScene.new()
 		var err := escena.pack(raiz)
-		var ruta: String = CARPETA + "mourindade_" + String(nombre) + ".scn"
+		var ruta: String = CARPETA + "mourindade_" + nombre + ".scn"
 		if err == OK:
 			err = ResourceSaver.save(escena, ruta, ResourceSaver.FLAG_COMPRESS)
 		if err != OK:
 			push_error("No se pudo guardar " + ruta + ": " + error_string(err))
 			return
 		print("GUARDADO ", ruta, " · ", _medir(raiz), " · ", "%.2f MB" % (float(FileAccess.open(ruta, FileAccess.READ).get_length()) / 1048576.0))
-	print("faroles: ", _faroles.size(), " · piezas: ", _cuenta, " · materiales: ", _por_clave.size())
+	print("faroles: ", (_faroles["plaza"] as PackedVector3Array).size(), " + ", (_faroles["baja"] as PackedVector3Array).size(), " · tapas: ", _tapas, " · piezas: ", _cuenta, " · materiales: ", _por_clave.size())
+	print("suelo bajo: %.3f · puente bajo: %s" % [suelo, str(baja.get_meta("puente_perfil"))])
+	print("escalera: ", baja.get_meta("escalera_perfil"))
 	print("EXPORTADO")
 	for r in _raices.values():
 		(r as Node).free()
-	exportar_interior(app)
+	if not OS.has_environment("TF_SIN_INTERIOR"):
+		exportar_interior(app)
+
+
+## El «Túnel de los custodios» no lleva a ningún sitio: se cierra la boca con una puerta de tablones y herrajes, hecha con las piezas
+## de la maqueta, y un derrumbe de roca a sus pies. Va dentro de la misma tapa que la boca.
+func _cerrar_tunel(app: Object) -> void:
+	var madera := ["5a3820", "684227", "4e301c"]
+	var piezas: Array = []
+	for i in 9:
+		var alto := 2.35 + 0.45 * sin(PI * (i + 0.5) / 9.0) - (0.08 if i % 2 == 1 else 0.0)
+		piezas.append(app.box(20.25 + i * 0.3, alto * 0.5, 9.2, 0.28, alto, 0.14, madera[i % 3]))
+	for y: float in [0.55, 1.85]:
+		piezas.append(app.box(21.45, y, 9.3, 2.75, 0.16, 0.08, "2c2a28"))
+		for i in 6:
+			piezas.append(app.box(20.35 + i * 0.44, y, 9.36, 0.07, 0.07, 0.05, "8a857c"))
+	for r: Array in [[20.25, 9.5, 1.0, 0.7], [21.2, 9.65, 0.7, 0.45], [22.5, 9.5, 1.2, 0.85]]:
+		piezas.append(app.rock(r[0], 0.0, r[1], r[2], r[3], r[2] * 0.7))
+	app.hideables.append_array(piezas)
+	# El río sale de la ciudad por una boca de cueva en la roca del sur, no por una rendija con el fondo detrás.
+	app.use_mesh("meshy/piezas/boca_cueva", 0.0, -1.8, 25.6, 9.0, 6.2, 3.2, PI)
 
 
 ## Levanta la sala igual que `entrar_vi` al cruzar la puerta 29 y la guarda tal cual.
@@ -144,30 +187,6 @@ func _copiar(nodo: Node, padre: Transform3D, raiz: Node3D) -> void:
 		_copiar(hijo, t, raiz)
 
 
-func _sembrar_sur(app: Object) -> void:
-	var azar := RandomNumberGenerator.new()
-	azar.seed = 1230
-	var bolsa: Array = []
-	for pieza: Array in SUR_PIEZAS:
-		for _i in int(pieza[3]):
-			bolsa.append(pieza)
-	for lado: float in [-1.0, 1.0]:
-		# Entre la escalera (|x| < 7,4) y el final de la plaza.
-		var x := 8.2
-		while x < 26.5:
-			var z := -0.5
-			while z < 3.6:
-				var pieza: Array = bolsa[azar.randi_range(0, bolsa.size() - 1)]
-				var px := lado * (x + azar.randf_range(-0.6, 0.6))
-				var pz := z + azar.randf_range(-0.35, 0.35)
-				var ancho := azar.randf_range(pieza[1], pieza[2])
-				var obj: MeshInstance3D = app.use_mesh("meshy/piezas/" + String(pieza[0]), px, app.grade(px, pz) - 0.3, pz, ancho, 0.0, 0.0, azar.randf_range(0.0, TAU))
-				var caja: AABB = obj.transform * obj.mesh.get_aabb()
-				obj.position.y -= maxf(0.0, caja.end.y - SUR_TOPE)
-				z += 1.35
-			x += 1.75
-
-
 func _medir(raiz: Node) -> String:
 	var nodos := raiz.find_children("*", "", true, false).size() + 1
 	var mallas := raiz.find_children("*", "MeshInstance3D", true, false)
@@ -190,14 +209,24 @@ func _destino(c: Vector3, galeria: bool) -> String:
 		return "plaza"
 	if absf(c.x) <= FONDO_X and c.z >= FONDO_Z.x and c.z <= FONDO_Z.y and c.y >= FONDO_Y.x and c.y <= FONDO_Y.y:
 		return "fondo"
+	if not galeria and absf(c.x) <= PLAZA_X and c.z > BAJA_Z.x and c.z <= BAJA_Z.y and c.y >= BAJA_Y.x and c.y <= BAJA_Y.y:
+		return "baja"
 	return ""
+
+
+## ¿Cabe en el cierre lo que no ha entrado en ninguna caja? `bajo` = la cota más baja de la pieza entera.
+func _en_cierre(c: Vector3, bajo: float) -> bool:
+	return bajo < CIERRE_TOPE and absf(c.x) <= CIERRE_X and c.z >= CIERRE_Z.x and c.z <= CIERRE_Z.y
 
 
 func _recoger(nodo: Node, padre: Transform3D, galeria: bool) -> void:
 	if not (nodo is Node3D):
 		return
-	# Lo que la maqueta esconde cuando tapa a Mid (casas del primer plano, toldos, la boca sur) es de fuera del trozo.
-	if nodo in _app.hideables:
+	if _tapa == "" and nodo in _app.hideables:
+		_tapa = "tapa"
+		_tapas += 1
+		_recoger(nodo, padre, galeria)
+		_tapa = ""
 		return
 	var n3 := nodo as Node3D
 	var t: Transform3D = padre * n3.transform
@@ -207,6 +236,10 @@ func _recoger(nodo: Node, padre: Transform3D, galeria: bool) -> void:
 		return
 	if nodo is OmniLight3D:
 		var d := _destino(t.origin, galeria)
+		if _tapa != "":
+			d = "baja"          # las luces no se esconden con su casa
+		elif d == "" and _en_cierre(t.origin, t.origin.y):
+			d = "cierre"
 		if d != "":
 			var luz := (nodo as OmniLight3D).duplicate() as OmniLight3D
 			luz.transform = t
@@ -220,7 +253,7 @@ func _recoger(nodo: Node, padre: Transform3D, galeria: bool) -> void:
 
 func _vecino(n: Node3D, t: Transform3D, galeria: bool) -> void:
 	var d := _destino(t.origin + Vector3.UP, galeria)
-	if d != "plaza":
+	if d != "plaza" and d != "baja":
 		return
 	var npc := (load(n.scene_file_path) as PackedScene).instantiate() as Node3D
 	npc.name = "Vecino_%d" % (_raices[d] as Node).get_child_count()
@@ -240,9 +273,24 @@ func _malla(mi: MeshInstance3D, t: Transform3D, galeria: bool) -> void:
 	var telon := caja.size.x > 25.0 and centro.z < -30.0
 	var destino := "fondo" if telon else _destino(centro, galeria)
 	var id := String(mi.get_meta("asset_vi", ""))
-	if id.begins_with("TF04_Farol") and destino == "plaza":
-		if _faroles.is_empty() or _faroles[_faroles.size() - 1].distance_to(centro) > 0.4:
-			_faroles.append(centro)
+	var bajo := caja.position.y
+	# La maqueta deja el barrio bajo en tierra entre calle y calle, y con la cámara A se ve pelado: va empedrado, con su mismo empedrado.
+	var tinte: Variant = (mi.material_override as ShaderMaterial).get_shader_parameter("tint") if mi.material_override is ShaderMaterial else null
+	var es_tierra: bool = mi.has_meta("fis") and tinte is Color and (tinte as Color).is_equal_approx(Color("665849"))
+	if _tapa != "":
+		destino = "tapa"
+		grande = false
+		telon = false
+	elif not grande and destino == "" and _en_cierre(centro, bajo):
+		destino = "cierre"
+	if id.begins_with("TF04_Farol") and (destino == "plaza" or destino == "baja" or _tapa != ""):
+		var lista := "plaza" if destino == "plaza" else "baja"
+		var f: PackedVector3Array = _faroles[lista]
+		if f.is_empty() or f[f.size() - 1].distance_to(centro) > 0.4:
+			f.append(centro)
+			_faroles[lista] = f
+	# Escaleras (las losas de los dos lados) y terraza baja: de aquí salen las alturas que pisa la jugadora.
+	var junto_escalera := _tapa == "" and not galeria and caja.end.z > ESCALERA_Z.x - 0.3 and caja.position.z < 19.5 and caja.position.y < 6.0 and caja.size.y < 9.0
 	if not grande and destino == "":
 		_cuenta["fuera"] += 1
 		return
@@ -272,28 +320,38 @@ func _malla(mi: MeshInstance3D, t: Transform3D, galeria: bool) -> void:
 		if id == "Puente":
 			for i in idx:
 				_puente.append(w[i])
+		if junto_escalera:
+			for i in range(0, idx.size(), 3):
+				var m3: Vector3 = (w[idx[i]] + w[idx[i + 1]] + w[idx[i + 2]]) / 3.0
+				if absf(m3.x) > 3.0 and absf(m3.x) < 20.0 and m3.z > -1.8 and m3.z < 19.5 and m3.y > -0.6 and m3.y < 5.4:
+					_pisos.append_array([w[idx[i]], w[idx[i + 1]], w[idx[i + 2]]])
 		# Triángulos que van a cada destino.
 		var reparto: Dictionary = {}
 		if not grande or telon:
 			reparto[destino] = idx
 		else:
-			# En dos variables: un PackedArray sacado de un diccionario es una copia y lo añadido se perdería.
-			var a_plaza := PackedInt32Array()
-			var a_fondo := PackedInt32Array()
+			# Triángulo a triángulo, cada uno a un solo sitio. (Un PackedArray sacado de un diccionario es una copia: se vuelve a guardar.)
 			for i in range(0, idx.size(), 3):
 				var medio: Vector3 = (w[idx[i]] + w[idx[i + 1]] + w[idx[i + 2]]) / 3.0
 				var d := _destino(medio, galeria)
-				if d == "plaza":
-					a_plaza.append_array(PackedInt32Array([idx[i], idx[i + 1], idx[i + 2]]))
-				elif d == "fondo":
-					a_fondo.append_array(PackedInt32Array([idx[i], idx[i + 1], idx[i + 2]]))
-			reparto = {"plaza": a_plaza, "fondo": a_fondo}
+				if d == "" and _en_cierre(medio, bajo):
+					d = "cierre"
+				if d == "":
+					continue
+				var lote_d: PackedInt32Array = reparto.get(d, PackedInt32Array())
+				lote_d.append_array(PackedInt32Array([idx[i], idx[i + 1], idx[i + 2]]))
+				reparto[d] = lote_d
 		for d in reparto:
 			var tri: PackedInt32Array = reparto[d]
 			if d == "" or tri.is_empty():
 				continue
-			_cuenta[d] += 1
-			_anadir(String(d), propio, mi.cast_shadow, floori(centro.x / TROZO), a, w, normales, base, espejo, tri)
+			_cuenta[String(d)] += 1
+			var con := propio
+			if es_tierra and d == "baja":
+				if _empedrado_bajo == null:
+					_empedrado_bajo = _material_propio(_app.paving("7a664c", true))
+				con = _empedrado_bajo
+			_anadir(String(d), con, mi.cast_shadow, floori(centro.x / TROZO), a, w, normales, base, espejo, tri)
 
 
 func _anadir(destino: String, mat: Material, sombra: int, trozo: int, a: Array, w: PackedVector3Array, normales: Basis, base: Basis, espejo: bool, tri: PackedInt32Array) -> void:
@@ -348,8 +406,9 @@ func _anadir(destino: String, mat: Material, sombra: int, trozo: int, a: Array, 
 
 
 ## Un nodo por trozo (con una superficie por material), y aparte lo que no da sombra.
-func _montar(nombre: String) -> void:
-	var raiz: Node3D = _raices[nombre]
+func _montar(nombre: String, raiz: Node3D, duena: Node3D = null) -> void:
+	if duena == null:
+		duena = raiz
 	var nodos: Dictionary = {}
 	var lotes: Dictionary = _lotes[nombre]
 	for clave in lotes:
@@ -369,7 +428,7 @@ func _montar(nombre: String) -> void:
 				mi.mesh = malla
 				mi.cast_shadow = int(donde[0]) as GeometryInstance3D.ShadowCastingSetting
 				raiz.add_child(mi)
-				mi.owner = raiz
+				mi.owner = duena
 				n_nodo += 1
 			var lote: Dictionary = par[1]
 			var a: Array = []
@@ -424,16 +483,50 @@ func _material_propio(m: Material, suelta: bool = false) -> Material:
 	return _por_clave[huella]
 
 
-## Altura de la cara de arriba del puente a lo largo de x (en z = -5), para que la jugadora suba por el arco.
-func _perfil_puente() -> PackedVector2Array:
+## Altura de la cara de arriba de un puente a lo largo de x (en la `z` dada), para que la jugadora suba por el arco.
+func _perfil_puente(z: float) -> PackedVector2Array:
 	var res := PackedVector2Array()
 	for k in range(-16, 17):
 		var x := float(k) * 0.25
-		var alto := -100.0
-		for i in range(0, _puente.size(), 3):
-			var golpe: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, 30.0, -5.02), Vector3.DOWN, _puente[i], _puente[i + 1], _puente[i + 2])
-			if golpe != null:
-				alto = maxf(alto, (golpe as Vector3).y)
+		var alto := _golpe(_puente, x, z, 30.0, -30.0)
 		if alto > -100.0:
 			res.append(Vector2(x, alto))
+	return res
+
+
+## La cota más alta de los triángulos `tris` bajo (x, z) entre `desde` y `hasta`. -1000 si no hay.
+func _golpe(tris: Array, x: float, z: float, desde: float, hasta: float) -> float:
+	var alto := -1000.0
+	for i in range(0, tris.size(), 3):
+		var golpe: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, desde, z), Vector3.DOWN, tris[i], tris[i + 1], tris[i + 2])
+		if golpe != null and (golpe as Vector3).y >= hasta:
+			alto = maxf(alto, (golpe as Vector3).y)
+	return alto
+
+
+## El empedrado de la terraza baja: la mediana de muchos puntos.
+func _suelo_bajo() -> float:
+	var alturas: Array[float] = []
+	for x: float in [-18.0, -15.0, -9.0, -6.0, -4.6, 4.6, 6.0, 9.0, 15.0, 18.0]:
+		for z: float in [6.6, 9.0, 11.5, 14.0, 16.0, 18.0]:
+			var y := _golpe(_pisos, x, z, 0.5, -0.5)
+			if y > -100.0:
+				alturas.append(y)
+	alturas.sort()
+	return alturas[alturas.size() / 2] if not alturas.is_empty() else 0.0
+
+
+## (z, y) de las escaleras, medido en el centro de cada peldaño en las dos (la más alta de tres líneas, por las juntas entre losas).
+func _perfil_escalera(suelo: float) -> PackedVector2Array:
+	var res := PackedVector2Array([Vector2(ESCALERA_Z.x, _app.grade(ESCALERA_X, ESCALERA_Z.x) + 0.03)])
+	var z := ESCALERA_Z.x + 0.125
+	while z < ESCALERA_Z.y:
+		var g: float = _app.grade(ESCALERA_X, z)
+		var alto := -1000.0
+		for x: float in [-ESCALERA_X - 0.3, -ESCALERA_X, -ESCALERA_X + 0.3, ESCALERA_X - 0.3, ESCALERA_X, ESCALERA_X + 0.3]:
+			alto = maxf(alto, _golpe(_pisos, x, z, g + 0.3, g - 0.4))
+		if alto > -100.0:
+			res.append(Vector2(z, maxf(alto, suelo)))
+		z += 0.25
+	res.append(Vector2(ESCALERA_Z.y + 0.25, suelo))
 	return res

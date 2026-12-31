@@ -1,9 +1,12 @@
 extends "res://presentacion/camara_perspectiva_3d.gd"
-## TERRA FINA, LA PLAZA ALTA DE LA MOURINDADE (fase 1, 30/12/2026): el trozo de la maqueta de Codex andando con la jugadora, la cámara A y
-## los hechizos del juego. Escena: escenas/PrototipoTerraFinaPlaza.tscn (tools\probar_terrafina_plaza.cmd).
+## TERRA FINA, LA MOURINDADE (fase 1, 30/12/2026; barrio bajo, 31/12/2026): la ciudad de la maqueta de Codex andando con la jugadora y la
+## cámara A, sin carga ni corte: plaza alta, las dos escaleras, terraza baja y puente bajo. Escena: escenas/PrototipoTerraFinaPlaza.tscn
+## (tools\probar_terrafina_plaza.cmd).
 ##
-##   · lo pisable  = mundo/datos_nivel/mapas/TerraFinaPlaza.txt, más los círculos de `_cerrar_atrezo` (barandas, forja, barriles…);
-##   · lo que se ve = arte/terra_fina_pueblo/mourindade_{plaza,fondo}.scn, que escribe herramientas/terra_fina_codex/exportar.py;
+##   · lo pisable  = mundo/datos_nivel/mapas/TerraFinaPlaza.txt, más las barreras de `_cerrar_atrezo` y `_cerrar_barrio_bajo`;
+##   · las alturas = las que mide el exportador sobre la geometría (puentes, escaleras, terraza), en `Terreno3D.perfil_relieve`;
+##   · lo que se ve = arte/terra_fina_pueblo/mourindade_{plaza,baja,fondo,cierre}.scn (herramientas/terra_fina_codex/exportar.py);
+##   · lo que tapa a Mid (casas y rocas del talud, toldos, galerías del sur) se vuelve translúcido a su alrededor (`Ocluso3D`);
 ##   · el suelo del juego no se dibuja aquí: los estados (mojado, quemado, helado) se pintan en una lámina propia sobre el empedrado.
 ##
 ## El río de abajo es solo imagen: no es agua del juego.
@@ -11,16 +14,27 @@ extends "res://presentacion/camara_perspectiva_3d.gd"
 const CARPETA := "res://arte/terra_fina_pueblo/"
 ## La maqueta está hecha para una Mid de unos 2,2 m (puertas de 2,75 m), igual que el interior de la casa: 1/2,2, uniforme en los tres ejes.
 const ESCALA := 1.0 / 2.2
-## Altura del empedrado de la plaza en la maqueta: queda a ras del suelo del juego (ALTO).
+## Altura del empedrado de la plaza alta en la maqueta.
 const PISO_MAQUETA := 4.68
+## Lo más bajo que se pisa (la terraza de abajo): queda a ras del suelo del juego (ALTO) y el resto sube con `_relieve`. No puede quedar
+## nada andable por debajo: el juego no deja pasar a una casilla cuyo suelo esté más alto que los pies.
+const PISO_BASE := -0.05
 ## Dónde cae el (0, 0) de la maqueta: x = 0 (el río) en el centro de la columna 6, y z = -5 (el puente) en el centro de la fila 5.
-const ORIGEN := Vector3(6.5 * S, ALTO - PISO_MAQUETA * ESCALA, 5.5 * S + 5.0 * ESCALA)
+const ORIGEN := Vector3(6.5 * S, ALTO - PISO_BASE * ESCALA, 5.5 * S + 5.0 * ESCALA)
 ## Lo que se ve en cada borde del empedrado (maqueta): cara de las barandas del río, fachadas, borde sur, extremos y pretiles del puente.
 const CARA_BARANDA := 3.66
 const FACHADAS_Z := -10.9
 const BORDE_SUR_Z := -1.35
 const EXTREMO_X := 20.7
 const PRETIL := 1.95
+## Barrio bajo: las escaleras van entre la baranda del río y su muro (|x|), y bajan de BORDE_SUR_Z al pie de las casas del talud; la
+## terraza llega hasta la baranda del sur y, por los lados, hasta las escaleras de las galerías. BOCA_X = donde empieza el túnel cerrado.
+const MURO_ESCALERA_X := 7.0
+const PIE_TALUD_Z := 6.0
+const BARANDA_SUR_Z := 19.05
+const EXTREMO_BAJO_X := 19.9
+const PUENTE_BAJO_Z := 10.0
+const BOCA_X := 19.0
 ## A cuánto llega el centro de Mid de cada uno (u). La barrera para a `MARGEN_HUELLA` de su línea, así que la línea va esa diferencia por fuera.
 const ARRIMO := 0.1
 const METE := (Terreno3D.MARGEN_HUELLA - ARRIMO) / ESCALA
@@ -46,9 +60,16 @@ var sin_hechizos := true
 
 var _raiz_tf: Node3D
 var _perfil := PackedVector2Array()
+var _perfil_bajo := PackedVector2Array()
+var _perfil_escalera := PackedVector2Array()
+var _suelo_bajo := 0.0
+var _fundidos: Dictionary = {}       ## material de la maqueta -> su versión que se abre alrededor de la jugadora
+var _abribles: Array[Dictionary] = []  ## cada trozo de la maqueta con su caja y sus materiales que se abren
 var _mat_estados: ShaderMaterial
 var _llega_de_la_casa := false
 var _llega_del_valle := false
+## Lo que se abre alrededor de ella (u), con margen.
+const HOLGURA_ABRIR := 2.6
 
 
 func _ready() -> void:
@@ -61,9 +82,10 @@ func _ready() -> void:
 	_ocultar_dibujo_del_juego()
 	_montar_maqueta()
 	_cerrar_atrezo()
+	_cerrar_barrio_bajo()
 	_montar_estados()
 	_montar_luces()
-	_montar_pared_norte()
+	_montar_paredes()
 	_montar_puerta()
 	_colocar_jugadora(INICIO_MAQUETA)
 	_hud_oculto = true      # el texto de laboratorio de la cámara A no sale en este nivel
@@ -77,6 +99,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	_abrir_lo_que_tapa()
 	if _mat_estados != null and _mat_suelo != null:
 		_mat_estados.set_shader_parameter("estado_juego", _mat_suelo.get_shader_parameter("estado_juego"))
 	# El viaje ya ha puesto a la jugadora en el centro de la casilla de la entrada: se arrima a la puerta, aún con la pantalla en negro.
@@ -95,12 +118,19 @@ func punto_maqueta(x: float, z: float) -> Vector3:
 	return Vector3(ORIGEN.x + x * ESCALA, ALTO, ORIGEN.z + z * ESCALA)
 
 
-## La maqueta del juego dibuja suelo, muros y adornos a partir de las letras: aquí todo eso lo pone la maqueta de Codex.
+## La maqueta del juego dibuja suelo, muros, adornos y el borde de lo que no se pisa (paredes de precipicio a lo largo del «barranco») a
+## partir de las letras: aquí todo eso lo pone la maqueta de Codex.
 func _ocultar_dibujo_del_juego() -> void:
 	_props.visible = false
 	for hijo in get_children():
-		if hijo is MultiMeshInstance3D:
-			(hijo as MultiMeshInstance3D).visible = false
+		_ocultar_si_es_del_juego(hijo)
+	child_entered_tree.connect(_ocultar_si_es_del_juego, CONNECT_DEFERRED)
+
+
+func _ocultar_si_es_del_juego(hijo: Node) -> void:
+	var nombre := String(hijo.name)
+	if hijo is MultiMeshInstance3D or (hijo is Node3D and (nombre == "Precipicio" or nombre == "Hierba" or nombre.begins_with("Bordes"))):
+		(hijo as Node3D).visible = false
 
 
 func _montar_maqueta() -> void:
@@ -111,29 +141,145 @@ func _montar_maqueta() -> void:
 	add_child(_raiz_tf)
 	var plaza := (load(CARPETA + "mourindade_plaza.scn") as PackedScene).instantiate() as Node3D
 	_raiz_tf.add_child(plaza)
+	var baja := (load(CARPETA + "mourindade_baja.scn") as PackedScene).instantiate() as Node3D
+	_raiz_tf.add_child(baja)
+	var cierre := (load(CARPETA + "mourindade_cierre.scn") as PackedScene).instantiate() as Node3D
+	_raiz_tf.add_child(cierre)
 	if con_fondo:
 		_raiz_tf.add_child((load(CARPETA + "mourindade_fondo.scn") as PackedScene).instantiate())
 	_perfil = plaza.get_meta("puente_perfil", PackedVector2Array())
-	Terreno3D.perfil_relieve = _relieve_puente
-	for ap: AnimationPlayer in plaza.find_children("*", "AnimationPlayer", true, false):
-		for clip in ap.get_animation_list():
-			if "idle" in clip.to_lower():
-				ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-				ap.play(clip)
-				break
+	_perfil_bajo = baja.get_meta("puente_perfil", PackedVector2Array())
+	_perfil_escalera = baja.get_meta("escalera_perfil", PackedVector2Array())
+	_suelo_bajo = float(baja.get_meta("suelo_bajo", 0.0))
+	Terreno3D.perfil_relieve = _relieve
+	Ocluso3D.preparar()
+	_hacer_fundible(_raiz_tf)
+	for barrio: Node3D in [plaza, baja]:
+		for ap: AnimationPlayer in barrio.find_children("*", "AnimationPlayer", true, false):
+			for clip in ap.get_animation_list():
+				if "idle" in clip.to_lower():
+					ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+					ap.play(clip)
+					break
 
 
-## La jugadora pisa las losas del puente, que suben al centro y quedan algo hundidas a los lados: altura respecto a la plaza, en unidades del juego.
-func _relieve_puente(p: Vector3) -> float:
+## Lo que puede quedar entre la cámara y Mid se abre alrededor de ella, igual que los árboles y las paredes del juego (`Ocluso3D`).
+func _hacer_fundible(nodo: Node) -> void:
+	_abribles.clear()
+	for mi: MeshInstance3D in nodo.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.find_parent("Vecino_*") != null:
+			continue
+		var abiertos: Array[Material] = []
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s)
+			if mat != null and not _fundidos.has(mat):
+				_fundidos[mat] = _fundible(mat)
+			abiertos.append(_fundidos.get(mat))
+		_abribles.append({"mi": mi, "caja": mi.global_transform * mi.get_aabb(), "abiertos": abiertos, "abierto": false})
+
+
+## El material que se abre descarta píxeles, y eso cuesta gráfica en toda la pantalla: solo lo llevan los trozos que pueden quedar entre
+## la cámara y ella (o pegados a la cámara); el resto se dibuja con el suyo.
+func _abrir_lo_que_tapa() -> void:
+	var camara := get_viewport().get_camera_3d()
+	if camara == null or _jugador == null:
+		return
+	var ojo := camara.global_position
+	var pecho: Vector3 = _jugador.position + Vector3(0.0, 0.8, 0.0)
+	for trozo: Dictionary in _abribles:
+		var caja: AABB = (trozo["caja"] as AABB).grow(HOLGURA_ABRIR)
+		var tapa: bool = caja.has_point(ojo) or ((trozo["caja"] as AABB).end.y > pecho.y - 0.3 and caja.intersects_segment(ojo, pecho) != null)
+		if tapa == trozo["abierto"]:
+			continue
+		trozo["abierto"] = tapa
+		var mi: MeshInstance3D = trozo["mi"]
+		var abiertos: Array[Material] = trozo["abiertos"]
+		for s in abiertos.size():
+			mi.set_surface_override_material(s, abiertos[s] if tapa else null)
+
+
+## El material de la maqueta con un recorte en trama añadido: alrededor de la jugadora, lo que está delante de ella y por encima de sus
+## rodillas; y lo pegado a la cámara. Los suelos (caras hacia arriba a la altura de la plaza o por debajo) no se recortan nunca. Los
+## materiales normales pasan por el común del juego (`Ocluso3D.convertir`) pero sin su luz ni su recorte, para que se vean como antes.
+func _fundible(mat: Material) -> Material:
+	var origen := mat
+	if mat is BaseMaterial3D:
+		origen = Ocluso3D.convertir(mat)
+	if not (origen is ShaderMaterial):
+		return mat
+	var codigo := (origen as ShaderMaterial).shader.code
+	var del_comun := codigo.contains("uniform vec4 oc_jugador;")
+	if del_comun:
+		codigo = codigo.replace("if (oc_jugador.w > 0.0 && !IN_SHADOW_PASS) {", "if (false) {")
+		var luz := codigo.find("void light()")
+		if luz >= 0:
+			codigo = codigo.substr(0, luz)
+	var cabeza := RegEx.create_from_string("void\\s+fragment\\s*\\(\\s*\\)\\s*\\{").search(codigo)
+	if cabeza == null:
+		return mat
+	var recorte := """
+	if (!IN_SHADOW_PASS) {
+		float tf_trama = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		if (smoothstep(1.2, 2.4, -VERTEX.z) < tf_trama) {
+			discard;
+		}
+		if (oc_jugador.w > 0.0) {
+			vec3 tf_p = (VIEW_MATRIX * vec4(oc_jugador.xyz, 1.0)).xyz;
+			float tf_d = length(VERTEX.xy * (tf_p.z / VERTEX.z) - tf_p.xy);
+			float tf_y = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y;
+			vec3 tf_w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+			// Suelo: lo que mira hacia arriba y queda a sus pies, y los peldaños de las dos escaleras enteros (si no, se agujerean).
+			bool tf_escalera = tf_y < %.3f && tf_w.z > %.3f && tf_w.z < %.3f && (abs(tf_w.x - (%.3f)) < %.3f || abs(tf_w.x - (%.3f)) < %.3f);
+			bool tf_suelo = (tf_y < oc_jugador.y + 0.3 || tf_escalera) && (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y > 0.6;
+			if (!tf_suelo && tf_y > oc_jugador.y - 0.3 && (-VERTEX.z) < (-tf_p.z - 0.5) && tf_d < oc_jugador.w) {
+				if (mix(0.12, 1.0, smoothstep(oc_jugador.w * 0.55, oc_jugador.w, tf_d)) < tf_trama) {
+					discard;
+				}
+			}
+		}
+	}
+""" % [ORIGEN.y + PISO_MAQUETA * ESCALA + 0.12, punto_maqueta(0.0, -1.5).z, punto_maqueta(0.0, 5.8).z,
+		punto_maqueta(-5.46, 0.0).x, 1.6 * ESCALA, punto_maqueta(5.46, 0.0).x, 1.6 * ESCALA]
+	var declara := "" if del_comun else "global uniform vec4 oc_jugador;\n"
+	var shader := Shader.new()
+	shader.code = codigo.substr(0, cabeza.get_start()) + declara + cabeza.get_string() + recorte + codigo.substr(cabeza.get_end())
+	var nuevo := origen.duplicate() as ShaderMaterial
+	nuevo.shader = shader
+	return nuevo
+
+
+## Altura que pisa la jugadora respecto a la plaza, en unidades del juego: puente alto, escaleras, terraza baja y puente bajo.
+func _relieve(p: Vector3) -> float:
 	var x := (p.x - ORIGEN.x) / ESCALA
 	var z := (p.z - ORIGEN.z) / ESCALA
-	if _perfil.size() < 2 or z < -7.2 or z > -2.8 or x <= _perfil[0].x or x >= _perfil[_perfil.size() - 1].x:
-		return 0.0
-	for i in range(_perfil.size() - 1):
-		if x <= _perfil[i + 1].x:
-			var t := inverse_lerp(_perfil[i].x, _perfil[i + 1].x, x)
-			return (lerpf(_perfil[i].y, _perfil[i + 1].y, t) - PISO_MAQUETA) * ESCALA
-	return 0.0
+	var y := PISO_MAQUETA
+	if z <= BORDE_SUR_Z:
+		if z > -7.2 and z < -2.8:
+			y = _en_puente(_perfil, x, PISO_MAQUETA)
+	elif z < PIE_TALUD_Z - 0.1 and not _perfil_escalera.is_empty():
+		y = _en_perfil(_perfil_escalera, z)
+	else:
+		y = _suelo_bajo
+		if absf(z - PUENTE_BAJO_Z) < 2.2:
+			y = _en_puente(_perfil_bajo, x, _suelo_bajo)
+	return (y - PISO_BASE) * ESCALA
+
+
+## La cara de arriba del puente; desde la orilla (|x| >= 3) manda lo que quede más alto, puente o empedrado.
+func _en_puente(perfil: PackedVector2Array, x: float, orilla: float) -> float:
+	if perfil.size() < 2 or x <= perfil[0].x or x >= perfil[perfil.size() - 1].x:
+		return orilla
+	var y := _en_perfil(perfil, x)
+	return maxf(y, orilla) if absf(x) >= 3.0 else y
+
+
+func _en_perfil(perfil: PackedVector2Array, t: float) -> float:
+	if t <= perfil[0].x:
+		return perfil[0].y
+	for i in range(perfil.size() - 1):
+		if t <= perfil[i + 1].x:
+			return lerpf(perfil[i].y, perfil[i + 1].y, inverse_lerp(perfil[i].x, perfil[i + 1].x, t))
+	return perfil[perfil.size() - 1].y
 
 
 ## Lo que se ve y no se atraviesa, en coordenadas de la maqueta. Son círculos que solo frenan a la jugadora (`Terreno3D.jambas`):
@@ -145,13 +291,21 @@ func _cerrar_atrezo() -> void:
 	var fin := EXTREMO_X + METE
 	var pretil := PRETIL + METE
 	for lado: float in [-1.0, 1.0]:
-		# Barandas del río, a los dos lados del puente, y pretiles del puente: se juntan en las cuatro esquinas.
+		# Barandas del río, de las fachadas a la baranda del sur, cortadas en los dos puentes; y los pretiles de estos.
+		var bajo_n := PUENTE_BAJO_Z - pretil
+		var bajo_s := PUENTE_BAJO_Z + pretil
 		_barrera(Vector2(lado * rio, norte), Vector2(lado * rio, -5.0 - pretil), 0.0)
-		_barrera(Vector2(lado * rio, -5.0 + pretil), Vector2(lado * rio, sur), 0.0)
+		_barrera(Vector2(lado * rio, -5.0 + pretil), Vector2(lado * rio, bajo_n), 0.0)
+		_barrera(Vector2(lado * rio, bajo_s), Vector2(lado * rio, BARANDA_SUR_Z + METE), 0.0)
 		_barrera(Vector2(-rio, -5.0 + lado * pretil), Vector2(rio, -5.0 + lado * pretil), 0.0)
-		# Fachadas, borde sur (la plaza baja por las escaleras, que no se pisan) y los dos extremos con sus escaleras a la galería.
+		_barrera(Vector2(-rio, PUENTE_BAJO_Z + lado * pretil), Vector2(rio, PUENTE_BAJO_Z + lado * pretil), 0.0)
+		# La piedra que sobresale en la esquina nordeste de cada puente (30 cm sobre el piso: se pisaría por dentro).
+		var centro := -5.0 if lado < 0.0 else PUENTE_BAJO_Z
+		_barrera(Vector2(2.1, centro - 1.65), Vector2(2.4, centro - 1.65), 0.1)
+		# Fachadas, borde sur (fuera de las escaleras) y los dos extremos con sus escaleras a la galería.
+		var muro := MURO_ESCALERA_X + METE
 		_barrera(Vector2(lado * rio, norte), Vector2(lado * fin, norte), 0.0)
-		_barrera(Vector2(lado * rio, sur), Vector2(lado * fin, sur), 0.0)
+		_barrera(Vector2(lado * muro, sur), Vector2(lado * fin, sur), 0.0)
 		_barrera(Vector2(lado * fin, norte), Vector2(lado * fin, sur), 0.0)
 		# Barril, caja y el poste con su farol.
 		_barrera(Vector2(lado * 19.4, -8.6), Vector2(lado * 19.4, -8.6), 0.5)
@@ -171,6 +325,31 @@ func _cerrar_atrezo() -> void:
 		_barrera(Vector2(p.x, p.z), Vector2(p.x, p.z), 0.33)
 
 
+## El barrio bajo: muro de las escaleras, pie del talud, baranda del sur, extremos, puestos, hogar común, bancos y la boca cerrada.
+func _cerrar_barrio_bajo() -> void:
+	var muro := MURO_ESCALERA_X + METE
+	var pie := PIE_TALUD_Z - METE
+	var fondo := BARANDA_SUR_Z + METE
+	var fin := EXTREMO_BAJO_X + METE
+	for lado: float in [-1.0, 1.0]:
+		_barrera(Vector2(lado * muro, BORDE_SUR_Z + METE), Vector2(lado * muro, pie), 0.0)
+		_barrera(Vector2(lado * muro, pie), Vector2(lado * fin, pie), 0.0)
+		_barrera(Vector2(lado * fin, pie), Vector2(lado * fin, fondo), 0.0)
+		_barrera(Vector2(lado * (CARA_BARANDA - METE), fondo), Vector2(lado * fin, fondo), 0.0)
+		# Los dos bancos largos del hogar común, a los lados del fuego.
+		_barrera(Vector2(-12.0 + lado * 3.1, 8.9), Vector2(-12.0 + lado * 3.1, 11.1), 0.28)
+	# La lumbre y el cajón de leña.
+	_barrera(Vector2(-12.0, 10.0), Vector2(-12.0, 10.0), 1.4)
+	_barrera(Vector2(-14.74, 7.94), Vector2(-14.74, 7.94), 0.6)
+	# Los tres puestos del mercado, con sus cajas y cestos delante.
+	for x: float in [8.78, 12.88, 16.98]:
+		_barrera(Vector2(x - 0.9, 8.2), Vector2(x + 0.9, 8.2), 0.95)
+		_barrera(Vector2(x - 1.5, 9.3), Vector2(x + 1.3, 9.3), 0.35)
+	# La boca del Túnel de los custodios, cerrada.
+	_barrera(Vector2(BOCA_X + METE, pie), Vector2(BOCA_X + METE, 9.45 - METE), 0.0)
+	_barrera(Vector2(BOCA_X + METE, 9.45 - METE), Vector2(fin, 9.45 - METE), 0.0)
+
+
 ## Tramo de `a` a `b` con radio `r`, todo en metros de la maqueta.
 func _barrera(a: Vector2, b: Vector2, r: float) -> void:
 	Comun.barrera(punto_maqueta(a.x, a.y), punto_maqueta(b.x, b.y), r * ESCALA)
@@ -178,7 +357,7 @@ func _barrera(a: Vector2, b: Vector2, r: float) -> void:
 
 ## Lámina de estados sobre el empedrado.
 func _montar_estados() -> void:
-	var lamina := Comun.lamina_estados(_lado, S, ALTO, _relieve_puente)
+	var lamina := Comun.lamina_estados(_lado, S, ALTO, _relieve)
 	_mat_estados = lamina.material_override
 	add_child(lamina)
 
@@ -222,8 +401,9 @@ func _montar_luces() -> void:
 		luz.omni_range *= ESCALA
 		luz.light_energy *= 0.55
 		luz.light_specular = 0.1
-	var plaza := _raiz_tf.get_child(0) as Node3D
-	var faroles: PackedVector3Array = plaza.get_meta("faroles", PackedVector3Array())
+	var faroles := PackedVector3Array()
+	for barrio: Node in _raiz_tf.get_children():
+		faroles.append_array(barrio.get_meta("faroles", PackedVector3Array()))
 	for f in faroles:
 		var luz := OmniLight3D.new()
 		luz.position = ORIGEN + f * ESCALA
@@ -234,17 +414,25 @@ func _montar_luces() -> void:
 		add_child(luz)
 
 
-## Las fachadas del norte, como caja en la capa de sólidos: la cámara A no se mete en la roca al mirar hacia el sur.
-func _montar_pared_norte() -> void:
+## La roca que rodea la ciudad, como cajas en la capa de sólidos: la cámara A no se mete en ella al mirar desde los bordes.
+func _montar_paredes() -> void:
+	_pared("ParedNorte", Vector2(0.0, -12.4), Vector2(56.0, 1.5))
+	_pared("ParedSur", Vector2(0.0, 24.0), Vector2(56.0, 1.0))
+	_pared("ParedEste", Vector2(26.0, 6.0), Vector2(1.0, 37.0))
+	_pared("ParedOeste", Vector2(-26.0, 6.0), Vector2(1.0, 37.0))
+
+
+## `centro` y `lados` en metros de la maqueta (x, z); de 2 m bajo la terraza baja a 5 sobre la plaza.
+func _pared(nombre: String, centro: Vector2, lados: Vector2) -> void:
 	var cuerpo := StaticBody3D.new()
-	cuerpo.name = "ParedNorte"
+	cuerpo.name = nombre
 	cuerpo.collision_layer = Terreno3D.CAPA_SOLIDO
 	cuerpo.collision_mask = 0
 	var forma := CollisionShape3D.new()
 	var caja := BoxShape3D.new()
-	caja.size = Vector3(56.0, 9.9, 1.5) * ESCALA
+	caja.size = Vector3(lados.x, PISO_MAQUETA + 7.0, lados.y) * ESCALA
 	forma.shape = caja
-	forma.position = punto_maqueta(0.0, -12.4) + Vector3(0.0, caja.size.y * 0.5, 0.0)
+	forma.position = punto_maqueta(centro.x, centro.y) + Vector3(0.0, caja.size.y * 0.5 - (2.0 - PISO_BASE) * ESCALA, 0.0)
 	cuerpo.add_child(forma)
 	add_child(cuerpo)
 

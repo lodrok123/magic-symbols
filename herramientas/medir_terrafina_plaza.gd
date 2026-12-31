@@ -1,10 +1,24 @@
 extends SceneTree
-## Tiempo de carga y fotogramas por segundo de la plaza de la Mourindade en ventana 1280×720, con reloj real.
+## Tiempo de carga y rendimiento de la Mourindade (plaza alta, escaleras y terraza baja) en ventana 1280×720, con reloj real.
 ##   powershell -NoProfile -ExecutionPolicy Bypass -File tools\gd_claude.ps1 medir_terrafina_plaza -Ventana
-## Se mide con la escena entera y sin el fondo, sin tope de sincronía vertical. No guarda nada en la partida de Pablo.
+## Sin tope de sincronía vertical. En cada punto, con la cámara A mirando a varios lados: fotogramas por segundo de media, el p95
+## del tiempo por fotograma, llamadas de dibujo y triángulos. No guarda nada en la partida de Pablo.
 
 const ESCENA := "res://escenas/PrototipoTerraFinaPlaza.tscn"
-const PUNTOS: Array[Vector2] = [Vector2(-11.45, -9.7), Vector2(-12.0, -3.4), Vector2(0.0, -5.0), Vector2(12.0, -3.4)]
+## [nombre, punto (maqueta), giros de la cámara en grados (0 = norte)]
+const PUNTOS: Array = [
+	["alta casa de Mid", Vector2(-11.45, -9.4), [0, 180]],
+	["alta oeste", Vector2(-12.0, -3.4), [0, 90, 180, 270]],
+	["alta puente", Vector2(0.0, -5.0), [0, 180]],
+	["alta este", Vector2(12.0, -3.4), [0, 90, 180, 270]],
+	["escalera oeste", Vector2(-5.46, 2.2), [0, 180]],
+	["escalera este", Vector2(5.46, 2.2), [0, 180]],
+	["baja hogar", Vector2(-12.0, 13.5), [0, 90, 180, 270]],
+	["baja puente", Vector2(0.0, 10.0), [0, 90, 180, 270]],
+	["baja mercado", Vector2(12.0, 12.0), [0, 90, 180, 270]],
+	["baja extremo oeste", Vector2(-18.5, 17.0), [0, 90, 180, 270]],
+	["baja extremo este", Vector2(18.5, 17.0), [0, 90, 180, 270]],
+]
 
 
 func _initialize() -> void:
@@ -26,57 +40,49 @@ func _medir() -> void:
 	await RenderingServer.frame_post_draw
 	var t2 := Time.get_ticks_msec()
 	print("CARGA: %d ms hasta montar el nivel, %d ms hasta el primer fotograma" % [t1 - t0, t2 - t0])
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	await create_timer(8.0).timeout
-	await _pasada(escena, "con fondo")
-	(escena.find_child("MourindadeFondo", true, false) as Node3D).visible = false
-	await _pasada(escena, "sin fondo")
-	(escena.find_child("MourindadeFondo", true, false) as Node3D).visible = true
-	var sitio := escena
-	for viaje: Array in [["TerraFinaCasaMid:inicio", "plaza → casa"], ["TerraFinaPlaza:casa_mid", "casa → plaza"],
-			["TerraFinaCasaMid:inicio", "plaza → casa, otra vez"]]:
-		await create_timer(4.0).timeout       # que dé tiempo a la precarga del destino, como andando
-		var antes := Time.get_ticks_msec()
-		Niveles.ir_a(sitio, viaje[0])
-		while Niveles.en_curso:
-			await process_frame
-		print("CAMBIO %s: %d ms" % [viaje[1], Time.get_ticks_msec() - antes])
-		for hijo in root.get_children():
-			if not hijo.is_queued_for_deletion() and "nivel" in hijo:
-				sitio = hijo
-	# En la casa, con la cama de Meshy y sin ella, en la misma pasada: la diferencia entre ejecuciones es mayor que la de la cama.
-	var cama := sitio.find_child("CamaMoura", true, false) as Node3D
-	for con_cama: bool in [true, false, true]:
-		if cama != null:
-			cama.visible = con_cama
-		await create_timer(3.0).timeout
-		var n := Engine.get_frames_drawn()
-		var us := Time.get_ticks_usec()
-		await create_timer(4.0).timeout
-		print("FPS en la casa %s: %.0f · llamadas de dibujo %d · triángulos dibujados %d" % ["con cama" if con_cama else "sin cama",
-			float(Engine.get_frames_drawn() - n) * 1000000.0 / float(Time.get_ticks_usec() - us),
-			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+	var jugadora := escena.get("_jugador") as Node3D
+	var suma := 0.0
+	var n_tomas := 0
+	var peor_p95 := 0.0
+	var peor_fps := 1.0e9
+	for punto: Array in PUNTOS:
+		var p: Vector2 = punto[1]
+		for giro: int in punto[2]:
+			var q: Vector3 = escena.call("punto_maqueta", p.x, p.y)
+			q.y += Terreno3D.relieve_terreno_en(q)
+			var pj := jugadora.get("pj") as Node3D
+			if pj != null:
+				pj.position = q
+			jugadora.position = q
+			escena.set("_giro_cam", float(giro))
+			escena.set("_yaw_vista", float(giro))
+			escena.set("_camara_salto", true)
+			await create_timer(0.8).timeout
+			var tiempos := PackedFloat64Array()
+			var gpu := 0.0
+			var inicio := Time.get_ticks_usec()
+			var antes := inicio
+			while antes - inicio < 2500000:
+				await process_frame
+				var ahora := Time.get_ticks_usec()
+				tiempos.append(float(ahora - antes) / 1000.0)
+				gpu += RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid())
+				antes = ahora
+			var fps := float(tiempos.size()) * 1000000.0 / float(antes - inicio)
+			gpu /= float(tiempos.size())
+			tiempos.sort()
+			var p95 := tiempos[int(float(tiempos.size() - 1) * 0.95)]
+			suma += fps
+			n_tomas += 1
+			peor_p95 = maxf(peor_p95, p95)
+			peor_fps = minf(peor_fps, fps)
+			print("FPS %s, giro %d: %.0f · p95 %.1f ms · GPU %.2f ms · llamadas %d · triángulos %d" % [punto[0], giro, fps, p95, gpu,
+				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+	print("FPS MEDIA: %.0f · peor toma %.0f · peor p95 %.1f ms (%d tomas)" % [suma / n_tomas, peor_fps, peor_p95, n_tomas])
+	print("MEMORIA de vídeo: %.0f MB" % (Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0))
 	print("OK    medido")
 	print("FALLOS: 0")
 	quit(0)
-
-
-func _pasada(escena: Node, nombre: String) -> void:
-	var jugadora := escena.get("_jugador") as Node3D
-	var suma := 0.0
-	for p in PUNTOS:
-		var punto: Vector3 = escena.call("punto_maqueta", p.x, p.y)
-		var pj := jugadora.get("pj") as Node3D
-		if pj != null:
-			pj.position = punto
-		jugadora.position = punto
-		escena.set("_camara_salto", true)
-		await create_timer(1.0).timeout
-		var n := Engine.get_frames_drawn()
-		var us := Time.get_ticks_usec()
-		await create_timer(3.0).timeout
-		var fps := float(Engine.get_frames_drawn() - n) * 1000000.0 / float(Time.get_ticks_usec() - us)
-		suma += fps
-		print("FPS %s en %s: %.0f · llamadas de dibujo %d · triángulos %d" % [nombre, p, fps,
-			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
-			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
-	print("FPS MEDIA %s: %.0f" % [nombre, suma / PUNTOS.size()])

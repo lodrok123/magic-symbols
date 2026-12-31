@@ -1,7 +1,7 @@
-"""Saca de la maqueta de Codex (valle.gd) la plaza alta de la Mourindade como escenas de Godot.
+"""Saca de la maqueta de Codex (valle.gd) los dos barrios de la Mourindade como escenas de Godot.
 
 Cómo se lanza (desde la raíz del repo):
-    python herramientas\\terra_fina_codex\\exportar.py [--valle <ruta a valle.gd>] [--con-ventana] [--solo-interior]
+    python herramientas\\terra_fina_codex\\exportar.py [--valle <ruta a valle.gd>] [--con-ventana] [--solo-interior | --sin-interior]
 
 No modifica nada de la carpeta de Codex: trabaja sobre una copia parcheada de `valle.gd` en una carpeta temporal fuera del repo.
 """
@@ -17,13 +17,14 @@ VALLE_DE_SERIE = Path.home() / "Documents/Codex/2026-12-30/new-chat-4/Tanda_01/v
 
 # Cada parche: (texto que debe aparecer UNA vez en valle.gd, texto que lo sustituye). Si Codex cambia esas líneas, se para aquí.
 PARCHES = [
-    # 1. Tras construir la zona 1 (la Mourindade) y antes de que junte mallas: exportar y cerrar.
-    ("  remates_vi()\n",
-     "  remates_vi()\n"
+    # 1. Tras construir la zona 1 (la Mourindade), con la roca de continuidad del sur ya puesta y antes de que junte mallas:
+    #    exportar y cerrar.
+    ("  registrar_fisica_vi(i)\n",
      "  if i==1 and OS.has_environment(\"TF_EXPORT\"):\n"
      "   load(\"res://herramientas/terra_fina_codex/exportar.gd\").new().exportar(self,world)\n"
      "   quit()\n"
-     "   return\n"),
+     "   return\n"
+     "  registrar_fisica_vi(i)\n"),
     # 2. Marcar lo que levanta `depth()` hasta las galerías incluidas, para mandarlo al fondo.
     (" _gal_south_vi()\n for j in 9:\n",
      " _gal_south_vi()\n"
@@ -63,7 +64,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--valle", default=str(VALLE_DE_SERIE))
     ap.add_argument("--con-ventana", action="store_true", help="sin --headless, por si algo no se construye sin ventana")
-    ap.add_argument("--solo-interior", action="store_true", help="solo la casa de Mid: deja la plaza y el fondo como están")
+    ap.add_argument("--solo-interior", action="store_true", help="solo la casa de Mid: deja las escenas de la ciudad como están")
+    ap.add_argument("--sin-interior", action="store_true", help="solo las escenas de la ciudad: deja la casa de Mid como está")
     args = ap.parse_args()
 
     valle = Path(args.valle)
@@ -83,6 +85,8 @@ def main() -> int:
         entorno = dict(os.environ, TF_DIR=str(valle.parent), TF_FAST="1", TF_EXPORT="1")
         if args.solo_interior:
             entorno["TF_SOLO_INTERIOR"] = "1"
+        if args.sin_interior:
+            entorno["TF_SIN_INTERIOR"] = "1"
         orden = [buscar_godot()]
         if not args.con_ventana:
             orden.append("--headless")
@@ -90,7 +94,8 @@ def main() -> int:
         res = subprocess.run(orden, env=entorno, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
         print(res.stdout)
         print(res.stderr, file=sys.stderr)
-        if res.returncode != 0 or "EXPORTADO_INTERIOR" not in res.stdout:
+        final = "EXPORTADO\n" if args.sin_interior else "EXPORTADO_INTERIOR"
+        if res.returncode != 0 or final not in res.stdout:
             print(f"La exportación NO ha terminado bien (código {res.returncode}).")
             return 1
     return 0
