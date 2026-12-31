@@ -1,0 +1,869 @@
+; VESTIDO de la copia jugable del concepto (CuevaTerrafinaConcepto01). Lo GENERA tools/montar_cueva_concepto.py: cambiar allí y volver a lanzar.
+; Lo lee escenas/PruebaCuevaTerrafinaConcepto01.tscn. El mapa es CuevaTerrafinaConcepto01.txt.
+;
+; --- techo de sombra (solo lo usan las luces con techo) ---
+; techo -12 -12 57 131 alto=9 bruma=0.08 polvo=d8c8a8
+;
+; -- piezas protagonistas de cada sala (a mano) --
+; atrezo arco_penas_musgo 14 13 giro=0.00 dx=0.00 dz=-0.90 sin_cuerpo=si
+; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie) --
+; antorcha pared 40 82 giro=270 dx=0.97 dz=0.00
+; antorcha pared 14 51 giro=90 dx=-0.97 dz=0.00
+; antorcha pared 27 36 giro=270 dx=0.97 dz=0.00
+; antorcha pared 19 117 giro=90 dx=-0.97 dz=0.00
+; antorcha pared 12 42 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 32 93 giro=270 dx=0.97 dz=0.00
+; antorcha pared 33 11 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 14 96 giro=90 dx=-0.97 dz=0.00
+; antorcha pared 19 111 giro=90 dx=-0.97 dz=0.00
+; antorcha pared 22 69 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 30 109 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 9 57 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 15 61 giro=270 dx=0.97 dz=0.00
+; antorcha pared 27 8 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 13 73 giro=90 dx=-0.97 dz=0.00
+; antorcha pared 28 103 giro=270 dx=0.97 dz=0.00
+; antorcha pared 4 42 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 26 28 giro=270 dx=0.97 dz=0.00
+; antorcha pared 21 36 giro=90 dx=-0.97 dz=0.00
+; antorcha pie 26 95 giro=112
+; -- relleno por reglas (grupos de plantas, borde, centro, suelo) --
+; atrezo lost_box_c 25 8 giro=-17.50 dx=-0.09 dz=-0.13
+; atrezo lost_box_c 25 9 giro=79.85 dx=-1.16 dz=-0.28
+; atrezo lost_barrier 25 10 giro=72.11 dx=-1.49 dz=-0.11
+; atrezo lost_box_e 29 10 giro=248.20 dx=0.13 dz=-0.14
+; atrezo pn_mountains_pebble1 25 11 giro=290.57 dx=-0.50 dz=-0.16
+; atrezo pn_mountains_pebble1 26 11 giro=79.42 dx=0.47 dz=0.25
+; atrezo lost_rope_b 29 11 giro=123.48 dx=-0.58 dz=-0.61
+; atrezo lost_shovel 30 11 giro=6.92 dx=-0.14 dz=-0.32
+; atrezo lost_barrel_e 31 11 giro=-6.15 dx=0.29 dz=-0.55
+; atrezo lost_pickaxe 24 12 giro=187.37 dx=0.20 dz=0.38
+; atrezo lost_woodenplank 25 12 giro=194.87 dx=0.19 dz=0.44
+; atrezo lost_woodenplank 26 12 giro=157.69 dx=-0.16 dz=0.22
+; atrezo lost_dynamite_a 30 12 giro=156.69 dx=0.25 dz=0.27
+; atrezo lost_woodenplank 31 12 giro=166.58 dx=0.01 dz=0.24
+; atrezo lost_pickaxe 35 12 giro=186.26 dx=-0.02 dz=0.37
+; atrezo berrocal_musgo 12 15 giro=91.27 dx=-0.16 dz=0.24
+; atrezo lost_fern_a 17 15 giro=121.35 dx=-0.82 dz=-0.73
+; atrezo lost_fern_a 17 15 giro=68.21 dx=-0.65 dz=0.41
+; atrezo pn_fantasyforest_largefern1 17 15 giro=97.86 dx=0.03 dz=0.46
+; atrezo lost_wallgrassclump_a 12 16 giro=89.12 dx=-0.20 dz=0.01
+; atrezo lost_bush 17 16 giro=292.63 dx=0.49 dz=-0.08
+; atrezo pn_fantasyforest_ivyheart05 12 17 giro=109.59 dx=-0.56 dz=-0.07
+; atrezo pn_fantasyforest_grassmoss 13 17 giro=58.00 dx=-0.18 dz=-0.43
+; atrezo pn_fantasyforest_deadleaves1 16 17 giro=350.15 dx=0.04 dz=-0.38
+; atrezo lost_wallgrassclump_a 17 17 giro=259.96 dx=0.42 dz=0.07
+; atrezo pn_fantasyforest_largefern1 12 18 giro=89.18 dx=-0.47 dz=-0.21
+; atrezo shd_fern_01 13 18 giro=79.66 dx=-0.19 dz=-0.84
+; atrezo lost_fern_a 13 18 giro=160.90 dx=0.17 dz=-0.47
+; atrezo shd_fern_01 13 18 giro=324.32 dx=1.01 dz=-0.65
+; atrezo pn_fantasyforest_largefern3 13 18 giro=104.72 dx=-0.66 dz=0.11
+; atrezo pn_fantasyforest_largefern3 17 18 giro=256.75 dx=0.84 dz=1.02
+; atrezo shd_fern_01 17 18 giro=275.97 dx=0.78 dz=-0.75
+; atrezo helechos_cueva 17 18 giro=89.01 dx=-0.37 dz=1.65
+; atrezo helechos_cueva 17 18 giro=110.69 dx=-0.36 dz=1.19
+; atrezo lost_roundleaf_cluster 16 24 giro=164.52 dx=-0.94 dz=-0.12
+; atrezo shd_mossy_grass_01 16 24 giro=111.71 dx=-0.79 dz=0.64
+; atrezo lost_wallgrassclump_b 16 24 giro=337.76 dx=-0.81 dz=-0.76
+; atrezo lost_wallgrassclump_c 16 24 giro=258.62 dx=0.95 dz=0.48
+; atrezo shd_mossy_grass_01 16 24 giro=134.09 dx=-0.87 dz=0.08
+; atrezo shd_forestrock_scatter_01 15 25 giro=214.21 dx=0.19 dz=-0.66
+; atrezo piedra_est_1 16 25 giro=149.81 dx=-0.08 dz=-0.12
+; atrezo shd_animalskull_01 28 25 giro=179.37 dx=-0.02 dz=0.17
+; atrezo lost_groundcover_a 15 26 giro=332.31 dx=0.20 dz=-0.58
+; atrezo pn_fantasyforest_smallroot1 16 26 giro=82.72 dx=0.19 dz=-0.25
+; atrezo lost_smallroot_c 16 26 giro=301.80 dx=-0.44 dz=0.52
+; atrezo lost_smallroot_b 16 26 giro=85.24 dx=-0.69 dz=-0.66
+; atrezo shd_forestrock_scatter_01 22 26 giro=259.67 dx=-0.40 dz=0.14
+; atrezo estalagmitas_b 16 27 giro=156.68
+; atrezo piedra_est_0 18 27 giro=164.27 dx=-0.29 dz=-0.63
+; atrezo estalagmitas_a 22 27 giro=86.38 dx=-1.18 dz=0.02
+; atrezo lost_stonearray_c 22 28 giro=83.88 dx=-0.48 dz=-0.28
+; atrezo piedra_est_0 17 29 giro=79.69 dx=-0.20 dz=0.12
+; atrezo pn_fantasyforest_largefern1 14 30 giro=339.35 dx=-0.16 dz=-1.09
+; atrezo pn_fantasyforest_largefern3 14 30 giro=146.35 dx=-0.11 dz=-0.20
+; atrezo lost_fern_a 14 30 giro=132.41 dx=-0.26 dz=-1.27
+; atrezo pn_mountains_pebble1 15 30 giro=196.49 dx=0.08 dz=0.56
+; atrezo piedra_est_1 16 30 giro=46.59 dx=-0.23 dz=-0.48
+; atrezo lost_largemushrooms_a 21 34 giro=12.34 dx=-0.29 dz=-0.63
+; atrezo lost_glowingplant_a 22 34 giro=111.22 dx=-1.21 dz=0.17
+; atrezo lost_glowingplant_c 22 34 giro=134.91 dx=0.37 dz=-0.86
+; atrezo lost_groundmushrooms_b 23 34 giro=268.69 dx=-0.28 dz=0.37
+; atrezo pn_fantasyforest_tinderfungus_1 25 34 giro=108.74 dx=1.29 dz=-0.73
+; atrezo lost_groundmushrooms_b 25 34 giro=355.26 dx=-0.10 dz=-1.56
+; atrezo lost_groundmushrooms_b 25 34 giro=149.60 dx=-0.44 dz=-0.10
+; atrezo lost_largemushrooms_c 26 34 giro=310.17 dx=0.05 dz=-1.48
+; atrezo pn_fantasyforest_mushroomsstack_1 26 34 giro=92.13 dx=0.19 dz=-0.58
+; atrezo pn_fantasyforest_mushroomsstack_1 26 34 giro=18.33 dx=0.87 dz=-0.17
+; atrezo lost_groundmushrooms_a 26 34 giro=176.82 dx=-1.14 dz=0.75
+; atrezo lost_largemushrooms_a 26 34 giro=156.59 dx=1.28 dz=-0.04
+; atrezo lost_smallmushrooms_c 26 34 giro=88.68 dx=0.19 dz=-0.48
+; atrezo lost_glowingplant_b 27 34 giro=-23.59 dx=-0.25 dz=-0.71
+; atrezo lost_groundmushrooms_b 23 35 giro=185.15 dx=-0.56 dz=0.69
+; atrezo pn_fantasyforest_tinderfungus_1 23 35 giro=198.17 dx=0.31 dz=-0.44
+; atrezo lost_groundmushrooms_b 23 35 giro=171.44 dx=0.21 dz=0.46
+; atrezo lost_smallmushrooms_b 23 35 giro=81.35 dx=0.16 dz=-0.68
+; atrezo lost_smallmushrooms_b 23 35 giro=271.33 dx=0.56 dz=0.87
+; atrezo lost_roundleaf_cluster 6 43 giro=359.68 dx=1.12 dz=1.28
+; atrezo shd_mossy_grass_01 6 43 giro=149.04 dx=0.36 dz=1.57
+; atrezo lost_roundleaf_cluster 6 43 giro=40.78 dx=-0.66 dz=-0.05
+; atrezo pn_fantasyforest_grassmoss 6 43 giro=38.15 dx=0.50 dz=1.33
+; atrezo shd_mossy_grass_01 6 43 giro=56.06 dx=0.05 dz=-0.65
+; atrezo lost_roundleaf_cluster 6 43 giro=17.35 dx=0.79 dz=-0.03
+; atrezo lost_stonecolumn_a 17 51 giro=34.44
+; atrezo piedra_est_0 14 53 giro=209.15 dx=-0.13 dz=-0.15
+; atrezo lost_smallgroundcover 16 53 giro=1.60 dx=0.25 dz=-0.64
+; atrezo lost_middlemushrooms_b 19 53 giro=307.98 dx=-0.70 dz=1.03
+; atrezo lost_smallmushrooms_a 19 53 giro=7.86 dx=-0.63 dz=-0.68
+; atrezo lost_largemushrooms_c 19 53 giro=31.61 dx=-0.34 dz=-1.28
+; atrezo lost_smallmushrooms_a 19 53 giro=168.45 dx=1.68 dz=-0.73
+; atrezo lost_largemushrooms_c 19 53 giro=161.42 dx=-0.59 dz=-0.56
+; atrezo pn_fantasyforest_smallroot1 16 54 giro=189.71 dx=-0.68 dz=0.63
+; atrezo lost_smallroot_b 9 59 giro=212.43 dx=0.00 dz=-0.15
+; atrezo lost_smallroot_a 9 59 giro=318.72 dx=-1.26 dz=0.17
+; atrezo lost_smallroot_e 9 59 giro=39.53 dx=0.02 dz=-0.22
+; atrezo lost_smallroot_b 9 59 giro=86.05 dx=-1.24 dz=-0.64
+; atrezo lost_wallgrassclump_a 11 59 giro=314.16 dx=-0.05 dz=-0.93
+; atrezo lost_wallgrassclump_c 11 59 giro=350.97 dx=-0.98 dz=0.75
+; atrezo lost_wallgrassclump_c 11 59 giro=354.70 dx=-0.77 dz=-0.59
+; atrezo lost_wallgrassclump_c 11 59 giro=177.76 dx=-0.57 dz=-0.62
+; atrezo shd_forestrock_scatter_01 13 59 giro=108.59 dx=0.15 dz=0.30
+; atrezo musgo_colgante 15 59 giro=255.92 dx=0.37 dz=-0.05
+; atrezo lost_smallroot_e 10 61 giro=340.52 dx=-0.33 dz=0.21
+; atrezo lost_smallroot_a 10 61 giro=338.84 dx=-0.63 dz=0.69
+; atrezo raices_musgo 10 61 giro=52.70 dx=0.77 dz=-0.06
+; atrezo raices_musgo 10 61 giro=115.29 dx=-0.77 dz=0.70
+; atrezo lost_smallroot_e 10 61 giro=233.60 dx=-0.68 dz=0.34
+; atrezo piedra_est_1 11 61 giro=224.58 dx=-0.20 dz=0.33
+; atrezo lost_smallroot_a 12 61 giro=166.09 dx=0.47 dz=0.80
+; atrezo lost_smallroot_c 12 61 giro=166.64 dx=0.72 dz=0.93
+; atrezo lost_smallroot_a 12 61 giro=191.36 dx=0.18 dz=0.88
+; atrezo lost_smallroot_a 12 61 giro=167.18 dx=-0.55 dz=-0.60
+; atrezo lost_smallroot_a 12 61 giro=8.44 dx=0.65 dz=0.15
+; atrezo piedra_est_1 13 61 giro=211.11 dx=0.30 dz=-0.31
+; atrezo pn_fantasyforest_grassmoss 11 62 giro=91.49 dx=-0.28 dz=0.60
+; atrezo lost_calca_symbol_b 38 81 giro=22.52 dx=-0.21 dz=-1.38
+; atrezo lost_totemrock_a 29 82 giro=69.77 dx=-1.51 dz=-0.05
+; atrezo pn_fantasyforest_grassmoss 31 82 giro=343.14 dx=-0.42 dz=0.79
+; atrezo lost_wallgrassclump_b 31 82 giro=179.25 dx=0.11 dz=0.21
+; atrezo lost_wallgrassclump_c 31 82 giro=228.94 dx=-0.05 dz=0.34
+; atrezo lost_groundcover_b 32 82 giro=21.82 dx=-0.69 dz=0.58
+; atrezo lost_stonecolumn_a 37 82 giro=70.88
+; atrezo lost_calca_symbol_a 29 83 giro=107.40 dx=-1.51 dz=-0.05
+; atrezo lost_groundcover_b 31 84 giro=203.23 dx=0.15 dz=1.44
+; atrezo shd_animalskull_01 32 84 giro=161.45 dx=0.20 dz=0.36
+; atrezo shd_animalskull_01 33 84 giro=165.42 dx=0.10 dz=0.51
+; atrezo piedras 35 84 giro=171.56 dx=0.21 dz=0.12
+; atrezo piedras 36 84 giro=157.96 dx=-0.05 dz=0.65
+; atrezo piedras 37 84 giro=161.30 dx=0.18 dz=1.01
+; atrezo lost_roundleaf_cluster 38 84 giro=40.15 dx=-0.76 dz=-0.05
+; atrezo pn_fantasyforest_grassmoss 38 84 giro=98.70 dx=1.18 dz=0.96
+; atrezo lost_clover_cluster 38 84 giro=143.67 dx=-0.13 dz=0.34
+; atrezo lost_clover_cluster 38 84 giro=173.94 dx=-0.13 dz=1.68
+; atrezo lost_groundcover_b 39 84 giro=175.36 dx=-0.05 dz=1.24
+; atrezo shd_animalskull_01 40 84 giro=190.99 dx=0.14 dz=1.50
+; atrezo lost_smallgroundcover 23 91 giro=228.58 dx=0.24 dz=-0.66
+; atrezo lost_smallroot_b 24 91 giro=13.27 dx=0.09 dz=-0.58
+; atrezo lost_smallroot_b 25 91 giro=6.78 dx=-0.30 dz=-0.71
+; atrezo lost_largemushrooms_a 32 91 giro=97.14 dx=-0.69 dz=0.47
+; atrezo lost_middlemushrooms_b 32 91 giro=20.15 dx=-1.29 dz=-0.94
+; atrezo lost_smallmushrooms_b 32 91 giro=1.05 dx=-0.73 dz=-1.38
+; atrezo setas_marrones 32 91 giro=313.93 dx=0.57 dz=0.81
+; atrezo piedra_est_0 25 92 giro=41.74 dx=-0.07 dz=0.56
+; atrezo lost_smallmushrooms_b 26 92 giro=17.81 dx=-0.85 dz=-0.94
+; atrezo pn_fantasyforest_mushroomsstack_1 26 92 giro=333.59 dx=0.24 dz=-0.48
+; atrezo lost_middlemushrooms_a 26 92 giro=226.69 dx=-0.86 dz=0.66
+; atrezo lost_middlemushrooms_a 26 92 giro=343.94 dx=-0.98 dz=-0.87
+; atrezo pn_fantasyforest_largefern1 27 92 giro=207.66 dx=0.50 dz=-0.60
+; atrezo pn_fantasyforest_largefern3 27 92 giro=187.43 dx=0.83 dz=-0.92
+; atrezo helechos_cueva 27 92 giro=254.27 dx=0.37 dz=-0.92
+; atrezo lost_smallroot_c 21 93 giro=99.13 dx=-0.44 dz=-0.04
+; atrezo shd_forestrock_scatter_01 22 93 giro=284.32 dx=-0.22 dz=-0.22
+; atrezo pn_fantasyforest_grassmoss 30 93 giro=137.16 dx=0.17 dz=0.10
+; atrezo lost_stonearray_c 21 94 giro=71.23 dx=-0.45 dz=0.27
+; atrezo lost_stonecolumn_a 23 94 giro=132.01
+; atrezo lost_groundcover_b 30 94 giro=345.86 dx=-0.48 dz=0.47
+; atrezo lost_smallroot_c 16 95 giro=16.62 dx=0.10 dz=-1.14
+; atrezo lost_largemushrooms_a 16 96 giro=58.93 dx=0.31 dz=-0.09
+; atrezo lost_middlemushrooms_b 16 96 giro=310.92 dx=-0.84 dz=1.18
+; atrezo lost_smallmushrooms_b 16 96 giro=225.53 dx=0.80 dz=-0.16
+; atrezo lost_smallmushrooms_b 16 96 giro=308.09 dx=-0.55 dz=1.66
+; atrezo lost_smallmushrooms_a 16 96 giro=316.06 dx=0.69 dz=1.03
+; atrezo lost_smallmushrooms_c 16 96 giro=17.19 dx=-1.07 dz=-0.36
+; atrezo shd_mossy_grass_01 17 96 giro=228.24 dx=-0.21 dz=-0.37
+; atrezo lost_wallgrassclump_b 17 96 giro=317.38 dx=-1.21 dz=-0.87
+; atrezo lost_clover_cluster 17 96 giro=22.20 dx=0.90 dz=-0.38
+; atrezo lost_wallgrassclump_c 17 96 giro=247.25 dx=0.48 dz=1.48
+; atrezo lost_clover_cluster 17 96 giro=356.03 dx=0.99 dz=1.71
+; atrezo lost_roundleaf_cluster 17 96 giro=84.97 dx=-0.42 dz=-0.38
+; atrezo shd_forestrock_scatter_01 18 96 giro=162.34 dx=0.13 dz=0.53
+; atrezo lost_groundcover_a 31 96 giro=127.31 dx=0.55 dz=-0.42
+; atrezo lost_groundcover_a 36 96 giro=174.89 dx=0.01 dz=0.42
+; atrezo piedras 37 96 giro=160.02 dx=0.24 dz=0.21
+; atrezo lost_smallgroundcover 24 97 giro=294.53 dx=0.48 dz=-0.09
+; atrezo lost_smallgroundcover 25 97 giro=298.05 dx=0.60 dz=-0.07
+; atrezo piedra_est_1 21 98 giro=176.21 dx=-0.19 dz=-0.33
+; atrezo lost_smallmushrooms_b 29 98 giro=141.54 dx=-0.89 dz=1.04
+; atrezo setas_marrones 29 98 giro=147.98 dx=0.43 dz=0.05
+; atrezo lost_middlemushrooms_b 29 98 giro=224.69 dx=-0.84 dz=-0.39
+; atrezo shd_mossy_grass_01 30 98 giro=33.15 dx=0.54 dz=-0.76
+; atrezo lost_wallgrassclump_b 30 98 giro=324.77 dx=0.74 dz=-0.30
+; atrezo lost_wallgrassclump_b 30 98 giro=343.48 dx=0.76 dz=0.54
+; atrezo lost_groundcover_b 31 98 giro=247.21 dx=-0.47 dz=-0.63
+; atrezo lost_smallmushrooms_c 32 98 giro=241.17 dx=0.77 dz=-0.21
+; atrezo lost_groundmushrooms_a 32 98 giro=324.87 dx=-1.04 dz=-0.87
+; atrezo lost_middlemushrooms_a 32 98 giro=62.67 dx=1.00 dz=-0.23
+; atrezo lost_smallmushrooms_c 32 98 giro=258.87 dx=0.82 dz=0.95
+; atrezo setas_marrones 32 98 giro=53.62 dx=0.47 dz=0.89
+; atrezo pn_fantasyforest_largefern1 27 100 giro=67.18 dx=0.60 dz=0.52
+; atrezo pn_fantasyforest_largefern3 27 100 giro=95.81 dx=-1.01 dz=-1.04
+; atrezo pn_fantasyforest_largefern3 27 100 giro=138.66 dx=-1.12 dz=0.54
+; atrezo lost_largemushrooms_c 28 100 giro=122.65 dx=-0.60 dz=-1.31
+; atrezo lost_smallmushrooms_c 28 100 giro=305.89 dx=0.56 dz=-1.07
+; atrezo lost_largemushrooms_c 28 100 giro=219.53 dx=1.01 dz=-0.99
+; atrezo lost_smallmushrooms_b 28 100 giro=297.68 dx=-0.82 dz=-0.75
+; atrezo lost_smallgroundcover 27 101 giro=134.20 dx=0.52 dz=-0.15
+; atrezo piedra_est_1 28 101 giro=253.73 dx=0.50 dz=-0.03
+; atrezo helechos_cueva 21 102 giro=224.61 dx=-0.86 dz=0.90
+; atrezo shd_fern_01 21 102 giro=226.66 dx=-0.37 dz=1.09
+; atrezo helechos_cueva 21 102 giro=208.19 dx=0.78 dz=0.66
+; atrezo pn_fantasyforest_largefern1 21 102 giro=42.90 dx=-0.22 dz=0.00
+; atrezo pn_fantasyforest_largefern1 21 102 giro=23.06 dx=-1.65 dz=-1.13
+; atrezo pn_fantasyforest_largefern1 21 102 giro=218.10 dx=0.81 dz=0.04
+; atrezo shd_forestrock_scatter_01 22 102 giro=26.72 dx=0.19 dz=0.20
+; atrezo lost_smallmushrooms_c 21 104 giro=290.50 dx=-0.81 dz=-0.06
+; atrezo lost_largemushrooms_c 21 104 giro=63.70 dx=-1.15 dz=-0.71
+; atrezo pn_fantasyforest_mushroomsstack_1 21 104 giro=262.38 dx=0.14 dz=0.26
+; atrezo lost_largemushrooms_c 21 104 giro=262.41 dx=-1.60 dz=-0.74
+; atrezo lost_largemushrooms_a 21 104 giro=92.54 dx=-1.45 dz=0.02
+; atrezo shd_mossy_grass_01 24 104 giro=225.76 dx=-0.12 dz=-0.41
+; atrezo lost_clover_cluster 24 104 giro=26.24 dx=0.68 dz=0.85
+; atrezo lost_roundleaf_cluster 24 104 giro=119.20 dx=-0.52 dz=-0.01
+; atrezo lost_wallgrassclump_a 24 104 giro=255.80 dx=0.80 dz=-0.87
+; atrezo lost_smallroot_a 21 105 giro=110.36 dx=-0.22 dz=-0.15
+; atrezo lost_groundcover_a 24 105 giro=123.42 dx=-0.36 dz=-0.59
+; atrezo lost_stonecolumn_a 25 105 giro=8.31
+; atrezo pn_fantasyforest_smallroot1 28 105 giro=238.54 dx=-0.36 dz=1.12
+; atrezo lost_smallroot_b 28 105 giro=289.41 dx=1.35 dz=-0.23
+; atrezo lost_smallroot_b 28 105 giro=248.70 dx=-0.53 dz=-1.07
+; atrezo pn_fantasyforest_smallroot1 28 105 giro=139.54 dx=1.70 dz=0.81
+; atrezo pn_fantasyforest_smallroot1 21 106 giro=217.03 dx=0.26 dz=0.44
+; atrezo piedra_est_0 27 106 giro=141.03 dx=0.22 dz=-0.23
+; atrezo lost_smallroot_b 28 106 giro=294.80 dx=0.24 dz=0.08
+; atrezo piedra_est_0 24 107 giro=181.72 dx=0.16 dz=0.97
+; atrezo lost_wallgrassclump_a 25 107 giro=42.40 dx=-0.66 dz=0.31
+; atrezo lost_wallgrassclump_a 25 107 giro=323.28 dx=0.98 dz=0.92
+; atrezo lost_wallgrassclump_b 25 107 giro=60.98 dx=-0.15 dz=0.50
+; atrezo lost_wallgrassclump_b 25 107 giro=126.51 dx=-0.66 dz=-0.03
+; atrezo lost_wallgrassclump_b 25 107 giro=240.16 dx=-0.50 dz=-0.36
+; atrezo lost_clover_cluster 25 107 giro=128.63 dx=-0.12 dz=1.17
+; atrezo pn_fantasyforest_largefern3 26 107 giro=127.32 dx=-1.02 dz=0.79
+; atrezo pn_fantasyforest_largefern3 26 107 giro=17.51 dx=0.20 dz=1.37
+; atrezo shd_fern_01 26 107 giro=39.27 dx=0.07 dz=1.45
+; atrezo shd_fern_01 26 107 giro=210.31 dx=1.15 dz=1.65
+; atrezo pn_fantasyforest_largefern1 26 107 giro=223.97 dx=-1.07 dz=1.44
+; atrezo shd_fern_01 26 107 giro=68.83 dx=0.43 dz=-0.70
+; atrezo lost_smallroot_e 28 107 giro=7.72 dx=-0.42 dz=-0.87
+; atrezo raices_musgo 28 107 giro=274.30 dx=-0.73 dz=0.55
+; atrezo shd_fern_01 27 109 giro=235.40 dx=-0.98 dz=-0.58
+; atrezo helechos_cueva 27 109 giro=3.16 dx=0.46 dz=-1.22
+; atrezo helechos_cueva 27 109 giro=14.21 dx=-0.70 dz=-0.74
+; atrezo pn_fantasyforest_smallroot1 21 110 giro=238.39 dx=-0.03 dz=-0.22
+; atrezo pn_fantasyforest_grassmoss 28 110 giro=39.46 dx=0.15 dz=0.48
+; atrezo pn_fantasyforest_smallroot1 21 111 giro=96.90 dx=-0.40 dz=-0.27
+; atrezo lost_stalagmite_b 27 111 giro=140.21
+; atrezo lost_smallroot_b 30 111 giro=279.09 dx=0.58 dz=0.30
+; atrezo lost_smallroot_b 30 112 giro=96.70 dx=0.59 dz=1.13
+; atrezo lost_smallroot_c 30 112 giro=15.55 dx=1.04 dz=-0.45
+; atrezo raices_musgo 30 112 giro=350.51 dx=-0.16 dz=-0.78
+; atrezo pn_fantasyforest_smallroot1 30 112 giro=200.20 dx=1.65 dz=-0.59
+; atrezo lost_smallroot_e 30 112 giro=75.18 dx=0.63 dz=-1.09
+; atrezo lost_stonecolumn_a 28 113 giro=181.42
+; atrezo shd_rock_04 21 114 giro=250.98
+; atrezo lost_clover_cluster 30 114 giro=191.89 dx=1.54 dz=-0.42
+; atrezo lost_clover_cluster 30 114 giro=131.06 dx=1.61 dz=-0.79
+; atrezo shd_mossy_grass_01 30 114 giro=254.17 dx=-0.57 dz=0.86
+; atrezo shd_mossy_grass_01 30 114 giro=230.31 dx=1.03 dz=0.66
+; atrezo lost_roundleaf_cluster 30 114 giro=191.29 dx=0.08 dz=0.60
+; atrezo pn_fantasyforest_largefern3 10 115 giro=186.35 dx=-0.02 dz=-0.02
+; atrezo helechos_cueva 10 115 giro=326.48 dx=-0.62 dz=-0.02
+; atrezo shd_fern_01 10 115 giro=72.70 dx=0.09 dz=0.20
+; atrezo pn_fantasyforest_largefern1 10 115 giro=120.92 dx=0.03 dz=-1.23
+; atrezo pn_fantasyforest_largefern3 10 115 giro=342.56 dx=-0.31 dz=-0.49
+; atrezo piedra_est_1 25 115 giro=154.43 dx=-0.53 dz=-0.64
+; atrezo piedra_est_1 29 115 giro=173.89 dx=-0.21 dz=-0.63
+; atrezo lost_smallgroundcover 30 115 giro=258.84 dx=-0.24 dz=-0.64
+; atrezo berrocal_musgo 10 116 giro=91.01 dx=-0.25 dz=-0.30
+; atrezo lost_clover_cluster 11 116 giro=180.28 dx=-0.17 dz=0.28
+; atrezo lost_fern_a 12 116 giro=214.56 dx=0.87 dz=-0.79
+; atrezo helechos_cueva 12 116 giro=345.47 dx=0.16 dz=0.05
+; atrezo lost_fern_a 12 116 giro=9.73 dx=0.52 dz=0.50
+; atrezo helechos_cueva 13 116 giro=308.85 dx=0.98 dz=-0.86
+; atrezo pn_fantasyforest_largefern1 13 116 giro=15.96 dx=0.12 dz=-0.85
+; atrezo lost_fern_a 13 116 giro=220.78 dx=0.00 dz=0.69
+; atrezo shd_fern_01 13 116 giro=29.73 dx=-0.24 dz=-0.76
+; atrezo pn_fantasyforest_largefern1 13 116 giro=326.05 dx=0.13 dz=-0.28
+; atrezo helechos_cueva 13 116 giro=256.40 dx=0.92 dz=0.73
+; atrezo lost_wallgrassclump_a 14 116 giro=309.13 dx=-0.07 dz=-0.37
+; atrezo pn_fantasyforest_grassmoss 14 116 giro=223.53 dx=0.91 dz=0.56
+; atrezo lost_wallgrassclump_a 14 116 giro=354.05 dx=-0.93 dz=0.65
+; atrezo lost_wallgrassclump_c 14 116 giro=134.72 dx=-0.99 dz=0.21
+; atrezo shd_mossy_grass_01 15 116 giro=197.38 dx=-0.21 dz=0.18
+; atrezo pn_fantasyforest_deadleaves1 16 116 giro=173.23 dx=-0.10 dz=0.39
+; atrezo lost_fern_a 17 116 giro=264.28 dx=0.73 dz=-0.80
+; atrezo pn_fantasyforest_largefern1 17 116 giro=232.24 dx=0.97 dz=0.69
+; atrezo lost_fern_a 17 116 giro=98.38 dx=-0.21 dz=0.17
+; atrezo pn_fantasyforest_largefern3 17 116 giro=122.99 dx=0.89 dz=0.31
+; atrezo helechos_cueva 17 116 giro=133.11 dx=0.93 dz=0.29
+; atrezo helechos_cueva 17 116 giro=314.79 dx=-0.41 dz=0.74
+; atrezo pn_fantasyforest_smallroot1 26 116 giro=13.49 dx=0.59 dz=0.56
+; atrezo pn_fantasyforest_largefern1 28 116 giro=8.98 dx=0.70 dz=0.48
+; atrezo helechos_cueva 28 116 giro=146.35 dx=0.72 dz=-0.23
+; atrezo lost_fern_a 28 116 giro=150.88 dx=0.79 dz=0.69
+; atrezo pn_fantasyforest_smallroot1 21 117 giro=42.56 dx=-0.21 dz=1.03
+; atrezo lost_smallroot_a 21 117 giro=73.31 dx=-1.03 dz=-0.13
+; atrezo lost_smallroot_b 21 117 giro=255.17 dx=-1.14 dz=0.81
+; atrezo lost_clover_cluster 22 117 giro=305.94 dx=0.11 dz=-0.49
+; atrezo lost_roundleaf_cluster 22 117 giro=196.05 dx=-0.54 dz=-0.02
+; atrezo lost_wallgrassclump_b 22 117 giro=62.50 dx=-0.37 dz=-0.11
+; atrezo pn_fantasyforest_smallroot1 23 117 giro=217.79 dx=0.31 dz=-0.48
+; atrezo lost_smallroot_e 23 117 giro=234.29 dx=0.98 dz=0.24
+; atrezo lost_smallroot_e 23 117 giro=48.14 dx=0.94 dz=1.69
+; atrezo lost_middlemushrooms_b 24 117 giro=22.77 dx=1.08 dz=1.52
+; atrezo lost_smallmushrooms_a 24 117 giro=352.02 dx=-0.71 dz=-0.50
+; atrezo lost_largemushrooms_c 24 117 giro=143.34 dx=-0.64 dz=0.97
+; atrezo lost_middlemushrooms_a 24 117 giro=15.96 dx=-0.99 dz=1.31
+; atrezo lost_groundcover_a 25 117 giro=88.47 dx=-0.02 dz=0.47
+; atrezo pn_fantasyforest_smallroot1 26 117 giro=156.60 dx=-0.12 dz=0.45
+; atrezo lost_smallroot_c 27 117 giro=68.03 dx=0.98 dz=0.39
+; atrezo pn_fantasyforest_smallroot1 27 117 giro=272.81 dx=-0.63 dz=-0.57
+; atrezo pn_fantasyforest_smallroot1 27 117 giro=352.66 dx=-0.54 dz=1.51
+; atrezo lost_smallroot_b 27 117 giro=86.94 dx=0.35 dz=-0.34
+; atrezo lost_largemushrooms_a 28 117 giro=193.96 dx=0.75 dz=1.23
+; atrezo lost_smallmushrooms_a 28 117 giro=139.75 dx=-1.14 dz=1.07
+; atrezo lost_middlemushrooms_b 28 117 giro=321.86 dx=-0.23 dz=-0.81
+; atrezo lost_smallmushrooms_c 28 117 giro=141.91 dx=-0.99 dz=0.81
+; atrezo lost_middlemushrooms_a 28 117 giro=330.42 dx=0.39 dz=-0.47
+; -- recuento: arco_penas_musgo 1, berrocal_musgo 2, estalagmitas_a 1, estalagmitas_b 3, helechos_cueva 19, lost_barrel_e 1, lost_barrier 1, lost_box_c 2, lost_box_e 1, lost_bush 1, lost_calca_symbol_a 1, lost_calca_symbol_b 1, lost_clover_cluster 10, lost_dynamite_a 1, lost_fern_a 16, lost_glowingplant_a 1, lost_glowingplant_b 1, lost_glowingplant_c 1, lost_groundcover_a 8, lost_groundcover_b 7, lost_groundmushrooms_a 3, lost_groundmushrooms_b 5, lost_largemushrooms_a 8, lost_largemushrooms_c 10, lost_middlemushrooms_a 6, lost_middlemushrooms_b 8, lost_pickaxe 2, lost_rope_b 1, lost_roundleaf_cluster 10, lost_shovel 1, lost_smallgroundcover 6, lost_smallmushrooms_a 5, lost_smallmushrooms_b 9, lost_smallmushrooms_c 8, lost_smallroot_a 14, lost_smallroot_b 14, lost_smallroot_c 13, lost_smallroot_e 10, lost_stalagmite_b 1, lost_stonearray_c 2, lost_stonecolumn_a 5, lost_totemrock_a 2, lost_wallgrassclump_a 10, lost_wallgrassclump_b 10, lost_wallgrassclump_c 7, lost_woodenplank 3, musgo_colgante 2, piedra_est_0 10, piedra_est_1 8, piedras 5, pn_fantasyforest_deadleaves1 2, pn_fantasyforest_grassmoss 10, pn_fantasyforest_ivyheart05 1, pn_fantasyforest_largefern1 19, pn_fantasyforest_largefern3 14, pn_fantasyforest_mushroomsstack_1 4, pn_fantasyforest_smallroot1 22, pn_fantasyforest_tinderfungus_1 3, pn_mountains_pebble1 5, raices_colgantes 3, raices_musgo 5, roca_est_1 1, setas_marrones 3, shd_animalskull_01 4, shd_fern_01 19, shd_forestrock_scatter_01 11, shd_mossy_grass_01 11, shd_rock_04 2
+; atrezo raices_colgantes 27 109 giro=0 dx=0.00 dz=-0.60 sin_cuerpo=si
+; atrezo raices_colgantes 26 34 giro=0 dx=0.00 dz=-0.60 sin_cuerpo=si
+; atrezo calca_espiral_suelo 23 33 dx=1.15 dz=0.00
+; -- camino principal: antorchas en la salida buena de cada cruce --
+; antorcha pared 27 91 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 29 91 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 13 57 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 15 57 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 17 49 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 19 49 giro=0 dx=0.00 dz=-0.97
+; -- setas azules: la boca de cada sala opcional con cofre raro --
+; atrezo setas_azules 15 49 giro=106 dx=-0.10 dz=-0.75 escala=0.80 sin_cuerpo=si
+; atrezo setas_azules 14 47 giro=5 dx=0.70 dz=0.00 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 14 45 giro=266 dx=-0.70 dz=0.00 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 24 31 giro=18 dx=0.30 dz=-0.75 escala=0.80 sin_cuerpo=si
+; atrezo setas_azules 25 30 giro=80 dx=0.70 dz=0.00 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 25 28 giro=122 dx=-0.70 dz=0.00 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 27 17 giro=8 dx=0.00 dz=-0.75 escala=0.80 sin_cuerpo=si
+; atrezo setas_azules 29 17 giro=28 dx=0.00 dz=-0.75 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 28 14 giro=348 dx=0.70 dz=0.00 escala=0.60 sin_cuerpo=si
+; -- el túnel de los custodios: solo por el camino principal --
+; atrezo tc_suelo_e 13 113 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 16 113 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 17 113 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 18 113 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 19 113 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 20 113 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 21 113 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 22 112 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 22 110 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 22 109 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 22 107 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 23 107 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 23 106 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 23 105 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 23 103 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 23 102 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 23 101 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 23 100 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 23 98 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 24 98 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 26 98 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 27 98 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 28 98 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 28 96 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 28 95 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 28 94 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 28 92 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 28 91 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 28 90 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 28 89 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 28 88 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 27 88 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 27 87 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 27 86 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 27 84 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 27 83 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 27 82 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 27 80 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 27 79 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 27 78 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 27 77 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 26 77 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 25 77 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 24 77 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 24 75 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 24 74 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 24 73 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 24 72 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 24 69 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 23 69 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 21 69 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 19 69 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 18 69 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 16 69 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 15 69 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 14 68 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 14 67 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 14 66 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 14 65 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 14 64 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 14 63 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 14 62 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 14 61 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 14 60 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 14 59 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 14 58 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 14 57 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 14 56 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 14 55 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 15 55 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 16 55 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 17 55 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 18 54 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 18 52 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 18 51 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 18 50 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 18 49 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 18 48 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 18 47 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 19 47 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 21 47 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 21 46 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 23 46 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 24 43 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 24 42 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 24 41 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 24 40 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 24 39 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 24 38 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 24 37 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 24 36 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 24 35 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 24 34 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 24 31 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 23 31 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 23 30 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 23 29 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 23 28 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 23 27 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 23 25 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 21 25 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 19 25 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 19 24 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 18 23 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 17 23 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 15 22 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 15 21 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 15 19 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 15 18 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 15 17 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_muro_a 18 112 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_arco 22 109 giro=0 dx=0.00 dz=-1.10 sin_cuerpo=si
+; atrezo tc_muro_a 21 108 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; antorcha pared 21 109 giro=0 dx=0.00 dz=-0.97
+; atrezo tc_muro_trisquel 20 108 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 23 108 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; antorcha pared 23 109 giro=0 dx=0.00 dz=-0.97
+; atrezo tc_muro_espiral 24 108 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo calca_trisquel_suelo 22 110
+; atrezo tc_arco 23 100 giro=0 dx=0.00 dz=-1.10 sin_cuerpo=si
+; atrezo tc_muro_a 22 99 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; antorcha pared 22 100 giro=0 dx=0.00 dz=-0.97
+; atrezo tc_muro_a 24 99 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; antorcha pared 24 100 giro=0 dx=0.00 dz=-0.97
+; atrezo calca_hexapetala_suelo 23 101
+; atrezo tc_muro_a 27 90 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 29 90 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_arco_roto 28 91 giro=0 dx=0.00 dz=-1.10 sin_cuerpo=si
+; atrezo tc_escombro_a 29 91 giro=119 dx=-0.30 dz=-0.45 sin_cuerpo=si
+; atrezo tc_muro_a 27 90 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 26 90 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 29 90 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo calca_triquetra_suelo 28 92
+; atrezo tc_muro_roto_a 26 83 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 28 83 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 26 82 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 28 82 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 26 80 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 28 80 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 26 79 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 28 79 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 26 78 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 28 78 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_trisquel 26 76 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 25 76 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_arco 24 77 giro=0 dx=0.00 dz=-1.10 sin_cuerpo=si
+; atrezo tc_muro_a 23 76 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; antorcha pared 23 77 giro=0 dx=0.00 dz=-0.97
+; atrezo tc_muro_trisquel 22 76 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 23 75 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 25 75 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 13 68 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 15 68 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 13 67 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 15 67 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 13 66 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 15 66 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 13 65 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 15 65 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 13 64 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 15 64 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 13 56 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 15 56 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_arco 14 57 giro=0 dx=0.00 dz=-1.10 sin_cuerpo=si
+; atrezo tc_muro_a 13 56 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 15 56 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo calca_espiral_suelo 14 58
+; atrezo tc_muro_roto_b 17 48 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 19 48 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_arco_roto 18 49 giro=0 dx=0.00 dz=-1.10 sin_cuerpo=si
+; atrezo tc_escombro_b 19 49 giro=296 dx=-0.30 dz=-0.45 sin_cuerpo=si
+; atrezo tc_muro_a 17 48 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 19 48 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo calca_trisquel_suelo 18 50
+; atrezo tc_muro_a 23 45 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 23 43 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 25 43 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 23 42 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 25 42 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 23 41 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 25 41 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 23 40 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 25 40 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 23 39 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 25 39 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 23 38 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 25 38 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 23 37 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 25 37 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 22 30 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 24 30 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_arco 15 21 giro=0 dx=0.00 dz=-1.10 sin_cuerpo=si
+; atrezo tc_muro_a 14 20 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; antorcha pared 14 21 giro=0 dx=0.00 dz=-0.97
+; atrezo tc_muro_a 16 20 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; antorcha pared 16 21 giro=0 dx=0.00 dz=-0.97
+; atrezo tc_muro_espiral 17 20 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo calca_hexapetala_suelo 15 22
+; atrezo tc_muro_a 14 19 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 16 19 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_arco 18 113 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_arco 27 83 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_costilla 27 80 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_costilla_baja 27 80 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_escombro_a 27 80 giro=296 dx=-0.72 dz=0.62 sin_cuerpo=si
+; atrezo tc_arco 27 78 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; antorcha pared 27 79 giro=90 dx=-0.97 dz=0.00
+; atrezo tc_arco 24 75 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_arco 14 66 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; antorcha pared 14 65 giro=90 dx=-0.97 dz=0.00
+; atrezo tc_arco 24 41 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_costilla 24 39 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_costilla_baja 24 39 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_escombro_b 24 39 giro=133 dx=0.72 dz=0.73 sin_cuerpo=si
+; antorcha pared 24 38 giro=90 dx=-0.97 dz=0.00
+; atrezo tc_muro_a 22 33 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_costilla 23 33 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_muro_a 25 33 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_costilla_baja 24 33 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_muro_a 21 29 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_costilla_baja 22 29 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_muro_bajo 24 29 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_costilla_rota 23 29 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_muro_roto_b 21 28 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 24 28 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 21 27 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_costilla_rota 22 27 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_muro_roto_a 24 27 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_costilla 23 27 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; -- salas únicas: restos de un lugar poco transitado --
+; atrezo tc_caldero 31 89 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si bloquea=si
+; atrezo tc_muro_bajo 28 85 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 28 86 giro=57 dx=-0.30 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_bajo 30 85 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 30 86 giro=62 dx=0.24 dz=-0.75 sin_cuerpo=si
+; atrezo hojas_caidas 30 86 giro=205 dx=0.13 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_e 29 87 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 30 88 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 31 88 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo helechos_cueva 31 88 giro=16 dx=0.75 dz=-0.13 sin_cuerpo=si
+; atrezo tc_suelo_c 30 89 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 29 77 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo raices_musgo 40 77 giro=316 dx=0.75 dz=0.09 sin_cuerpo=si
+; atrezo musgo_suelo 40 78 giro=114 dx=-0.75 dz=-0.30 sin_cuerpo=si
+; atrezo helechos_cueva 33 79 giro=49 dx=0.17 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_d 35 79 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 37 79 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo hojas_caidas 37 79 giro=333 dx=0.00 dz=-0.75 sin_cuerpo=si
+; atrezo helechos_cueva 40 79 giro=229 dx=-0.75 dz=-0.11 sin_cuerpo=si
+; atrezo tc_suelo_c 29 80 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo raices_musgo 29 80 giro=60 dx=-0.75 dz=0.38 sin_cuerpo=si
+; atrezo helechos_cueva 31 80 giro=156 dx=-0.75 dz=-0.09 sin_cuerpo=si
+; atrezo tc_suelo_b 35 80 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 37 80 giro=170 dx=0.75 dz=-0.08 sin_cuerpo=si
+; atrezo tc_suelo_c 34 81 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 35 81 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 36 81 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 37 81 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 38 81 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo hojas_caidas 38 81 giro=64 dx=0.22 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_d 32 82 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 35 82 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 37 82 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 30 83 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 31 83 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 37 83 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 38 83 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 29 84 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 31 84 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 40 84 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_engranaje 25 69 giro=0 dx=0.00 dz=-0.55 sin_cuerpo=si bloquea=si
+; atrezo tc_columna 15 69 giro=270 dx=0.00 dz=-1.00 sin_cuerpo=si
+; atrezo tc_columna 19 69 giro=270 dx=0.00 dz=-1.00 sin_cuerpo=si
+; atrezo tc_columna_rota 23 69 giro=0 dx=0.00 dz=-1.00 sin_cuerpo=si
+; atrezo tc_columna 26 69 giro=270 dx=0.95 dz=-1.00 sin_cuerpo=si
+; atrezo tc_muro_roto_b 16 68 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 16 69 giro=96 dx=0.23 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_roto_a 17 68 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 17 69 giro=358 dx=-0.40 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_roto_b 19 68 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_espiral 20 68 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 21 68 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 21 69 giro=221 dx=0.09 dz=-0.75 sin_cuerpo=si
+; atrezo hojas_caidas 26 69 giro=7 dx=0.75 dz=-0.24 sin_cuerpo=si
+; atrezo tc_suelo_c 15 70 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 17 70 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 19 70 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 20 70 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 22 70 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 26 70 giro=252 dx=0.75 dz=0.19 sin_cuerpo=si
+; atrezo tc_suelo_c 26 71 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 16 72 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 19 72 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 20 72 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 21 72 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo hojas_caidas 13 73 giro=263 dx=-0.75 dz=-0.34 sin_cuerpo=si
+; atrezo tc_suelo_d 19 73 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 26 73 giro=117 dx=0.75 dz=0.46 sin_cuerpo=si
+; atrezo tc_suelo_c 13 74 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 14 74 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_estela 11 42 giro=0 dx=0.00 dz=-0.70 sin_cuerpo=si bloquea=si
+; atrezo tc_muro_roto_b 9 34 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 9 35 giro=42 dx=0.07 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_espiral 10 34 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 11 34 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 11 35 giro=319 dx=-0.11 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_roto_b 4 41 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 5 41 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 5 42 giro=0 dx=-0.25 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_c 2 35 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 5 35 giro=133 dx=-0.41 dz=-0.75 sin_cuerpo=si
+; atrezo helechos_cueva 7 35 giro=149 dx=-0.55 dz=-0.75 sin_cuerpo=si
+; atrezo raices_musgo 8 35 giro=119 dx=0.02 dz=-0.75 sin_cuerpo=si
+; atrezo helechos_cueva 9 35 giro=106 dx=-0.39 dz=-0.75 sin_cuerpo=si
+; atrezo raices_musgo 10 35 giro=331 dx=-0.37 dz=-0.75 sin_cuerpo=si
+; atrezo musgo_suelo 13 35 giro=107 dx=-0.43 dz=-0.75 sin_cuerpo=si
+; atrezo hojas_caidas 2 38 giro=114 dx=0.75 dz=0.26 sin_cuerpo=si
+; atrezo tc_suelo_e 6 38 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo raices_musgo 6 38 giro=315 dx=-0.75 dz=0.35 sin_cuerpo=si
+; atrezo raices_musgo 10 38 giro=331 dx=0.75 dz=0.39 sin_cuerpo=si
+; atrezo tc_suelo_c 14 38 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 10 40 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 10 41 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 14 41 giro=89 dx=-0.75 dz=0.05 sin_cuerpo=si
+; atrezo musgo_suelo 3 42 giro=310 dx=-0.60 dz=-0.75 sin_cuerpo=si
+; atrezo helechos_cueva 5 42 giro=79 dx=-0.09 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_b 6 42 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 7 42 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 10 42 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo raices_musgo 14 42 giro=217 dx=0.75 dz=0.33 sin_cuerpo=si
+; atrezo tc_suelo_e 14 43 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_columna_rota 21 34 giro=180 dx=-0.95 dz=-1.00 sin_cuerpo=si
+; atrezo tc_columna_rota 27 34 giro=0 dx=0.95 dz=-1.00 sin_cuerpo=si
+; atrezo tc_muro_roto_b 25 33 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 25 34 giro=117 dx=0.35 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_trisquel 26 33 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 27 33 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_suelo_e 21 34 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 22 34 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo raices_musgo 22 34 giro=306 dx=-0.54 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_b 22 35 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 27 35 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 27 35 giro=157 dx=0.75 dz=0.51 sin_cuerpo=si
+; atrezo tc_estela 27 24 giro=0 dx=0.00 dz=-0.70 sin_cuerpo=si bloquea=si
+; atrezo tc_muro_roto_b 26 16 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 26 17 giro=198 dx=-0.03 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_roto_a 27 16 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 27 17 giro=181 dx=0.00 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_roto_b 29 16 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 29 17 giro=300 dx=0.30 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_espiral 30 16 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 31 16 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 31 17 giro=246 dx=-0.14 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_bajo 26 23 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 26 24 giro=259 dx=0.37 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_c 25 17 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 29 17 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo hojas_caidas 29 17 giro=19 dx=0.39 dz=-0.75 sin_cuerpo=si
+; atrezo raices_musgo 31 17 giro=120 dx=-0.15 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_e 31 18 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 25 19 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 31 19 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo hojas_caidas 28 20 giro=278 dx=-0.75 dz=0.31 sin_cuerpo=si
+; atrezo tc_suelo_c 25 21 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 28 22 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo helechos_cueva 25 23 giro=138 dx=-0.75 dz=0.40 sin_cuerpo=si
+; atrezo tc_suelo_e 31 23 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo hojas_caidas 31 23 giro=150 dx=-0.75 dz=0.08 sin_cuerpo=si
+; atrezo tc_suelo_c 25 24 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 28 24 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 28 25 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 30 25 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_columna_caida 28 8 giro=0 dx=0.00 dz=-0.55 sin_cuerpo=si bloquea=si
+; atrezo tc_muro_roto_b 25 7 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 25 8 giro=21 dx=-0.02 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_roto_a 26 7 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 26 8 giro=95 dx=0.20 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_bajo 29 7 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 29 8 giro=352 dx=0.19 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_roto_b 31 10 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_a 31 11 giro=254 dx=-0.15 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_roto_a 32 10 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 32 11 giro=169 dx=-0.30 dz=-0.75 sin_cuerpo=si
+; atrezo tc_muro_bajo 34 10 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_escombro_b 34 11 giro=72 dx=-0.38 dz=-0.75 sin_cuerpo=si
+; atrezo musgo_suelo 26 8 giro=299 dx=0.18 dz=-0.75 sin_cuerpo=si
+; atrezo musgo_suelo 27 8 giro=156 dx=-0.24 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_c 29 8 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo raices_musgo 35 8 giro=77 dx=-0.75 dz=-0.06 sin_cuerpo=si
+; atrezo musgo_suelo 23 9 giro=161 dx=-0.75 dz=-0.40 sin_cuerpo=si
+; atrezo tc_suelo_c 27 9 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 28 10 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo hojas_caidas 29 10 giro=153 dx=0.75 dz=-0.28 sin_cuerpo=si
+; atrezo tc_suelo_c 35 10 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo hojas_caidas 35 10 giro=219 dx=-0.75 dz=-0.19 sin_cuerpo=si
+; atrezo tc_suelo_e 29 11 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 30 11 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo hojas_caidas 30 11 giro=201 dx=-0.04 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_e 31 11 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 32 11 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 32 11 giro=340 dx=0.41 dz=-0.75 sin_cuerpo=si
+; atrezo tc_suelo_d 33 11 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 25 12 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 26 12 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 35 12 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_columna_caida 12 23 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si bloquea=si
+; atrezo tc_columna 13 22 giro=180 dx=0.00 dz=-1.00 sin_cuerpo=si
+; atrezo tc_muro_bajo 13 21 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_suelo_c 17 22 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 13 23 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 12 24 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 14 24 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 16 24 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 14 25 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 17 25 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 14 26 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 17 26 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 18 26 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 12 27 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 16 27 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 19 27 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 12 28 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 19 28 giro=47 dx=0.75 dz=-0.02 sin_cuerpo=si
+; atrezo tc_suelo_c 13 29 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_e 16 29 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; -- la sala de Giamonios: el santuario de los custodios, en ruinas --
+; atrezo tc_muro_bajo 24 48 giro=180 dx=0.00 dz=-1.03 dy=-0.36 sin_cuerpo=si
+; atrezo tc_muro_a 25 43 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo ss_hangingivy_05 25 44 dx=-0.04 dz=-1.06 dy=0.69 sin_cuerpo=si
+; atrezo tc_muro_bajo 25 48 giro=180 dx=0.00 dz=-1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_bajo 26 48 giro=180 dx=0.00 dz=-1.03 dy=-0.36 sin_cuerpo=si
+; atrezo tc_muro_bajo 27 48 giro=180 dx=0.00 dz=-1.03 dy=-0.36 sin_cuerpo=si
+; atrezo tc_muro_bajo 28 48 giro=180 dx=0.00 dz=-1.03 dy=-0.21 sin_cuerpo=si
+; atrezo tc_muro_a 29 43 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo ss_hangingivy_03 29 44 dx=0.10 dz=-1.06 dy=1.16 sin_cuerpo=si
+; atrezo tc_muro_bajo 29 48 giro=180 dx=0.00 dz=-1.03 dy=-0.36 sin_cuerpo=si
+; atrezo tc_muro_espiral 30 43 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo ss_hangingivy_01 30 44 dx=0.45 dz=-1.06 dy=1.13 sin_cuerpo=si
+; atrezo tc_muro_bajo 30 48 giro=180 dx=0.00 dz=-1.03 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 31 43 giro=0 dx=0.00 dz=1.03 dy=-0.01 sin_cuerpo=si
+; atrezo ss_hangingivy_03 31 44 dx=-0.09 dz=-1.06 dy=1.16 sin_cuerpo=si
+; atrezo tc_muro_bajo 31 48 giro=180 dx=0.00 dz=-1.03 dy=-0.21 sin_cuerpo=si
+; atrezo tc_muro_roto_a 23 44 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_b 32 44 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 23 45 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 32 45 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_roto_a 32 46 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 23 47 giro=90 dx=1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_muro_a 32 47 giro=270 dx=-1.03 dz=0.00 dy=-0.01 sin_cuerpo=si
+; atrezo tc_columna 25 44 giro=0 dx=0.95 dz=-0.95 sin_cuerpo=si
+; atrezo tc_columna 29 44 giro=0 dx=-0.35 dz=-0.95 sin_cuerpo=si
+; atrezo tc_columna_rota 31 44 giro=0 dx=0.85 dz=-0.90 sin_cuerpo=si
+; atrezo tc_columna_rota 24 47 giro=0 dx=-0.90 dz=0.90 sin_cuerpo=si
+; atrezo tc_columna_rota 31 47 giro=0 dx=0.90 dz=0.90 sin_cuerpo=si
+; atrezo tc_columna_caida 30 47 giro=15 dx=0.00 dz=0.30 sin_cuerpo=si bloquea=si
+; atrezo tc_suelo_b 24 44 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 26 44 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 28 44 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 29 44 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 30 44 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 31 44 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 24 45 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 25 45 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 27 45 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 28 45 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 30 45 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 31 45 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 24 46 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 25 46 giro=270 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 26 46 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 27 46 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 28 46 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 30 46 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_a 31 46 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 24 47 giro=180 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_d 25 47 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 26 47 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 27 47 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_c 28 47 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo tc_suelo_b 29 47 giro=90 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo calca_trisquel_suelo 27 46 dx=1.15 dz=0.00
+; atrezo tc_escombro_a 31 45 giro=55 dx=0.70 dz=0.20 sin_cuerpo=si
+; atrezo tc_escombro_b 24 45 giro=201 dx=-0.70 dz=0.30 sin_cuerpo=si
+; atrezo tc_escombro_a 28 47 giro=321 dx=0.30 dz=0.80 sin_cuerpo=si
+; atrezo tc_escombro_b 30 44 giro=126 dx=0.75 dz=-0.80 sin_cuerpo=si
+; antorcha pared 30 44 giro=0 dx=0.00 dz=-0.97
+; -- la salida: leña seca y ramas donde se levanta el Xigantón, y verde donde llega el aire de fuera --
+; atrezo troncos_apilados 17 21 giro=20 dx=0.50 dz=-0.60 sin_cuerpo=si
+; atrezo ramas_suelo 14 21 giro=40 dx=-0.40 dz=-0.60 sin_cuerpo=si
+; atrezo ramas_suelo 16 21 giro=200 dx=0.30 dz=-0.70 sin_cuerpo=si
+; atrezo tronco_seco 14 21 giro=70 dx=-0.70 dz=0.20 sin_cuerpo=si
+; atrezo ramas_suelo 14 18 giro=90 dx=-0.70 dz=0.60 sin_cuerpo=si
+; atrezo ramas_suelo 16 18 giro=300 dx=0.70 dz=0.60 sin_cuerpo=si
+; atrezo helechos_cueva 13 17 giro=30 dx=-0.60 dz=0.40 sin_cuerpo=si
+; atrezo helechos_cueva 17 16 giro=160 dx=0.70 dz=0.00 sin_cuerpo=si
+; atrezo helechos_cueva 12 15 giro=250 dx=-0.70 dz=0.30 sin_cuerpo=si
+; atrezo helechos_cueva 16 14 giro=80 dx=0.40 dz=-0.40 sin_cuerpo=si
+; atrezo musgo_suelo 13 16 giro=0 dx=0.20 dz=0.30 sin_cuerpo=si
+; atrezo musgo_suelo 15 14 giro=120 dx=0.50 dz=0.20 sin_cuerpo=si
+; atrezo musgo_suelo 16 17 giro=210 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 14 17 giro=45 dx=0.30 dz=0.20 sin_cuerpo=si

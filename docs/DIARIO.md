@@ -20249,3 +20249,14 @@ Pablo: «Prepara una tanda larga sin revisión.»
 - **Por qué esas:** solo entra lo que tiene una respuesta correcta que una prueba confirma. Lo de gusto, reglas, puzles, balance y mapas retocados queda fuera, con su motivo en el §5.
 - **Comprobado en el código:** siguen vivos A1, A2, A3, A4, A5, A8, B2 y B3. El resto se apoya en su tarjeta o en la cuarentena; cada tarea empieza por reproducir el fallo.
 - **Choques:** los archivos de los bloques A y B nombrados en el documento no tienen cambios de otra sesión a esta hora. Los ocupados están en el §5. Los Gatipedros los lleva la sesión «Plan de acción de la demo».
+
+## 30/12/2026 · Copia jugable de la Cueva de Terra Fina: traída a esta copia y piedra del túnel al tono de la roca (MS-1124)
+
+Pablo: «trae los archivos de la copia, lanza tools\probar_cueva_concepto.cmd, haz capturas y ajusta el tono de la piedra del túnel a la roca del pack. Comprueba también si los arcos de mina chocan con los muros nuevos en la vena recta y en Giamonios».
+
+- **Qué entra:** solo los archivos de la copia, de `origin/claude/fervent-lovelace-70vek7`, y la plantilla `muro_raices_dos` (validación pendiente), sin la que el nivel no se genera entero. El resto de esa rama (libro, `nucleo/`, audio, `project.godot`) no se ha traído. Los packs siguen fuera de git.
+- **Tono:** `hacer_texturas.py` multiplica la piedra por `A_LA_ROCA` (0,883 · 0,908 · 0,977); el bronce y el relieve no cambian. Rojo/azul en pantalla: vena 1,80 → 1,61; Giamonios oeste 1,46 → 1,31. Sigue más clara que la roca a propósito: más oscura, las losas del camino desaparecían. Junto a las antorchas casi no se nota, porque manda la luz del fuego.
+- **Arcos de mina:** en la vena recta y en Giamonios no sale ninguno. Hay 5 `lost_minearch` y 1 `lost_shrinearch` escritos en el mapa, pero la escena solo lee el atrezo del archivo `_vestido`. Si se pusieran, los seis chocarían (entre el 11 y el 34 % de su superficie dentro de la roca; hasta el 9 % en el kit).
+- **Visto y sin arreglar:** en la galería de los gatopedros, el arco de mina de (20,109) tiene la boca tapiada por `tc_muro_trisquel 20 108` y la vía acaba contra el muro.
+- **Pruebas** (`prueba_cueva_concepto` por partes): 0 fallos en `macizo`, `nivel`, `camino`, `lejos`, `muro`, `vagoneta`, `jefe` y `muerte`, y en `prueba_generador_plantillas` y `prueba_compila`. **`puzles` da 4 fallos**: la copia se diseñó con el haz de 4 casillas y aquí es de 2. Medido: las raíces arden desde la casilla de al lado (15,69) y no desde (16,69); las tres lesmas caen con 2 haces acercándose, no con uno, y abren la reja y la puerta. Se puede pasar, pero ya no se cumple la idea de «un solo haz da a las tres». La prueba no se ha tocado.
+- **SIN JUGAR.** Se ve en `tools\probar_cueva_concepto.cmd`; capturas en `docs/capturas/cueva_concepto_2026-12-30/`.

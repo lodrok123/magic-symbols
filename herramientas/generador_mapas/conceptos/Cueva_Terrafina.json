@@ -1,0 +1,829 @@
+{
+	"nivel": "Cueva_Terrafina",
+	"apuntes": "Objetivo de la cueva: 2 mejoras de vida (fragmentos de savia), 1 página del grimorio y el hueco de glifo del elemental, que es el final de la cueva.",
+	"salas": [
+		{
+			"id": "boca",
+			"titulo": "Boca de la cueva",
+			"tipo": "inicio",
+			"plantilla": "",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [],
+			"mide": [
+				8,
+				4
+			]
+		},
+		{
+			"id": "galeria",
+			"titulo": "Galería de los gatopedros",
+			"tipo": "libre",
+			"plantilla": "",
+			"nota": "",
+			"enemigos": {
+				"gatopedro": 3
+			},
+			"cofres": [],
+			"mide": [
+				12,
+				9
+			]
+		},
+		{
+			"id": "combate1",
+			"titulo": "Combate",
+			"tipo": "combate",
+			"plantilla": "",
+			"nota": "",
+			"enemigos": {
+				"guerrero": 2
+			},
+			"cofres": [],
+			"mide": [
+				8,
+				8
+			]
+		},
+		{
+			"id": "cruce1",
+			"titulo": "Cruce",
+			"tipo": "libre",
+			"plantilla": "",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [],
+			"mide": [
+				12,
+				8
+			]
+		},
+		{
+			"id": "r1",
+			"titulo": "La vagoneta contra el muro",
+			"tipo": "puzle",
+			"plantilla": "vagoneta_boton",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [
+				{
+					"rareza": "comun",
+					"da": "oro:20+seta:2+musgo_cueva:1"
+				}
+			],
+			"mide": [
+				7,
+				11
+			]
+		},
+		{
+			"id": "r3",
+			"titulo": "El muro que suena hueco",
+			"tipo": "puzle",
+			"plantilla": "barril_muro",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [
+				{
+					"rareza": "epico",
+					"da": "fragmento_savia:1"
+				}
+			],
+			"mide": [
+				7,
+				8
+			]
+		},
+		{
+			"id": "p3",
+			"titulo": "Dos braseros que abren",
+			"tipo": "puzle",
+			"plantilla": "braseros_puerta",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [],
+			"mide": [
+				5,
+				4
+			]
+		},
+		{
+			"id": "secreto",
+			"titulo": "11 El secreto de las sombras",
+			"tipo": "puzle",
+			"plantilla": "lf_secreto_sombras",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [
+				{
+					"rareza": "epico",
+					"da": "hoja_grimorio:1"
+				}
+			],
+			"mide": [
+				12,
+				9
+			]
+		},
+		{
+			"id": "p1",
+			"titulo": "La vía de la vagoneta",
+			"tipo": "puzle",
+			"plantilla": "vagoneta_pista",
+			"nota": "",
+			"enemigos": {
+				"gatopedro": 1
+			},
+			"cofres": [],
+			"mide": [
+				7,
+				8
+			]
+		},
+		{
+			"id": "haz",
+			"titulo": "La vena recta (sala del haz)",
+			"tipo": "lugar",
+			"plantilla": "lugar_sala_haz",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [],
+			"mide": [
+				14,
+				8
+			]
+		},
+		{
+			"id": "cruce2",
+			"titulo": "Cruce",
+			"tipo": "libre",
+			"plantilla": "",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [],
+			"mide": [
+				7,
+				7
+			]
+		},
+		{
+			"id": "combate3",
+			"titulo": "Combate",
+			"tipo": "combate",
+			"plantilla": "",
+			"nota": "Sala para practicar el haz, recién ganado en «La vena recta»: las tres lesmas de tierra van en fila, delante de la entrada. Los dos guerreros, a los lados.",
+			"enemigos": {
+				"limo": 3,
+				"guerrero": 2
+			},
+			"cofres": [
+				{
+					"rareza": "epico",
+					"da": "fragmento_savia:1"
+				}
+			],
+			"mide": [
+				6,
+				9
+			]
+		},
+		{
+			"id": "cruce3",
+			"titulo": "Cruce",
+			"tipo": "libre",
+			"plantilla": "",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [],
+			"mide": [
+				6,
+				7
+			]
+		},
+		{
+			"id": "r4",
+			"titulo": "La pista de las dos piedras",
+			"tipo": "puzle",
+			"plantilla": "pista_dos_piedras",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [
+				{
+					"rareza": "raro",
+					"da": "esporas_luminosas:1+bulbo_luz:1"
+				}
+			],
+			"mide": [
+				13,
+				9
+			]
+		},
+		{
+			"id": "p5",
+			"titulo": "Dos braseros que abren",
+			"tipo": "puzle",
+			"plantilla": "braseros_puerta",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [],
+			"mide": [
+				5,
+				4
+			]
+		},
+		{
+			"id": "rostro",
+			"titulo": "La sala del rostro (Giamonios)",
+			"tipo": "lugar",
+			"plantilla": "lugar_sala_cara",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [
+				{
+					"rareza": "legendario",
+					"da": "glifo:muro"
+				},
+				{
+					"rareza": "comun",
+					"da": "oro:60+pocion:1"
+				}
+			],
+			"mide": [
+				9,
+				5
+			]
+		},
+		{
+			"id": "raices",
+			"titulo": "Las raíces de dos",
+			"tipo": "puzle",
+			"plantilla": "muro_raices_dos",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [],
+			"mide": [
+				7,
+				6
+			]
+		},
+		{
+			"id": "piedra",
+			"titulo": "Peso de la piedra (cofre)",
+			"tipo": "puzle",
+			"plantilla": "piedra_premio",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [
+				{
+					"rareza": "raro",
+					"da": "pigmento_ocre:1"
+				}
+			],
+			"mide": [
+				7,
+				9
+			]
+		},
+		{
+			"id": "cortada",
+			"titulo": "La galería cortada",
+			"tipo": "puzle",
+			"plantilla": "qe_galeria_cortada",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [
+				{
+					"rareza": "raro",
+					"da": "bomba_resina:1+bomba_humo:1"
+				}
+			],
+			"mide": [
+				13,
+				11
+			]
+		},
+		{
+			"id": "jefe",
+			"titulo": "La guarida del Xigantón",
+			"tipo": "jefe",
+			"plantilla": "jefe_elemental",
+			"nota": "Recompensa legendaria: al morir, el elemental suelta el hueco de glifo (engarce) y se pasa de 2 a 3 glifos por página. Es uno solo, sin cofre. La salida se abre al vencerlo.",
+			"enemigos": {
+				"elemental": 1
+			},
+			"cofres": [],
+			"mide": [
+				10,
+				10
+			]
+		},
+		{
+			"id": "salida",
+			"titulo": "Salida al bosque",
+			"tipo": "salida",
+			"plantilla": "",
+			"nota": "",
+			"enemigos": {},
+			"cofres": [],
+			"mide": [
+				6,
+				6
+			]
+		}
+	],
+	"pasos": [
+		{
+			"de": "boca",
+			"a": "galeria",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "galeria",
+			"a": "combate1",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "combate1",
+			"a": "cruce1",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "cruce1",
+			"a": "r1",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "cruce1",
+			"a": "r3",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "cruce1",
+			"a": "p3",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "p3",
+			"a": "secreto",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "p3",
+			"a": "p1",
+			"cierre": "barrera",
+			"abre": "p3"
+		},
+		{
+			"de": "p1",
+			"a": "haz",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "haz",
+			"a": "cruce2",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "cruce2",
+			"a": "combate3",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "cruce2",
+			"a": "cruce3",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "cruce3",
+			"a": "r4",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "cruce3",
+			"a": "p5",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "p5",
+			"a": "rostro",
+			"cierre": "barrera",
+			"abre": "p5"
+		},
+		{
+			"de": "rostro",
+			"a": "raices",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "raices",
+			"a": "piedra",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "raices",
+			"a": "jefe",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "piedra",
+			"a": "cortada",
+			"cierre": "",
+			"abre": ""
+		},
+		{
+			"de": "jefe",
+			"a": "salida",
+			"cierre": "cerrojo",
+			"abre": "jefe"
+		}
+	],
+	"errores": [],
+	"mapa_txt": [
+		"##############################################",
+		"##############################################",
+		"#######################.............##########",
+		"#######################.###########.##########",
+		"#######################.######...##.##########",
+		"#######################.########z##.##########",
+		"#######################.########.##.##########",
+		"#######################.########z##.##########",
+		"#######################.#.....zzz##.##########",
+		"#######################.#.....#####.##########",
+		"#######################.#.....#####.##########",
+		"#######################.............##########",
+		"#######################.............##########",
+		"############T.....##########g#################",
+		"############......##########.#################",
+		"############......##########.#################",
+		"############......##########g#################",
+		"############......#######.......##############",
+		"############......#######.#####.##############",
+		"############g############.##.##.##############",
+		"###########..........####.##.##.##############",
+		"###########..........####.##.##.##############",
+		"###########..........####.##.##.##############",
+		"###########..........####.##.##.##############",
+		"###########..........####.......##############",
+		"###########....G.....#..#.......##############",
+		"###########..........g..##g###################",
+		"###########..........#..#..###################",
+		"###########..........#..#..###################",
+		"###########.........T#..#..###################",
+		"#######################g#g####################",
+		"#######################...####################",
+		"#######################zz#####################",
+		"#######################..#####################",
+		"#####################.......##################",
+		"##.............######.......##################",
+		"##.###########.######.......##################",
+		"##.###.###.###.#########g#####################",
+		"##.###.###.###.#########.#####################",
+		"##.###.###.###.#########.#####################",
+		"##.###.###.###.#########.#####################",
+		"##.###.###.###.#########.#####################",
+		"##.............#########g#####################",
+		"##.............#########g#####################",
+		"##############g##.....##........##############",
+		"##############.##.T.T.##........##############",
+		"##############.##.....g.........##############",
+		"##############.##.....##.......T##############",
+		"##############g###g###########################",
+		"##############......##########################",
+		"##############......##########################",
+		"##############......##########################",
+		"##############......##########################",
+		"##############......##########################",
+		"##############......##########################",
+		"##############.....T##########################",
+		"##############g###############################",
+		"##......#.......##############################",
+		"##..W...#.......##############################",
+		"##......#.......##############################",
+		"##......#.......##############################",
+		"##......g.......##############################",
+		"##......#.......##############################",
+		"##......#T......##############################",
+		"##....W.######g###############################",
+		"##T.....######.###############################",
+		"##############.###############################",
+		"##############g###############################",
+		"##############g###############################",
+		"#############zz............###################",
+		"#############..............###################",
+		"#############..............###################",
+		"#############..............###################",
+		"#############..............###################",
+		"#############.............T###################",
+		"########################.#####################",
+		"########################g####............#####",
+		"#####################.......#.##########.#####",
+		"#####################.#####.#.##########.#####",
+		"#####################.##.##.#.#........#.#####",
+		"#####################.##.##.#.#.......##.#####",
+		"#####################.##.##.#............#####",
+		"#####################.##.##.#.....T......#####",
+		"############.......##.##.##.#............#####",
+		"############.#####.##.......#............#####",
+		"############.##.##.########g#g################",
+		"############.##.##.########.....#####.......##",
+		"############.#...#.########.T.T.#####.#####.##",
+		"############.#...#.########.....#####.##.##.##",
+		"############.#...#.########.....#####.##.##.##",
+		"############.#...#.#########g########.##.##.##",
+		"############.##.##.##T...........####.##.##.##",
+		"############.##.##.##............####.##.##.##",
+		"############.......##............####.......##",
+		"##################g##............####g########",
+		"##############......#............#....########",
+		"##############......g............g....########",
+		"#####################............#############",
+		"#####################............#############",
+		"#######################g######################",
+		"#####################T.......#################",
+		"#####################W.......#################",
+		"#####################.......W#################",
+		"#####################........#################",
+		"#####################........#################",
+		"#####################........#################",
+		"#####################........#################",
+		"#####################........#################",
+		"######################g#######################",
+		"###################............###############",
+		"###################............###############",
+		"###################............###############",
+		"###################............###############",
+		"##########T.......g............###############",
+		"##########...S....#............###############",
+		"##########........#............###############",
+		"##########........#............###############",
+		"###################...........T###############",
+		"##############################################",
+		"##############################################",
+		"; ======================================================================================================================",
+		";  GENERADO por herramientas/generador_mapas. 2026-12-29. Nivel «Cueva_Terrafina», 46 × 120, algoritmo «recorrido», semilla 133.",
+		";  29 salas, 28 puertas, 12 enemigos, 2 cofres, 9 jarrones. Escena: escenas/PruebaCueva_Terrafina.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir",
+		";  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.",
+		"; ======================================================================================================================",
+		"; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque",
+		"; generador {\"acabado\":true,\"agua\":8,\"algoritmo\":\"recorrido\",\"alto\":0,\"ancho\":0,\"ancho_camino\":2,\"ancho_pasillo\":2,\"ancho_precipicio\":2,\"ancho_rio\":2,\"apertura\":55,\"arqueros\":0,\"b_braseros\":true,\"b_placa\":true,\"b_precipicio\":true,\"b_puente\":true,\"barreras\":2,\"braseros\":1.0,\"bucles\":30,\"bucles_claros\":30,\"cabana\":\"\",\"cabana_en\":\"\",\"callejones\":100,\"camara_sala\":true,\"campamentos\":0,\"charcas\":0,\"claros\":6,\"decorado\":true,\"densidad_salas\":1.0,\"enemigos\":0.0,\"estilo\":\"cueva\",\"forma\":\"rectangulo\",\"hierba_alta\":15,\"jarrones\":1.0,\"kit\":\"demo\",\"lado_max\":8,\"lado_min\":4,\"lados_salida\":\"\",\"llave\":true,\"luz\":\"cueva\",\"metodo\":\"fractal\",\"n_salas\":9,\"nombre\":\"Cueva_Terrafina\",\"octavas\":4,\"paredes\":\"kit\",\"pasillos\":30,\"paso_tierra\":0,\"puertas\":50,\"puzles\":0,\"receta\":{\"nodos\":[{\"a\":\"TerraFina:desde_cueva\",\"id\":\"boca\",\"tipo\":\"inicio\",\"titulo\":\"Boca de la cueva\"},{\"id\":\"galeria\",\"tam\":[12,9],\"tipo\":\"libre\",\"titulo\":\"Galería de los gatopedros\"},{\"id\":\"combate1\",\"tam\":[8,8],\"tipo\":\"combate\",\"titulo\":\"Combate\"},{\"id\":\"cruce1\",\"tam\":[12,8],\"tipo\":\"libre\",\"titulo\":\"Cruce\"},{\"id\":\"pas1\",\"tipo\":\"pasillo\"},{\"id\":\"pas2\",\"tipo\":\"pasillo\"},{\"id\":\"pas3\",\"tipo\":\"pasillo\"},{\"id\":\"pas4\",\"tipo\":\"pasillo\"},{\"cofres\":{\"cofre\":{\"cal\":\"comun\",\"da\":\"oro:20+seta:2+musgo_cueva:1\"}},\"id\":\"r1\",\"plantilla\":\"vagoneta_boton\",\"tipo\":\"puzle\",\"titulo\":\"La vagoneta contra el muro\"},{\"cofres\":{\"cofre\":{\"cal\":\"epico\",\"da\":\"fragmento_savia:1\"}},\"id\":\"r3\",\"plantilla\":\"barril_muro\",\"tipo\":\"puzle\",\"titulo\":\"El muro que suena hueco\"},{\"id\":\"p3\",\"plantilla\":\"braseros_puerta\",\"tipo\":\"puzle\",\"titulo\":\"Dos braseros que abren\"},{\"cofres\":{\"cofre\":{\"cal\":\"epico\",\"da\":\"hoja_grimorio:1\"}},\"id\":\"secreto\",\"plantilla\":\"lf_secreto_sombras\",\"tipo\":\"puzle\",\"titulo\":\"11 El secreto de las sombras\"},{\"id\":\"p1\",\"plantilla\":\"vagoneta_pista\",\"tipo\":\"puzle\",\"titulo\":\"La vía de la vagoneta\"},{\"id\":\"haz\",\"plantilla\":\"lugar_sala_haz\",\"tipo\":\"lugar\",\"titulo\":\"La vena recta (sala del haz)\"},{\"id\":\"cruce2\",\"tam\":[7,7],\"tipo\":\"libre\",\"titulo\":\"Cruce\"},{\"cofres\":{\"m0\":{\"cal\":\"epico\",\"da\":\"fragmento_savia:1\"}},\"id\":\"combate3\",\"nota\":\"Sala para practicar el haz, recién ganado en «La vena recta»: las tres lesmas de tierra van en fila, delante de la entrada. Los dos guerreros, a los lados.\",\"tam\":[6,9],\"tipo\":\"combate\",\"titulo\":\"Combate\"},{\"id\":\"cruce3\",\"tam\":[6,7],\"tipo\":\"libre\",\"titulo\":\"Cruce\"},{\"cofres\":{\"cofre\":{\"cal\":\"raro\",\"da\":\"esporas_luminosas:1+bulbo_luz:1\"}},\"id\":\"r4\",\"plantilla\":\"pista_dos_piedras\",\"tipo\":\"puzle\",\"titulo\":\"La pista de las dos piedras\"},{\"id\":\"p5\",\"plantilla\":\"braseros_puerta\",\"tipo\":\"puzle\",\"titulo\":\"Dos braseros que abren\"},{\"cofres\":{\"cofre_legendario\":{\"cal\":\"legendario\",\"da\":\"glifo:muro\"}},\"id\":\"rostro\",\"plantilla\":\"lugar_sala_cara\",\"tipo\":\"lugar\",\"titulo\":\"La sala del rostro (Giamonios)\"},{\"id\":\"raices\",\"plantilla\":\"muro_raices_dos\",\"tipo\":\"puzle\",\"titulo\":\"Las raíces de dos\"},{\"cofres\":{\"cofre\":{\"cal\":\"raro\",\"da\":\"pigmento_ocre:1\"}},\"id\":\"piedra\",\"plantilla\":\"piedra_premio\",\"tipo\":\"puzle\",\"titulo\":\"Peso de la piedra (cofre)\"},{\"cofres\":{\"cofre\":{\"cal\":\"raro\",\"da\":\"bomba_resina:1+bomba_humo:1\"}},\"id\":\"cortada\",\"plantilla\":\"qe_galeria_cortada\",\"tipo\":\"puzle\",\"titulo\":\"La galería cortada\"},{\"cofres\":{\"sala_cofre\":{\"cal\":\"comun\",\"da\":\"nada\"}},\"id\":\"jefe\",\"nota\":\"Recompensa legendaria: al morir, el elemental suelta el hueco de glifo (engarce) y se pasa de 2 a 3 glifos por página. Es uno solo, sin cofre. La salida se abre al vencerlo.\",\"plantilla\":\"jefe_elemental\",\"tam\":[10,10],\"tipo\":\"jefe\",\"titulo\":\"La guarida del Xigantón\"},{\"a\":\"Bosque01Prototipo01:inicio\",\"id\":\"salida\",\"llegada\":\"llegada_m1\",\"tipo\":\"salida\",\"titulo\":\"Salida al bosque\"}],\"notas\":\"Objetivo de la cueva: 2 mejoras de vida (fragmentos de savia), 1 página del grimorio y el hueco de glifo del elemental, que es el final de la cueva.\",\"runas_inventario\":[\"fuego\",\"flecha\",\"haz\",\"muro\"],\"uniones\":[{\"a\":\"galeria\",\"de\":\"boca\"},{\"a\":\"combate1\",\"de\":\"galeria\"},{\"a\":\"cruce1\",\"de\":\"combate1\"},{\"a\":\"pas1\",\"de\":\"cruce1\"},{\"a\":\"r1\",\"de\":\"pas1\"},{\"a\":\"pas2\",\"de\":\"cruce1\"},{\"a\":\"r3\",\"de\":\"pas2\"},{\"a\":\"p3\",\"de\":\"cruce1\"},{\"a\":\"secreto\",\"de\":\"p3\"},{\"a\":\"p1\",\"abre\":\"p3\",\"cierre\":\"barrera\",\"de\":\"p3\"},{\"a\":\"haz\",\"de\":\"p1\"},{\"a\":\"cruce2\",\"de\":\"haz\"},{\"a\":\"combate3\",\"de\":\"cruce2\"},{\"a\":\"cruce3\",\"de\":\"cruce2\"},{\"a\":\"r4\",\"de\":\"cruce3\"},{\"a\":\"p5\",\"de\":\"cruce3\"},{\"a\":\"rostro\",\"abre\":\"p5\",\"cierre\":\"barrera\",\"de\":\"p5\"},{\"a\":\"raices\",\"de\":\"rostro\"},{\"a\":\"pas3\",\"de\":\"raices\"},{\"a\":\"piedra\",\"de\":\"pas3\"},{\"a\":\"cortada\",\"de\":\"piedra\"},{\"a\":\"pas4\",\"de\":\"raices\"},{\"a\":\"jefe\",\"de\":\"pas4\"},{\"a\":\"salida\",\"abre\":\"jefe\",\"cierre\":\"cerrojo\",\"de\":\"jefe\"}]},\"recto\":60,\"region_min\":12,\"relleno\":56,\"reparto\":\"dispersas\",\"rio\":\"ns\",\"rotulo\":true,\"rotulos_claros\":true,\"rotulos_limpios\":true,\"runas\":\"fuego,flecha\",\"sala_jefe\":\"no\",\"sala_max\":4,\"sala_min\":2,\"salas_cerradas\":40,\"salida_a\":\"\",\"semilla\":133,\"silueta\":60,\"simetria\":true,\"sinuosidad\":50,\"solo_aceptados\":true,\"suavizados\":2,\"tamano_auto\":true,\"tamano_claro\":5,\"tamano_sala\":10.0,\"terreno\":true,\"tesoro\":true,\"titulo_nivel\":\"Cueva de Terra Fina\",\"titulos_claros\":\"\",\"v\":2}",
+		"; anadidos enemigo|gatopedro||24,113 enemigo|gatopedro||25,113 enemigo|gatopedro||24,112 enemigo|gatopedro||27,81 enemigo|limo_tierra||4,61 enemigo|limo_tierra||5,61 enemigo|limo_tierra||6,61 cofre|comun|oro:20+antidoto:1|4,60",
+		";",
+		"; zona 1,1..44,118 cueva mezcla=0.8 rotulo=Cueva_de_Terra_Fina",
+		";",
+		"; camara 10,113..17,116",
+		"; camara 19,109..30,117",
+		"; camara 21,100..28,107",
+		"; camara 21,91..32,98",
+		"; camara 14,95..19,96",
+		"; camara 34,95..37,96",
+		"; camara 25,27..26,29",
+		"; camara 22,25..23,29",
+		"; camara 12,83..18,93",
+		"; camara 37,86..43,93",
+		"; camara 27,86..31,89",
+		"; camara 29,76..40,84",
+		"; camara 21,77..27,84",
+		"; camara 13,68..26,75",
+		"; camara 9,57..15,63",
+		"; camara 2,57..7,65",
+		"; camara 14,49..19,55",
+		"; camara 2,35..14,43",
+		"; camara 17,44..21,47",
+		"; camara 23,43..31,47",
+		"; camara 21,31..27,36",
+		"; camara 25,17..31,25",
+		"; camara 23,2..35,12",
+		"; camara 11,20..20,29",
+		"; camara 12,13..17,18",
+		"; camara 14,65..14,66",
+		"; camara 14,45..14,47",
+		"; camara 24,38..24,41",
+		"; camara 28,14..28,15",
+		";",
+		"; pieza inicio entrada 13 114",
+		"; pieza a_salida_1 salida 13 116 a=TerraFina:desde_cueva",
+		"; zona 13,68..26,75 cueva mezcla=0.8 rotulo=La_vena_recta",
+		"; camara 13,69..26,74",
+		"; pieza cats13_vena vena 13 71 largo=12 dir=e",
+		"; pieza cats13_tintero tintero 25 71 vena=cats13_vena glifo=haz abierto=cueva_terrafina.cats13.tintero.escrito",
+		"; pieza cats13_brasero_sala brasero 26 74 luz=2.4 modelo=cueva",
+		"; pieza cats13_raiz_1 seto 13 69 rebrota=raices_vena ventana=0.8",
+		"; pieza cats13_raiz_2 seto 14 69 rebrota=raices_vena ventana=0.8",
+		"; atrezo raices_secas 16 69 giro=180.0 dz=-0.55 escala=1.60 sin_cuerpo=si",
+		"; atrezo raices_secas 18 69 giro=150.0 dz=-0.60 escala=1.40 sin_cuerpo=si",
+		"; atrezo raices_secas 20 69 giro=200.0 dz=-0.55 escala=1.50 sin_cuerpo=si",
+		"; atrezo tronco_seco 13 71 giro=90.0 dx=-0.55 dz=0.00 dy=0.10 escala=2.60 sin_cuerpo=si",
+		"; atrezo tronco_enredadera 13 70 giro=12.0 dx=-0.85 dz=0.15 escala=2.40 sin_cuerpo=si",
+		"; atrezo tronco_enredadera 13 72 giro=-28.0 dx=-0.80 dz=-0.10 escala=2.20 sin_cuerpo=si",
+		"; atrezo tronco_seco 13 73 giro=70.0 dx=-0.60 dz=0.10 escala=2.10 sin_cuerpo=si",
+		"; atrezo tronco_seco 13 70 giro=100.0 dx=-0.35 dz=-0.60 dy=0.35 escala=1.90 sin_cuerpo=si",
+		"; atrezo raices_musgo 13 71 giro=10.0 dx=0.15 dz=-0.75 escala=2.20 sin_cuerpo=si",
+		"; atrezo raices_musgo 13 71 giro=-35.0 dx=0.05 dz=0.75 escala=2.00 sin_cuerpo=si",
+		"; atrezo raices_secas 13 72 giro=200.0 dx=0.30 dz=0.55 escala=2.00 sin_cuerpo=si",
+		"; atrezo raices_secas 13 74 giro=170.0 dx=-0.20 dz=0.20 escala=2.20 sin_cuerpo=si",
+		"; atrezo raices_musgo 13 70 giro=60.0 dx=0.40 dz=0.30 escala=1.60 sin_cuerpo=si",
+		"; atrezo lost_minearch 16 68 dz=1.00 escala=1.00 sin_cuerpo=si",
+		"; atrezo lost_minearch 19 68 dz=1.00 escala=1.00 sin_cuerpo=si",
+		"; atrezo lost_minearch 24 68 dz=1.00 escala=1.00 sin_cuerpo=si",
+		"; atrezo ss_hangingivy_02 19 68 dx=-0.90 dz=1.20 dy=2.600 escala=0.90",
+		"; atrezo ss_hangingivy_02 24 68 dx=0.80 dz=1.20 dy=2.600 escala=0.90",
+		"; atrezo musgo_suelo 17 70 giro=20.0 dx=0.2 dz=0.3 escala=1.20 sin_cuerpo=si",
+		"; atrezo musgo_suelo 22 70 giro=140.0 dx=-0.3 dz=-0.2 escala=1.30 sin_cuerpo=si",
+		"; atrezo musgo_suelo 15 73 giro=80.0 dx=0.1 dz=0.2 escala=1.10 sin_cuerpo=si",
+		"; atrezo musgo_suelo 20 73 giro=250.0 dx=0.4 dz=-0.1 escala=1.20 sin_cuerpo=si",
+		"; atrezo musgo_suelo 25 74 giro=300.0 dx=-0.2 dz=0.1 escala=1.20 sin_cuerpo=si",
+		"; atrezo lost_lantern 23 69 dx=0.40 dz=-0.85 dy=1.250 escala=1.00 sombra=no luz=si",
+		"; atrezo prov_stool 26 71 giro=-90.0 dx=0.05 escala=2.40 sin_cuerpo=si",
+		"; atrezo sumicio_libro 26 71 giro=-90.0 dx=0.05 dy=0.86 escala=2.20 giro_x=-12 sin_cuerpo=si",
+		"; atrezo prov_woodenplank_01 26 72 giro=25.0 dx=-0.20 dz=0.15 dy=0.02 escala=0.45 sin_cuerpo=si",
+		"; atrezo prov_woodenplank_01 26 72 giro=-40.0 dx=-0.35 dz=0.45 dy=0.02 escala=0.38 sin_cuerpo=si",
+		"; atrezo prov_woodenplank_01 25 72 giro=70.0 dx=0.25 dz=0.50 dy=0.02 escala=0.42 sin_cuerpo=si",
+		"; zona 23,43..31,47 cueva mezcla=0.8 rotulo=La_sala_del_rostro",
+		"; camara 24,44..31,47",
+		"; pieza cats19_rostro rostro 27 44 dx=0.5",
+		"; pieza cats19_brasero_sala brasero 31 47 luz=2.4 modelo=cueva",
+		"; pieza cats19_cofre_legendario cofre 29 45 abierto=cueva_terrafina.cats19.legendario.cofre modelo=legendario glifo=muro",
+		"; pieza cats19_cofre_pequeno cofre 25 44 abierto=cueva_terrafina.cats19.tesoro.cofre da=oro:60+pocion:1",
+		"; atrezo lost_minearch 24 43 dz=1.00 escala=1.00 sin_cuerpo=si",
+		"; atrezo lost_minearch 23 46 giro=90.0 dx=1.30 escala=1.00 sin_cuerpo=si",
+		"; atrezo ss_hangingivy_02 24 43 dx=-0.90 dz=1.20 dy=2.600 escala=0.90",
+		"; atrezo lost_shrinearch 30 44 dx=0.45 dz=-1.25 dy=-0.800 escala=0.60 sin_cuerpo=si",
+		"; atrezo lost_smallroot_a 30 44 giro=20.0 dx=0.10 dz=-1.10 dy=1.900 escala=0.80 sin_cuerpo=si",
+		"; atrezo lost_smallroot_c 30 44 giro=-30.0 dx=0.85 dz=-1.05 dy=1.800 escala=0.75 sin_cuerpo=si",
+		"; atrezo lost_stair_e 31 44 giro=-30.0 dx=-0.25 dz=-0.35 escala=0.30 sin_cuerpo=si",
+		"; atrezo lost_lantern 25 44 dx=-0.85 dz=-0.85 dy=1.250 escala=1.00 sombra=no luz=si",
+		"; atrezo lost_stair_d 25 44 giro=180.0 dx=0.95 dz=-1.25 dy=0.020 escala=0.42 giro_x=-90 sin_cuerpo=si",
+		"; atrezo lost_stair_d 25 44 giro=184.0 dx=0.99 dz=-1.25 dy=0.360 escala=0.42 giro_x=-90 sin_cuerpo=si",
+		"; atrezo lost_stair_d 25 44 giro=188.0 dx=1.03 dz=-1.25 dy=0.700 escala=0.42 giro_x=-90 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 25 44 giro=7.4 dx=0.60 dz=0.41 dy=-0.618 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 26 44 giro=145.4 dx=-0.18 dz=0.58 dy=-0.613 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 29 44 giro=325.7 dx=-0.05 dz=0.49 dy=-0.423 escala=0.37 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 30 44 giro=100.8 dx=-1.03 dz=0.52 dy=-0.402 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 24 45 giro=217.7 dx=0.60 dz=-0.55 dy=-0.397 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 25 45 giro=34.9 dx=-0.12 dz=-0.41 dy=-0.585 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 25 45 giro=221.4 dx=1.09 dz=-0.68 dy=-0.641 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 26 45 giro=16.2 dx=0.23 dz=-0.47 dy=-0.371 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 29 45 giro=319.3 dx=-0.98 dz=-0.66 dy=-0.388 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 30 45 giro=204.7 dx=-0.36 dz=-0.62 dy=-0.636 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 30 45 giro=242.5 dx=0.97 dz=-0.64 dy=-0.598 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 25 45 giro=73.2 dx=-0.66 dz=0.60 dy=-0.652 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 25 45 giro=290.9 dx=0.64 dz=0.77 dy=-0.641 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 26 45 giro=100.8 dx=-0.32 dz=0.72 dy=-0.383 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 26 45 giro=204.4 dx=0.97 dz=0.55 dy=-0.385 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 27 45 giro=254.7 dx=0.13 dz=0.57 dy=-0.386 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 28 45 giro=138.9 dx=-0.82 dz=0.90 dy=-0.584 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 28 45 giro=58.5 dx=0.56 dz=0.81 dy=-0.647 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 29 45 giro=54.8 dx=-0.09 dz=0.57 dy=-0.584 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 30 45 giro=147.4 dx=-1.12 dz=0.73 dy=-0.396 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 30 45 giro=278.3 dx=0.25 dz=0.56 dy=-0.375 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 31 45 giro=81.5 dx=-0.54 dz=0.55 dy=-0.367 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 24 46 giro=150.0 dx=0.63 dz=-0.47 dy=-0.404 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 25 46 giro=196.2 dx=-0.33 dz=-0.27 dy=-0.632 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 26 46 giro=335.0 dx=-0.89 dz=-0.30 dy=-0.617 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 26 46 giro=308.5 dx=0.48 dz=-0.49 dy=-0.385 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 27 46 giro=216.0 dx=-0.60 dz=-0.49 dy=-0.408 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 27 46 giro=135.3 dx=0.91 dz=-0.49 dy=-0.382 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 28 46 giro=88.3 dx=-0.19 dz=-0.45 dy=-0.373 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 29 46 giro=87.6 dx=-1.14 dz=-0.23 dy=-0.396 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 29 46 giro=307.3 dx=0.47 dz=-0.27 dy=-0.414 escala=0.37 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 30 46 giro=4.9 dx=-0.30 dz=-0.34 dy=-0.402 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 30 46 giro=343.3 dx=1.09 dz=-0.45 dy=-0.635 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 25 46 giro=10.1 dx=-0.74 dz=0.84 dy=-0.409 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 25 46 giro=41.5 dx=0.48 dz=0.75 dy=-0.422 escala=0.37 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 26 46 giro=272.6 dx=-0.45 dz=0.80 dy=-0.598 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 26 46 giro=121.4 dx=0.97 dz=0.71 dy=-0.614 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 27 46 giro=56.3 dx=0.31 dz=0.92 dy=-0.383 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 28 46 giro=115.8 dx=-0.67 dz=0.90 dy=-0.394 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 28 46 giro=144.9 dx=0.48 dz=0.78 dy=-0.591 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 29 46 giro=21.7 dx=-0.11 dz=0.91 dy=-0.408 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 30 46 giro=131.0 dx=-1.03 dz=0.85 dy=-0.382 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 30 46 giro=87.8 dx=0.22 dz=0.83 dy=-0.410 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 26 47 giro=295.9 dx=0.21 dz=-0.18 dy=-0.379 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 27 47 giro=7.2 dx=-0.51 dz=-0.15 dy=-0.647 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 27 47 giro=227.2 dx=0.72 dz=-0.28 dy=-0.610 escala=0.34 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 28 47 giro=326.7 dx=-0.04 dz=-0.42 dy=-0.647 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 29 47 giro=1.6 dx=-1.04 dz=-0.19 dy=-0.622 escala=0.35 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 29 47 giro=334.2 dx=0.38 dz=-0.13 dy=-0.407 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_a 30 47 giro=74.1 dx=-0.49 dz=-0.39 dy=-0.407 escala=0.36 sin_cuerpo=si",
+		"; atrezo lost_flatstone_b 31 47 giro=264.6 dx=0.09 dz=-0.24 dy=-0.591 escala=0.33 sin_cuerpo=si",
+		"; atrezo lost_stonearray_c 31 46 giro=288.1 dx=-1.04 dz=0.18 dy=-0.030 escala=0.14 sin_cuerpo=si",
+		"; atrezo lost_stonearray_c 30 45 giro=14.7 dx=0.69 dz=0.40 dy=-0.030 escala=0.12 sin_cuerpo=si",
+		"; atrezo lost_stonearray_c 28 47 giro=181.5 dx=0.26 dz=-0.96 dy=-0.030 escala=0.16 sin_cuerpo=si",
+		"; atrezo lost_stonearray_c 29 46 giro=144.0 dx=-0.69 dz=-0.75 dy=-0.030 escala=0.12 sin_cuerpo=si",
+		"; atrezo lost_stonearray_c 31 47 giro=9.0 dx=-0.35 dz=-1.10 dy=-0.030 escala=0.13 sin_cuerpo=si",
+		"; pieza cats8_cofre cofre 15 85 abierto=cueva_terrafina.cats8.cofre da=oro:20+seta:2+musgo_cueva:1",
+		"; pieza cats8_muro muro 15 86 golpes=6",
+		"; pieza cats8_vag vagoneta 15 89 rieles=15,87..15,89 sentido=n",
+		"; pieza cats8_lanzador pulsador 14 89 modo=palanca rearme=1",
+		"; puzle cats8_lanza cuando=cats8_lanzador.pulsado hace=cats8_vag.rodar",
+		"; pieza cats9_cofre cofre 40 88 abierto=cueva_terrafina.cats9.cofre modelo=epico da=fragmento_savia:1",
+		"; pieza cats9_muro muro 40 89 golpes=2",
+		"; pieza cats9_barril barril 40 90",
+		"; pieza cats10_luces contador 29 88 de=28,87+30,87 modelo=totem",
+		"; pieza cats10_luz_a brasero 28 87 luz=2.4 modelo=cueva",
+		"; pieza cats10_luz_b brasero 30 87 luz=2.4 modelo=cueva",
+		"; pieza cats11_f1 roca_empujable 36 80 tam=mediana",
+		"; pieza cats11_f2 roca_empujable 32 80 tam=mediana",
+		"; pieza cats11_f3 roca_empujable 34 80 tam=mediana",
+		"; pieza cats11_brasero brasero 34 82 sombra=e figuras=36,80+32,80+34,80 molde=32,79+34,79+36,79 flag=cueva_terrafina.cats11.molde modelo=cueva",
+		"; pieza cats11_cofre cofre 38 79 aparece_si=flag.cueva_terrafina.cats11.molde abierto=cueva_terrafina.cats11.cofre modelo=epico da=hoja_grimorio:1",
+		"; pieza cats12_vag vagoneta 24 81 rieles=24,79..24,81",
+		"; pieza cats12_placa pulsador 24 79 modo=presencia peso=3 modelo=cueva",
+		"; pieza cats17_pa pulsador 10 37 modo=presencia peso=3 modelo=cueva",
+		"; pieza cats17_pb pulsador 6 37 modo=presencia peso=3 modelo=cueva",
+		"; pieza cats17_ba bloque 10 39 material=piedra",
+		"; pieza cats17_bb bloque 6 39 material=piedra",
+		"; pieza cats17_verja puerta 6 41 modelo=reja",
+		"; puzle cats17_abre cuando=cats17_pa.pulsado hace=cats17_verja.abrir",
+		"; pieza cats17_cofre cofre 8 42 aparece_si=cats17_pa.activo+cats17_pb.activo abierto=cueva_terrafina.cats17.cofre modelo=raro da=esporas_luminosas:1+bulbo_luz:1",
+		"; pieza cats18_luces contador 19 46 de=18,45+20,45 modelo=totem",
+		"; pieza cats18_luz_a brasero 18 45 luz=2.4 modelo=cueva",
+		"; pieza cats18_luz_b brasero 20 45 luz=2.4 modelo=cueva",
+		"; pieza cats20_ra seto 23 32 rebrota=cats20 ventana=0.3",
+		"; pieza cats20_rb seto 24 32 rebrota=cats20 ventana=0.3",
+		"; pieza cats21_bloque bloque 28 21 material=piedra",
+		"; pieza cats21_placa pulsador 28 19 modo=presencia peso=3 modelo=cueva",
+		"; puzle cats21_marca cuando=cats21_placa.pulsado hace=flag.poner(cueva_terrafina.cats21.hecho)",
+		"; pieza cats21_cofre cofre 30 24 aparece_si=flag.cueva_terrafina.cats21.hecho abierto=cueva_terrafina.cats21.cofre modelo=raro da=pigmento_ocre:1",
+		"; pieza cats22_cofre cofre 30 4 abierto=cueva_terrafina.cats22.cofre modelo=raro da=bomba_resina:1+bomba_humo:1",
+		"; pieza cats22_muro muro 31 4 golpes=6",
+		"; pieza cats22_ba barril 32 4",
+		"; pieza cats22_zc seto 32 5",
+		"; pieza cats22_sv respiradero 32 6 cada=10 vida=5 radio=1.3 crece=1 desfase=6 quema=0.6 arde=3",
+		"; pieza a_salida_2 salida 14 18 a=Bosque01Prototipo01:inicio",
+		"; pieza llegada_m1 entrada 14 16",
+		"; pieza puerta_1 puerta 27 85",
+		"; pieza puerta_2 puerta 22 46",
+		"; pieza jefe1_vigia vigia 11 20 de=11,20..20,29 flag=cueva_terrafina.jefe1.limpio",
+		"; pieza vigia_2 vigia 21 100 de=21,100..28,107 flag=cueva_terrafina.sala_2.limpia",
+		"; pieza cerrojo_2 cerrojo 22 108 celdas=22,108+23,99 sala=21,100..28,107 hasta=cueva_terrafina.sala_2.limpia",
+		"; puzle abre_2 cuando=vigia_2.todos_derrotados hace=cerrojo_2.abrir",
+		"; pieza vigia_15 vigia 2 57 de=2,57..7,65 flag=cueva_terrafina.sala_15.limpia",
+		"; pieza cerrojo_15 cerrojo 8 61 celdas=8,61 sala=2,57..7,65 hasta=cueva_terrafina.sala_15.limpia",
+		"; puzle abre_15 cuando=vigia_15.todos_derrotados hace=cerrojo_15.abrir",
+		"; pieza brasero_s0_1 brasero 10 113 luz=2.4 modelo=cueva",
+		"; pieza jarron_s0_1 jarron 15 113 botin=pocion",
+		"; pieza brasero_s1_1 brasero 30 117 luz=2.4 modelo=cueva",
+		"; pieza jarron_s1_1 jarron 25 109 botin=oro",
+		"; pieza brasero_s2_1 brasero 21 100 luz=2.4 modelo=cueva",
+		"; pieza jarron_s2_1 jarron 25 100 botin=oro",
+		"; pieza brasero_s3_1 brasero 21 91 luz=2.4 modelo=cueva",
+		"; pieza jarron_s3_1 jarron 30 91 botin=oro",
+		"; pieza brasero_s14_1 brasero 9 63 luz=2.4 modelo=cueva",
+		"; pieza jarron_s14_1 jarron 12 57 botin=oro",
+		"; pieza brasero_s15_1 brasero 2 65 luz=2.4 modelo=cueva",
+		"; pieza jarron_s15_1 jarron 4 57 botin=oro",
+		"; pieza brasero_s16_1 brasero 19 55 luz=2.4 modelo=cueva",
+		"; pieza jarron_s16_1 jarron 16 49 botin=oro",
+		"; pieza brasero_s23_1 brasero 20 29 luz=2.4 modelo=cueva",
+		"; pieza jarron_s23_1 jarron 19 20 botin=oro",
+		"; pieza brasero_s24_1 brasero 12 13 luz=2.4 modelo=cueva",
+		"; pieza jarron_s24_1 jarron 17 13 botin=oro",
+		"; pieza enemigo_m1 gatopedro 24 113",
+		"; pieza enemigo_m2 gatopedro 25 113",
+		"; pieza enemigo_m3 gatopedro 24 112",
+		"; pieza enemigo_m4 gatopedro 27 81",
+		"; pieza enemigo_m5 limo 4 61 elemento=tierra",
+		"; pieza enemigo_m6 limo 5 61 elemento=tierra",
+		"; pieza enemigo_m7 limo 6 61 elemento=tierra",
+		"; pieza cofre_m1 cofre 4 60 abierto=cueva_terrafina.cofre_m1.abierto modelo=epico da=fragmento_savia:1",
+		"; puzle resuelve_puerta_1 cuando=cats10_luces.todos hace=flag.poner(cueva_terrafina.puerta_1.abierta)",
+		"; puzle abre_puerta_1 cuando=flag.cueva_terrafina.puerta_1.abierta hace=puerta_1.abrir",
+		"; puzle resuelve_puerta_2 cuando=cats18_luces.todos hace=flag.poner(cueva_terrafina.puerta_2.abierta)",
+		"; puzle abre_puerta_2 cuando=flag.cueva_terrafina.puerta_2.abierta hace=puerta_2.abrir",
+		"; zona 10,113..17,116 cueva mezcla=0.5 nombre=claro_0 rotulo=La_entrada",
+		"; zona 12,83..18,93 cueva mezcla=0.5 nombre=pz_vagoneta_boton",
+		"; zona 37,86..43,93 cueva mezcla=0.5 nombre=pz_barril_muro",
+		"; zona 27,86..31,89 cueva mezcla=0.5 nombre=pz_braseros_puerta",
+		"; zona 29,76..40,84 cueva mezcla=0.5 nombre=pz_lf_secreto_sombras",
+		"; zona 21,77..27,84 cueva mezcla=0.5 nombre=pz_vagoneta_pista",
+		"; zona 13,68..26,75 cueva mezcla=0.5 nombre=pz_lugar_sala_haz rotulo=La_vena_recta_sala_del_haz",
+		"; zona 2,35..14,43 cueva mezcla=0.5 nombre=pz_pista_dos_piedras",
+		"; zona 17,44..21,47 cueva mezcla=0.5 nombre=pz_braseros_puerta",
+		"; zona 23,43..31,47 cueva mezcla=0.5 nombre=pz_lugar_sala_cara rotulo=La_sala_del_rostro_Giamonios",
+		"; zona 21,31..27,36 cueva mezcla=0.5 nombre=pz_muro_raices_dos",
+		"; zona 25,17..31,25 cueva mezcla=0.5 nombre=pz_piedra_premio",
+		"; zona 23,2..35,12 cueva mezcla=0.5 nombre=pz_qe_galeria_cortada",
+		"; zona 11,20..20,29 cueva mezcla=0.5 nombre=claro_23 rotulo=La_guarida_del_jefe",
+		"; zona 12,13..17,18 cueva mezcla=0.5 nombre=claro_24 rotulo=La_salida",
+		"; pieza jefe1_salida cerrojo 12 19 celdas=12,19 sala=11,20..20,29 hasta=cueva_terrafina.jefe1.limpio",
+		"; puzle jefe1_salida_abre cuando=jefe1_vigia.todos_derrotados hace=jefe1_salida.abrir",
+		""
+	]
+}
