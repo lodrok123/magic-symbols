@@ -125,7 +125,8 @@ func _poner(o: Area3D, fuerza: float) -> void:
 	mat.set_shader_parameter("fuerza", fuerza)
 
 
-func _quitar(o: Object) -> void:
+## `o` va sin tipo a propósito (31/12/2026, MS-1106): puede ser un objeto ya borrado, y pasarlo a un parámetro `Object` da SCRIPT ERROR antes de poder mirarlo.
+func _quitar(o: Variant) -> void:
 	var mat: ShaderMaterial = _puestos.get(o)
 	_puestos.erase(o)
 	if mat == null or not is_instance_valid(o):
