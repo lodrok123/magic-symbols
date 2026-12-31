@@ -46,6 +46,8 @@ Manda la hoja maestra `docs/BD_INTERACTUABLES.xlsx`, pestaña Puzzles, fila `cat
 
 - Lo dijo en el laboratorio o con Intro: `python tools/validacion_puzles.py importar`.
 - Lo dijo en el chat: su decisión en `decision_pablo` o `nota_pablo`, y `python tools/validacion_puzles.py sincronizar`.
+- Una plantilla nueva puede no tener fila: sin `cat_<id>` no hay dónde apuntar. `alta` la crea, pero repasa todas las filas.
+- `sincronizar` entero repasa todo el catálogo y puede pisar plantillas cuyo estado no está en la hoja. Para una sola: `validacion_puzles.sincronizar(solo={"<id>"})` desde Python.
 - **No cambies solo el `.txt`**: el siguiente `sincronizar` lo devuelve a lo que diga la hoja.
 - Si acepta con una condición, va escrita con sus palabras.
 
@@ -53,4 +55,4 @@ Solo lo aceptado entra en un nivel de la ruta.
 
 ## 7. Las herramientas y el ordenador
 
-En el portátil no están Pillow ni openpyxl (28/12/2026): no corren `validacion_puzles.py`, `recortar_laminas_conceptos.py` ni las `tanda_conceptos_*.py` que dibujan. Para dibujar tandas, `tools\tanda_puzles.py`, que no los necesita; para recortar láminas, `herramientas/blender/comun/recortes.py`. Lo de la hoja maestra se deja en una tarjeta del tablero con la decisión literal, o se instala openpyxl si Pablo da permiso.
+En el portátil está openpyxl desde el 31/12/2026, así que `validacion_puzles.py` corre. Falta Pillow: no corren `recortar_laminas_conceptos.py` ni las `tanda_conceptos_*.py` que dibujan. Para dibujar tandas, `tools\tanda_puzles.py`, que no los necesita; para recortar láminas, `herramientas/blender/comun/recortes.py`.

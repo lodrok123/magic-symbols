@@ -20520,3 +20520,12 @@ Pablo: «Confirma y cambia. Aviso a la otra sesión de que confirme su plaza y l
 - **Rendimiento** (RTX 4070 portátil, 1280×720, con otros Godot sin ventana abiertos en las dos medidas): media 60 → 60 fps, vista más pesada 40 → 48, llamadas de dibujo un 10 % menos en las vistas pesadas, vídeo 954 → 1272 MB, carga 33 → 32 s. Medido antes del arreglo del color.
 - **Pruebas:** 0 fallos en `prueba_terrafina_plaza` (95), `prueba_terrafina_casa_mid` (43), `prueba_terrafina_valle` (98) y `prueba_compila`.
 - **SIN JUGAR.** Se ve en `tools\probar_terrafina_plaza.cmd`. Lo flojo: a la puerta del toldo rojo, a la izquierda de la Casa de Mid, le falta la esquina de arriba (al arco de la maqueta ya le pasaba); los toldos son más estrechos que los de cajas; el cordón naranja del río parece flotar, y es de antes.
+
+## 31/12/2026 · El molino, en la hoja maestra; openpyxl instalado en el portátil
+
+Pablo, a si instalaba openpyxl para apuntarlo: «Instálalo».
+
+- **Hoja maestra:** no existía la fila `cat_gm_molino`; se da de alta solo esa (la 309) con «Aceptar» y la nota «Aceptado en el chat el 31/12, sin jugar; sigue fuera de la ruta». Comparada celda a celda con la de antes: no cambia nada más. `gm_molino.txt` pasa a «aceptado», sincronizando solo esa plantilla.
+- **Corrige la entrada anterior,** que mandaba `sincronizar` entero: repasa todo el catálogo y cambiaría otras dos plantillas. Queda avisado en `montar.md`.
+- **Pruebas:** `prueba_revision_puzles` pasa (58 comprobaciones) y sale de la cuarentena. `prueba_generador_retoques` queda en 1 fallo, y no es del módulo: la hoja y las plantillas `b1_doble_rebote` y `lf_eje_resina` no dicen lo mismo. Aceptar el molino no cambia ningún nivel: la regresión da los mismos 9 mapas que antes de aceptarlo, y en `prueba_generador_lotes` (MS-1060, 109 fallos) el molino no sale en ninguno. Uno de ellos cuenta lotes: espera 23 y hay 42.
+- **SIN JUGAR.**

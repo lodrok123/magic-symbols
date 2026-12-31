@@ -71,7 +71,7 @@ prueba_trampas_pared ; MS-1070 ; 7.3: tres avisos de línea de mira de los tóte
 prueba_transicion_pies ; MS-1070 ; el desliz máximo de los pies sale 0,184. Mismos números antes de la reestructuración. No se sabe si llegó a pasar con el ritmo de andar final
 
 # ====================================================================================================
-# NO SE PUEDE LANZAR EN LA BATERÍA. Pide ventana, un argumento, un programa o más tiempo del que da el corredor. (15)
+# NO SE PUEDE LANZAR EN LA BATERÍA. Pide ventana, un argumento, un programa o más tiempo del que da el corredor. (14)
 # ====================================================================================================
 escenario_r0 ; MS-1070 ; pide la variable MAGIC_R0, que pone su lanzador R0_REACTIVIDAD.cmd
 prueba_atajos_quimica ; MS-1070 ; pide un nivel como argumento: se lanza desde python herramientas/atajos_quimica.py
@@ -79,12 +79,11 @@ prueba_camino_bosque_c ; MS-1070 ; hereda de prueba_camino_transitable y se lanz
 prueba_camino_transitable ; MS-1070 ; es una herramienta con argumento (-- <Nivel>): la usan los lotes y las pruebas de ruta
 prueba_combates_rehechos ; MS-1070 ; pide el nivel como argumento y además ventana (lo dice su cabecera)
 prueba_flecha_agua_revision ; MS-1070 ; lee la posición de las gotas del dibujante, que sin ventana no existe
-prueba_generador_retoques ; MS-1064 ; al Python del PATH le falta el módulo openpyxl
+prueba_generador_retoques ; MS-1064 ; H3: la hoja maestra y dos plantillas no dicen lo mismo (b1_doble_rebote y lf_eje_resina)
 prueba_gondemunde_salas ; MS-1070 ; necesita unos 1.800 s y el corredor corta antes
 prueba_nivel_ruta ; MS-1070 ; pide -- <Nivel>: la lanza tools\pruebas_ruta.cmd
 prueba_niveles_cuevaprueba ; MS-1070 ; recorre a pie 26 claros: unos 17 a 22 minutos. Lanzada sola con -Segundos 1500 da 0 fallos
 prueba_relieve_v5 ; MS-1070 ; lee la imagen de la ventana
-prueba_revision_puzles ; MS-1064 ; al Python del PATH le falta el módulo openpyxl
 prueba_sfx_aprobados ; MS-1064 ; lee output/auditoria_sfx_integracion_2026-11-30/aprobados.json, que no está en git ni en el portátil
 prueba_vasos_comunicantes ; MS-1070 ; pide ventana (lo dice su cabecera)
 prueba_visuales_aprobados ; MS-1064 ; compara con una copia de «antes» del 24/11 que no está en git ni en el portátil

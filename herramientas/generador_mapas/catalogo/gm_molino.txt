@@ -6,7 +6,8 @@
 ; espejo no
 ; entrada s
 ; bocas n
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Aceptado en el chat el 31/12, sin jugar; sigue fuera de la ruta.
 ; pide fuego o agua
 ; resuelto rj.abierta
 ; diseno 19/12/2026 · Gondemunde, Z5. La acequia del molino corre, pero los molineros dejaron la compuerta cerrada y ATADA con una soga antes de irse. Fuego a la soga: se rompe, la compuerta cae abierta, el agua llega a la rueda y la rueda gira; el eje mueve el cerrojo de la reja (en el juego, el primer cerrojo de la Torre da Hedra). Es `molino_hielo` con la soga en lugar de la compuerta de hielo. Se queda fuera por ahora la parte de subir la rueda hundida con el torno (el torno de dos marchas está sin jugar).
