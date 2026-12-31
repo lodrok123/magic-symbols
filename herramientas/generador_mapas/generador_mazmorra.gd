@@ -7138,7 +7138,7 @@ func _linea_de_catalogo(l: String, e: Dictionary, sitio: Vector2i, inst: String,
 		if kv.size() != 2:
 			continue
 		var valor: String = kv[1]
-		if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja", "tendida", "puestos"].has(kv[0]) or valor.contains("casilla("):
+		if CLAVES_CON_CASILLAS.has(kv[0]) or valor.contains("casilla("):
 			var res: String = ""
 			var desde: int = 0
 			for m in pares.search_all(valor):
@@ -7151,6 +7151,11 @@ func _linea_de_catalogo(l: String, e: Dictionary, sitio: Vector2i, inst: String,
 		partes[i] = kv[0] + "=" + valor
 	partes[1] = inst + "_" + partes[1]
 	return "; " + " ".join(partes)
+
+
+## Las claves de una pieza cuyo valor son casillas de la plantilla: al colocarla en el mapa hay que trasladarlas. Una que falte se queda en las casillas locales
+## (31/12, MS-1121: faltaba `raices` y la pasarela de raíces salía sin raíces en medio).
+const CLAVES_CON_CASILLAS: Array[String] = ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja", "tendida", "puestos", "raices"]
 
 
 # =====================================================================================================================
@@ -9081,7 +9086,7 @@ func _linea_de_lugar(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv
 				if kv.size() != 2:
 					continue
 				var valor: String = kv[1]
-				if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja", "tendida", "puestos"].has(kv[0]) or valor.contains("casilla("):
+				if CLAVES_CON_CASILLAS.has(kv[0]) or valor.contains("casilla("):
 					valor = mover_pares.call(valor)
 				for id in locales:
 					var er: RegEx = RegEx.create_from_string("(?<![A-Za-z0-9_.])" + String(id) + "(?![A-Za-z0-9_])")

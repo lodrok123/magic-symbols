@@ -51,7 +51,7 @@ const PALETA: Array = [
 ## Piezas que cuenta un vigía (son Combate3D). El jabalí (`verraco`) no.
 const CUENTA_EL_VIGIA: Array[String] = ["hondero", "goblin", "goblin_escudo", "goblin_coraza", "chaman", "druida", "asesino", "limo", "loberno", "golem", "mouro", "gatopedro", "compana", "elemental_jefe"]
 ## Claves cuyo valor lleva casillas (las mismas que traslada el generador).
-const CLAVES_CELDAS: Array[String] = ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja", "tendida", "puestos", "reto_en"]
+const CLAVES_CELDAS: Array[String] = ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja", "tendida", "puestos", "reto_en", "raices"]
 
 
 static func ficha(pid: String) -> Dictionary:
