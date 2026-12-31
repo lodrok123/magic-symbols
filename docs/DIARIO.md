@@ -20529,3 +20529,12 @@ Pablo, a si instalaba openpyxl para apuntarlo: «Instálalo».
 - **Corrige la entrada anterior,** que mandaba `sincronizar` entero: repasa todo el catálogo y cambiaría otras dos plantillas. Queda avisado en `montar.md`.
 - **Pruebas:** `prueba_revision_puzles` pasa (58 comprobaciones) y sale de la cuarentena. `prueba_generador_retoques` queda en 1 fallo, y no es del módulo: la hoja y las plantillas `b1_doble_rebote` y `lf_eje_resina` no dicen lo mismo. Aceptar el molino no cambia ningún nivel: la regresión da los mismos 9 mapas que antes de aceptarlo, y en `prueba_generador_lotes` (MS-1060, 109 fallos) el molino no sale en ninguno. Uno de ellos cuenta lotes: espera 23 y hay 42.
 - **SIN JUGAR.**
+
+## 31/12/2026 · La antorcha de los dos rebotes (Bosque 01), jugada y aceptada (MS-1153)
+
+Pablo, tras jugarla: «Sí, resuelta. Borro de la hoja la nota vieja «No es resolvible» y la doy por aceptada».
+
+- **Su partida** (`run_2026-12-31T22-10-45`): entró con fuego + Flecha + Rebote, añadió el segundo Rebote en el libro y la encendió al segundo tiro, desde (8,6), a los 110 s de aparecer en la sala. Es la solución prevista. Antes yo le había dejado escrita esa solución por si se atascaba, así que la partida no prueba que se entienda sin ayuda.
+- **Hoja maestra:** `cat_b1_doble_rebote` pasa a Aceptar y se borra la nota, que era de la primera versión (17/12). `cat_lf_eje_resina` pasa a Aceptar con su frase del 8/12, que solo estaba en la plantilla.
+- **Pruebas:** `prueba_generador_retoques` pasa (98 comprobaciones) y sale de la cuarentena. La hoja y las plantillas ya dicen lo mismo.
+- `tools\probar_dos_rebotes.cmd` aparece dentro de la sala: la casilla de antes es ahora la puerta de la antorcha escondida.
