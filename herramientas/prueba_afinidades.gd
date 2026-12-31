@@ -2,6 +2,16 @@ extends SceneTree
 
 const T = preload("res://nucleo/materiales/transformaciones.gd")
 const UI = preload("res://presentacion/ui/sintesis_ui.gd")
+const DOC = "res://docs/SINTESIS_ELEMENTAL.md"
+
+var _fallos := 0
+
+## Antes eran `assert`: el primero que fallaba cortaba la función sin llegar a `quit()` y la prueba se quedaba colgada (31/12, MS-1069).
+func _ok(que: String, bien: bool) -> void:
+	if not bien:
+		_fallos += 1
+		print("FALLO ", que)
+
 
 func _initialize() -> void:
 	var doc := """# Síntesis elemental
@@ -80,27 +90,31 @@ Devuelve también las reglas candidatas de [suelo](TRANSFORMACIONES_FISICAS.md),
 	var vistos := []
 	for ids in Sintesis.Afinidades.PERFILES.values():
 		for id in ids:
-			assert(id not in vistos and Objetos.potencia(id) > 0, id)
+			_ok("%s: en un solo perfil y con potencia" % id, id not in vistos and Objetos.potencia(id) > 0)
 			vistos.append(id)
 	for id in BD.objetos():
 		if Objetos.potencia(id) <= 0:
 			continue
 		var m := T.prever_mezcla({id:1},"madera")
 		var v: Vector4i = m.bruto
-		assert(v.x+v.y+v.z+v.w == 4*Objetos.potencia(id),id)
+		_ok("%s: reparte cuatro puntos por grado de potencia" % id, v.x+v.y+v.z+v.w == 4*Objetos.potencia(id))
 		var c := T.prever_mezcla({id:1},"cristal")
 		doc += "| %s | %d | %d | %d | %d | %s | %s | %s |\n" % [Objetos.nombre(id),v.x,v.y,v.z,v.w,m.elemento,m.material.pieza,c.material.pieza]
 	for caso in [[{"resina":1,"piedra":1},"magma"],[{"resina":2,"piedra":1},"fuego"],[{"pluma":1,"piedra":1},""],[{"resina":1,"flor_rocio":1},""],[{"pluma":1,"flor_rocio":1},"hielo"],[{"pluma":1,"resina":1},"rayo"],[{"piedra":1,"flor_rocio":1},"naturaleza"]]:
 		var r := T.prever_mezcla(caso[0],"tela",0.5)
-		assert(r.elemento == caso[1],str(caso))
+		_ok("mezcla %s (da «%s»)" % [caso, r.elemento], r.elemento == caso[1])
 		if r.elemento == "":
-			assert(r.suelo.is_empty() and r.material.antes == r.material.despues)
+			_ok("la mezcla neutra no cambia nada %s" % [caso], r.suelo.is_empty() and r.material.antes == r.material.despues)
 		if r.elemento == "hielo":
-			assert(r.material.pieza == "congela")
-	var archivo := FileAccess.open("res://docs/SINTESIS_ELEMENTAL.md",FileAccess.WRITE)
-	if archivo == null or not archivo.store_string(doc):
-		quit(1)
-		return
-	archivo.close()
+			_ok("el hielo congela la tela húmeda", r.material.pieza == "congela")
+	# 31/12 (MS-1069): una prueba no escribe documentos. Compara; para regenerarlo: … --script res://herramientas/prueba_afinidades.gd -- escribir
+	if "escribir" in OS.get_cmdline_user_args():
+		var archivo := FileAccess.open(DOC,FileAccess.WRITE)
+		_ok("se escribe el documento", archivo != null and archivo.store_string(doc))
+		if archivo != null:
+			archivo.close()
+	else:
+		_ok("docs/SINTESIS_ELEMENTAL.md dice lo que da el juego (si no: regenerarlo con «-- escribir»)", FileAccess.get_file_as_string(DOC).replace("\r\n","\n") == doc.replace("\r\n","\n"))
 	print("OK síntesis ",vistos.size())
-	quit()
+	print("FALLOS: %d" % _fallos)
+	quit(1 if _fallos > 0 else 0)

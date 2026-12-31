@@ -12,7 +12,7 @@ escenario_playtest_eow ; MS-1069 ; en el laboratorio de playtest la tecla M guar
 escenario_puzles_fuego_nuevos_muro ; MS-1068 ; el barril en diagonal rompe el muro: explota a 1,59 u y la regla deja solo 3 cm de margen (objetos/barril_3d.gd:631-638)
 prueba_puzles_concepto ; MS-1122 ; concepto 8 del laboratorio (fuera de la ruta): sus dos pilas están a 1 y 3 casillas y el haz llega a 2 desde el 29/12
 escenario_sintesis ; MS-1066 ; la jugadora no puede ponerse tres prendas bordadas (capa de escarcha, túnica de salamandra, capucha de musgo): pj_equipo.gd:25-27 las toma por prendas del cuerpo antiguo
-prueba_afinidades ; MS-1066 ; el ámbar no está en ningún perfil de nucleo/afinidades.gd: echarlo a la síntesis no aporta nada. Ojo: esta prueba escribe docs/SINTESIS_ELEMENTAL.md
+prueba_afinidades ; MS-1066 ; el ámbar, el huevo y el huevo asado no están en ningún perfil de nucleo/afinidades.gd: echarlos a la síntesis no aporta nada
 prueba_asistencia ; MS-1065 ; la asistencia del gesto ya no reconoce la flecha al 60 %: nucleo/gesture_assist.gd no se reajustó a los trazos regrabados (8/12)
 prueba_canouro_v2 ; MS-1067 ; el Canouro dormido por lejanía no recupera la niebla: combate_estados.gd:40 (_sigue_tranquilo) no mira si está expuesto
 prueba_catalogo_hechizos ; MS-1065 ; la receta «haz» del laboratorio usa linea_z, que desde el 10/12 es muro (nucleo/recetas_lab.gd:36)
@@ -30,7 +30,7 @@ prueba_receta_v2 ; MS-1065 ; HechizoVivo sigue preguntando por el glifo «flecha
 prueba_recetas_lanzables ; MS-1066 ; el odre de rocío no se puede lanzar: nucleo/datos/objetos.tsv:113 lleva lanzamiento_pendiente=1, que volvió en una fusión del 20/12
 prueba_rf01_inspector ; MS-1066 ; el inspector no consulta la tabla de reacciones (reactivo_reaccion.gd:56-71) y dice otra cosa que lo que pasa (seto + agua)
 prueba_ruinas_glifos ; MS-1062 ; RuinasGlifos pide 7 glifos y el primer libro tiene tope 6 (lanzador_datos.gd:125), así que Buscar no se puede usar. La decisión del 22/12 dice que los glifos conocidos no tienen tope
-prueba_soluciones_ruinas ; MS-1069 ; fallo del comprobador: comprobar_puzles_agua.gd:606-611 reserva la palabra «trampa» y la plantilla rg_pasillo_prestado tiene una pieza con ese nombre. La solución A, sin localizar
+prueba_soluciones_ruinas ; MS-1069 ; 31/12: pasa de 600 s y fallan tres: rg_pasillo_prestado se cruza sin resolverlo, rg_galeria_partida A pierde 22 de vida en un cruce que debía ser limpio y rg_fuego_elige nada_pilar tira desde una casilla que no se pisa
 prueba_textos_objetos ; MS-1066 ; faltan textos de objetos en nucleo/textos_objetos.gd (ámbar, huevo, odre de rocío, varios orbes…)
 
 # ====================================================================================================

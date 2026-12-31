@@ -101,8 +101,11 @@ Devuelve también las reglas candidatas de [suelo](TRANSFORMACIONES_FISICAS.md),
 | Raíz magnética | 4 | 0 | 2 | 2 | fuego | prende | funde |
 | Cristal de tierra | 0 | 0 | 12 | 0 | tierra | astilla | rompe |
 | Resina | 8 | 0 | 0 | 0 | fuego | prende | funde |
+| Ámbar | 0 | 0 | 0 | 0 |  |  |  |
 | Corteza | 0 | 0 | 8 | 0 | tierra | astilla | rompe |
 | Panal | 2 | 2 | 4 | 0 | tierra | astilla | rompe |
+| Huevo | 0 | 0 | 0 | 0 |  |  |  |
+| Huevo asado | 0 | 0 | 0 | 0 |  |  |  |
 | Pluma | 0 | 0 | 0 | 4 | viento |  |  |
 | Seda de araña | 0 | 4 | 0 | 4 | hielo | escarcha | crece |
 | Carbón | 4 | 0 | 4 | 0 | magma | prende_fuerte | funde |
@@ -118,7 +121,7 @@ Devuelve también las reglas candidatas de [suelo](TRANSFORMACIONES_FISICAS.md),
 | Jirón de escudo | 4 | 0 | 4 | 0 | magma | prende_fuerte | funde |
 | Pelaje de loberno | 0 | 4 | 0 | 4 | hielo | escarcha | crece |
 | Garra de canouro | 0 | 0 | 2 | 6 | viento |  |  |
-| Baba de limo | 0 | 8 | 0 | 0 | agua | moja | moja |
+| Baba de lesma | 0 | 8 | 0 | 0 | agua | moja | moja |
 | Gota de veneno | 0 | 12 | 0 | 0 | agua | moja | moja |
 | Pluma de chamán | 0 | 0 | 0 | 12 | viento |  |  |
 | Polvo de gólem | 0 | 0 | 12 | 0 | tierra | astilla | rompe |
