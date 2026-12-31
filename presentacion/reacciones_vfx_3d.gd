@@ -192,7 +192,11 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 		var origen: Node = cuerpo if cuerpo != null and cuerpo.is_inside_tree() else padre
 		if vfx == "hundimiento":
 			# Las burbujas suenan lo que dura el hundimiento real: el sonido se corta con un fundido justo cuando acaba el cuerpo de bajar.
-			_sonido_acotado(origen, sfx, dura_hundimiento(cuerpo), float(fila.get("tono", 1.0)))
+			var burbujas: Node = _sonido_acotado(origen, sfx, dura_hundimiento(cuerpo), float(fila.get("tono", 1.0)))
+			# 31/12/2026 (MS-824): sin cuerpo el origen es el padre (0,0,0) y el bucle nacía allí: se lleva al punto de la reacción, con su bus de oclusión.
+			if origen == padre and burbujas is AudioStreamPlayer3D and burbujas.is_inside_tree():
+				(burbujas as AudioStreamPlayer3D).global_position = punto
+				(burbujas as AudioStreamPlayer3D).bus = Sfx3D.bus_para(burbujas as Node3D)
 		elif bool(fila.get("bucle", false)) and cuerpo != null:
 			if not _bucles.has(cuerpo.get_instance_id()):
 				var p: Node = Sfx.bucle(origen, sfx, float(fila.get("tono", 1.0)))
