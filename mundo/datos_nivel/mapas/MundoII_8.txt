@@ -1,0 +1,24 @@
+#############
+#####...#####
+######R######
+#...........#
+#....z.z....#
+#..cccccccc.#
+#...........#
+#...........#
+#.....S.....#
+#...........#
+#############
+; pieza reja puerta 6 2 modelo=reja
+; pieza cauce cuenca 3 5 celdas=3,5..9,5
+; pieza salida cuenca 10 5 fijo=0
+; pieza caudal manantial 3 5 caudal=4 volumen=0 inicia=no rampa=no
+; pieza rueda molino 8 5 umbral=0.1 vertical=no hechizo=si
+; pieza zarza_a seto 5 4
+; pieza zarza_b seto 7 4
+; pieza pila pulsador 2 5 modo=agua rearme=1
+; pieza valvula pulsador 3 7 modo=palanca rearme=1
+; pieza tapon_a roca_empujable 5 7 tam=pequena
+; pieza tapon_b roca_empujable 7 7 tam=pequena
+; pieza fuga_a pulsador 5 6 modo=presencia peso=1
+; pieza fuga_b pulsador 7 6 modo=presencia peso=1

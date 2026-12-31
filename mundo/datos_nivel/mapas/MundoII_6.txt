@@ -1,0 +1,18 @@
+#############
+#####...#####
+######R######
+#~~~~~~~~~~~#
+#~~~~~~~~~~~#
+#...........#
+#..T........#
+#....#......#
+#.....S.....#
+#...........#
+#############
+; pieza reja puerta 6 2 modelo=reja
+; pieza roca roca_empujable 2 8 tam=pequena
+; pieza placa pulsador 4 8 modo=presencia peso=1
+; pieza farol brasero 3 6 ruta=4,6+5,6+6,6+7,6+8,6+9,6 vel=3
+; pieza izq cuerda 5 5
+; pieza der cuerda 8 5
+; pieza paso puente 6 4 celdas=6,4+6,3 estilo=levadizo cuerda_a=izq cuerda_b=der

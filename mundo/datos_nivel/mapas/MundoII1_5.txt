@@ -1,0 +1,16 @@
+#############
+#####...#####
+######R######
+#...........#
+#...........#
+#.....#.T...#
+#.....#.....#
+#.....#.....#
+#...S.......#
+#...........#
+#############
+; pieza reja puerta 6 2 modelo=reja
+; pieza copa brasero 8 5
+; pieza hilo veta 9 5 celdas=9,5+9,4+9,3
+; pieza eco receptor 8 3
+; pieza cristal cristal 10 5 cada=0

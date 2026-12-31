@@ -1,0 +1,16 @@
+#############
+#####...#####
+######R######
+#...........#
+#...........#
+#...........#
+#...........#
+#...........#
+#.....S.....#
+#...........#
+#############
+; pieza reja puerta 6 2 modelo=reja
+; pieza peso roca_empujable 3 6 tam=pequena
+; pieza bandeja pulsador 3 4 modo=presencia peso=1
+; pieza freno cuerda 5 5
+; pieza palanca pulsador 9 6 modo=palanca rearme=1

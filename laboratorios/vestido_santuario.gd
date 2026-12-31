@@ -330,7 +330,7 @@ const BANCOS := [
 	[24.23,64.12,90,"1231"],
 	[29.67,50.23,0,"124321"],
 	[33.16,50.23,0,"12355421"],
-	[27.23,52.67,90,"2311"],
+	[27.39,52.35,90,"1221"],
 	[34.77,54,-90,"122"],
 	[16.23,51.25,90,"125431"],
 	[19.77,51,-90,"12321"],
@@ -393,6 +393,8 @@ func _crecer() -> void:
 			if not valido:
 				pieza.free()
 				continue
+			if c == Vector2i(27,52):
+				pieza.position.y -= .16
 			pieza.banco(alturas,semilla)
 			margenes[c]=true
 		else:

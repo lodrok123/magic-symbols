@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/camara_perspectiva_3d.gd" id="1"]
+[ext_resource type="Script" path="res://laboratorios/reactivo_i/sala.gd" id="2"]
+
+[node name="MundoReactivo2" type="Node3D"]
+script = ExtResource("1")
+nivel = "MundoReactivo2"
+kit = "pruebas"
+agua_fisica = true
+fuego_nuevo = true
+usar_escena = false
+modo_inicial = 1
+estilo = "bosque"
+zona_luz = "bosque"
+camara_por_sala = false
+
+[node name="Reactivo" type="Node" parent="."]
+script = ExtResource("2")
+numero = 2
