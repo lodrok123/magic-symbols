@@ -3598,6 +3598,258 @@
     "esperar:6"
    ],
    "libro": []
+  },
+  {
+   "nombre": "brasas",
+   "tipo": "brasas",
+   "params": "celdas=3,3..4,3",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    132
+   ],
+   "desde": [
+    20,
+    134
+   ],
+   "origen": [
+    17,
+    129
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "lengua_pez",
+   "tipo": "lengua",
+   "params": "tipo=pez reja=lengua_pez_rj flag=mr.lengua_pez.puerta",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    132
+   ],
+   "desde": [
+    28,
+    134
+   ],
+   "origen": [
+    25,
+    129
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "lengua_cuenco",
+   "tipo": "lengua",
+   "params": "tipo=cuenco reja=lengua_cuenco_rj flag=mr.lengua_cuenco.puerta",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    132
+   ],
+   "desde": [
+    36,
+    134
+   ],
+   "origen": [
+    33,
+    129
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "pasarela_raices",
+   "tipo": "pasarela_raices",
+   "params": "celdas=3,3+3,2 raices=2,1..4,1 flag=mr.pasarela_raices.raices",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    130
+   ],
+   "desde": [
+    44,
+    134
+   ],
+   "origen": [
+    41,
+    129
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "puente_tablas",
+   "tipo": "puente_tablas",
+   "params": "celdas=3,3+3,2 margen=0.2",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    132
+   ],
+   "desde": [
+    52,
+    134
+   ],
+   "origen": [
+    49,
+    129
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "mazo_colgado",
+   "tipo": "mazo_colgado",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    132
+   ],
+   "desde": [
+    60,
+    134
+   ],
+   "origen": [
+    57,
+    129
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "torno",
+   "tipo": "torno",
+   "params": "molino=torno_mol pide=2 ayuda=1 lado=n",
+   "sin_pieza": false,
+   "obj": [
+    70,
+    132
+   ],
+   "desde": [
+    70,
+    134
+   ],
+   "origen": [
+    65,
+    129
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "ascensor",
+   "tipo": "ascensor",
+   "params": "plato=3,4 pide=1 niveles=2 vel=0.6",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    133
+   ],
+   "desde": [
+    76,
+    135
+   ],
+   "origen": [
+    73,
+    129
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "viga_baja",
+   "tipo": "viga_baja",
+   "params": "eje=z",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    140
+   ],
+   "desde": [
+    4,
+    142
+   ],
+   "origen": [
+    1,
+    137
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "vado",
+   "tipo": "vado",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    140
+   ],
+   "desde": [
+    12,
+    142
+   ],
+   "origen": [
+    9,
+    137
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "pnj",
+   "tipo": "pnj",
+   "params": "quien=guardia nombre=Guardia mira=s dice=Alto.",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    140
+   ],
+   "desde": [
+    20,
+    142
+   ],
+   "origen": [
+    17,
+    137
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "nota",
+   "tipo": "nota",
+   "params": "titulo=Apunte flag=mr.nota.leida texto=Una_nota_de_prueba.",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    140
+   ],
+   "desde": [
+    28,
+    142
+   ],
+   "origen": [
+    25,
+    137
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
   }
  ],
  "excluidos": {
@@ -3627,6 +3879,10 @@
   "compana": "enemigo (hoja Enemigos)",
   "dragon_jefe": "jefe de pruebas (hoja Enemigos)",
   "verraco": "enemigo (hoja Enemigos)",
-  "coca": "jefe (hoja Enemigos)"
+  "coca": "jefe (hoja Enemigos)",
+  "hondero": "enemigo (hoja Enemigos)",
+  "druida": "enemigo (hoja Enemigos)",
+  "logica": "solo combina señales de otras piezas (puertas y/o/no), sin reacción a hechizos",
+  "adorno_go": "atrezo de Gondemunde sin mecánica"
  }
 }

@@ -37,7 +37,7 @@ INDICE = os.path.join(AQUI, "muestrario.json")
 LADO = 7            # casillas de un sello
 PASO = LADO + 1     # un muro entre sellos
 COLUMNAS = 10
-CLAVES_CASILLAS = ("celdas", "de", "ruta", "en", "canal", "rieles", "sala", "sitios", "enlaces", "camino", "hasta")
+CLAVES_CASILLAS = ("celdas", "de", "ruta", "en", "canal", "rieles", "sala", "sitios", "enlaces", "camino", "hasta", "plato", "raices")
 SUELO = ["......."] * LADO
 LETRA_MAQUETA = {"tinaja": "u", "totem": "i", "emisor": "e", "brasero": "T", "seto": "z"}      # = Puzle3D.LETRA_MAQUETA
 
@@ -60,6 +60,9 @@ EXCLUIDOS = {
     "chaman": "enemigo (hoja Enemigos)", "asesino": "enemigo (hoja Enemigos)", "loberno": "enemigo (hoja Enemigos)",
     "elemental_jefe": "jefe (hoja Enemigos)", "mouro": "enemigo (hoja Enemigos)", "compana": "enemigo (hoja Enemigos)",
     "dragon_jefe": "jefe de pruebas (hoja Enemigos)", "verraco": "enemigo (hoja Enemigos)", "coca": "jefe (hoja Enemigos)",
+    "hondero": "enemigo (hoja Enemigos)", "druida": "enemigo (hoja Enemigos)",
+    "logica": "solo combina señales de otras piezas (puertas y/o/no), sin reacción a hechizos",
+    "adorno_go": "atrezo de Gondemunde sin mecánica",
 }
 
 SELLOS = []
@@ -378,6 +381,23 @@ s("q_vapor", "brasero", "encendido=si", demo=["agua", "esperar:5"],
 s("q_llama_seca", "brasero", "encendido=si", filas=filas((2, 3, 2, 3, "z"), (6, 3, 6, 3, "z")), pieza=(1, 3), obj=(2, 3), desde=(2, 5),
   demo=["agua:2,3", "ir:6,5", "agua:6,3", "ir:4,5", "esperar:6"],
   probar="Riega (2) los dos arbustos. El que está pegado al brasero se seca en unos 4 s; el otro tarda 12.")
+
+# 31/12 (MS-1070): piezas de Gondemunde, físicas y de habla que faltaban por medir. Al final, para no mover los demás sellos. Sin «Qué probar»: nadie las ha revisado jugando aquí.
+s("brasas", "brasas", "celdas=3,3..4,3")
+for t in ["pez", "cuenco"]:
+    s("lengua_" + t, "lengua", "tipo=%s reja=lengua_%s_rj flag=mr.lengua_%s.puerta" % (t, t, t), extra=["; pieza lengua_%s_rj puerta 1 2 modelo=reja" % t])
+s("pasarela_raices", "pasarela_raices", "celdas=3,3+3,2 raices=2,1..4,1 flag=mr.pasarela_raices.raices", pieza=(3, 4), obj=(3, 1), desde=(3, 5))
+s("puente_tablas", "puente_tablas", "celdas=3,3+3,2 margen=0.2", filas=filas((3, 2, 3, 3, "c")), pieza=(3, 3), obj=(3, 3), desde=(3, 5),
+  extra=["; pieza puente_tablas_c cuenca 3 2 celdas=3,2..3,3 nivel=0.1"])
+s("mazo_colgado", "mazo_colgado")
+s("torno", "torno", "molino=torno_mol pide=2 ayuda=1 lado=n", filas=CAUCE, pieza=(5, 3), obj=(5, 3), desde=(5, 5),
+  extra=["; pieza torno_mol molino 3 2 umbral=0.3", "; pieza torno_m manantial 3 0 caudal=1.5 rampa=no", "; pieza torno_c cuenca 3 1 celdas=3,1..3,3",
+         "; pieza torno_d cuenca 3 4 fijo=0.02"])
+s("ascensor", "ascensor", "plato=3,4 pide=1 niveles=2 vel=0.6", pieza=(3, 2), obj=(3, 4), desde=(3, 6))
+s("viga_baja", "viga_baja", "eje=z")
+s("vado", "vado")
+s("pnj", "pnj", "quien=guardia nombre=Guardia mira=s dice=Alto.")
+s("nota", "nota", "titulo=Apunte flag=mr.nota.leida texto=Una_nota_de_prueba.")
 
 
 def _mover(linea, ox, oy):
