@@ -20424,3 +20424,13 @@ Pablo: «integra tambien estas en terrafina. Sustituyelas por lo que hay actualm
 - **Lo que hay en Terra Fina no es de Blender:** lo dibuja por código la maqueta de Codex (`valle.gd`) y se exporta. Sustituir una pieza es cambiar esa exportación.
 - **Pruebas:** `prueba_compila`, `prueba_colision_contorno` y `prueba_piezas_sin_duplicar`, BIEN. Con la copia de trabajo compartida, que lleva cambios a medias de otras sesiones.
 - **SIN JUGAR.** Vistas en Godot sueltas, junto a la jugadora: `output\meshy\terrafina_casas\en_godot.png`.
+
+## 31/12/2026 · Bosques de la Fraga: los árboles ya no saltan de calidad al acercarse
+
+Pablo, con un vídeo del Bosque 01: «Quiero que analices el pop up (arboles apareciendo de distinta calidad)». Tras el primer arreglo (tronco y sombra en la versión lejana): «sigo viendo popup».
+
+- **Causas:** (1) la malla lejana de `arboleda_fraga.gd` no llevaba el tronco de Ámbar, añadido el 22/12 solo a la cercana: a unas 18 u un palo fino y oscuro pasaba a tronco grueso naranja (en el vídeo, a los 8 s). (2) La lejana iba sin sombra. (3) El margen de 1,5 u de `arboles_por_distancia.gd` dejaba sin dibujar, ni de cerca ni de lejos, los árboles que al cargar o tras un teletransporte estaban entre 16,5 y 19,5 u: salían de la nada al acercarse.
+- **Qué cambia:** en los bosques con la arboleda se usa siempre la copia de cerca (`SIN_CAMBIO`); la malla lejana lleva ya el tronco. El margen se quita en todos los bosques. En los que no llevan esa arboleda sigue el modo Rápido del 17/12.
+- **Medido** (`medir_salto_arboles.gd`, nuevo): en el recorrido de Pablo, de 46 cambios a la vista y 7 árboles salidos de la nada a 0 y 0. Gráfica en seis sitios (RTX 4070 de portátil, 1600×900): medianas de 17–20 ms antes y 14–21 después; hay ruido, porque había otras sesiones abiertas. Triángulos: 2–10 % más a la vista y 4–33 % más en sombra. No lances dos ventanas a la vez para medir: saturan la gráfica (1.000 ms por fotograma).
+- **Pruebas:** `prueba_compila` bien; `prueba_fraga` acaba en «FRAGA FIN 0» (el lanzador la da SIN RESULTADO por su formato). Con el primer arreglo, `prueba_bosque01_prototipo` (MS-1067) y `prueba_bosque02_prototipo` (MS-1068), sus fallos ya apuntados. Sin pasar: `prueba_acabado_bosque` y `prueba_estilo_pintado_bosques`, que piden ventana.
+- **SIN JUGAR.** Se ve en `tools\probar_bosque01_prototipo.cmd`. No se ha tocado el claro que se abre alrededor de ella ni el fundido de las copas pegadas a la cámara: esas copas siguen yéndose y volviendo al andar.

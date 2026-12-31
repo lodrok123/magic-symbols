@@ -16,10 +16,12 @@ var material := ShaderMaterial.new()
 var originales := {}
 var modelos := {}
 
+const SIN_CAMBIO := 1000.0        ## u: más que cualquier mapa
 const FUSTE: ArrayMesh = preload("res://arte/ambar/02_Fuste.res")
 
 # El pie comparte instancia, descarte de cámara y viento con su copa.
-# Alfa cero identifica el atlas. La lista de índices lejana conserva las raíces simples.
+# Alfa cero identifica el atlas. Va también en la lista lejana (31/12, Pablo: «árboles apareciendo de distinta calidad»): sin él, de lejos
+# se veía el tronco simple, fino y oscuro, y al acercarse saltaba al de Ámbar.
 func _pie_ambar():
 	var datos := FUSTE.surface_get_arrays(0)
 	var pos: PackedVector3Array = datos[Mesh.ARRAY_VERTEX]
@@ -32,6 +34,7 @@ func _pie_ambar():
 		punto(p,nor[i],tex[i],Color(0,.5,.5,0))
 	for i in datos[Mesh.ARRAY_INDEX]:
 		indices.append(inicio+i)
+		lejos.append(inicio+i)
 
 func punto(p:Vector3,n:Vector3,u:Vector2,c:Color):
 	vertices.append(p)
@@ -154,8 +157,9 @@ func crear(nombre:String,alto:float,torcido:=false)->ArrayMesh:
 			var raiz:=d*rng.randf_range(.32,.54)
 			rama([c1*rng.randf_range(.32,.83),raiz+v*.12,raiz*1.52+curva*.14,raiz*2.35-v*.18],[.16,.135,.074,.014],6)
 		indices.resize(fin_tronco)
-		# La base ensanchada del tronco simple se usa solo a distancia.
+		# Fuera la base ensanchada del tronco simple y sus raíces: el pie es el de Ámbar, igual de cerca que de lejos.
 		indices = indices.slice(3 * 9 * 6)
+		lejos = indices.duplicate()
 		_pie_ambar()
 		# Dos alturas de horquillas. Los brotes terminales crecen hacia fuera,
 		# dejando huecos de cielo entre grupos en lugar de una corona esférica.
@@ -390,6 +394,10 @@ func montar(lugar):
 				modelos[k]=crear(k,orig.get_aabb().end.z)
 			originales[mm]=orig
 			mm.mesh=modelos[k]
+	# Aquí no se cambia de copia nunca (31/12, Pablo: «sigo viendo popup»): se ven árboles a más de 18 u y el cambio saltaba en tronco, hojas y sombra.
+	# Coste medido en el Bosque 01 (seis sitios): 2–10 % más de triángulos a la vista y 4–33 % más en sombra, sin subir el tiempo de la gráfica.
+	lotes.radio=SIN_CAMBIO
+	lotes.poner(lotes.modo)
 	material.set_shader_parameter("vecinos",_vecinos(lotes.originales))
 	print("Arboleda: ",modelos.size()," mallas compartidas en ",originales.size()," lotes")
 	vertices.clear()

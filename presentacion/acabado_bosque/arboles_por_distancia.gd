@@ -12,6 +12,7 @@ extends Node
 ##       Equilibrado: lejos con LOD 0,5 y con sombra.  Rápido: lejos con LOD 0,12 y sin sombra.
 ##     En los bosques normales la sombra de los árboles la da una copia reducida que solo proyecta sombra (`lote_…_sombra`, ver
 ##     `sombra_reducida` en prueba_test2.gd); el árbol visible ya va sin sombra. En Rápido, la copia lejana de esa sombra se esconde.
+##     Los bosques con la arboleda de la Fraga (arboleda_fraga.gd) suben `radio` y usan siempre la copia de cerca: allí el salto se veía (31/12).
 ##   · Con el piloto (hay `_sol_tarde`), el sol de siempre solo sombrea el agua: deja de calcular sombras más allá de SOMBRA_AGUA u.
 ##     En los bosques normales `_sol` es el único sol y no se toca.
 ##   · No se tocan las copas que se rebajan en partida cerca de los arcos de ruina (`_arboles_vista` de prueba_test2): las copias no se enterarían.
@@ -19,7 +20,6 @@ extends Node
 ## y herramientas/cabana_kit/medir_arboles_distancia.gd.
 
 const TROZO := 3                  ## casillas por lado de cada trozo
-const MARGEN := 1.5               ## u de holgura para que un trozo justo en el borde no parpadee
 const SOMBRA_AGUA := 15.0         ## u de sombra del sol del agua (solo con piloto)
 ## Árboles por el nombre de la malla: Meshy (arbol_*), piloto V7 (roble_*/olmo_*, copa y tronco; sin LOD: en ellos solo cuenta la sombra),
 ## pinos y sauces de la maqueta y los del pack (SM_…). `Fir` va con número para no coger SM_Fire….
@@ -131,11 +131,11 @@ func _trocear() -> void:
 			mm.instance_count = lista.size()
 			for i in lista.size():
 				mm.set_instance_transform(i, inversa * lista[i])
+			# Las dos copias, sin margen de visibilidad: con él (1,5 u hasta el 31/12), un trozo que al cargar o tras un teletransporte quedaba entre
+			# 16,5 y 19,5 u no se dibujaba ni de cerca ni de lejos, y aparecía de la nada al acercarse.
 			var a := _copia(mmi, mm, "cerca")
-			a.visibility_range_end_margin = MARGEN
 			cerca.append(a)
 			var b := _copia(mmi, mm, "lejos")
-			b.visibility_range_begin_margin = MARGEN
 			sombra_original[b] = mmi.cast_shadow
 			lejos.append(b)
 	print("ÁRBOLES POR DISTANCIA: %d árboles de %d lotes en %d trozos" % [arboles, originales.size(), cerca.size()])
