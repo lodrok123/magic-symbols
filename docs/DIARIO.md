@@ -20446,3 +20446,15 @@ Pablo: «Enlaza la ciudad para que se pueda ver el titan desde algunas perspecti
 - **Pruebas:** `prueba_terrafina_valle` 98, `prueba_terrafina_plaza` 95, `prueba_terrafina_casa_mid` 43 y `prueba_compila`, 0 fallos. Pasadas con el barrio bajo de la otra sesión en el disco, que no está en este commit: la puerta sobre la plaza confirmada sola no se ha probado aparte. En `prueba_terrafina_plaza` el empujón a la fachada pasa de x = 6,5 a 8,5, porque en 6 ahora hay una puerta.
 - **Rendimiento** (RTX 4070 portátil, 1280×720): media de 117 fps; las vistas más pesadas, 62.
 - **SIN JUGAR.** Se ve en `tools\probar_terrafina_valle.cmd`. Lo flojo: más allá de la muralla del sur se ve cielo liso; si la presentación salta en el puente sur, Mid no sale en el plano; el río es solo imagen; las casas del valle no se abren.
+
+## 31/12/2026 · El valle de Terra Fina lleva las piezas de Meshy en lugar de las cajas
+
+Pablo: «integra tambien estas en terrafina. Sustituyelas por lo que hay actualmente generado por blender.»
+
+- **Qué cambia:** en `TerraFinaValle`, 234 piezas nuevas: 72 ventanas, 48 barandillas, 44 ménsulas, 27 puertas, 22 jardineras, 10 tejadillos, 10 estandartes y el portón del templo. Lo que había no era de Blender: lo dibujaba por código la maqueta de Codex. Cómo se regenera: `herramientas/terra_fina_codex/LEEME_VALLE.md`.
+- **Falta la ciudad.** Está ensayada (134 piezas, con los toldos y el balcón de aspas) y no integrada: `exportar.gd`, `exportar.py` y las `mourindade_*.scn` tienen cambios sin confirmar de otra sesión. Lo que hay que añadir está en `_gd_ciudad()` de `piezas_meshy.py`.
+- **Siguen siendo de cajas:** las barandas largas de las pasarelas (van en cuesta y la pieza es recta), suelos y postes de los balcones, tejados y puestos del mercado.
+- **Suelo:** 26 904 nodos pisables (antes 26 902) y el mapa no cambia; la salida a la ciudad sigue abierta.
+- **Rendimiento** (RTX 4070 portátil, 1280×720): media 120 → 117 fps, vista más pesada 66 → 59, vídeo 834 → 1084 MB. Al principio eran 97 fps y 1502 MB, porque al importar sin editor las texturas se quedan sin comprimir: se arregla en su `.import`. Las doce de «mecanismos del bosque» están igual y habrá que hacerlo cuando entren en un nivel.
+- **Pruebas:** 0 fallos en `prueba_terrafina_valle` (98), `prueba_compila` y `prueba_piezas_sin_duplicar`. Sin pasar: `prueba_terrafina_plaza`.
+- **SIN JUGAR.** Se ve en `tools\probar_terrafina_valle.cmd`. Lo flojo: el portón sobresale unos centímetros de su arco y es bastante más claro que la madera del resto.

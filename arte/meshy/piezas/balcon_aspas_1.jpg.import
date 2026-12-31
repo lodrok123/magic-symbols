@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbf46ldprel3x"
-path="res://.godot/imported/balcon_aspas_1.jpg-44cf035564ea981d579f95d4adec8035.ctex"
+path.bptc="res://.godot/imported/balcon_aspas_1.jpg-44cf035564ea981d579f95d4adec8035.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f48a361fb3030570f30dcd6107729189"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://arte/meshy/piezas/balcon_aspas_1.jpg"
-dest_files=["res://.godot/imported/balcon_aspas_1.jpg-44cf035564ea981d579f95d4adec8035.ctex"]
+dest_files=["res://.godot/imported/balcon_aspas_1.jpg-44cf035564ea981d579f95d4adec8035.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

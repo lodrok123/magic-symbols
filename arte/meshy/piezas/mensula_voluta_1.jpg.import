@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://o0jr4xil060q"
-path="res://.godot/imported/mensula_voluta_1.jpg-9380efd7fc86355a684187caf5e7ee47.ctex"
+path.bptc="res://.godot/imported/mensula_voluta_1.jpg-9380efd7fc86355a684187caf5e7ee47.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9d55ee11e4824485c9f6988e6055bdf1"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://arte/meshy/piezas/mensula_voluta_1.jpg"
-dest_files=["res://.godot/imported/mensula_voluta_1.jpg-9380efd7fc86355a684187caf5e7ee47.ctex"]
+dest_files=["res://.godot/imported/mensula_voluta_1.jpg-9380efd7fc86355a684187caf5e7ee47.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bax1flsh5tua4"
-path="res://.godot/imported/barandilla_balaustres_1.jpg-7f68a5b144d2d8c3f03c09c2f01815da.ctex"
+path.bptc="res://.godot/imported/barandilla_balaustres_1.jpg-7f68a5b144d2d8c3f03c09c2f01815da.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cf2a616f5ae1058bae86567ae4b459c3"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://arte/meshy/piezas/barandilla_balaustres_1.jpg"
-dest_files=["res://.godot/imported/barandilla_balaustres_1.jpg-7f68a5b144d2d8c3f03c09c2f01815da.ctex"]
+dest_files=["res://.godot/imported/barandilla_balaustres_1.jpg-7f68a5b144d2d8c3f03c09c2f01815da.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

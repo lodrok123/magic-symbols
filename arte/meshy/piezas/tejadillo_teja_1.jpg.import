@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2b8gg7tl4co2"
-path="res://.godot/imported/tejadillo_teja_1.jpg-93520d20e643a08bf7b9ddab65731562.ctex"
+path.bptc="res://.godot/imported/tejadillo_teja_1.jpg-93520d20e643a08bf7b9ddab65731562.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "26738be1868ce84198e2b1e2e076a496"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://arte/meshy/piezas/tejadillo_teja_1.jpg"
-dest_files=["res://.godot/imported/tejadillo_teja_1.jpg-93520d20e643a08bf7b9ddab65731562.ctex"]
+dest_files=["res://.godot/imported/tejadillo_teja_1.jpg-93520d20e643a08bf7b9ddab65731562.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

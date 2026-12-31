@@ -6,6 +6,8 @@ extends RefCounted
 ## El suelo se mide con la cápsula de la maqueta (`apoyo_vi`), por inundación en una rejilla de 0,25 m desde la puerta de la ciudad y la
 ## entrada sur, pasando de un nodo al vecino con los subpasos de `andar_vi` y sin deslizar.
 
+## Puertas, ventanas, balcones y demás piezas de Meshy que van en lugar de las cajas de la maqueta.
+const PiezasMeshy := preload("res://herramientas/terra_fina_codex/piezas_meshy.gd")
 const CARPETA := "res://arte/terra_fina_pueblo/"
 const MAPA := "res://mundo/datos_nivel/mapas/TerraFinaValle.txt"
 const NOMBRES: Array[String] = ["aldea", "naturaleza", "titan", "horizonte"]
@@ -78,6 +80,7 @@ func exportar(app: Object, world: Node3D) -> void:
 			return
 		print("GUARDADO ", ruta, " · ", _medir(raiz), " · ", "%.2f MB" % (float(FileAccess.open(ruta, FileAccess.READ).get_length()) / 1048576.0))
 	print("piezas: ", _cuenta, " · materiales: ", _por_clave.size())
+	PiezasMeshy.imprimir()
 	for r in _raices.values():
 		(r as Node).free()
 	print("EXPORTADO_VALLE")
@@ -368,6 +371,9 @@ func _recoger(nodo: Node, padre: Transform3D, valle: String, tapa: bool) -> void
 		_cuenta["vecinos"] = int(_cuenta.get("vecinos", 0)) + 1
 		return
 	if not n3.visible:
+		return
+	if nodo.has_meta("pieza_meshy"):
+		PiezasMeshy.colocar(n3, t, _donde("aldea", tapa), _raices["aldea"] if tapa else null)
 		return
 	if nodo is OmniLight3D:
 		var luz := (nodo as OmniLight3D).duplicate() as OmniLight3D

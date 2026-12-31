@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2nywonnyx4r5"
-path="res://.godot/imported/estandarte_trisquel_1.jpg-7dc0200d7a9926ab531a06cf146caccf.ctex"
+path.bptc="res://.godot/imported/estandarte_trisquel_1.jpg-7dc0200d7a9926ab531a06cf146caccf.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8513246cc212fa060a4ac47db0352b2f"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://arte/meshy/piezas/estandarte_trisquel_1.jpg"
-dest_files=["res://.godot/imported/estandarte_trisquel_1.jpg-7dc0200d7a9926ab531a06cf146caccf.ctex"]
+dest_files=["res://.godot/imported/estandarte_trisquel_1.jpg-7dc0200d7a9926ab531a06cf146caccf.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

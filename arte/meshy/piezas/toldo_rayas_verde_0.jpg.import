@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c17yjexr7ftim"
-path="res://.godot/imported/toldo_rayas_verde_0.jpg-10c68035df7d580391a214006add64eb.ctex"
+path.bptc="res://.godot/imported/toldo_rayas_verde_0.jpg-10c68035df7d580391a214006add64eb.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "bf0149f97b6eba44a62e794aace386c0"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://arte/meshy/piezas/toldo_rayas_verde_0.jpg"
-dest_files=["res://.godot/imported/toldo_rayas_verde_0.jpg-10c68035df7d580391a214006add64eb.ctex"]
+dest_files=["res://.godot/imported/toldo_rayas_verde_0.jpg-10c68035df7d580391a214006add64eb.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

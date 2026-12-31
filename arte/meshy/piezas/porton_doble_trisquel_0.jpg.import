@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c74v2pn72urb3"
-path="res://.godot/imported/porton_doble_trisquel_0.jpg-78041133d2f9a80b29dd5e7b04cff8eb.ctex"
+path.bptc="res://.godot/imported/porton_doble_trisquel_0.jpg-78041133d2f9a80b29dd5e7b04cff8eb.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6b5d503a95e897b16e4d9676eb008b09"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://arte/meshy/piezas/porton_doble_trisquel_0.jpg"
-dest_files=["res://.godot/imported/porton_doble_trisquel_0.jpg-78041133d2f9a80b29dd5e7b04cff8eb.ctex"]
+dest_files=["res://.godot/imported/porton_doble_trisquel_0.jpg-78041133d2f9a80b29dd5e7b04cff8eb.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
