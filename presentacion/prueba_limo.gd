@@ -1,9 +1,9 @@
 extends Node3D
 ## Escena de muestra del LIMO ELEMENTAL (E1, prototipo visual, 27/10). Ábrela con F6.
 ## Fila de siete limos (neutro, fuego, agua, rayo, hielo congelado, uno pequeño y uno GRANDE de fuego) y, delante, el «limo de pruebas» sobre el que
-## actúan las teclas. Cámara con la misma inclinación (60°) y proyección ortogonal que `PruebaTest2`.
+## actúan las teclas. Cámara con la misma inclinación (45°) y proyección ortogonal que `PruebaTest2`.
 
-const INCLINACION: float = 60.0
+const INCLINACION: float = 45.0
 const TAM_CAMARA: float = 6.0
 const SEPARACION: float = 1.7
 const CASILLA: float = 2.3
@@ -110,7 +110,7 @@ func _camara() -> void:
 	camara.current = true
 
 
-## Mismo cálculo que `PruebaTest2._colocar_camara`: `incl` es la inclinación (60° = la del juego; 90° = cenital).
+## Mismo cálculo que `PruebaTest2._colocar_camara`: `incl` es la inclinación (45° = la del juego; 90° = cenital).
 func enfocar(foco: Vector3, tam: float, incl: float) -> void:
 	camara.size = tam
 	var e: float = deg_to_rad(90.0 - incl)

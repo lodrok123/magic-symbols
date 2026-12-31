@@ -1,13 +1,13 @@
 extends Node3D
 
-## ESCENA DE PRUEBA DEL CHAMÁN (28/10; escenas/PruebaChaman.tscn): el chamán goblin de pie con su bastón en una sala, con la cámara del juego (inclinación 60°, zoom 6).
+## ESCENA DE PRUEBA DEL CHAMÁN (28/10; escenas/PruebaChaman.tscn): el chamán goblin de pie con su bastón en una sala, con la cámara del juego (inclinación 45°, zoom 6).
 ## Teclas:  1 andar / quieto  ·  2 ritual completo en bucle (trazar el rombo -> clavar -> onda verde)  ·  3 interrumpir (la runa se rompe)  ·  4 lanzar una bola de veneno
 ##          Q / E girar la cámara a los lados.
 ## Sirve para ver el rig, el bastón agarrado/plantado, el orbe y la runa; no hay IA: la IA vive en Chaman3D (SalaChaman).
 
 const ALTO_CHAMAN: float = 0.85
 const LADO_SALA: float = 5.0                    ## casillas de lado de la sala
-const INCLINACION: float = 60.0
+const INCLINACION: float = 45.0
 const ZOOM: float = 6.0
 const VEL_ANDAR: float = 1.2
 const PAUSA_BUCLE: float = 1.2

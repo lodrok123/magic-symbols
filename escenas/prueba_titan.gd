@@ -1,6 +1,6 @@
 extends Node3D
 ## Escenario de prueba del titán (14/10). Un valle de 25×25 casillas con el río con un puente, las casas-cueva y el
-## titán (Titan3D) sentado al norte con los pies en el valle, todo visto con la cámara REAL del juego: ortogonal, 60° de inclinación, 40 u de retroceso,
+## titán (Titan3D) sentado al norte con los pies en el valle, todo visto con la cámara REAL del juego: ortogonal, 45° de inclinación, 40 u de retroceso,
 ## far 300, zoom inicial 6 y máximo 60, giro de 90° en 90°. Sirve para decidir si el titán se lee y qué ajustar. NO es un nivel.
 ##   Mover: WASD (relativo a la cámara) · Giro: Z / C · Zoom: rueda · Vistas: 1 inicio, 2 junto al pie, 3 mirador, 4 por detrás del titán
 ##   Titán: R vuelve a generarlo con otra semilla · O abre/cierra los ojos
@@ -8,7 +8,7 @@ extends Node3D
 
 const S: float = 2.3                                   ## casilla
 const LADO: float = 25.0 * 2.3
-const INCLINACION: float = 60.0
+const INCLINACION: float = 45.0
 const RETROCESO: float = 40.0
 const ZOOM_INICIAL: float = 6.0
 const ZOOM_MAX: float = 60.0
