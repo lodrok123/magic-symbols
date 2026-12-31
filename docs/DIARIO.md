@@ -20303,3 +20303,19 @@ Pablo: «Haz el paso 3 y luego detente: Traer el libro de hechizos nuevo sobre e
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_libro_gamefeel` (nueva, 82; detecta tres fallos metidos a propósito), las del libro y del dibujo, `prueba_grimorio`, `prueba_input_map`, `prueba_atril`, `prueba_ruta_demo` (161), `prueba_ruta_solo_fuego`, `prueba_haz_mantenido`, `prueba_cast_fase_a`, `prueba_sensacion`, `prueba_reparto_cofres` y las dos de Terra Fina sin hechizos. `prueba_glifos_ganados` también, pero no cabe en 400 s: con `-Segundos 1500` sobra.
 - **Ajenos:** `prueba_partida` da 1 (la clave `pulso_adquirible` que añadió `d82f2826a`; MS-1138), `prueba_capas` 3 (dos guiones que dependen de `laboratorios/`, MS-1100) y `prueba_recetas_demo` 9 (MS-1100). Tanda rápida: 23 de 25 bien; las otras dos son esas.
 - **SIN JUGAR y sin oír.** Mirado en 20 capturas. Se ve en `tools\probar_dibujo.cmd`; con cuatro páginas, en `tools\probar_monte_sumicio.cmd` (MS-1137). Detalle en `docs/GAMEFEEL_LIBRO_2026-12-29.md`.
+
+## 31/12/2026 · Tanda larga sin revisión: bloques A, B y C hechos
+
+Pablo: «Prepara una tanda larga sin revisión» y «Lánzala entera / Hago los bloques A, B y C seguidos; las medidas, solo con la máquina libre».
+
+- **Dónde está todo:** `docs/TANDA_LARGA_2026-12-31.md`, con el commit de cada tarea en la columna «Estado».
+- **Cambia jugando:** el pozo de la Torre de Hedra sigue lleno al continuar (`lleno_si` y `lleno` en las cuencas); la losa de tierra ya no deja atrás a la jugadora; un muro para el chorro del dragón aunque haya un seto detrás; la pantalla de muerte no reaparece a quien ya vive; el texto de Carga, el nombre de la flecha con Rebote y la tinta del toque dicen lo que hace el juego.
+- **Ya estaba bien y solo fallaba la prueba o la tarjeta:** la mecha del barril pequeño (4,40 s con sensación y sin ella), el círculo al apuntar (desde el 22/12 flotan las runas escritas), los sonidos en la esquina del mapa y el ambiente de la cueva.
+- **El fallo del muro lo encontró una prueba al ponerla al día:** `_haz_cruza_matas` saltaba al seto de delante sin preguntar por muros, y la boca del dragón cae dentro de la casilla del muro. Por eso no se relajó el caso F13.32.
+- **`lleno=1.27` y no 1.08:** el pozo rebosa al pasillo y se asienta más abajo; con 1,08 se quedaba en 0,99.
+- **`prueba_nivel_ruta`, apartado 7:** nueve salidas que no se pueden alcanzar antes de tiempo. `puerta_abierta` las abre a propósito y tiene que fallar.
+- **Sin preguntar, porque ya estaba decidido:** que el farol de `b2_farol_ruina` se encienda sin Buscar (Pablo, 19/12) y que `rg_pasillo_prestado` se cruce sin resolverlo (criterio del 22/12; no está en la ruta). `gm_molino` no tiene solución: su soga cae en pared. Tampoco está en la ruta.
+- **Saltado:** el bloque D entero, porque había otra sesión con Godot abierto.
+- **Tiempos:** `prueba_barrido_hechizos` tarda 933 s con la máquina cargada, `prueba_cuestas` 888 s y `escenario_matriz_reactivos` hasta 1.041 s: lanzarlas con `-Segundos 1800` o más.
+- **Pruebas:** `tools\pruebas_ruta.cmd`, los 13 niveles bien. `tools\pruebas_rapidas.cmd`, 23 de 25: las dos en rojo son de antes, `prueba_recetas_demo` (9, la foto del muro, MS-1100) y `prueba_capas` (3: `escenas/cueva_terrafina_concepto.gd` y `presentacion/maqueta/maqueta_cueva_ruinas.gd` dependen de `laboratorios/`). Diez pruebas salen de la cuarentena.
+- **SIN JUGAR y sin escuchar.** Lo que se nota, en MS-1139.
