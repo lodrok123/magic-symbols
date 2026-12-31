@@ -34,13 +34,14 @@ func _escenario() -> void:
 	_ok("2 la sala cuelga y tiene geometría", triangulos > 10000, "%d triángulos" % triangulos)
 
 	_comprobar_cama()
+	_comprobar_tamanos()
 
 	await _andar(0.0, 0.0, 8.0)
 	_ok("3 anda hasta el centro de la sala", _en_maqueta().distance_to(Vector2.ZERO) < 0.4, str(_en_maqueta()))
 	await _andar(0.0, -2.0, 8.0)
 	await _andar(-4.0, -2.0, 5.0)
-	# Llega hasta el costado de la cama (x = -2,47 en la sala) y se queda fuera.
-	_ok("4 la cama la para", _en_maqueta().x > -2.47 and _en_maqueta().x < -1.6, str(_en_maqueta()))
+	# Llega hasta el costado de la cama (x = -2,68 en la sala) y se queda fuera.
+	_ok("4 la cama la para", _en_maqueta().x > -2.68 and _en_maqueta().x < -1.8, str(_en_maqueta()))
 	_poner(0.8, 1.5)
 	await _andar(4.0, 1.5, 4.0)
 	_ok("4 la mesa la para", _en_maqueta().x < 2.17, str(_en_maqueta()))
@@ -48,8 +49,9 @@ func _escenario() -> void:
 	await _andar(3.4, -4.0, 4.0)
 	_ok("4 el hogar la para", _en_maqueta().y > -2.45, str(_en_maqueta()))
 	# Los costados, por donde no hay mueble delante: tiene que llegar hasta la pared y quedarse. Al fondo, todo son muebles.
-	_poner(-2.0, 1.4)
-	await _andar(-9.0, 1.4, 6.0)
+	# Al oeste se sale ya de entre el arcón y el cesto: el margen de la jugadora no encoge con la sala y el paso queda cerrado.
+	_poner(-5.0, 1.5)
+	await _andar(-9.0, 1.5, 6.0)
 	_ok("5 la pared oeste la para", _en_maqueta().x > -5.9 and _en_maqueta().x < -5.0, str(_en_maqueta()))
 	_poner(2.0, 0.0)
 	await _andar(9.0, 0.0, 6.0)
@@ -94,6 +96,23 @@ func _comprobar_cama() -> void:
 	_ok("8 mide de largo CAMA_LARGO_U (±2 %)", absf(caja.size.z - largo) < largo * 0.02, "%.3f de %.3f u; ancho %.3f, alto %.3f" % [caja.size.z, largo, caja.size.x, caja.size.y])
 	var suelo := _tarima_en(Vector3(caja.get_center().x, caja.position.y, caja.end.z - 0.15))
 	_ok("8 apoya en la tarima, ni hundida ni flotando", absf(caja.position.y - suelo) < 0.01, "cama %.4f, tarima %.4f" % [caja.position.y, suelo])
+
+
+## Las medidas van escritas aquí y no salen del guion: son las que hacen que la casa no le quede grande a Mid.
+func _comprobar_tamanos() -> void:
+	# El suelo de la maqueta mide 12 × 9 m: es la malla más ancha que queda por debajo del piso (sin el plano negro de fuera).
+	var ancho := 0.0
+	var sala := maqueta.find_child("CasaMid", true, false)
+	var piso: float = (maqueta.call("punto_maqueta", 0.0, 0.0) as Vector3).y
+	for m: MeshInstance3D in sala.find_children("*", "MeshInstance3D", true, false):
+		var c := m.global_transform * m.mesh.get_aabb()
+		if c.end.y < piso + 0.005 and c.size.x < 20.0:
+			ancho = maxf(ancho, c.size.x)
+	var debe := 12.0 / 2.2
+	_ok("9 la sala mide de ancho 12 m a 1/2,2 (±2 %)", absf(ancho - debe) < debe * 0.02, "%.3f de %.3f u" % [ancho, debe])
+	var cama := maqueta.find_child("CamaMoura", true, false) as Node3D
+	var caja := AABB() if cama == null else _caja_mundo(cama)
+	_ok("9 la cama no pasa de 1,35 u de largo ni de 1,25 u de alto", cama != null and caja.size.z <= 1.35 and caja.size.y <= 1.25, "largo %.3f, ancho %.3f, alto %.3f" % [caja.size.z, caja.size.x, caja.size.y])
 
 
 func _caja_mundo(nodo: Node3D) -> AABB:

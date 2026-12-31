@@ -10,12 +10,16 @@ extends "res://presentacion/camara_perspectiva_3d.gd"
 
 const Comun := preload("res://escenas/terra_fina_comun.gd")
 const INTERIOR := "res://arte/terra_fina_pueblo/casa_mid_interior.scn"
-const ESCALA := 1.0 / 1.65
-## La cama de Meshy: largo en unidades del juego (lo que medía la de bloques). El factor sale de aquí y es el mismo en los tres ejes.
+## Los muebles de la maqueta están hechos para una Mid de unos 2,2 m, no de 1,65 como la plaza (mesa y carcaj de 1,01 m, arco de
+## 2,6 m de ancho, techo a 4,25 m): con 1/2,2 la mesa queda a 0,46 u, por la cintura de Mid. La misma escala en los tres ejes.
+const ESCALA := 1.0 / 2.2
+## La cama de Meshy: largo en unidades del juego. El factor sale de aquí y es el mismo en los tres ejes.
 const CAMA := "res://arte/terra_fina_pueblo/hogar/cama_moura.gltf"
-const CAMA_LARGO_U := 2.03
-## Centro de la cama (x, z) en la sala y cara de arriba de la tarima.
-const CAMA_CENTRO := Vector2(-3.926, -2.037)
+const CAMA_LARGO_U := 1.30
+## La cama en la sala: la x de su centro y la z del cabecero, pegado a la pared del fondo (el centro del largo sale del tamaño).
+const CAMA_X := -3.926
+const CABECERO_Z := -3.712
+## Cara de arriba de la tarima.
 const TARIMA := 0.009
 ## El (0, 0) de la sala en el centro de las casillas R (columnas 1-4, filas 1-3).
 const ORIGEN := Vector3(3.0 * S, ALTO, 2.5 * S)
@@ -33,13 +37,13 @@ const MUEBLES: Array[Vector4] = [
 	Vector4(-2.20, -4.45, -0.35, -3.80),   # estante
 	Vector4(4.20, -1.70, 5.65, -0.85),     # cajón de la leña
 ]
-## Cosas redondas: (x, z, radio en unidades del juego).
+## Cosas redondas: (x, z, radio), en metros de la sala como los rectángulos.
 const BULTOS: Array[Vector3] = [
-	Vector3(3.59, 2.69, 0.25),    # silla
-	Vector3(-4.37, 2.51, 0.30),   # cesto y arco
-	Vector3(-2.44, 2.58, 0.22),   # tinaja con planta
-	Vector3(-5.28, 3.39, 0.16),   # planta del rincón
-	Vector3(-5.25, 0.13, 0.12),   # carcaj
+	Vector3(3.59, 2.69, 0.41),    # silla
+	Vector3(-4.37, 2.51, 0.50),   # cesto y arco
+	Vector3(-2.44, 2.58, 0.36),   # tinaja con planta
+	Vector3(-5.28, 3.39, 0.26),   # planta del rincón
+	Vector3(-5.25, 0.13, 0.20),   # carcaj
 ]
 
 var _mat_estados: ShaderMaterial
@@ -58,6 +62,7 @@ func _ready() -> void:
 	_montar_cama()
 	var lamina := Comun.lamina_estados(_lado, S, ALTO, Callable())
 	_mat_estados = lamina.material_override
+	_recortar_a_la_sala(lamina)
 	add_child(lamina)
 	_montar_luces()
 	_montar_puerta()
@@ -107,6 +112,16 @@ func _montar_sala() -> void:
 	add_child(sala)
 
 
+## La lámina de estados cubre casillas enteras (R: columnas 1-4, filas 1-3) y la sala es más pequeña: se encoge a sus paredes para
+## que no salgan charcos ni quemaduras en lo negro de alrededor. Cada punto sigue leyendo el estado de donde está.
+func _recortar_a_la_sala(lamina: Node3D) -> void:
+	var a := punto_maqueta(-6.0, -4.5)
+	var b := punto_maqueta(6.0, 4.6)
+	var k := Vector3((b.x - a.x) / (4.0 * S), 1.0, (b.z - a.z) / (3.0 * S))
+	lamina.scale = k
+	lamina.position = Vector3(a.x - S * k.x, 0.0, a.z - S * k.z)
+
+
 func _cerrar_sala() -> void:
 	# Paredes para la jugadora: fondo, costados y fachada (con el hueco de la puerta) y, detrás del hueco, un tope.
 	_barrera(Vector2(-6.0, -4.45), Vector2(6.0, -4.45), 0.0)
@@ -117,12 +132,12 @@ func _cerrar_sala() -> void:
 	for m: Vector4 in MUEBLES:
 		_cercar(m)
 	for b: Vector3 in BULTOS:
-		_barrera(Vector2(b.x, b.y), Vector2(b.x, b.y), b.z)
-	# Paredes para los hechizos: (centro x, centro z, ancho, fondo en maqueta, alto en el juego).
-	_pared(0.0, -4.75, 12.4, 0.5, 2.6)
+		_barrera(Vector2(b.x, b.y), Vector2(b.x, b.y), b.z * ESCALA)
+	# Paredes para los hechizos: (centro x, centro z, ancho, fondo, alto), todo en metros de la sala.
+	_pared(0.0, -4.75, 12.4, 0.5, 4.29)
 	for lado: float in [-1.0, 1.0]:
-		_pared(lado * 6.2, 0.0, 0.4, 9.2, 1.0)
-		_pared(lado * 3.6, 4.65, 4.8, 0.36, 0.45)
+		_pared(lado * 6.2, 0.0, 0.4, 9.2, 1.65)
+		_pared(lado * 3.6, 4.65, 4.8, 0.36, 0.74)
 
 
 ## La cama entra a su tamaño (sin estirar), apoyada en la tarima y con el cabecero (−Z del modelo) hacia la pared del fondo.
@@ -134,11 +149,12 @@ func _montar_cama() -> void:
 	var factor := CAMA_LARGO_U / caja.size.z
 	cama.scale = Vector3.ONE * factor
 	var centro := caja.get_center() * factor
-	cama.position = punto_maqueta(CAMA_CENTRO.x, CAMA_CENTRO.y) - Vector3(centro.x, 0.0, centro.z)
+	var medio := Vector2(caja.size.x, caja.size.z) * factor * 0.5 / ESCALA
+	var en_sala := Vector2(CAMA_X, CABECERO_Z + medio.y)
+	cama.position = punto_maqueta(en_sala.x, en_sala.y) - Vector3(centro.x, 0.0, centro.z)
 	cama.position.y = ALTO + TARIMA * ESCALA - caja.position.y * factor
 	add_child(cama)
-	var medio := Vector2(caja.size.x, caja.size.z) * factor * 0.5 / ESCALA
-	_cercar(Vector4(CAMA_CENTRO.x - medio.x, CAMA_CENTRO.y - medio.y, CAMA_CENTRO.x + medio.x, CAMA_CENTRO.y + medio.y))
+	_cercar(Vector4(en_sala.x - medio.x, en_sala.y - medio.y, en_sala.x + medio.x, en_sala.y + medio.y))
 
 
 ## Caja de las mallas de `nodo`, en las coordenadas de su padre sin la transformación de `nodo`.
@@ -166,7 +182,8 @@ func _barrera(a: Vector2, b: Vector2, r: float) -> void:
 	Comun.barrera(punto_maqueta(a.x, a.y), punto_maqueta(b.x, b.y), r)
 
 
-func _pared(x: float, z: float, ancho: float, fondo: float, alto: float) -> void:
+func _pared(x: float, z: float, ancho: float, fondo: float, alto_sala: float) -> void:
+	var alto := alto_sala * ESCALA
 	var cuerpo := StaticBody3D.new()
 	cuerpo.collision_layer = Terreno3D.CAPA_SOLIDO
 	cuerpo.collision_mask = 0
@@ -201,11 +218,12 @@ func _montar_luces() -> void:
 		luz.light_energy *= 0.6
 		luz.light_specular = 0.1
 	var hogar := OmniLight3D.new()
-	hogar.position = punto_maqueta(3.52, -2.2) + Vector3(0.0, 0.6, 0.0)
+	# Altura y alcance en metros de la sala, para que encojan con ella.
+	hogar.position = punto_maqueta(3.52, -2.2) + Vector3(0.0, 0.99 * ESCALA, 0.0)
 	hogar.light_color = Color(1.0, 0.55, 0.22)
 	hogar.light_energy = 1.1
 	hogar.light_specular = 0.1
-	hogar.omni_range = 3.6
+	hogar.omni_range = 5.94 * ESCALA
 	add_child(hogar)
 
 
