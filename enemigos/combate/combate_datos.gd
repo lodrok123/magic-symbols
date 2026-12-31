@@ -952,6 +952,7 @@ const Balance = preload("res://nucleo/balance_combate.gd")
 var _t_firme: float = 0.0               ## R2: s que le quedan firme tras levantarse de un derribo
 var _golpe_firme: bool = false          ## R2/R5: true mientras entra un golpe ligero que no puede cortarle la acción (lo pone `golpe`)
 var _empuje_ligero: bool = false        ## R2/R5: true mientras empuja un hechizo ligero (lo pone quien llama a `push`)
+var _de_arriba: bool = false            ## 31/12 (MS-1134): true mientras entra un golpe que cae de un nivel superior (lo pone `recibir_golpe_de_arriba`): el escudo no cuenta
 
 ## R2/R5: ¿es un golpe ligero? Nivel de daño LIGERA (recuento ofensivo). null = el golpe de una zona, sin glifos.
 static func golpe_ligero(h: Hechizo) -> bool:

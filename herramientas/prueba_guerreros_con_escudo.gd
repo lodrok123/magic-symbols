@@ -3,6 +3,7 @@ extends "res://herramientas/escenario_base.gd"
 ## crearlos; los arqueros no; las piezas `goblin` de puzle (el de «El cebo») no; `escudo=madera|metal` en la pieza sí; apagado, ninguno. Y de paso apunta lo que cuesta en tinta el haz.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_guerreros_con_escudo.gd
 
+const Choques = preload("res://nucleo/choques_3d.gd")
 const SALA_W: String = "res://escenas/PruebaPtIaGoblins.tscn"       ## ocho goblins de letra (6 `W` y 2 `A`)
 const SALA_CEBO: String = "res://escenas/PruebaGondPrision.tscn"    ## «El cebo»: la pieza `cat8_ga`
 
@@ -39,6 +40,31 @@ func _cargar_letras() -> void:
 	await avanzar(5)
 
 
+## 31/12/2026 (MS-1134, Pablo: «lo que cae desde arriba se salta el escudo»). El mismo goblin, de cara y de espaldas: lo que cae de un nivel superior le quita lo que a uno sin escudo;
+## un golpe o una explosión a su altura los sigue parando de cara. Todo en el mismo fotograma, para que no se gire ni se mueva.
+func _de_arriba(g: Combate3D) -> void:
+	var sin_escudo: float = Dano.tras_defensa(Choques.DANO_APLASTA, g.escudo._defensa_previa)
+	var b := Barril3D.new()
+	maqueta.add_child(b)
+	for caso in [["de cara", -1.0], ["de espaldas", 1.0]]:
+		var d: Vector3 = Vector3(g.mirada.x, 0.0, g.mirada.z).normalized() * float(caso[1])      # hacia dónde viaja el golpe
+		var de_cara: bool = float(caso[1]) < 0.0
+		_ok("5 %s: el escudo %s" % [caso[0], "lo cubre" if de_cara else "no lo cubre"], g.escudo.esta_activo() and g.escudo_cubre(d) == de_cara)
+		g.health = 1000.0
+		Choques.aplastar(maqueta, g.global_position, 1, Terreno3D.ALTO_NIVEL, d)
+		_ok("5 %s: una piedra que cae le quita lo que a uno sin escudo" % caso[0], is_equal_approx(1000.0 - g.health, sin_escudo), "%.1f, se esperaban %.1f" % [1000.0 - g.health, sin_escudo])
+		for cae in [true, false]:
+			g.health = 1000.0
+			b.de_arriba = cae
+			b._danar(g.global_position - d * 0.8)
+			var quita: float = 1000.0 - g.health
+			if cae:
+				_ok("5 %s: el barril que explota al caer le da entero" % caso[0], is_equal_approx(quita, Dano.tras_defensa(b.dano_enemigo, g.escudo._defensa_previa)), "%.1f" % quita)
+			elif de_cara:
+				_ok("5 de cara: el barril que explota a su altura lo sigue parando el escudo", is_zero_approx(quita), "%.1f" % quita)
+	b.queue_free()
+
+
 func _escenario() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
@@ -70,6 +96,9 @@ func _escenario() -> void:
 			await avanzar(3)
 			var m: Combate3D = Combate3D.recrear(r_metal, mundo, jugador as Jugador3D, lanzador)
 			_ok("2 el de metal vuelve de metal", m != null and m.escudo != null and m.escudo.material == Escudo3D.MATERIAL_METAL)
+
+	if w.size() > 1:
+		_de_arriba(w[1] as Combate3D)
 
 	# Tinta del haz (se apunta; el número sale del juego, no de la cabeza).
 	for runa in ["fire", "water"]:

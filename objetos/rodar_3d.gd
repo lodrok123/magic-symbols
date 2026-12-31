@@ -317,7 +317,9 @@ func _tocar_tierra() -> void:
 	var dados: int = Choques.aplastar(b, b.global_position, 1, h, Vector3(dir.x, 0.0, dir.y))
 	PlayLog.event("barril_cae", {"celda": [b.celda.x, b.celda.y], "niveles": Choques.niveles(h), "aplasta": dados, "encendido": b.encendido})
 	if b.encendido and Choques.CAIDAS and Choques.niveles(h) >= 1:
+		b.de_arriba = true                                 # MS-1134: los escudos no paran lo que cae de arriba
 		_explotar_aqui()
+		b.de_arriba = false
 
 
 ## No le llega para subir: se para un instante y vuelve por donde venía. La casilla que tenía reservada delante pasa a ser la suya.

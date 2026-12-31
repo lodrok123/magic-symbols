@@ -100,6 +100,7 @@ var _modelo_ok: bool = false             ## true = dibujado con el modelo de Mes
 var _mat: StandardMaterial3D = null
 var aviso: AvisoAreaFuego = null         ## el círculo de aviso mientras arde la mecha (null si no arde)
 var golpeados: Array = []                ## los Combate3D que alcanzó al explotar (las pruebas)
+var de_arriba: bool = false              ## 31/12 (MS-1134): true mientras explota al caer de un nivel superior (lo pone `Rodar3D._tocar_tierra`): los escudos no lo paran
 var jugadora_alcanzada: bool = false     ## ¿estaba la jugadora dentro del área al explotar? (las pruebas; el daño real depende además de su invulnerabilidad)
 var explosion_vfx: ExplosionFuegoToy = null
 var _aro: MeshInstance3D = null
@@ -721,7 +722,9 @@ func _danar(punto: Vector3) -> void:
 		d.y = 0.0
 		if d.length() < 0.01:
 			d = Vector3(0.0, 0.0, 1.0)              # justo encima del barril: sale hacia el sur
-		if (n as Object).has_method("recibir_golpe_cuerpo"):
+		if de_arriba and (n as Object).has_method("recibir_golpe_de_arriba"):
+			(n as Object).call("recibir_golpe_de_arriba", d.normalized(), dano_enemigo, empuje_enemigo)
+		elif (n as Object).has_method("recibir_golpe_cuerpo"):
 			(n as Object).call("recibir_golpe_cuerpo", d.normalized(), dano_enemigo, empuje_enemigo)
 		elif (n as Object).has_method("receive_damage"):
 			(n as Object).call("receive_damage", dano_enemigo)

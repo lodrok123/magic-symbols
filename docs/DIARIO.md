@@ -20186,3 +20186,13 @@ Pablo: «Salas sin salida / Listo lo que se puede perder en cada sala y hago su 
 - **Ojo:** la primera versión daba por buena esa sala porque el modelo dejaba la plataforma siempre abajo. Ahora sigue al peso del plato. No cuenta las jugadas que piden correr mientras la plataforma arranca.
 - **De paso:** `prueba_cuestas_ruinas` 5.4 esperaba 6 s un cofre épico que tarda unos 8 en abrirse; ahora espera 12. El pozo de la Torre vuelve seco al continuar (MS-1133).
 - **Pruebas:** `prueba_compila` 0 fallos; `prueba_cuestas_ruinas -- nivel=GondLadera montacargas` 0 fallos. **SIN JUGAR.**
+
+## 31/12/2026 · Lo que cae desde arriba se salta el escudo (MS-1134)
+
+Pablo: «MS-1134: sí, lo que cae desde arriba se salta el escudo».
+
+- **Qué cambia:** `Choques.aplastar` llama siempre a `Combate3D.recibir_golpe_de_arriba` (nueva, en `combate_empuje.gd`): es el golpe de cuerpo de siempre, pero el escudo ni lo para ni suma su defensa. Vale lo mismo de cara que de espaldas. El barril encendido que explota al caer usa la misma vía (`Barril3D.de_arriba`, lo pone `rodar_3d.gd`).
+- **Por qué así:** antes solo se libraba el golpe de cara; de espaldas restaba los 5 de defensa del escudo, y la explosión de cara se paraba entera. La defensa propia (goblin 2, gólem 10) sí cuenta, también de cara, donde antes no se restaba: por eso una piedra grande de cara quita 14 y no 16. La explosión de un barril a la altura del goblin no cambia: el escudo la para de cara.
+- **Medido en el patio hundido de la Ladera**, con los escudos de serie y de 50 de vida: piedra grande −14, pequeña −6 (antes −3), barril −33 (antes 0 de cara). Es lo que quitaban sin escudo.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_guerreros_con_escudo` (con comprobaciones nuevas, de cara y de espaldas), `prueba_cuestas_ruinas -- nivel=GondLadera patio`, `prueba_choques`, `prueba_cuestas` (en dos mitades: entera no cabe en 600 s), `prueba_cuestas_bosques`, `prueba_barril_explosion` y `prueba_bloqueo_escudos`. Son sobre la copia de trabajo, que lleva cambios de otra sesión en `combate_danio.gd` (el trazo del impacto).
+- **SIN JUGAR.** Se ve en `tools\probar_gondemunde.cmd ladera`, en el patio hundido. Lo que se lanza a mano con la G desde la muralla no entra: vuela en arco y el escudo lo sigue parando de cara.

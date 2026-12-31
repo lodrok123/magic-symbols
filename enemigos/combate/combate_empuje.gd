@@ -511,13 +511,13 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, fuerza: float, factor_escud
 	if muerto or d.length() < 0.01:
 		return r
 	d = d.normalized()
-	var parado: bool = escudo != null and is_instance_valid(escudo) and escudo.esta_activo() and escudo.es_de_frente(d)
+	var parado: bool = not _de_arriba and escudo != null and is_instance_valid(escudo) and escudo.esta_activo() and escudo.es_de_frente(d)
 	if parado:
 		r["escudo"] = true
 		escudo.bloqueos += 1
 		escudo.bloqueado.emit(global_position + Vector3(0.0, altura * 0.5, 0.0))
 		escudo.mostrar_bloqueo()
-	elif escudo != null and is_instance_valid(escudo):
+	elif not _de_arriba and escudo != null and is_instance_valid(escudo):
 		escudo.cubrirse(d)          # 21/11: un golpe F por la espalda también lo hace girarse a cubrirse
 	# Se interrumpe aunque no llegue a volar: el golpe le corta el ataque y la carga (como un hechizo con daño).
 	_cancelar_ataque()
@@ -540,6 +540,8 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, fuerza: float, factor_escud
 		push(d, f, true)
 	if not parado and dano > 0.0:
 		var cz: Dictionary = corteza_contra(d)           # ELEMENTAL V2: la corteza delantera también vale para el golpe F (por la espalda: DEF 0 y ×1,5)
+		if _de_arriba and escudo != null and is_instance_valid(escudo):
+			cz["defensa"] = minf(float(cz["defensa"]), escudo._defensa_previa)      # la que tendría sin escudo
 		dano = Dano.tras_defensa(dano, float(cz["defensa"])) * float(cz["mult"])         # 29/10 (DANO_Y_TINTA): el golpe F también pasa por la defensa y su suelo (F = 5: goblin 2 → 3 · escudo 5 → 1)
 		r["dano"] = dano
 		_num_golpe = true
@@ -558,6 +560,14 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, fuerza: float, factor_escud
 		objetivo = jugador                                  # un golpe te hace mirar a quien viene
 	PlayLog.event("golpe_cuerpo_recibido", {"nombre": nombre, "dano": snappedf(float(r["dano"]), 0.1), "vida": snappedf(health, 0.1), "escudo": parado,
 		"v0": snappedf(float(r["v0"]), 0.1)})
+	return r
+
+## 31/12/2026 (MS-1134, Pablo: «lo que cae desde arriba se salta el escudo»): el mismo golpe, pero de algo que ha caído de un nivel superior (una roca, un barril, otro enemigo, o el barril
+## encendido que explota al caer). El escudo ni lo para ni le suma defensa: duele igual que a uno sin escudo, mire hacia donde mire. La defensa propia (goblin 2, gólem 10) sí cuenta.
+func recibir_golpe_de_arriba(dir: Vector3, dano: float, fuerza: float) -> Dictionary:
+	_de_arriba = true
+	var r: Dictionary = recibir_golpe_cuerpo(dir, dano, fuerza)
+	_de_arriba = false
 	return r
 
 ## `suelo` = es un golpe con daño: no recorre menos de EMPUJE_MIN_CASILLAS casillas (v0 mínima = casillas × tamaño × DECAIMIENTO, porque el
