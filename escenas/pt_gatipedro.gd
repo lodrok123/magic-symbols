@@ -14,6 +14,9 @@ const LUCES: Array[Vector2i] = [Vector2i(3, 3), Vector2i(8, 3), Vector2i(3, 8), 
 const ALTO_LUZ: float = 3.2
 const ALTO_ROTULO: float = 0.55
 
+## Otra sala que reaproveche este guion (pt_despensa_gatipedros.gd) pone aquí su mapa y sus luces antes de `super()` en `_ready`.
+var ruta_mapa: String = RUTA_MAPA
+var luces: Array[Vector2i] = LUCES
 var mundo: Node3D = null
 var montado: bool = false
 var ayuda: bool = false
@@ -54,10 +57,10 @@ func _montar() -> void:
 	if l == null or l.jugador == null or not Terreno3D.datos_propios or Terreno3D.estados == null or gatos().is_empty():
 		return
 	montado = true
-	charco = celdas_del_charco()
+	charco = celdas_del_charco(ruta_mapa)
 	for c in charco:
 		Terreno3D.estados.poner(c, EstadosSuelo3D.MOJADA, true, 1.0, 0.0)      # 0 = no caduca
-	for c in LUCES:
+	for c in luces:
 		var luz := OmniLight3D.new()
 		luz.name = "LuzEstacion_%d_%d" % [c.x, c.y]
 		luz.light_color = Color(1.0, 0.82, 0.58)
@@ -69,10 +72,10 @@ func _montar() -> void:
 		luz.position = Terreno3D.centro_de(c, Terreno3D.y_pies(c) + ALTO_LUZ)
 
 
-static func celdas_del_charco() -> Array[Vector2i]:
+static func celdas_del_charco(ruta: String = RUTA_MAPA) -> Array[Vector2i]:
 	var res: Array[Vector2i] = []
 	var re: RegEx = RegEx.create_from_string("(?m)^; charco (\\d+),(\\d+)\\.\\.(\\d+),(\\d+)")
-	for m in re.search_all(FileAccess.get_file_as_string(RUTA_MAPA)):
+	for m in re.search_all(FileAccess.get_file_as_string(ruta)):
 		for y in range(m.get_string(2).to_int(), m.get_string(4).to_int() + 1):
 			for x in range(m.get_string(1).to_int(), m.get_string(3).to_int() + 1):
 				res.append(Vector2i(x, y))

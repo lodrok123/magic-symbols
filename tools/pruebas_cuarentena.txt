@@ -33,10 +33,11 @@ prueba_soluciones_ruinas ; MS-1069 ; 31/12: pasa de 600 s y fallan tres: rg_pasi
 prueba_textos_objetos ; MS-1066 ; faltan textos de objetos en nucleo/textos_objetos.gd (ámbar, huevo, odre de rocío, varios orbes…)
 
 # ====================================================================================================
-# ESPERA UNA DECISIÓN DE PABLO. No se sabe si manda la prueba o el juego; la pregunta está en el tablero («Decide Pablo»). (11)
+# ESPERA UNA DECISIÓN DE PABLO. No se sabe si manda la prueba o el juego; la pregunta está en el tablero («Decide Pablo»). (12)
 # ====================================================================================================
 escenario_sala_golem ; MS-1063 ; desde el 22/11 flecha y buscar no suman daño y cada rayo quita 8: ¿cuántos rayos vencen al gólem con 3 huecos? Además la flecha de hielo no hiela (como en escenario_sala_limo)
 prueba_gondemunde_peleas ; MS-1126 ; desde el 30/12 los guerreros nacen con escudo de madera, que para el agua de frente: en la nave del aljibe, agua y flecha ya no ganan en el tiempo de la prueba (3 fallos). ¿Se queda así o esos dos van sin escudo?
+prueba_pt_despensa_gatipedros ; MS-1140 ; 31/12: al gato despierto y tranquilo se le atrapa andando hacia él, con o sin sal (3 fallos fijos: 2b dos veces y 2c): se aparta a 0,8 u/s, Mid anda a 1,6, y con ella en su casilla las vecinas quedan a menos de PASO_JUNTO_A_MID (2,4 u; la casilla mide 2,3), así que cuenta como acorralado. A ratos falla también 4a: el aguador pisa lo que moja al estornudar y recupera el agua. ¿Se cambia al gato o las láminas?
 prueba_generador_asesino ; MS-1060 ; misma pregunta que prueba_generador_lotes: compara el disco con lo que saca el generador de hoy, y BosqueCabana está retocado a mano
 prueba_generador_densidad ; MS-1060 ; con la semilla 23 la cueva generada no trae ninguna fuente de ingredientes: ¿toda cueva generada debe traer una?
 prueba_generador_fuentes ; MS-1060 ; misma pregunta que prueba_generador_lotes: BosqueGen01 y BosqueGen02 no se regeneran desde el 1/12 y el 11/12 y no están en la ruta
