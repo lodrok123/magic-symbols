@@ -46,6 +46,8 @@ const BULTOS: Array[Vector3] = [
 	Vector3(-5.25, 0.13, 0.20),   # carcaj
 ]
 
+## Terra Fina es de antes del Canouro: Mid no lleva el Brazal en el antebrazo, ni hay guardia, hasta tenerlo en la mochila (`Guardia._activa`).
+var pide_brazal := true
 var _mat_estados: ShaderMaterial
 var _llega_de_la_calle := false
 

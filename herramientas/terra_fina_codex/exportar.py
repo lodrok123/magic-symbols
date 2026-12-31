@@ -32,7 +32,22 @@ PARCHES = [
     # 3. La cama de bloques de la casa de Mid no se exporta: el nivel pone la de Meshy (arte/terra_fina_pueblo/hogar/cama_moura.gltf).
     (" r6_bed(x,-2.037,2.416 if mid_home else 2.826,3.346,dye)\n",
      " if not (mid_home and OS.has_environment(\"TF_EXPORT\")):r6_bed(x,-2.037,2.416 if mid_home else 2.826,3.346,dye)\n"),
+    # 4. El arco de caza de la pared tampoco (lo ha quitado Pablo: su cuerda atravesaba el cabecero de la cama nueva).
+    #    Se van los soportes, las palas, la cuerda, la empuñadura y sus adornos. El carcaj, que viene detrás, se queda.
 ]
+ARCO = (" for i in [-1,1]:\n"
+        "  tf_block(x+i*.843,y,-3.875,.122,.188,1.114,\"9b652e\")\n"
+        "  var a=Vector3(x+.15*i,y,z)\n"
+        "  var b=Vector3(x+.725*i,y+.379,z)\n"
+        "  var c=Vector3(x+1.112*i,y+.471,z)\n"
+        "  var d=Vector3(x+1.295*i,y+.632,z)\n"
+        "  fam7_line(a,b,.075,\"804423\")\n"
+        "  fam7_line(b,c,.06,\"5d3023\")\n"
+        "  fam7_line(c,d,.045,\"ecbb65\")\n"
+        "  fam7_line(d,Vector3(x,y+.584,z),.027,\"ece6bd\")\n"
+        " tf_block(x,y,z,.371,.097,.097,\"623b26\")\n"
+        " for i in [-1,1]:tf_block(x+i*.182,y,z,.084,.137,.147,\"e4a750\")\n")
+PARCHES.append((ARCO, " if not OS.has_environment(\"TF_EXPORT\"):\n" + "".join(" " + linea + "\n" for linea in ARCO.splitlines())))
 
 
 def buscar_godot() -> str:

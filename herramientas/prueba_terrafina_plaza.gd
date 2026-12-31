@@ -79,6 +79,20 @@ func _escenario() -> void:
 	_ok("6 la lámina de estados está puesta y lee el estado del suelo",
 		lamina != null and lamina.visible and lamina.mesh.get_faces().size() > 0 and mat.get_shader_parameter("estado_juego") != null)
 
+	# Terra Fina es de antes del Canouro: sin el Brazal en la mochila no se ve en el antebrazo ni hay guardia; con él, sí.
+	var pieza := (jugador.get("pj") as Node3D).call("pieza_equipo", Equipo3D.BRAZAL_ID) as Node3D
+	_ok("7 el modelo de Mid tiene la pieza del Brazal", pieza != null)
+	if pieza != null:
+		await avanzar(5)
+		_ok("7 sin el Brazal en la mochila no se ve en el antebrazo ni hay guardia", not pieza.visible and not jugador.guardia._activa())
+		Input.action_press("guardia")
+		await avanzar_s(0.5)
+		_ok("7 sin el Brazal la guardia no sube", not jugador.guardia.levantada)
+		Input.action_release("guardia")
+		Estado.i().agregar(Guardia.ID_OBJETO_BRAZAL, 1)
+		await avanzar(5)
+		_ok("7 con el Brazal en la mochila se ve y hay guardia", pieza.visible and jugador.guardia._activa())
+
 
 func _poner(x: float, z: float) -> void:
 	var p: Vector3 = maqueta.call("punto_maqueta", x, z)

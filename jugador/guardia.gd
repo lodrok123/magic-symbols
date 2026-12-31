@@ -25,6 +25,7 @@ extends RefCounted
 static var ACTIVA: bool = true                      ## false = no hay guardia (el botón no hace nada y todos los golpes entran como antes)
 ## 20/12/2026 (Pablo, MS-527: «la guardia está apagada hasta tener el Brazal del Resguardo», que se gana en la cabaña del guardabosques): en un nivel de la ruta de la demo
 ## (`Niveles.en_ruta`) no hay guardia, ni se ve el brazal en el antebrazo, hasta tener el objeto en la mochila. Fuera de la ruta (labs, pruebas, niveles sueltos) manda solo `ACTIVA`.
+## 31/12/2026: el Brazal se gana tras vencer al Canouro (`escenas/canouro_desenlace.gd`). Un nivel de la historia que no es tramo de la ruta pone `pide_brazal = true`.
 static var REQUIERE_BRAZAL_EN_RUTA: bool = true
 const ID_OBJETO_BRAZAL: String = "brazal_resguardo"
 static var AGUANTE_MAX: float = 60.0                ## aguante con el que se parte (y tope de la recuperación)
@@ -140,7 +141,10 @@ func _activa() -> bool:
 	if not REQUIERE_BRAZAL_EN_RUTA or j == null or j.mundo == null:
 		return true
 	var nivel: Variant = j.mundo.get("nivel")
-	if nivel == null or not Niveles.en_ruta(String(nivel)):
+	# 31/12/2026 (Pablo: «mid hasta después del canouro no tiene el brazalete por tanto no puede tenerlo físicamente en el modelo»): un nivel de la historia
+	# que aún no es un tramo de la ruta (los de Terra Fina) lo dice con `pide_brazal`, y entonces también manda la mochila.
+	var de_la_historia: bool = (nivel != null and Niveles.en_ruta(String(nivel))) or j.mundo.get("pide_brazal") == true
+	if not de_la_historia:
 		return true
 	return Estado.i().cuenta(ID_OBJETO_BRAZAL) > 0
 

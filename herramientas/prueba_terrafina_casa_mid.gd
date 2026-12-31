@@ -35,6 +35,11 @@ func _escenario() -> void:
 
 	_comprobar_cama()
 	_comprobar_tamanos()
+	# Terra Fina es de antes del Canouro: con la mochila vacía, ni brazal en el antebrazo ni guardia.
+	await avanzar(5)
+	var brazal := (jugador.get("pj") as Node3D).call("pieza_equipo", Equipo3D.BRAZAL_ID) as Node3D
+	_ok("11 sin el Brazal en la mochila no se ve en el antebrazo ni hay guardia", brazal != null and not brazal.visible and not jugador.guardia._activa())
+	_comprobar_sin_arco()
 
 	await _andar(0.0, 0.0, 8.0)
 	_ok("3 anda hasta el centro de la sala", _en_maqueta().distance_to(Vector2.ZERO) < 0.4, str(_en_maqueta()))
@@ -113,6 +118,21 @@ func _comprobar_tamanos() -> void:
 	var cama := maqueta.find_child("CamaMoura", true, false) as Node3D
 	var caja := AABB() if cama == null else _caja_mundo(cama)
 	_ok("9 la cama no pasa de 1,35 u de largo ni de 1,25 u de alto", cama != null and caja.size.z <= 1.35 and caja.size.y <= 1.25, "largo %.3f, ancho %.3f, alto %.3f" % [caja.size.z, caja.size.x, caja.size.y])
+
+
+## El arco de caza de la maqueta no se exporta: en su hueco, sobre el cabecero, no queda geometría de la sala (la cama es otro nodo).
+func _comprobar_sin_arco() -> void:
+	var sala := maqueta.find_child("CasaMid", true, false) as Node3D
+	var zona := AABB(Vector3(-5.3, 1.2, -3.5), Vector3(2.8, 0.9, 0.3))     # en metros de sala
+	var dentro := 0
+	for m: MeshInstance3D in sala.find_children("*", "MeshInstance3D", true, false):
+		var t := sala.global_transform.affine_inverse() * m.global_transform
+		var caras := m.mesh.get_faces()
+		for i in range(0, caras.size(), 3):
+			var cara := AABB(t * caras[i], Vector3.ZERO).expand(t * caras[i + 1]).expand(t * caras[i + 2])
+			if zona.intersects(cara):
+				dentro += 1
+	_ok("10 no está el arco de caza sobre la cama", dentro == 0, "%d triángulos en su zona" % dentro)
 
 
 func _caja_mundo(nodo: Node3D) -> AABB:

@@ -22,6 +22,7 @@ En `arte/terra_fina_pueblo/`:
 
 La cama de bloques de la maqueta no se exporta: `terra_fina_casa_mid.gd` pone la de Meshy (`hogar/cama_moura.gltf`), de `CAMA_LARGO_U` de largo
 (1,30 u), con el cabecero en `CABECERO_Z`, pegado a la pared del fondo sea cual sea su tamaño.
+El arco de caza de la pared tampoco se exporta (soportes, cuerda y adornos): su cuerda atravesaba el cabecero de la cama nueva. El carcaj sí.
 Para regenerar solo la casa, sin reescribir las escenas de la plaza: `exportar.py --solo-interior`.
 
 Las dos galerías altas quedan fuera. El talud al sur de la plaza se siembra en `exportar.gd` (`SUR_PIEZAS`) con piezas de la maqueta. Las mallas grandes se reparten triángulo a triángulo entre las dos cajas.

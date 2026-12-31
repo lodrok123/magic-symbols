@@ -120,7 +120,7 @@
 
 ## 5. Combate y enemigos
 
-- **Defensa = guardia** (8/12), con el objeto **Brazal del Resguardo** (9/12), que se gana en la cabaña del guardabosques (20/12). Pose de guardia con el brazo izquierdo adelante (10/12).
+- **Defensa = guardia** (8/12), con el objeto **Brazal del Resguardo** (9/12), que se gana tras vencer al Canouro, en su cueva. Hasta entonces Mid no lo lleva en el antebrazo ni tiene guardia, tampoco en Terra Fina (31/12: «mid hasta después del canouro no tiene el brazalete por tanto no puede tenerlo físicamente en el modelo»). Pose de guardia con el brazo izquierdo adelante (10/12).
 - **Gemas del Brazal** (21/12): cada elemento necesita su gema, que es el contenedor de la esencia; se incrustan hasta 4. Primero fuego, agua y tierra. El total de gemas (8 a 12) está sin decidir. Son de calidad épica y en la demo salen en Gondemunde, ya con el Brazal: agua y fuego en la Prisión Moura y tierra en el montacargas de la ladera (27/12). La gema central es **nacarada y sutil**, con un tinte suave de la esencia activa y sin el elemento animado dentro (22/12).
 - **Los enemigos salen al encuentro** y se ven antes de pelear, salvo emboscadas y jefes (11/12).
 - **Arqueros**: solo disparan si están en pantalla (17/12).
@@ -195,6 +195,7 @@
 | La runa nueva la escribe sola el cofre legendario | La dibuja la jugadora; con E se escribe sola | 22/12 |
 | Un trazo torcido acorta la duración del hechizo (`QUALITY_MIN` 0,6) | La calidad del trazo no resta nada | 21/12 |
 | Brazal del Resguardo en el cofre de la sala del rostro de la cueva, con la prueba de la guardia dentro | Brazal en la cabaña del guardabosques, antes del Canouro | 20/12 |
+| Brazal en la cabaña del guardabosques, antes del Canouro (20/12) | Brazal tras vencer al Canouro; antes no se ve en el modelo de Mid | 31/12 |
 | El Muro se gana en el primer tercio del Bosque 01 (piedra del muro) | El Muro se gana en la Cueva de Terra Fina, antes del Xigantón | 20/12 |
 | La demo acaba al vencer al Canouro; ruinas fuera de la ruta | La demo sigue por Ruinas 01 (Gondemunde) y Ruinas 02 y acaba en el tránsito al pantano | 20/12 |
 | La tierra se da en las ruinas fuera de la ruta; la demo es fuego y tierra | Tierra al acabar Ruinas 01, dentro de la ruta; hasta el Canouro solo fuego | 20/12 |

@@ -27,6 +27,8 @@ const COLOR_FAROL := Color(1.0, 0.66, 0.32)
 
 ## Para las capturas: sin la roca, la cascada ni la galería.
 @export var con_fondo: bool = true
+## Terra Fina es de antes del Canouro: Mid no lleva el Brazal en el antebrazo, ni hay guardia, hasta tenerlo en la mochila (`Guardia._activa`).
+var pide_brazal := true
 
 var _raiz_tf: Node3D
 var _perfil := PackedVector2Array()
