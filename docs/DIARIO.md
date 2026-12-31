@@ -20340,3 +20340,16 @@ Pablo, sobre las cuatro láminas de `docs/conceptos/gatipedros_terrafina/`: «ac
 - **Medido en la sala:** dormilón atrapado a los 8,7 s andando; corriendo se despierta y aun así cae en el rincón; nunca cruza la sal. Otra orilla: la flecha simple no llega, la doble desde la orilla lo enjaula 6 de 6, y Mid no cruza el agua. Aguador: dos toques de fuego lo dejan sin agua (60→30→0); si se le acorrala con agua estornuda, diluye la sal y escapa, y el fuego la vuelve a secar; pero yendo derecha se le coge a los 12,3 s con el agua entera, así que el brasero no hace falta.
 - **Pruebas:** `prueba_compila`, `prueba_pt_gatipedro` (32), `prueba_gatipedro_sal` (31) y `prueba_gatipedro_huida` (21), bien. `prueba_pt_despensa_gatipedros` da **MAL**: tres fallos fijos por lo del gato tranquilo (2b «no se le atrapa» y «sale por el este», 2c «sin la sal no se le atrapa», 12,4 s) y, en mi última pasada, un cuarto que va y viene (4a: el aguador pisa lo que moja al estornudar y sube a 83 de agua); 148 ok. No se han aflojado y va a la cuarentena con MS-1140. Va a 60 fps: a 30, andar cuenta como correr para el gato y el dormilón se despierta (en un equipo a 30 fps podría pasar; sin medir en real). Sola tarda unos 5 minutos.
 - **SIN JUGAR.** Lo flojo: los muretes salen casi negros; el caso de los dos toques al aguador es intermitente (a veces pisa lo que moja al estornudar y recupera agua); la jaula de la repisa queda algo cortada arriba en cámara; cómo se recoge el premio del gato de la otra orilla está sin decidir. Hoja maestra sin tocar (falta openpyxl en este PC): la decisión literal está en MS-1127.
+
+## 31/12/2026 · Bosque 01: las tres versiones, para que Pablo elija
+
+Pablo: «Haz el paso 4 y luego detente: Bosque 01: enseñarte las tres versiones para que elijas una».
+
+- **Qué hay:** comparación con planos y fotos en `docs/conceptos/bosque01_versiones/index.html`. **Falta que Pablo elija.** El nivel de la ruta no se ha tocado.
+- **Las tres:** la de ahora (con la Fraga, `d82f2826a`), la anterior (`8aae2449a`) y la rehecha en la nube (`dabcd8cbb`). Las dos primeras son el mismo mapa: solo cambian la campana del Pulso, la antorcha escondida (hoy una sala vacía) y dónde están los limos.
+- **La rehecha se juega aquí** con `tools\probar_bosque01_rehecho.cmd`: copia `RevBosque01Rehecho`, con sus propias claves, sin autoguardado y con las salidas de vuelta al principio. Trae la hierba en focos solo en las matas. Se borra al elegir.
+- **Medido en la rehecha con las reglas de hoy:** el camino se anda entero (`prueba_camino_transitable`, 0 fallos); la práctica del Rebote, la capilla, los dos rebotes y el santuario se resuelven. **Las cuatro antorchas del tronco, no:** es el diseño anterior al haz de 2 casillas y con cinco formas probadas se encienden tres a la vez como mucho.
+- **El Rebote llega** al 67 % del camino en la de ahora y al 49 % en la rehecha (por casillas).
+- **Ojo si se elige la rehecha:** el vestido (`laboratorios/santuario_abc.gd` y los suyos), `fraga_cailiag.gd` y `ruinas_fraga.gd` van por casillas del mapa de 40 × 92 y no le sirven. Tampoco da el Pulso.
+- **Recomendado:** la de ahora, con la práctica del Rebote en la sala vacía de detrás de la laxe, los épicos en salas de Rebote y la hierba en focos. Sin montar.
+- **Pruebas:** `prueba_compila`, 0. **SIN JUGAR.**

@@ -1,0 +1,324 @@
+#####################################################
+#####################################################
+########.......######################################
+#######.........##.........##########################
+######...........#.#######.##########################
+######...........#.#....T#.#............#############
+######...........#.#..####.#.##########.#############
+######...........#.#...###.#.#....#.T##.#############
+######...........#.#...###.g.#....#..##.#############
+#######.........##.........#.#.......##.#############
+########.......###.........#.#....#..##.#############
+###########g######g#########.#....#..##.#############
+###########..........#######.#....#####.#############
+###########..........#######............#############
+###########..........#######............#############
+##........g..........#######g########################
+##........#........W.###..g..########################
+##........#....W.....##...g.c.#######################
+##........#..........#....g....######################
+##........#..........#ggggggggg######################
+##........#..........g....g....######################
+##........#############...g...#######################
+##........##############.....########################
+##########################g##########################
+###################...........#######################
+###################.#########.#######################
+###################.#.......#.#######################
+###################.#...#...#.#######################
+###################.#...#.T.#.#######################
+###################.#...#####.#######################
+###################...........#######################
+###################...........#######################
+########################g############################
+########################.....########################
+#######################.T...T.#.........#############
+#######################.......#.#######.#############
+#######################..RRR..#.##TTT##.#############
+#######################..RRR..g.##...##.#############
+#######################..RRR..#.#.....#.#############
+#######################...R...#.#.....#.#############
+#######################.......#.........#############
+########################.....##...W.....#############
+##########################g#####g####################
+#######################..........####################
+#######################........A.####################
+#######################.....W....####################
+#######################..........####################
+#######################.A........####################
+#######################.......W..####################
+#######################..........####################
+#######################..........####################
+##############################g######.......#########
+############################...#####.........########
+############################zzz#####....RR...########
+############################...#####....z....########
+##########################.......##.....R.....#######
+##########################.......##.....R.....#######
+##########################.......##.#.......#.#######
+##############################g#########g############
+##############################...........############
+##############################...........############
+##############################......W....############
+##############################...........############
+##############################..W........############
+##############################...........############
+##############################...........############
+##############################...........############
+###################################g#################
+###################################.####...........##
+###################################z####.#########.##
+###################################z####.....TTTT..##
+###################################.####...........##
+#################################.....##...........##
+#################################.....##......W....##
+###################################g#######g#########
+##################################..........#########
+############################...###..........#########
+###########################..gg.##..........#########
+##########################..ggg..#..........#########
+##########################..gS...#..........#########
+##########################...gg..g..........#########
+###########################..g..##..........#########
+############################...###..........#########
+#####################################################
+#####################################################
+; ======================================================================================================================
+;  COPIA DE REVISIÓN (31/12/2026): el Bosque 01 rehecho en la nube (commit dabcd8cbb, rama claude/hopeful-pasteur-ku25yt), para compararlo con el de la ruta. No está en la ruta.
+;  Respecto al original solo cambian las claves de guardado y las dos salidas, que vuelven al principio de este mismo nivel. Se juega con tools\probar_bosque01_rehecho.cmd.
+;  Comparación: docs/conceptos/bosque01_versiones/index.html. Se borra cuando Pablo elija.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+;
+; zona 1,1..51,83 bosque mezcla=0.8 rotulo=Bosque_01 botin=bosque
+;
+; camara 26,76..32,82
+; camara 34,75..43,82
+; camara 33,68..37,73
+; camara 40,68..50,73
+; camara 30,59..40,66
+; camara 35,51..45,57
+; camara 26,52..32,57
+; camara 23,43..32,50
+; camara 31,34..39,41
+; camara 23,33..29,41
+; camara 19,24..29,31
+; camara 22,16..30,22
+; camara 28,5..39,14
+; camara 18,3..26,10
+; camara 11,12..20,20
+; camara 6,2..16,10
+; camara 2,15..9,22
+;
+; pieza inicio entrada 29 79
+; zona 26,76..32,82 bosque mezcla=0.5 nombre=lugar_boca_tuneles rotulo=La_boca_de_los_túneles botin=bosque
+; pieza cats0_arco decorado 29 77 modelo=boca_moura dz=-0.25 solido=si
+; pieza cats0_pena_fondo decorado 29 76 modelo=roca_est_musgo_0 escala=3.1 dz=-0.38
+; pieza cats0_pena_a decorado 28 76 modelo=roca_est_musgo_1 escala=2.65 dx=-0.25 giro=35
+; pieza cats0_pena_b decorado 30 76 modelo=roca_est_musgo_4 escala=2.5 dx=0.32 giro=-40
+; pieza cats0_pena_c decorado 27 77 modelo=roca_est_musgo_2 escala=1.85 dx=0.38 dz=-0.3
+; pieza cats0_pena_d decorado 31 77 modelo=roca_est_musgo_0 escala=2.2 dx=-0.48 giro=70
+; pieza cats0_pena_e decorado 31 78 modelo=roca_est_musgo_4 escala=1.35 giro=25
+; pieza cats0_pena_f decorado 31 80 modelo=roca_est_musgo_2 escala=1.1 dx=0.3
+; pieza cats0_carro decorado 27 78 modelo=prov_cart giro=32 escala=1.45 dx=0.32
+; pieza cats0_fardo_a decorado 28 78 modelo=lost_bag_a dx=-0.12 dz=0.25 escala=1.65
+; pieza cats0_fardo_b decorado 27 78 modelo=lost_bag_c dx=-0.35 dz=0.22 escala=1.65 giro=40
+; pieza cats0_caja_a decorado 26 79 modelo=prov_crate_01 dx=0.42 escala=1.1 giro=15
+; pieza cats0_helecho_a decorado 30 77 modelo=lost_fern_a dx=-0.08 escala=3.4
+; pieza cats0_helecho_b decorado 26 80 modelo=lost_fern_a escala=3
+; pieza cats0_helecho_c decorado 31 81 modelo=lost_fern_a escala=3.4
+; pieza cats0_helecho_d decorado 30 78 modelo=lost_fern_a dx=0.34 escala=3
+; pieza cats0_helecho_e decorado 28 77 modelo=lost_fern_a dx=-0.2 escala=2.4
+; pieza cats0_flor_a decorado 30 78 modelo=lost_violetflowercluster dz=-0.25 escala=4
+; pieza cats0_flor_b decorado 28 80 modelo=lost_violetflowercluster dx=-0.3 escala=4
+; pieza cats0_flor_c decorado 31 79 modelo=lost_violetflowercluster dx=0.24 escala=4
+; pieza cats0_cofre cofre 27 79 abierto=revbosque01rehecho.cats0.lugar.cofre da=pocion:1
+; pieza a_salida_1 salida 29 77 a=RevBosque01Rehecho:inicio
+; zona 36,51..44,57 bosque mezcla=0.5 nombre=lugar_raiz_sangra rotulo=La_raíz_que_sangra botin=bosque
+; pieza cats5_zarza seto 40 54
+; pieza cats5_tronco_0 decorado 36 54 modelo=tronco_seco dx=-0.1 escala=5 giro=4
+; pieza cats5_tronco_1 decorado 38 54 modelo=tronco_seco dx=-0.5 escala=5 giro=-5
+; pieza cats5_tronco_2 decorado 42 54 modelo=tronco_seco dx=0.5 escala=5 giro=-4
+; pieza cats5_tronco_3 decorado 44 54 modelo=tronco_seco dx=0.1 escala=5 giro=6
+; pieza cats5_cuenco_a decorado 39 55 modelo=cuenco_piedra escala=2.2 dx=0.2 dz=-0.1
+; pieza cats5_cuenco_b decorado 41 55 modelo=cuenco_piedra escala=2.2 dx=-0.2 dz=-0.1
+; pieza cats5_cuenco_c decorado 41 56 modelo=cuenco_piedra escala=1.8 dx=0.2
+; pieza cats5_atril decorado 37 55 modelo=prov_crate_01 escala=1 giro=20 dz=0.2
+; pieza cats5_cuaderno decorado 37 55 modelo=lost_book_a escala=4 dz=0.55 dx=0.3 giro=30
+; pieza cats5_pena_a decorado 43 52 modelo=roca_est_musgo_0 dx=0.2
+; pieza cats5_pena_b decorado 38 52 modelo=roca_est_musgo_2 giro=50
+; pieza cats5_pena_c decorado 43 56 modelo=roca_est_musgo_4
+; pieza cats5_pena_d decorado 36 56 modelo=roca_est_musgo_2 dx=0.2 giro=-30
+; pieza cats5_helecho_a decorado 38 56 modelo=lost_fern_a escala=1.8
+; pieza cats5_helecho_b decorado 42 56 modelo=lost_fern_a dx=0.3 dz=0.2 escala=1.8
+; pieza cats5_helecho_c decorado 39 52 modelo=lost_fern_a escala=1.8
+; pieza cats5_flor_a decorado 43 53 modelo=lost_violetflowercluster dx=-0.3 escala=4
+; pieza cats5_flor_b decorado 42 51 modelo=lost_violetflowercluster escala=4
+; pieza cats5_cofre cofre 42 52 abierto=revbosque01rehecho.cats5.lugar.cofre da=balsamo_protector:1+infusion_brezo:1
+; zona 23,33..29,41 bosque mezcla=0.5 nombre=lugar_laxe_corro rotulo=La_laxe_del_laberinto botin=bosque
+; pieza cats9_pena_f1 decorado 25 34 modelo=roca_est_musgo_4 giro=20 escala=1.4
+; pieza cats9_pena_f2 decorado 27 34 modelo=roca_est_musgo_2 giro=-20 escala=1.4
+; pieza cats9_pena_f3 decorado 24 35 modelo=roca_est_musgo_2 giro=45 escala=1.4
+; pieza cats9_pena_f4 decorado 28 35 modelo=roca_est_musgo_4 giro=-45 escala=1.4
+; pieza cats9_pena_f5 decorado 23 36 modelo=roca_est_musgo_0 giro=80 escala=1.4
+; pieza cats9_pena_f6 decorado 29 36 modelo=roca_est_musgo_2 giro=-80 escala=1.4
+; pieza cats9_pena_f7 decorado 23 38 modelo=roca_est_musgo_4 giro=100 escala=1.4
+; pieza cats9_pena_f8 decorado 29 38 modelo=roca_est_musgo_0 giro=-100 escala=1.4
+; pieza cats9_pena_f9 decorado 24 39 modelo=roca_est_musgo_2 giro=135 escala=1.4
+; pieza cats9_pena_f10 decorado 28 39 modelo=roca_est_musgo_4 giro=-135 escala=1.4
+; pieza cats9_pena_f11 decorado 25 40 modelo=roca_est_musgo_0 giro=160 escala=1.4
+; pieza cats9_pena_f12 decorado 27 40 modelo=roca_est_musgo_2 giro=-160 escala=1.4
+; pieza cats9_laberinto decorado 26 37 modelo=calca_petroglifo_suelo escala=3
+; pieza cats9_cofre cofre 26 37 modelo=legendario glifo=rebote abierto=revbosque01rehecho.cats9.lugar.cofre
+; pieza cats9_br_o brasero 24 34 encendido=si
+; pieza cats9_br_e brasero 28 34 encendido=si
+; pieza cats9_helecho_a decorado 23 40 modelo=lost_fern_a dx=-0.1 escala=1.8
+; pieza cats9_helecho_b decorado 29 40 modelo=lost_fern_a escala=1.8
+; pieza cats9_flor_a decorado 24 40 modelo=lost_violetflowercluster dx=0.3 escala=4
+; pieza cats9_flor_b decorado 29 35 modelo=lost_violetflowercluster escala=4
+; zona 22,16..30,22 bosque mezcla=0.5 nombre=lugar_fuente_peto rotulo=La_fuente_del_peto botin=bosque
+; pieza cats11_peto decorado 29 17 modelo=prov_shrine escala=0.9 giro=225 dx=0.1 dz=-0.1
+; pieza cats11_vela_a decorado 29 18 modelo=lost_candle_a escala=2 dx=-0.1 dz=-0.3
+; pieza cats11_vela_b decorado 29 18 modelo=lost_candle_c escala=2 dx=0.3 dz=-0.2
+; pieza cats11_banco decorado 28 18 modelo=lost_bench dx=0.1 dz=0.25 escala=1.4
+; pieza cats11_pila decorado 27 17 modelo=pila_ofrenda escala=1.3 dx=0.4 solido=si
+; pieza cats11_pena_a decorado 28 16 modelo=roca_est_musgo_0 dz=0.1
+; pieza cats11_pena_b decorado 27 16 modelo=roca_est_musgo_2 dx=0.2 giro=40
+; pieza cats11_pena_c decorado 30 18 modelo=roca_est_musgo_4 dx=0.1
+; pieza cats11_pena_d decorado 23 17 modelo=roca_est_musgo_2 giro=-30
+; pieza cats11_helecho_a decorado 27 18 modelo=lost_fern_a dx=0.2 dz=-0.2 escala=1.8
+; pieza cats11_helecho_b decorado 24 17 modelo=lost_fern_a escala=1.8
+; pieza cats11_helecho_c decorado 23 21 modelo=lost_fern_a dx=0.3 escala=1.8
+; pieza cats11_helecho_d decorado 29 21 modelo=lost_fern_a escala=1.8
+; pieza cats11_flor_a decorado 30 18 modelo=lost_violetflowercluster dx=-0.2 dz=0.3 escala=5
+; pieza cats11_flor_b decorado 24 20 modelo=lost_violetflowercluster dx=0.2 escala=4
+; pieza cats11_fuente manantial 28 17 caudal=0.3 rampa=no
+; pieza cats11_pila_agua cuenca 28 17 celdas=28,17 nivel=0.2 estable=si
+; zona 6,2..16,10 bosque mezcla=0.5 nombre=lugar_cortin rotulo=El_cortín botin=bosque
+; pieza cats15_cerca_n1 decorado 10 4 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cats15_cerca_n2 decorado 11 4 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cats15_cerca_n3 decorado 12 4 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cats15_cerca_ne decorado 13 4 modelo=prov_rock_wall_01 dx=0.2 dz=0.4 giro=-45
+; pieza cats15_cerca_e1 decorado 14 6 modelo=prov_rock_wall_01 dx=-0.3 dz=-0.5 giro=90
+; pieza cats15_cerca_e2 decorado 14 6 modelo=prov_rock_wall_01 dx=-0.3 dz=0.5 giro=90
+; pieza cats15_cerca_se decorado 13 8 modelo=prov_rock_wall_01 dx=0.2 dz=-0.4 giro=45
+; pieza cats15_cerca_s2 decorado 12 8 modelo=prov_rock_wall_01 dx=0.2 dz=0 giro=0
+; pieza cats15_cerca_s1 decorado 10 8 modelo=prov_rock_wall_01 dx=-0.2 dz=0 giro=0
+; pieza cats15_cerca_so decorado 9 8 modelo=prov_rock_wall_01 dx=-0.2 dz=-0.4 giro=-45
+; pieza cats15_cerca_o1 decorado 8 6 modelo=prov_rock_wall_01 dx=0.3 dz=-0.5 giro=90
+; pieza cats15_cerca_o2 decorado 8 6 modelo=prov_rock_wall_01 dx=0.3 dz=0.5 giro=90
+; pieza cats15_cerca_no decorado 9 4 modelo=prov_rock_wall_01 dx=-0.2 dz=0.4 giro=45
+; pieza cats15_colmena_0 colmena 10 5 arbol=no solido=si
+; pieza cats15_colmena_1 colmena 11 5 arbol=no solido=si
+; pieza cats15_colmena_2 colmena 12 5 arbol=no solido=si
+; pieza cats15_colmena_3 colmena 10 7 arbol=no solido=si
+; pieza cats15_colmena_4 colmena 12 7 arbol=no solido=si
+; pieza cats15_colmena_5 colmena 9 6 arbol=no solido=si
+; pieza cats15_colmena_6 colmena 13 6 arbol=no solido=si
+; pieza cats15_portilla decorado 10 8 modelo=prov_door dx=0.45 dz=0.4 giro=70 escala=2 solido=si
+; pieza cats15_jamba_o decorado 10 8 modelo=prov_rockbrick_medium_01 dx=0.4 escala=1.2 giro=90 solido=si
+; pieza cats15_jamba_e decorado 12 8 modelo=prov_rockbrick_medium_01 dx=-0.4 escala=1.2 giro=90 solido=si
+; pieza cats15_valla_a decorado 8 8 modelo=prov_fence_01 dz=-0.45 escala=1.2 solido=si
+; pieza cats15_valla_b decorado 7 7 modelo=prov_fence_01 dz=0.4 dx=-0.1 escala=1.2
+; pieza cats15_pena_a decorado 15 4 modelo=roca_est_musgo_2
+; pieza cats15_pena_b decorado 6 5 modelo=roca_est_musgo_4 dx=0.2
+; pieza cats15_helecho_a decorado 14 8 modelo=lost_fern_a escala=1.8
+; pieza cats15_helecho_b decorado 15 7 modelo=lost_fern_a dx=0.2 escala=1.8
+; pieza cats15_helecho_c decorado 7 4 modelo=lost_fern_a escala=1.8
+; pieza cats15_flor_a decorado 11 7 modelo=lost_violetflowercluster dz=0.2 escala=4
+; pieza cats15_flor_b decorado 9 5 modelo=lost_violetflowercluster dx=0.3 escala=4
+; pieza cats15_flor_c decorado 13 7 modelo=lost_violetflowercluster dx=-0.3 dz=-0.3 escala=4
+; pieza cats15_flor_d decorado 11 4 modelo=lost_violetflowercluster dz=0.45 escala=4
+; pieza cats15_jabali verraco 7 8 mira=e barda=madera
+; puzle cats15_gana cuando=cats15_jabali.derrotado hace=flag.poner(revbosque01rehecho.cats15.lugar.limpio)
+; pieza cats15_cofre cofre 11 6 aparece_si=flag.revbosque01rehecho.cats15.lugar.limpio abierto=revbosque01rehecho.cats15.lugar.cofre da=oro:40+seta_asada:2
+; pieza cats2_zb seto 35 69 rebrota=cats2
+; pieza cats2_za seto 35 70 rebrota=cats2
+; pieza cats3_bt1 brasero 48 70 dura=2 modelo=pared
+; pieza cats3_bt2 brasero 47 70 dura=2 modelo=pared
+; pieza cats3_bt3 brasero 46 70 dura=2 modelo=pared
+; pieza cats3_bt4 brasero 45 70 dura=2 modelo=pared
+; pieza cats3_luces contador 43 71 de=48,70+47,70+46,70+45,70 modelo=totem
+; pieza cats3_cofre cofre 42 70 aparece_si=cats3_luces.todos abierto=revbosque01rehecho.cats3.cofre da=pigmento_carmesi:1+pocion:1
+; muros_ruina 41 69 49 69
+; pieza cats6_ra seto 28 53 rebrota=cats6
+; pieza cats6_rb seto 29 53 rebrota=cats6
+; pieza cats6_rc seto 30 53 rebrota=cats6
+; pieza cats8_ba brasero 36 36 dura=1.5
+; pieza cats8_bb brasero 35 36 dura=1.5
+; pieza cats8_bc brasero 34 36 dura=1.5
+; pieza cats8_luces contador 37 38 de=36,36+35,36+34,36 modelo=totem
+; pieza cats8_cofre cofre 33 38 aparece_si=cats8_luces.todos abierto=revbosque01rehecho.cats8.cofre da=tonico_tinta:2
+; pieza cats10_marca decorado 23 27 modelo=calca_petroglifo_suelo escala=0.7
+; pieza cats10_rota decorado 24 26 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza cats10_luces contador 22 29 de=26,28 modelo=totem
+; muros_ruina 20 25 28 29
+; pieza cats12_mv0 decorado 34 9 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza cats12_br brasero 36 7
+; puzle cats12_marca cuando=cats12_br.encendido hace=flag.poner(revbosque01rehecho.cats12.hecho)
+; pieza cats12_cofre cofre 31 7 aparece_si=flag.revbosque01rehecho.cats12.hecho abierto=revbosque01rehecho.cats12.cofre da=fragmento_savia:1 modelo=epico
+; muros_ruina 34 6 38 12
+; pieza cats13_mv0 decorado 20 6 modelo=ss_wall_dmg_02 bajo=si
+; pieza cats13_mv1 decorado 21 6 modelo=ss_wall_dmg_02 bajo=si
+; pieza cats13_br brasero 24 5
+; puzle cats13_marca cuando=cats13_br.encendido hace=flag.poner(revbosque01rehecho.cats13.hecho)
+; pieza cats13_cofre cofre 20 8 aparece_si=flag.revbosque01rehecho.cats13.hecho abierto=revbosque01rehecho.cats13.cofre da=fragmento_tintero:1 modelo=epico
+; muros_ruina 19 4 25 8
+; pieza a_salida_2 salida 5 22 a=RevBosque01Rehecho:inicio
+; pieza llegada_b2 entrada 5 20
+; pieza puerta_1 puerta 26 23
+; pieza vigia_7 vigia 23 43 de=23,43..32,50 flag=revbosque01rehecho.sala_7.limpia
+; pieza cerrojo_7 cerrojo 30 51 celdas=30,51+32,42+26,42 sala=23,43..32,50 hasta=revbosque01rehecho.sala_7.limpia
+; puzle abre_7 cuando=vigia_7.todos_derrotados hace=cerrojo_7.abrir
+; pieza vigia_14 vigia 11 12 de=11,12..20,20 flag=revbosque01rehecho.sala_14.limpia
+; pieza cerrojo_14 cerrojo 21 20 celdas=21,20+18,11+11,11+10,15 sala=11,12..20,20 hasta=revbosque01rehecho.sala_14.limpia
+; puzle abre_14 cuando=vigia_14.todos_derrotados hace=cerrojo_14.abrir
+; pieza jarron_s1_1 jarron 41 75 botin=zona
+; pieza jarron_s1_2 jarron 39 75 botin=zona
+; pieza jarron_s1_3 jarron 37 75 botin=zona
+; pieza jarron_s1_4 jarron 38 75 botin=zona
+; pieza jarron_s4_1 jarron 38 59 botin=zona
+; pieza jarron_s4_2 jarron 34 59 botin=zona
+; pieza jarron_s4_3 jarron 33 59 botin=zona
+; pieza jarron_s4_4 jarron 36 59 botin=zona
+; pieza jarron_s7_1 jarron 30 43 botin=zona
+; pieza jarron_s7_2 jarron 29 43 botin=zona
+; pieza jarron_s7_3 jarron 24 43 botin=zona
+; pieza jarron_s7_4 jarron 28 43 botin=zona
+; pieza jarron_s14_1 jarron 15 12 botin=zona
+; pieza jarron_s14_2 jarron 13 12 botin=zona
+; pieza jarron_s14_3 jarron 20 12 botin=zona
+; pieza jarron_s14_4 jarron 16 12 botin=zona
+; pieza jarron_s16_1 jarron 5 15 botin=zona
+; pieza jarron_s16_2 jarron 6 15 botin=zona
+; pieza jarron_s16_3 jarron 4 15 botin=zona
+; pieza jarron_s16_4 jarron 2 15 botin=zona
+; pieza enemigo_m1 limo 37 77 elemento=agua
+; pieza enemigo_m2 limo 41 80 elemento=agua
+; pieza enemigo_m3 limo 38 81 elemento=tierra
+; pieza enemigo_m6 limo 38 63 elemento=tierra
+; pieza enemigo_m7 limo 43 73 elemento=tierra
+; pieza enemigo_m12 limo 36 41 elemento=tierra
+; pieza enemigo_m13 chaman 14 13
+; pieza enemigo_m14 limo 17 18 elemento=tierra
+; puzle resuelve_puerta_1 cuando=cats10_luces.todos hace=flag.poner(revbosque01rehecho.puerta_1.abierta)
+; puzle abre_puerta_1 cuando=flag.revbosque01rehecho.puerta_1.abierta hace=puerta_1.abrir
+; pieza rec_zona_1 zona_recolectables 43 78 bioma=bosque min=4 max=8 rebrota=90 sitios=43,78+36,82+43,82+41,77+43,80+36,79+41,82+35,77+39,77+39,79
+; pieza rec_zona_4 zona_recolectables 30 65 bioma=bosque min=4 max=8 rebrota=90 sitios=30,65+40,61+36,64+30,63+40,65+31,61+34,64+38,61+40,63+32,66+34,62+38,65
+; pieza rec_zona_7 zona_recolectables 26 48 bioma=bosque min=4 max=8 rebrota=90 sitios=26,48+23,49+32,46+23,45+27,50+32,48+30,46+28,48+25,45+25,50
+; pieza rec_zona_14 zona_recolectables 18 20 bioma=bosque min=4 max=8 rebrota=90 sitios=18,20+14,20+20,14+17,15+13,17+11,18+12,20+14,15+16,20
+; pieza rec_zona_16 zona_recolectables 9 22 bioma=bosque min=3 max=3 rebrota=90 sitios=9,22+9,18+9,20
+; zona 26,76..32,82 bosque mezcla=0.5 nombre=claro_0 rotulo=La_entrada botin=bosque
+; zona 33,68..37,73 bosque mezcla=0.5 nombre=pz_b1_vereda_zarzas rotulo=La_vereda_de_las_zarzas botin=bosque
+; zona 40,68..50,73 bosque mezcla=0.5 nombre=pz_b1_antorchas_tronco rotulo=Las_cuatro_antorchas_del_tronco botin=bosque
+; zona 35,50..45,57 bosque mezcla=0.5 nombre=pz_lugar_raiz_sangra rotulo=La_raíz_que_sangra botin=bosque
+; zona 26,52..32,57 bosque mezcla=0.5 nombre=pz_b1_cortina_zarzas rotulo=La_cortina_de_zarzas botin=bosque
+; zona 31,34..39,41 bosque mezcla=0.5 nombre=pz_b1_tres_braseros rotulo=Los_tres_braseros_del_santuario botin=bosque
+; zona 23,33..29,41 bosque mezcla=0.5 nombre=pz_lugar_laxe_corro rotulo=La_laxe_del_laberinto botin=bosque
+; zona 19,24..29,31 bosque mezcla=0.5 nombre=pz_b1_rebote_practica rotulo=La_llama_que_vuelve botin=bosque
+; zona 22,16..30,22 bosque mezcla=0.5 nombre=pz_lugar_fuente_peto rotulo=La_fuente_del_peto botin=bosque
+; zona 28,5..39,14 bosque mezcla=0.5 nombre=pz_b1_antorcha_oculta rotulo=La_antorcha_escondida_tras_la_ruina botin=bosque
+; zona 18,3..26,10 bosque mezcla=0.5 nombre=pz_b1_doble_rebote rotulo=La_antorcha_de_los_dos_rebotes botin=bosque
+; zona 6,2..16,10 bosque mezcla=0.5 nombre=pz_lugar_cortin rotulo=El_cortín botin=bosque
+; zona 2,15..9,22 bosque mezcla=0.5 nombre=claro_16 rotulo=El_paso_a_BosqueProto02 botin=bosque
+; focos_hierba 42.6,77.7,1.3 35.6,80.4,1.4 34.6,76.5,0.9 50.5,71.6,1.2 40.7,68.4,1.0 40.3,62.4,1.5 30.3,64.7,1.2 30.7,60.4,1.2 27.3,47.7,1.0 32.4,47.4,1.2 24.6,45.5,1.2 39.3,34.6,1.2 31.5,34.3,1.1 29.6,29.4,0.9 19.6,27.5,1.4 39.3,5.5,1.4 39.5,11.4,1.4 28.6,13.4,1.0 18.5,8.5,0.9 18.6,4.5,1.0 12.4,15.3,1.0 17.5,14.3,1.0 20.3,18.3,1.5 8.5,15.5,1.1 9.4,19.4,1.0
