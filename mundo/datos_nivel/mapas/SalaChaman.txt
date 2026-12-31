@@ -15,6 +15,7 @@
 ;      onda verde da a cada guerrero un escudo de naturaleza (absorbe 25; el FUEGO lo quema de un golpe). Un golpe mientras traza rompe la runa (y espera 8 s para volver a intentarlo);
 ;    · cura al guerrero que baje del 60 % de vida (antes que escudar);
 ;    · 27/12: YA NO ATACA (el veneno es del druida: SalaDruida). Entre rituales se esconde DETRÁS de sus guerreros respecto a ti: rodéalos y ve a por él primero. Sin guerreros, solo huye.
+;    · 31/12: SI LOS SUYOS SALEN A PELEAR VA CON ELLOS, y al que está en peligro le lanza en menos de un segundo una hoja de guardia (escudo de 12, cada 3 s). Un golpe durante el gesto la corta.
 ;  Vencidos todos, aparece el cofre (2,7). Lo comprueba herramientas/prueba_chaman_combate.gd.
 ; ======================================================================================================================================================
 ; # pared · . suelo · S inicio · W goblin guerrero

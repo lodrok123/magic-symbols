@@ -20367,3 +20367,14 @@ Pablo: «Pasa suelo + flecha puede ser que el suelo se mueva y para haz puede se
 - **Mapa:** línea nueva `; limpia x0 y0 x1 y1` (`mundo/cuestas_3d.gd`): casillas sin hierba. En los bosques la hierba crece encima de la sima; solo se ha quitado en la sala de la losa.
 - **Pruebas:** 0 fallos en `prueba_suelo_avanza` (nueva, 76), `prueba_pt_hechizos` (135), `prueba_cuestas` y `prueba_compila`; antes del último retoque del mapa, también en `glifo_suelo`, `suelo_reguero`, `suelo_real`, `suelo_escalera`, `entrega_hechizos`, `libro_veraz`, `plataforma_tierra`, `puente_sin_barrera`, `campos_ejecutados` y `casilla_viva`. Ajeno: `prueba_recetas_demo` 9 (MS-1100).
 - **SIN JUGAR.** Se ve en `tools\probar_suelo_avanza.cmd`. Lo flojo: al salir, la hierba del suelo asoma por la losa; los sonidos son los de siempre.
+
+## 31/12/2026 · El chamán protege a los suyos: los acompaña y les pone un escudo rápido (MS-1050)
+
+Pablo, tras jugar las dos salas: «Hecho el bloque 2 creo que estan confundidos el druida y el chaman. El de veneno aceptado falta ver el otro.» y «cuando revisado el chaman naturaleza aceptado, si le añadiria que fuera mas protector con sus compañeros y haga hechizos rapido para protegerlos.»
+
+- **Lo de la confusión:** los comandos no estaban cruzados; lanzó `probar_druida` dos veces. Los dos llevan el mismo modelo con otro color (MS-1053).
+- **Lo que enseñó su partida** (15:47, 2:35, 2 muertes): un solo ritual, a los 2:04. El chamán solo entraba en combate con ella a 13 u y a la vista, y los guerreros salen a por ella desde 28 u: se quedaba al fondo.
+- **Qué cambia:** entra en combate con su grupo y va detrás de él, y al acabar vuelve a su sitio. Hoja de guardia: gesto de 0,45 s y escudo de 12 a un compañero con ella a 3,5 u o herido hace menos de 1 s; cada 3 s; un golpe lo corta y el fuego lo quema. El ritual no cambia y sube ese escudo a 25. Interruptor `Chaman3D.GUARDIA_RAPIDA`, encendido. El druida no lo usa.
+- **Medido** (`medir_chaman_guardia.gd`, una flecha cada 1,2 s al mismo guerrero, 3 semillas): con fuego cae en 11,8 s de frente (9,3 a 10,3 antes) y en 7,5 a 8,8 s sin tapadera (5,6 antes). Con agua y sin tapadera, 28,7 s o más de 30 con el chamán vivo, y 13,8 a 16,3 s con él muerto. Con agua de frente no cae nunca, tampoco sin chamán: la tapadera lo para todo.
+- **Pruebas:** 0 fallos en `prueba_chaman_guardia` (nueva, 39), `prueba_chaman_combate` (47), `chaman_v2`, `enganche_chaman_druida`, `naturaleza_chaman`, `druida`, `ritmo_goblin`, `linea_mira`, `rig_chaman`, `animaciones_chaman_druida` y `prueba_compila`. `prueba_vfx_chaman_druida` da 73 OK, aunque el lanzador la marca SIN RESULTADO por su formato. La 3.3 de `prueba_chaman_combate` pedía que no hubiera ningún escudo tras romper el ritual; ahora mira el del ritual.
+- **SIN JUGAR ni oír.** Se ve en `tools\probar_chaman.cmd`. Lo flojo: a un compañero que ya arde, la hoja se le quema enseguida; el gesto solo se ha visto en fotos.

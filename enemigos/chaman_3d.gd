@@ -7,6 +7,9 @@ extends Combate3D
 ## entre uno y otro se esconde DETRÁS de los goblins (DETRAS_GRUPO u del centro del grupo, del lado opuesto a ella) y, sin aliados vivos, está indefenso y huye (DIST_HUIR_SOLO). El veneno (flecha,
 ## bola, pilas) pasa al DRUIDA (`Druida3D`, enemigos/druida_3d.gd, que hereda de aquí el lanzamiento). Lo que sigue describe el chamán anterior, que se recupera con `CHAMAN_APOYO = false`.
 ##
+## 31/12/2026 · PROTECTOR (Pablo: «que fuera mas protector con sus compañeros y haga hechizos rapido para protegerlos»). Con `GUARDIA_RAPIDA` (encendido de serie) acompaña a su grupo cuando este entra
+## en combate, aunque él no vea a la jugadora, y lanza la HOJA DE GUARDIA: gesto de GUARDIA_GESTO_S s y un escudo pequeño (GUARDIA_ABSORBE) a UN compañero en peligro. El ritual no cambia.
+##
 ## Pregunta que plantea: «¿a quién ataco primero?». Las reglas:
 ##   · PRIMERO ESCUDA. Si hay aliados (goblins, Combate3D vivos a ≤ ALIADOS_CASILLAS casillas de él) SIN escudo de naturaleza y ya no está en enfriamiento, va a un sitio DETRÁS de ellos
 ##     (a ESPALDAS_ALIADOS u del centro del grupo, del lado opuesto a la jugadora) y hace el RITUAL (`ChamanRitual`): traza con el bastón, en el suelo, un ROMBO dentro de un sello circular
@@ -39,6 +42,17 @@ static var T_RECALCULA_SITIO: float = 0.5       ## s entre dos cálculos de su s
 static var CLIP_TRAZO: String = "trazar_bajo"         ## 27/12/2026: clip con el que traza el sello; "trazar" = el de antes
 static var CLIP_CLAVAR: String = "clavar_dos_manos"   ## 27/12/2026: clip con el que clava (la runa se centra en su punta); "clavar" = el de antes
 static var T_PISADA: float = 0.3                      ## 27/12/2026: s entre dos bocanadas de polvo al huir o correr agachado
+## --- 31/12/2026: hoja de guardia (cifras de partida del encargo de Pablo) ---
+static var GUARDIA_RAPIDA: bool = true          ## acompaña a su grupo y protege deprisa; false = como antes del 31/12 (para comparar)
+static var GUARDIA_ABSORBE: float = 12.0        ## daño que se come: la mitad corta del ritual (25), para que siga siendo vencible
+static var GUARDIA_PELIGRO: float = 3.5         ## u: con ella así de cerca de un compañero, este está en peligro (ya casi a golpe)
+static var GUARDIA_HERIDO_S: float = 1.0        ## s: también lo está si ha perdido vida hace menos de esto
+static var GUARDIA_ALCANCE: float = 8.0         ## u desde el chamán, con línea libre
+static var GUARDIA_GESTO_S: float = 0.45        ## s desde que levanta el bastón hasta que sale: se ve venir y aún da tiempo a cortarlo
+static var GUARDIA_VUELO_S: float = 0.25        ## s que tarda en llegar al compañero: se ve de quién viene
+static var GUARDIA_TRAS_S: float = 0.3          ## s que sigue quieto bajando el bastón después de soltar
+static var GUARDIA_CD_S: float = 3.0            ## s entre dos (si se la cortan, cuenta entera desde el golpe)
+const HojaGuardia = preload("res://presentacion/vfx/toy/guardia_hoja_vfx.gd")
 const GOLPE_ADELANTE: float = 0.25                    ## u: dónde salta el chispazo del sello roto (delante de su pecho, hacia ella)
 const GOLPE_ALTO: float = 0.55                        ## en veces su altura
 const SITIO_PARA: float = 0.5                   ## u: llegó a su sitio...
@@ -77,7 +91,7 @@ const COLOR_VENENO: Color = Color(0.6, 0.95, 0.35)
 const ENERGIA_VENENO: float = 1.8
 const RADIO_CAPSULA: float = 0.32
 
-var c_estado: String = "vigila"                 ## vigila · yendo · ritual · lanzando (muerto: `muerto`)
+var c_estado: String = "vigila"                 ## vigila · yendo · ritual · lanzando · guardando (muerto: `muerto`)
 var ritual: ChamanRitual = null
 var rituales: int = 0                           ## rituales empezados (pruebas)
 var rituales_rotos: int = 0
@@ -111,6 +125,18 @@ var _dir_paso: Vector3 = Vector3(0, 0, 1)       ## 27/12: hacia dónde dio el ú
 var _t_pisada: float = 0.0
 var _pie: float = 1.0
 var _lanz_anim: Dictionary = {}                 ## 27/12: clip e instantes del lanzamiento en curso (ver `_lanzamiento`)
+var guardias: int = 0                           ## hojas de guardia empezadas (pruebas)
+var guardias_rotas: int = 0                     ## cortadas por un golpe antes de salir
+var guardias_puestas: int = 0                   ## las que llegaron y pusieron escudo
+var guardia_de: Combate3D = null                ## a quién protege el gesto en curso
+var hoja_guardia: Node3D = null                 ## lo verde que viaja del bastón al compañero
+var _cd_guardia: float = 0.0
+var _t_guardia: float = 0.0
+var _guardia_suelta: bool = false
+var _grupo: Array = []                          ## sus compañeros: los que estaban con él al empezar y los que tenga cerca; no se pierden por alejarse
+var _vida_vista: Dictionary = {}                ## instance_id -> vida de cada compañero el fotograma anterior
+var _herido: Dictionary = {}                    ## instance_id -> s que le quedan contando como recién herido
+var _fue_con_ellos: bool = false                ## salió tras su grupo: al acabar la pelea vuelve a casa, como los guerreros
 ## 6/12 (revisión SFX, R05 A): sus avisos (bola y flecha de veneno) son de magia de NATURALEZA: suenan «aviso_naturaleza» (ver `AvisoAtaque3D.familia_amenaza`).
 var familia_aviso: String = "naturaleza"
 ## 6/12 (revisión SFX): sonido del ritual al activarse. S06 B: la barrera (escudar) suena «chaman_barrera» (antes «escudo_golpe», que se queda para el escudo físico);
@@ -192,9 +218,14 @@ func aliados_sin_escudo(radio: float = -1.0) -> Array:
 	var res: Array = []
 	for a in aliados(radio):
 		var c: Combate3D = a
-		if c.escudo_natural == null or not is_instance_valid(c.escudo_natural) or not c.escudo_natural.activo():
+		if _falta_escudo_ritual(c):
 			res.append(c)
 	return res
+
+
+## Para el ritual, el escudo pequeño de la hoja de guardia no cuenta: lo sube al de 25 (sin eso, la guardia le quitaría el ritual).
+func _falta_escudo_ritual(c: Combate3D) -> bool:
+	return c.escudo_natural == null or not is_instance_valid(c.escudo_natural) or not c.escudo_natural.activo() or c.escudo_natural.vida_max < EscudoNaturaleza3D.VIDA
 
 
 ## v2: los aliados vivos con menos de UMBRAL_CURAR de su vida (a ≤ `radio` u; por defecto ALIADOS_CASILLAS casillas).
@@ -254,7 +285,9 @@ func _huir_de_ella(paso: float) -> bool:
 ## 27/12: entre rituales, detrás de los goblins respecto a ella; sin goblins, huye y nada más.
 func _ia_apoyo(delta: float, dist: float) -> void:
 	_t_sitio -= delta
-	var grupo: Array = aliados(RADIO_GRUPO)
+	var grupo: Array = _grupo_en_combate() if _guardia_activa() else []
+	if grupo.is_empty():
+		grupo = aliados(RADIO_GRUPO)
 	moviendo = 0
 	_modo_apoyo = "huir" if grupo.is_empty() else "sitio"
 	if grupo.is_empty():
@@ -333,11 +366,175 @@ func _sitio_ritual(grupo: Array) -> Dictionary:
 
 
 ## =====================================================================================================
+##  Grupo y hoja de guardia (31/12)
+## =====================================================================================================
+
+func _guardia_activa() -> bool:
+	return GUARDIA_RAPIDA and _apoya()
+
+
+## Apunta a su grupo: al empezar, todos los que tenga a RADIO_GRUPO; después se suman los que tenga a RADIO_GRUPO y a la vista (no los de otra sala). Solo salen al morir.
+func _actualizar_grupo() -> void:
+	_grupo = _grupo.filter(func(a: Variant) -> bool: return is_instance_valid(a) and not (a as Combate3D).muerto)
+	var al_empezar: bool = _grupo.is_empty()
+	for a in aliados(RADIO_GRUPO):
+		if not _grupo.has(a) and (al_empezar or Terreno3D.linea_libre(position, (a as Combate3D).position)):
+			_grupo.append(a)
+
+
+## Los suyos que están peleando: con objetivo (la han visto, los han herido o los lanzó el vigía) o saliendo al encuentro (`salir_al_encuentro`).
+func _grupo_en_combate() -> Array:
+	var res: Array = []
+	for a in _grupo:
+		if not is_instance_valid(a):
+			continue
+		var c: Combate3D = a
+		if not c.muerto and (c.objetivo != null or c.saliendo or c.plantado > 0.0):
+			res.append(c)
+	return res
+
+
+func _apuntar_heridos(delta: float) -> void:
+	for a in _grupo:
+		var c: Combate3D = a
+		var id: int = c.get_instance_id()
+		_herido[id] = maxf(0.0, float(_herido.get(id, 0.0)) - delta)
+		if c.health < float(_vida_vista.get(id, c.health)) - 0.001:
+			_herido[id] = GUARDIA_HERIDO_S
+		_vida_vista[id] = c.health
+
+
+## El compañero a quien toca proteger: sin escudo de naturaleza, en peligro (ella encima o recién herido), a GUARDIA_ALCANCE y a la vista; de varios, el de menos vida. null = nadie.
+func a_quien_proteger() -> Combate3D:
+	if jugador == null or not is_instance_valid(jugador):
+		return null
+	var mejor: Combate3D = null
+	for a in aliados(GUARDIA_ALCANCE):
+		var c: Combate3D = a
+		if c.escudo_natural != null and is_instance_valid(c.escudo_natural) and c.escudo_natural.activo():
+			continue
+		var encima: bool = _plano(jugador.position - c.position).length() <= GUARDIA_PELIGRO
+		if not encima and float(_herido.get(c.get_instance_id(), 0.0)) <= 0.0:
+			continue
+		if not Terreno3D.linea_libre(position, c.position):
+			continue
+		if mejor == null or c.health < mejor.health:
+			mejor = c
+	return mejor
+
+
+func _empezar_guardia(a: Combate3D) -> void:
+	c_estado = "guardando"
+	_t_estado = 0.0
+	_t_guardia = 0.0
+	_guardia_suelta = false
+	guardia_de = a
+	guardias += 1
+	moviendo = 0
+	if objetivo == null:
+		objetivo = jugador
+		vista_perdida = 0.0
+	pj.agarrar_baston(true, 0.1)
+	pj.teñir_baston(HojaGuardia.COLOR_BASTON, HojaGuardia.ENERGIA_BASTON)
+	pj.set_velocidad_animacion(1.0)
+	pj.animacion_actual = ""
+	# El clip de lanzar, acelerado para que su instante de soltar caiga a los GUARDIA_GESTO_S s.
+	pj.jugar("lanzar", true, AnimacionesChaman.INSTANTE_LANZAR / (GUARDIA_GESTO_S * maxf(ritmo(), 0.1)))
+	if mundo != null:
+		hoja_guardia = HojaGuardia.crear(mundo, _cima_baston(), GUARDIA_GESTO_S)
+	var casilla: Vector2i = Terreno3D.celda_de(a.position)
+	PlayLog.event("chaman_guardia", {"a": String(a.name), "casilla": [casilla.x, casilla.y], "vida": snappedf(a.health, 0.1)})
+
+
+func _cima_baston() -> Vector3:
+	var b: BastonChaman3D = pj.baston() if pj != null else null
+	return b.cima_global() if b != null else position + Vector3(0, altura * 0.8, 0)
+
+
+func _ia_guardando(delta: float) -> void:
+	moviendo = 0
+	_t_guardia += delta
+	if is_instance_valid(guardia_de):
+		var d: Vector3 = _plano(guardia_de.position - position)
+		if d.length() > 0.05:
+			mirada = d.normalized()
+			pj.mirar(mirada, 0.25)
+	if _guardia_suelta:
+		if _t_guardia >= GUARDIA_GESTO_S + GUARDIA_TRAS_S:
+			_terminar_guardia()
+		return
+	if not is_instance_valid(guardia_de) or guardia_de.muerto:
+		_cortar_guardia(false)
+		return
+	if hoja_guardia != null and is_instance_valid(hoja_guardia):
+		hoja_guardia.call("seguir", _cima_baston())
+	if _t_guardia < GUARDIA_GESTO_S:
+		return
+	_guardia_suelta = true
+	_cd_guardia = GUARDIA_CD_S
+	Sfx3D.play(self, SONIDO_RITUAL_BARRERA)
+	if hoja_guardia != null and is_instance_valid(hoja_guardia):
+		hoja_guardia.connect("llego", _al_llegar_guardia)
+		hoja_guardia.call("volar", guardia_de, GUARDIA_VUELO_S)
+		hoja_guardia = null                        # ya va sola
+	else:
+		_al_llegar_guardia(guardia_de)
+
+
+func _al_llegar_guardia(a: Combate3D) -> void:
+	if a == null or a.muerto:
+		return
+	if EscudoNaturaleza3D.poner(a, GUARDIA_ABSORBE) != null:
+		guardias_puestas += 1
+
+
+## Corta el gesto antes de que salga; la espera cuenta entera desde aquí, como la del ritual roto.
+func _cortar_guardia(por_golpe: bool = true) -> void:
+	if not _guardia_suelta:
+		_cd_guardia = GUARDIA_CD_S
+		if por_golpe:
+			guardias_rotas += 1
+			PlayLog.event("chaman_guardia_rota", {})
+	_terminar_guardia()
+
+
+func _terminar_guardia() -> void:
+	if hoja_guardia != null and is_instance_valid(hoja_guardia):
+		hoja_guardia.call("apagar")
+	hoja_guardia = null
+	guardia_de = null
+	c_estado = "vigila"
+	_t_estado = 0.0
+	pj.agarrar_baston(false, 0.25)
+	pj.teñir_baston(Color.WHITE, 0.0)
+	pj.animacion_actual = ""
+
+
+## Acabada la pelea, vuelve andando a su sitio, como los guerreros.
+func _volver_a_casa(delta: float) -> void:
+	var falta: float = _plano(casa - position).length()
+	if falta <= SITIO_PARA:
+		_fue_con_ellos = false
+		return
+	_v_avance = v_base("walk")
+	var hacia: Vector3 = _dir_hacia(casa, delta)
+	if hacia.length() > 0.01:
+		mirada = hacia.normalized()
+		pj.mirar(mirada, 0.1)
+	if _mover_paso(hacia * minf(_v_avance * delta, falta), false, true):
+		moviendo = 1
+
+
+## =====================================================================================================
 ##  Fotograma e IA
 ## =====================================================================================================
 
 ## 22/12: a mitad de un ritual o de lanzar no se duerme aunque esté lejos y fuera de cámara (se quedaba congelado a medias; ver Combate3D._dormido_lejos).
 func _sigue_tranquilo() -> bool:
+	if _guardia_activa():
+		_actualizar_grupo()                     # si no, dormido lejos no se enteraría de que los suyos pelean
+		if not _grupo_en_combate().is_empty():
+			return false
 	return super() and c_estado == "vigila"
 
 
@@ -347,6 +544,10 @@ func _ia(delta: float) -> void:
 	_cd_ritual = maxf(0.0, _cd_ritual - delta)
 	_cd_bola = maxf(0.0, _cd_bola - delta)
 	_cd_flecha = maxf(0.0, _cd_flecha - delta)
+	_cd_guardia = maxf(0.0, _cd_guardia - delta)
+	if _guardia_activa():
+		_actualizar_grupo()
+		_apuntar_heridos(delta)
 	_seguir_quietud(delta)
 	_paso_empuje(delta, false)
 	if _fase_empuje != FASE_NINGUNA or stun_timer > 0.0 or congelado > 0.0 or interrupcion > 0.0:
@@ -361,7 +562,15 @@ func _ia(delta: float) -> void:
 		objetivo = null
 		moviendo = 0
 		return
+	# La guardia manda sobre ir al ritual y sobre moverse; el ritual que ya traza no se corta.
+	if _guardia_activa() and _cd_guardia <= 0.0 and _t_roto <= 0.0 and c_estado in ["vigila", "yendo"]:
+		var protegido: Combate3D = a_quien_proteger()
+		if protegido != null:
+			_empezar_guardia(protegido)
+			return
 	match c_estado:
+		"guardando":
+			_ia_guardando(delta)
 		"vigila":
 			_ia_vigila(delta)
 		"yendo":
@@ -376,7 +585,9 @@ func _ia_vigila(delta: float) -> void:
 	var d: Vector3 = _plano(jugador.position - position)
 	var dist: float = d.length()
 	var ve: bool = _ve(DIST_VER)
-	if ve:
+	var con_ellos: bool = _guardia_activa() and not _grupo_en_combate().is_empty()      # los suyos pelean: él también, la vea o no
+	_fue_con_ellos = _fue_con_ellos or con_ellos
+	if ve or con_ellos:
 		if objetivo == null:
 			flotante(mundo, position + Vector3(0, altura + ALTO_BARRA_EXTRA, 0), "!", Color(1, 0.85, 0.2))
 			Sfx3D.play(self, snd_alerta)     # 13/11 (inventario SFX): antes no sonaba
@@ -388,6 +599,8 @@ func _ia_vigila(delta: float) -> void:
 			objetivo = null
 	if objetivo == null:
 		moviendo = 0
+		if _guardia_activa() and _fue_con_ellos:
+			_volver_a_casa(delta)
 		return
 	if d.length() > 0.05:
 		mirada = d.normalized()
@@ -486,7 +699,7 @@ func _on_onda(radio: float, de_runa: RunaSuelo3D = null) -> void:
 	for a in aliados(1000.0):
 		var ally: Combate3D = a
 		if Vector2(ally.position.x - c.x, ally.position.z - c.z).length() <= radio:
-			if ally.escudo_natural == null or not is_instance_valid(ally.escudo_natural) or not ally.escudo_natural.activo():
+			if _falta_escudo_ritual(ally):
 				if EscudoNaturaleza3D.poner(ally) != null:
 					escudos_dados += 1
 					texto_en(ally, "¡Escudo!")
@@ -559,6 +772,8 @@ func _interrumpir_todo() -> void:
 		ritual.interrumpir(_punto_golpe())
 	if c_estado == "lanzando":
 		_terminar_lanzar()
+	if c_estado == "guardando":
+		_cortar_guardia()
 	if c_estado == "yendo":
 		c_estado = "vigila"
 
@@ -571,6 +786,8 @@ func receive_damage(cantidad: float, desde_nivel: int = 0) -> void:
 		ritual.interrumpir(_punto_golpe())      # le pegan trazando: la runa se rompe
 	if c_estado == "lanzando":
 		_terminar_lanzar()
+	if c_estado == "guardando":
+		_cortar_guardia()
 	super(cantidad, desde_nivel)
 
 
@@ -769,8 +986,8 @@ func _terminar_lanzar() -> void:
 
 
 func _animar() -> void:
-	if c_estado == "ritual" or c_estado == "lanzando":
-		return                                     # el ritual y el lanzar ponen sus clips
+	if c_estado == "ritual" or c_estado == "lanzando" or c_estado == "guardando":
+		return                                     # el ritual, el lanzar y la guardia ponen sus clips
 	if _animar_propio():
 		return
 	super()
@@ -834,6 +1051,8 @@ func _morir(ahogado: bool = false) -> void:
 		return
 	if ritual != null and is_instance_valid(ritual) and ritual.en_curso():
 		ritual.interrumpir()
+	if hoja_guardia != null and is_instance_valid(hoja_guardia):
+		hoja_guardia.call("apagar")
 	if escudo_natural != null and is_instance_valid(escudo_natural):
 		escudo_natural.queue_free()
 	if pj != null and is_instance_valid(pj):

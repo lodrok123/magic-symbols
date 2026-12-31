@@ -146,7 +146,8 @@ func _escenario() -> void:
 	_ok("3.5 el orbe vuelve a apagarse (o se enciende de veneno para lanzar)", _ch.pj.baston().energia_orbe == 0.0 or _ch.c_estado == "lanzando")
 	_ok("3.2 el golpe interrumpe el trazo: runa cancelada y ritual roto", _ch.rituales_rotos == rotos0 + 1 and cancel_vista[0] and _ch.c_estado == "vigila")
 	await avanzar_s(1.0)
-	_ok("3.3 nadie recibió escudo", (gs[0] as Combate3D).escudo_natural == null and (gs[1] as Combate3D).escudo_natural == null and _ch.escudos_dados == 2)
+	var del_ritual: Array = gs.filter(func(g: Combate3D) -> bool: return g.escudo_natural != null and g.escudo_natural.vida_max >= EscudoNaturaleza3D.VIDA)
+	_ok("3.3 nadie recibió el escudo del ritual roto (la hoja de guardia, de 12, sí puede saltar: tienen a la jugadora encima)", del_ritual.is_empty() and _ch.escudos_dados == 2)
 	_ok("3.4 espera el enfriamiento antes de intentarlo otra vez", _ch._cd_ritual > 5.0, "(%.1f s)" % _ch._cd_ritual)
 	
 	# ---- 4 · el escudo ----------------------------------------------------------------------------------------------
