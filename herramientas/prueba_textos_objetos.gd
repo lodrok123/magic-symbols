@@ -133,13 +133,16 @@ func _glifos() -> void:
 	_ok("4 ᛏ (3/11): %.2f m el 1.º y cada siguiente un 15 %% menos, sin tope; 3 = 2 niveles, 6 = 3" % Sigils.PASO_ALTURA_V2, is_equal_approx(Sigils.PASO_ALTURA_V2, 0.30) and Sigils.GLIFOS_ALTURA_DOS_NIVELES_V2 == 3 and Sigils.GLIFOS_ALTURA_CUATRO_NIVELES_V2 == 11
 		and h.contains("0,30") and h.contains("3 = 2 niveles") and h.contains("6 = 3 niveles") and h.contains("decreciente"))
 	var g: String = TextosObjetos.glifo("pulso")
-	_ok("4 ᚷ «crecer»: ×%.2f (CRECER_TOPE_V2) y +0,5 m/s con tope 1,5" % Sigils.CRECER_TOPE_V2, is_equal_approx(Sigils.CRECER_TOPE_V2, 1.30) and g.contains("1,30") and g.contains("0,5") and g.contains("1,5"))
+	# 31/12 (MS-1094): los números salen de las constantes; escritos a mano, el texto y el juego se separaron sin que nadie lo viera.
+	var crecer: Array = ["%.2f" % Sigils.CRECER_TOPE_V2, "+%.1f m/s" % Sigils.CRECER_TASA_V2, "tope %.1f" % Sigils.CRECER_TASA_TOPE_V2].map(func(n: String) -> String: return n.replace(".", ","))
+	_ok("4 ᚷ «crecer»: el texto dice %s" % ", ".join(crecer), crecer.all(func(n: String) -> bool: return g.contains(n)), g)
 	var r: String = TextosObjetos.glifo("raido")
 	_ok("4 ᚱ «pulso»: +%.0f casillas por glifo, tope %.0f" % [Sigils.PASO_RESUENA_V2, Sigils.TOPE_RESUENA_V2], r.contains("4 casillas") and r.contains("12"))
 	var s: String = TextosObjetos.glifo("permanencia")
 	_ok("4 ᛉ: 2 s por glifo y tope 25 s", s.contains("2 s") and s.contains("25 s"))
 	var carga: String = TextosObjetos.glifo("retardo")
-	_ok("4 ⧖ «carga»: ×1,2 y ×1,25 como en Sigils.GLIFOS", carga.contains("20 %") and carga.contains("25 %"))
+	var cargas: Array = ["tamaño por %.2f" % (Sigils.CRECER_TOPE_V2 * Sigils.CRECER_TOPE_V2), "potencia por %.1f" % Sigils.CARGA_POTENCIA_V2, "tope %d s" % Sigils.CARGA_RANGO_V2].map(func(n: String) -> String: return n.replace(".", ","))
+	_ok("4 ⧖ «carga»: el texto dice %s" % ", ".join(cargas), cargas.all(func(n: String) -> bool: return carga.contains(n)), carga)
 	var f: String = TextosObjetos.glifo("flecha")
 	_ok("4 ᚠ flecha: 2 casillas la primera, +1 cada una, tope 6", f.contains("2 casillas") and f.contains("1") and f.contains("6"))
 	var b: String = TextosObjetos.glifo("barrera")
