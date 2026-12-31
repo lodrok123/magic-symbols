@@ -20392,3 +20392,13 @@ Pablo pidió «Vamos a implementar la fase 1 de la cocina y probarla en el Bosqu
 ### Cocina de viaje · Comprobación de capas (MS-1146)
 
 El control de combate vive en jugador/cocina.gd. Síntesis recibe una función para la cura inmediata. Repetidas prueba_cocina (31 correctas) y prueba_sintesis (136 correctas). En prueba_capas ya no quedan dependencias nuevas del núcleo. Persisten cuatro dependencias de laboratorios en escenarios ajenos a la cocina y el fallo agrupado. En la batería rápida, 23 de 25 pruebas en verde, con las diferencias de linea_z en prueba_recetas_demo y las dependencias de prueba_capas.
+
+## 31/12/2026 · Láminas enteras a Meshy por la API, y piezas sin reducir
+
+Pablo: «paso la lámina entera y meshy recorta cada item […] así gasto menos créditos, como el poligonaje es alto (1M) no afecta a la calidad»; «tengo el plan pro 1000 créditos mensuales»; «Solo programarlo».
+
+- **Qué cambia:** `arte/meshy/meshy_hojas.py` (`MESHY_HOJA.cmd`) manda una lámina con varios objetos a la API v2, espera, baja el GLB y propone los nombres. `recibir_assets.py` gana `ver --nombres` y `lote --entero`: conserva todos los triángulos y reempaqueta la textura. Pasos en `arte/meshy/ESTADO.md`.
+- **Por qué así:** una generación cuesta lo mismo con uno que con varios objetos (35 créditos con textura de 8K). Las UV de cada pieza están repartidas por todo el atlas (caja del 99 %, ocupación del 9 al 18 %), así que el recorte antiguo no quitaba nada y cada pieza cargaba la textura entera. Sin `--gastar` solo ensaya; no reenvía una hoja ya enviada ni una dudosa.
+- **Descartado:** el MCP y el programa de consola de Meshy (peor para tandas; Node no está en este PC). Auto Split de Meshy: 10 créditos por algo que ya hacemos gratis.
+- **Pruebas:** `prueba_meshy_hojas.py` 94 comprobaciones y `prueba_recibir_hojas.py` bien. Recorrido completo con un Meshy simulado y la hoja real de Pablo (1,59 M de triángulos, 9 objetos, textura ampliada a 8192): 51 s, piezas de 4 a 14 MB, y Godot abre las 9.
+- **SIN PROBAR contra Meshy de verdad**: la primera hoja la lanza Pablo. En este PC se han instalado numpy, scipy y Pillow; en el sobremesa harán falta también.

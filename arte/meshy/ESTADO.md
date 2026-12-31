@@ -1,5 +1,18 @@
 # Decorado Meshy — estado (5 de octubre, mañana)
 
+> **Camino actual (31/12/2026): la lámina entera a Meshy por la API.** Una generación cuesta lo mismo con un objeto que con varios.
+> Sin `--gastar` es un ensayo. Todo queda en `output/meshy/<hoja>/` (fuera de git).
+>
+> 1. `MESHY_HOJA.cmd clave` (una vez por PC; se guarda en el perfil, no en el repo).
+> 2. `MESHY_HOJA.cmd enviar <lámina> --piezas a,b,c` (ids en orden de lectura) y, si convence, lo mismo con `--gastar`. Si se
+>    cierra la ventana: `MESHY_HOJA.cmd recoger`.
+> 3. Mirar `<hoja>_ver.png` y corregir ids en `<hoja>.piezas.json`.
+> 4. `recibir_assets.py lote <glb> --entero` (sin reducir triángulos; la textura de cada pieza lleva solo lo suyo), `marcar`, `instalar`
+>    y `GENERAR_ESCENAS_PIEZAS.cmd`.
+>
+> De 3 a 4 objetos por hoja, separados y de tamaño parecido: comparten la textura. Personajes y jefes, solos.
+> Pruebas: `python herramientas\prueba_meshy_hojas.py` y `python herramientas\prueba_recibir_hojas.py`. Lo de abajo es historia.
+
 ## Bibliotecas (un GLB con un objeto por pieza, cada uno con el nombre de su id)
 | archivo | de dónde sale | piezas |
 |---|---|---|
