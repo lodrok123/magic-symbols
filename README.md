@@ -26,7 +26,7 @@ Las teclas se pueden reasignar desde el menú de pausa; estas son las de serie (
 | `Esc` | pausa / cancelar |
 
 - **Abrir el libro pausa el juego.** En la página se dibuja el **sello** (fuego, agua, tierra…) y, en los huecos, los **glifos**. Los glifos se combinan sin que nadie haya programado cada pareja: cada uno aporta lo suyo al hechizo.
-- **Lanzar:** con el libro cerrado, se mantiene `1`, `2` o `3`, se apunta con el ratón y el hechizo sale al soltar. Las páginas no se gastan: se recargan, y cada lanzamiento cuesta tinta.
+- **Lanzar:** con el libro cerrado, se mantiene `1`, `2` o `3` (y `4` desde Monte Sumicio, donde llega la cuarta página), se apunta con el ratón y el hechizo sale al soltar. Las páginas no se gastan: se recargan, y cada lanzamiento cuesta tinta.
 - **Cámara:** sigue a la jugadora y el ratón la orienta; no hay cambios de vista entre salas.
 
 Qué runas hay, cómo se dibujan y qué hace cada una: `ARQUITECTURA.md`, apartado *Vocabulario de runas* (la tabla viva es `Sigils.GLIFOS`, en `nucleo/sigils.gd`).

@@ -26,7 +26,7 @@ func _echar_a_volar(simbolo: String, lectura: Dictionary, crudos: Array, enviar:
 	var c: Grimorio = caster()
 	if clave != "" and c != null:
 		c.poner_letra(clave, simbolo, TintaViva.a_numeros(letra))
-	Sfx.play_ui("trazo")
+	_sonar_escritura()
 
 ## Con qué clave guarda el `Grimorio` la letra de un destino; "" = no se guarda (el hijo de la anidación es una maqueta) o está vacío.
 func clave_letra_de(d: String) -> String:
@@ -50,7 +50,30 @@ func tiene_letra(d: String) -> bool:
 
 func _empezar_escritura(simbolo: String) -> void:
 	_escritura = {"destino": destino, "simbolo": simbolo, "polis": polilineas(simbolo), "t": 0.0}
-	Sfx.play_ui("trazo")
+	_sonar_escritura()
+
+## 29/12/2026: la pluma que escribe la runa (antes, la tiza).
+func _sonar_escritura() -> void:
+	Sfx.play_ui(SONIDO_ESCRIBIR if Sfx.CATALOGO.has(SONIDO_ESCRIBIR) else "trazo")
+
+## 29/12/2026 · La tinta de un sello (la paleta `COLOR_SELLO`); TINTA para los glifos o con `COLOR_ELEMENTO` apagado.
+func color_de_sello(nombre: String) -> Color:
+	return COLOR_SELLO.get(nombre, TINTA) if COLOR_ELEMENTO else TINTA
+
+## El color de una guía animada: el del sello; transparente = «el acento del libro», como antes.
+func _color_guia(nombre: String, es_elemento: bool) -> Color:
+	return color_de_sello(nombre) if es_elemento and COLOR_ELEMENTO else Color(0.0, 0.0, 0.0, 0.0)
+
+## El color de lo que se está dibujando AHORA: en cuanto el reconocedor ve un sello, su tinta; si no, la negra.
+func _tinta_en_vivo() -> Color:
+	if not COLOR_ELEMENTO or grabando or _trazo_rechazado or (_trazos.is_empty() and _trazo.size() < 2):
+		return TINTA
+	var lider: String = candidato_lider()
+	return color_de_sello(lider) if tab_notas() == "sellos" and FAMILIA_SELLOS.has(lider) else TINTA
+
+## 0..1, despacio: el borde del destino elegido respira.
+func _latido() -> float:
+	return 0.5 + 0.5 * sin(_reloj * 3.2) if LATIDO_DESTINO else 0.0
 
 func escribiendo() -> bool:
 	return not _escritura.is_empty() or not _vuelos.is_empty()
@@ -65,6 +88,11 @@ func _volando_a(d: String) -> bool:
 ## Un paso de lo que vive con el reloj del libro: la velocidad de la pluma (grosor y sonido), los vuelos, los destellos y la corona que se enciende.
 func _avanzar_tinta(delta: float) -> void:
 	_reloj += delta
+	_tinte = _tinte.lerp(_tinta_en_vivo(), 1.0 - exp(-delta / 0.09))
+	if not _borrado.is_empty():
+		_borrado["t"] = float(_borrado["t"]) + delta
+		if float(_borrado["t"]) >= T_BORRADO:
+			_borrado = {}
 	if _dibujando and delta > 0.0:
 		_pluma_vel = lerpf(_pluma_vel, _pluma_pos.distance_to(_pluma_pos_prev) / delta, 0.5)
 		_pluma_pos_prev = _pluma_pos
@@ -110,7 +138,8 @@ func _hueco(p: Vector2, radio: float, d: String, nombre: String) -> void:
 	_encender(p, radio, d, nombre, color_de_pagina())
 	draw_arc(p, radio, 0.0, TAU, 48, _c_sel if sel else Color(TINTA, 0.45), 2.5 if sel else 1.2, true)
 	if sel:
-		draw_arc(p, radio * 1.18, 0.0, TAU, 48, Color(_c_sel, 0.5), 1.2, true)       # doble borde: no depende solo del color
+		var late: float = _latido()             # 29/12/2026: el segundo borde respira
+		draw_arc(p, radio * (1.18 + 0.08 * late), 0.0, TAU, 48, Color(_c_sel, 0.5 - 0.2 * late), 1.2, true)       # doble borde: no depende solo del color
 	if nombre != "":
 		_simbolo(nombre, p, radio * 0.62, d)
 	else:
@@ -122,7 +151,8 @@ func _alojamiento(p: Vector2, radio: float, d: String, nombre: String) -> void:
 	_encender(p, radio, d, nombre, COLOR_SELLO.get(nombre, TINTA))
 	draw_arc(p, radio, 0.0, TAU, 64, _c_sel if sel else TINTA, 2.5 if sel else 1.6, true)
 	if sel:
-		draw_arc(p, radio * 1.1, 0.0, TAU, 64, Color(_c_sel, 0.5), 1.2, true)
+		var late: float = _latido()
+		draw_arc(p, radio * (1.1 + 0.05 * late), 0.0, TAU, 64, Color(_c_sel, 0.5 - 0.2 * late), 1.2, true)
 	if nombre != "":
 		_simbolo(nombre, p, radio * 0.62, d)
 	else:
@@ -134,24 +164,54 @@ func _simbolo(nombre: String, p: Vector2, radio: float, d: String) -> void:
 		return                                   # lo pinta `_dibujar_escritura`
 	if _volando_a(d):
 		return                                   # lo pinta `_dibujar_vuelos`
+	var tinta: Color = color_de_sello(nombre)       # 29/12/2026: un sello, con la tinta de su elemento
 	var letra: Array = _letra_de(d, nombre)
 	if not letra.is_empty():
-		for l in letra:
-			var pl := PackedVector2Array()
-			for q in (l as PackedVector2Array):
-				pl.append(p + q * _lado_letra(radio))
-			draw_polyline(pl, TINTA, clampf(radio * 0.16, 2.2, 5.0), true)
+		_pintar_letra(letra, p, radio, tinta)
 		return
 	var tex: Texture2D = _textura_de(nombre)
 	if tex != null:
 		var lado := Vector2.ONE * radio * 2.0
-		draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, TINTA)
+		draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, tinta)
 		return
 	for poli in polilineas(nombre):
 		var pts := PackedVector2Array()
 		for q in poli:
 			pts.append(p + (q as Vector2) * radio * 1.6)
-		draw_polyline(pts, TINTA, 3.0, true)
+		draw_polyline(pts, tinta, 3.0, true)
+
+## La letra de la jugadora en un hueco de este radio.
+func _pintar_letra(letra: Array, p: Vector2, radio: float, col: Color) -> void:
+	for l in letra:
+		var pl := PackedVector2Array()
+		for q in (l as PackedVector2Array):
+			pl.append(p + q * _lado_letra(radio))
+		draw_polyline(pl, col, clampf(radio * 0.16, 2.2, 5.0), true)
+
+## 29/12/2026: el glifo borrado, yéndose: se aclara, encoge un poco y suelta unas motas de tinta raspada que caen.
+func _dibujar_borrado() -> void:
+	if _borrado.is_empty():
+		return
+	var d: String = String(_borrado["destino"])
+	if _simbolo_actual_de(d) != "":
+		return                                   # ya hay otra runa escrita ahí
+	var pr: Array = _pos_y_radio_de(d)
+	var p: Vector2 = pr[0]
+	var k: float = clampf(float(_borrado["t"]) / maxf(T_BORRADO, 0.01), 0.0, 1.0)
+	var radio: float = float(pr[1]) * 0.62 * (1.0 - 0.12 * k)
+	var col := Color(TINTA, (1.0 - k) * (1.0 - k))
+	var letra: Array = _borrado["letra"]
+	if not letra.is_empty():
+		_pintar_letra(letra, p, radio, col)
+	else:
+		var tex: Texture2D = _textura_de(String(_borrado["nombre"]))
+		if tex != null:
+			var lado := Vector2.ONE * radio * 2.0
+			draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, col)
+	for j in range(5):
+		var a: float = float(j) * 1.26 + 0.4
+		var mota: Vector2 = p + Vector2(cos(a), sin(a) * 0.6) * radio * (0.5 + 0.5 * k) + Vector2(0.0, radio * 1.1 * k * k)
+		draw_circle(mota, lerpf(1.9, 0.6, k), Color(TINTA, 0.65 * (1.0 - k)))
 
 ## Un hueco escrito se enciende con el color del elemento (fondo suave y aro), y destella al llegar su trazo. Un trazo clavado lleva además unos rayos cortos.
 func _encender(p: Vector2, radio: float, d: String, nombre: String, col: Color) -> void:
@@ -180,6 +240,7 @@ func _dibujar_vuelos() -> void:
 		var kv: float = clampf((t - T_ENDEREZA) / maxf(T_VIAJE, 0.01), 0.0, 1.0)
 		kv = kv * kv * (3.0 - 2.0 * kv)
 		var col: Color = COLOR_SELLO.get(String(v["simbolo"]), color_de_pagina())
+		var es_de_color: bool = color_de_sello(String(v["simbolo"])) != TINTA      # un sello acaba exactamente en su color
 		for i in range((v["de"] as Array).size()):
 			var de: PackedVector2Array = v["de"][i]
 			var en: PackedVector2Array = v["letra_px"][i]
@@ -188,7 +249,7 @@ func _dibujar_vuelos() -> void:
 			for k in range(de.size()):
 				pts.append(de[k].lerp(en[k], ke).lerp((pr[0] as Vector2) + fin[k] * lado, kv))
 			draw_polyline(pts, Color(col, 0.35 * sin(PI * clampf(t / (T_ENDEREZA + T_VIAJE), 0.0, 1.0))), 9.0, true)
-			draw_polyline(pts, TINTA_HUMEDA.lerp(col, 0.35 * ke), lerpf(3.4, 2.6, kv), true)
+			draw_polyline(pts, TINTA_HUMEDA.lerp(col, ke if es_de_color else 0.35 * ke), lerpf(3.4, 2.6, kv), true)
 
 func _dibujar_escritura() -> void:
 	if _escritura.is_empty():
@@ -198,11 +259,13 @@ func _dibujar_escritura() -> void:
 	var radio: float = float(pr[1]) * 0.62
 	var polis: Array = _escritura["polis"]
 	var k: float = clampf(float(_escritura["t"]) / T_ESCRITURA, 0.0, 1.0)
+	var tinta: Color = color_de_sello(String(_escritura["simbolo"]))
+	var humeda: Color = TINTA_HUMEDA if tinta == TINTA else tinta.darkened(0.45).lerp(tinta, 0.35)
 	if polis.is_empty():
 		var tex: Texture2D = _textura_de(String(_escritura["simbolo"]))
 		if tex != null:
 			var lado := Vector2.ONE * radio * 2.0
-			draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, Color(TINTA, k))
+			draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, Color(tinta, k))
 		return
 	var total: float = 0.0
 	for poli in polis:
@@ -221,11 +284,11 @@ func _dibujar_escritura() -> void:
 			punta = pts[pts.size() - 1]
 			hasta -= seg
 		if pts.size() >= 2:
-			draw_polyline(pts, TINTA_HUMEDA, 3.4, true)
+			draw_polyline(pts, humeda, 3.4, true)
 		if hasta <= 0.0:
 			break
 	if k < 1.0:
-		draw_circle(punta, 4.0, TINTA_HUMEDA)     # la punta de tinta: una pequeña acumulación oscura que avanza
+		draw_circle(punta, 4.0, humeda)           # la punta de tinta: una pequeña acumulación oscura que avanza
 
 
 # ---------------------------------------------------------------------------------------------------------------------

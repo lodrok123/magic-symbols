@@ -145,6 +145,8 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 - [PROPUESTA_SUELO_Y_CARGA_2026-12-28](PROPUESTA_SUELO_Y_CARGA_2026-12-28.md): qué hacen hoy Suelo y Carga (medido), tres reglas que faltan y cuatro salas en el laboratorio de conceptos (`tools\revisar_conceptos_suelo_y_carga.cmd`). Pendiente de Pablo.
 - [CANOURO_ACCIONES_GLIFOS](CANOURO_ACCIONES_GLIFOS.md): el combate de fuego del Canouro.
 - [PLAN_INTERACCIONES_POR_FORMA_2026-12-21](PLAN_INTERACCIONES_POR_FORMA_2026-12-21.md): que la forma cambie lo que pasa.
+- [GAMEFEEL_LIBRO_2026-12-29](GAMEFEEL_LIBRO_2026-12-29.md): relleno sello → glifos, tinta del elemento, pluma, raspador al borrar; interruptores y lo que falta por oír.
+- [PAGINAS_LIBRO_ESCALADO_2026-12-29](PAGINAS_LIBRO_ESCALADO_2026-12-29.md): la cuarta página de la demo, los capítulos de 4 y cómo llegar a 16.
 - [PROPUESTA_DIBUJO_IDENTIDAD_2026-12-22](PROPUESTA_DIBUJO_IDENTIDAD_2026-12-22.md): el dibujo como identidad.
 - [REVISION_DIBUJO_LIBRO_2026-12-22](REVISION_DIBUJO_LIBRO_2026-12-22.md): cómo se siente dibujar.
 - [CONCEPTO_CASTEO_LIBRO_2026-12-08](CONCEPTO_CASTEO_LIBRO_2026-12-08.md): casteo con el libro.

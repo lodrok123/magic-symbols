@@ -330,7 +330,7 @@ func prestar() -> bool:
 		var f: Dictionary = ficha()
 		for k in f:
 			p[k] = f[k]
-		lz._resumenes = [{}, {}, {}]
+		lz.olvidar_resumenes()
 		lz.cooldown_left[idx] = 0.0
 		lz.cooldown_total[idx] = 0.0
 		lz.prestamo_indice = idx
@@ -374,7 +374,7 @@ func recoger(motivo: String) -> void:
 		lz.prestamo_indice = -1
 		lz.prestamo_permite = foto["permite"]
 		lz.prestamo_en_curso = false
-		lz._resumenes = [{}, {}, {}]
+		lz.olvidar_resumenes()
 		if lz.libro != null and lz.libro.has_method("queue_redraw"):
 			lz.libro.queue_redraw()
 		if motivo != "nivel" and is_inside_tree() and (foto["indice"] as int) >= 0:

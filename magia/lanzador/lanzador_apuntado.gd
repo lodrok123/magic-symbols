@@ -213,7 +213,7 @@ func _vigilar_tecla_sujeta() -> void:
 	if jugador != null and bool(jugador.get("muerto")):
 		_sujetar_tecla(-1)
 		return
-	var accion: String = "pagina_%d" % (_tecla_sujeta + 1)
+	var accion: String = "pagina_%d" % (posmod(_tecla_sujeta, TECLAS_PAGINA) + 1)      # 29/12: `_tecla_sujeta` es la PÁGINA; su tecla es la del capítulo
 	if not InputMap.has_action(accion):
 		return
 	if Input.is_action_pressed(accion):
@@ -277,10 +277,10 @@ func _entrar_modo_lanzar(rapido: bool = false, pagina: int = -1) -> void:
 		_actualizar_raton_rapido()                # ya desde el primer fotograma: un toque corto lanza hacia el ratón de ahora
 		_pintar_marcadores()
 	if _guia != null:
-		_guia.text = ("Suelta [%d] para lanzar · clic derecho o Esc cancela" % (pagina + 1)) if rapido \
+		_guia.text = ("Suelta [%s] para lanzar · clic derecho o Esc cancela" % texto_tecla_de_pagina(pagina)) if rapido \
 			else "Apunta con el ratón · arrastra para dirigir · suelta para lanzar · clic derecho o Esc cancela"
 		if rapido and pagina == _tecla_sujeta:
-			_guia.text = "Mantén [%d] para sostener el chorro · clic derecho o Esc cancela" % (pagina + 1)
+			_guia.text = "Mantén [%s] para sostener el chorro · clic derecho o Esc cancela" % texto_tecla_de_pagina(pagina)
 		_guia.visible = true
 	modo_cambiado.emit(true)
 	PlayLog.event("modo_lanzar", {"pagina": int(_preparado["indice"]) + 1, "forma": forma, "rapido": rapido})

@@ -96,7 +96,7 @@ func _kit_inicio() -> void:
 	lanzador.place_element("fuego")
 	lanzador.place_sigil("flecha")
 	lanzador.cooldown_left[0] = 0.0
-	lanzador._resumenes = [{}, {}, {}]
+	lanzador.olvidar_resumenes()
 
 
 func _lanza(indice: int, dir: Vector3 = Vector3.RIGHT) -> bool:

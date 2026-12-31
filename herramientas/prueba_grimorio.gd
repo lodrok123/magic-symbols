@@ -11,7 +11,8 @@ func _initialize() -> void:
 	var n: Node = l
 	_ok("1 Lanzador3D es un Grimorio y un Node3D, y NO un nodo 2D", l is Grimorio and l is Node3D and not (n is Node2D))
 	_ok("2 sigue en el grupo «spellcaster» (el libro lo busca así)", l.is_in_group("spellcaster") and get_first_node_in_group("spellcaster") == l)
-	_ok("3 tiene 3 páginas vacías", Grimorio.PAGES == 3 and l.pages.size() == 3 and l.page == 0 and not l.page_ready(0) and l.page_element_data(0) == null)
+	# PAGES es el TOPE del libro (16); las que se USAN las dice Repertoire (3 sin progresión).
+	_ok("3 tiene sitio para 16 páginas vacías y usa 3 sin progresión", Grimorio.PAGES == 16 and l.pages.size() == Grimorio.PAGES and Repertoire.pages_available(Grimorio.PAGES) == 3 and l.page == 0 and not l.page_ready(0) and l.page_element_data(0) == null)
 	l.select_page(2)
 	_ok("4 select_page cambia de página y respeta los límites", l.page == 2)
 	l.select_page(7)
@@ -33,7 +34,7 @@ func _initialize() -> void:
 	g.cast_current()
 	g.remember_aim()
 	g.cast_page(0)
-	_ok("7 Grimorio solo: cast_current, remember_aim y cast_page no hacen nada ni fallan", g.pages.size() == 3)
+	_ok("7 Grimorio solo: cast_current, remember_aim y cast_page no hacen nada ni fallan", g.pages.size() == Grimorio.PAGES)
 	# El sonido acepta un origen 3D (antes pedía Node2D).
 	Sfx.play(l, "sello_no")
 	Sfx.play(g, "sello_ok")

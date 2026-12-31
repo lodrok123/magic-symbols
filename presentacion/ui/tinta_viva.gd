@@ -12,6 +12,12 @@ const SUAVIZA_GROSOR: float = 0.30             ## 0..1: cuánto se acerca cada p
 const T_SECADO: float = 0.6                    ## s que tarda un punto en pasar de tinta fresca a seca
 const N_VUELO: int = 40                        ## puntos con que se remuestrea cada trazo para el vuelo
 
+## 29/12/2026 · TRAZO BONITO: el trazo se curva entre los puntos del ratón, se afina en las puntas y solo lleva uniones redondas donde gira. Apagado, el dibujo de antes.
+static var TRAZO_BONITO: bool = true
+const PASO_JUNTO: float = 4.0                  ## px entre puntos: la mano parada (se promedia del todo)
+const LARGO_PUNTA: float = 16.0                ## px del principio en los que la línea se afina (el final, ×1,5)
+const PERGAMINO: Color = Color(0.96, 0.91, 0.79)    ## el fondo: la tinta con alfa se mezcla antes, para que las juntas no salgan como cuentas
+
 ## --- Un trazo: `anchos` y `tiempos` van en paralelo a sus puntos ---
 var anchos: PackedFloat32Array = PackedFloat32Array()
 var tiempos: PackedFloat32Array = PackedFloat32Array()
@@ -25,6 +31,8 @@ func punto(velocidad: float, ahora: float) -> void:
 
 ## Al levantar la pluma los últimos puntos se afinan.
 func levantar() -> void:
+	if TRAZO_BONITO:
+		return                                     # la punta la afina `curvar`: sería doble
 	var n: int = anchos.size()
 	var cola: int = mini(4, n - 1)
 	for k in range(cola):
@@ -33,7 +41,7 @@ func levantar() -> void:
 
 
 ## Pinta un trazo. `tinta` = instancia con sus anchos (null, o de otro tamaño: grosor fijo de siempre). `humeda` → `seca` según la edad de cada punto.
-static func dibujar(lienzo: CanvasItem, pts: PackedVector2Array, tinta: RefCounted, ahora: float, seca: Color, humeda: Color, grosor_fijo: float = 3.0, k_grosor: float = 1.0) -> void:
+static func dibujar(lienzo: CanvasItem, pts: PackedVector2Array, tinta: RefCounted, ahora: float, seca: Color, humeda: Color, grosor_fijo: float = 3.0, k_grosor: float = 1.0, terminado: bool = true) -> void:
 	if pts.size() < 2:
 		return
 	if tinta == null or (tinta.get("anchos") as PackedFloat32Array).size() != pts.size():
@@ -41,12 +49,91 @@ static func dibujar(lienzo: CanvasItem, pts: PackedVector2Array, tinta: RefCount
 		return
 	var an: PackedFloat32Array = tinta.get("anchos")
 	var ti: PackedFloat32Array = tinta.get("tiempos")
+	if TRAZO_BONITO:
+		_dibujar_bonito(lienzo, curvar(pts, an, ti, terminado), ahora, seca, humeda, k_grosor)
+		return
 	for i in range(pts.size()):
 		var g: float = an[i] * k_grosor
 		var col: Color = humeda.lerp(seca, clampf((ahora - ti[i]) / T_SECADO, 0.0, 1.0))
 		if i > 0:
 			lienzo.draw_line(pts[i - 1], pts[i], col, (an[i - 1] * k_grosor + g) * 0.5, true)
 		lienzo.draw_circle(pts[i], g * 0.5, col)
+
+
+static func _dibujar_bonito(lienzo: CanvasItem, curva: Dictionary, ahora: float, seca: Color, humeda: Color, k_grosor: float) -> void:
+	var pts: PackedVector2Array = curva["puntos"]
+	var an: PackedFloat32Array = curva["anchos"]
+	var ti: PackedFloat32Array = curva["tiempos"]
+	var n: int = pts.size()
+	var cols := PackedColorArray()
+	for i in range(n):
+		var col: Color = humeda.lerp(seca, clampf((ahora - ti[i]) / T_SECADO, 0.0, 1.0))
+		cols.append(Color(PERGAMINO.lerp(Color(col, 1.0), col.a), 1.0))
+	# 31/12/2026: el trazo es UNA cinta con el borde difuminado. Tramo a tramo con `draw_line`, los extremos se pisaban y dejaban una muesca cada 5 px.
+	var v := PackedVector2Array()
+	var cv := PackedColorArray()
+	var ind := PackedInt32Array()
+	for i in range(1, n):
+		var d: Vector2 = pts[i] - pts[i - 1]
+		if d.length() < 0.01:
+			continue
+		d = d.normalized()
+		var base: int = v.size()
+		for e in [i - 1, i]:
+			var q: int = e
+			var vecino: Vector2 = (pts[q] - pts[q - 1]).normalized() if q == i - 1 and q > 0 else ((pts[q + 1] - pts[q]).normalized() if q == i and q < n - 1 else d)
+			# En una curva suave los dos tramos comparten la normal; en una esquina cada uno lleva la suya y la junta es un círculo.
+			var nor: Vector2 = ((d + vecino).normalized() if vecino.dot(d) > 0.9 else d).orthogonal()
+			var r: float = maxf(an[q] * k_grosor, 1.0) * 0.5
+			for lado in [-(r + 0.5), -maxf(r - 0.5, 0.0), maxf(r - 0.5, 0.0), r + 0.5]:
+				v.append(pts[q] + nor * float(lado))
+				cv.append(Color(cols[q], 0.0 if absf(float(lado)) > r else 1.0))
+		for k in range(3):
+			ind.append_array(PackedInt32Array([base + k, base + k + 1, base + k + 5, base + k, base + k + 5, base + k + 4]))
+	if not ind.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(lienzo.get_canvas_item(), ind, v, cv)
+	lienzo.draw_circle(pts[0], an[0] * k_grosor * 0.75, cols[0], true, -1.0, true)       # la gota donde se posa la pluma
+	for i in range(1, n - 1):
+		if (pts[i] - pts[i - 1]).normalized().dot((pts[i + 1] - pts[i]).normalized()) <= 0.9:
+			lienzo.draw_circle(pts[i], maxf(an[i] * k_grosor * 0.5, 0.4), cols[i], true, -1.0, true)
+
+
+## Un trazo del ratón convertido en curva de tinta: {puntos, anchos, tiempos}. Solo dibujo: los puntos que lee el reconocedor no se tocan.
+## `anchos` y `tiempos` van en paralelo a `pts`. `terminado` = false es el trazo en curso: aún sin punta final.
+static func curvar(pts: PackedVector2Array, anchos_in: PackedFloat32Array, tiempos_in: PackedFloat32Array, terminado: bool) -> Dictionary:
+	var n: int = pts.size()
+	var puntos := PackedVector2Array()
+	var an := PackedFloat32Array()
+	var ti := PackedFloat32Array()
+	if n < 2:
+		return {"puntos": pts.duplicate(), "anchos": anchos_in.duplicate(), "tiempos": tiempos_in.duplicate()}
+	# Solo los puntos muy juntos (mano lenta, donde se nota el temblor) se promedian: así no se comen las esquinas.
+	var q: PackedVector2Array = pts.duplicate()
+	for i in range(1, n - 1):
+		var paso: float = (pts[i].distance_to(pts[i - 1]) + pts[i + 1].distance_to(pts[i])) * 0.5
+		var temblor: float = clampf(1.0 - (paso - PASO_JUNTO) / 12.0, 0.0, 1.0)
+		q[i] = pts[i].lerp((pts[i - 1] + pts[i] * 2.0 + pts[i + 1]) * 0.25, temblor)
+	for i in range(n - 1):
+		var trocitos: int = clampi(int(ceil(q[i].distance_to(q[i + 1]) / 5.0)), 1, 8)
+		for j in range(trocitos):
+			var k: float = float(j) / float(trocitos)
+			puntos.append(q[i].cubic_interpolate(q[i + 1], q[maxi(i - 1, 0)], q[mini(i + 2, n - 1)], k))
+			an.append(lerpf(anchos_in[i], anchos_in[i + 1], k))
+			ti.append(lerpf(tiempos_in[i], tiempos_in[i + 1], k))
+	puntos.append(q[n - 1])
+	an.append(anchos_in[n - 1])
+	ti.append(tiempos_in[n - 1])
+	var total: float = largo_de(puntos)
+	var hecho: float = 0.0
+	for i in range(puntos.size()):
+		if i > 0:
+			hecho += puntos[i].distance_to(puntos[i - 1])
+		var f: float = lerpf(0.72, 1.0, clampf(hecho / LARGO_PUNTA, 0.0, 1.0))        # la pluma se posa: empieza algo fina
+		if terminado:
+			var k1: float = clampf((total - hecho) / (LARGO_PUNTA * 1.5), 0.0, 1.0)
+			f *= lerpf(0.28, 1.0, k1 * (2.0 - k1))                                     # y se levanta: acaba en punta
+		an[i] *= f
+	return {"puntos": puntos, "anchos": an, "tiempos": ti}
 
 
 ## --- Geometría ---

@@ -20290,3 +20290,16 @@ Pablo: «Haz commit de todos los cambios nuevos y push a git».
 - **`prueba_canouro_ruta` da 1 fallo, de la prueba:** «viaje asentado» espera 1.800 fotogramas, que sin ventana son 79 ms, y el viaje al Puesto termina bien a los 29 s. Apuntado en MS-1089.
 - **Ojo al repetir pruebas:** `prueba_ruta_demo` y `prueba_puesto_leonardo` no caben en 300 s; con `-Segundos 1200` sobran.
 - **SIN JUGAR.**
+
+## 31/12/2026 · El libro de hechizos nuevo, sobre el código en capas
+
+Pablo: «Haz el paso 3 y luego detente: Traer el libro de hechizos nuevo sobre el código en capas».
+
+- **Qué entra** (de `0c3053887`, hecho en la nube sobre el libro de un solo archivo): relleno sello → glifos, tinta del elemento en los sellos, trazo curvo con gota y punta, sonido de pluma al escribir la runa y raspador al borrar, glifo que se desvanece, tecla 4, capítulos de 4 páginas (tope 16) y cuarta página en la ruta.
+- **Qué no entra y por qué:** el vuelo, el aro de sellado, la pluma al arrastrar, el grosor por velocidad y otra paleta de tintas. Este libro ya los tenía desde el 21/12 (`TintaViva`, `_vuelos`, `COLOR_SELLO`), con la letra de la jugadora, y habrían quedado dos versiones de cada cosa.
+- **La cuarta página llega en Monte Sumicio.** En la nube iba en el Guardabosques, que ya no está en la ruta. Lo ha elegido Claude (es donde llega el agua); se cambia moviendo la clave `paginas` de `Niveles.HECHIZOS_RUTA`. Si ya tiene algo escrito, no se pierde al volver a un nivel anterior.
+- **Cambiado respecto al original:** el trazo se pinta como una sola cinta (tramo a tramo dejaba una muesca cada 5 px) y el texto «T cierra y lanza» se aparta cuando hay cuatro páginas.
+- **Hallazgo:** el trazo del agua también se lee como flecha. Dibujado en un hueco escribe la flecha, nunca cambia el sello.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_libro_gamefeel` (nueva, 82; detecta tres fallos metidos a propósito), las del libro y del dibujo, `prueba_grimorio`, `prueba_input_map`, `prueba_atril`, `prueba_ruta_demo` (161), `prueba_ruta_solo_fuego`, `prueba_haz_mantenido`, `prueba_cast_fase_a`, `prueba_sensacion`, `prueba_reparto_cofres` y las dos de Terra Fina sin hechizos. `prueba_glifos_ganados` también, pero no cabe en 400 s: con `-Segundos 1500` sobra.
+- **Ajenos:** `prueba_partida` da 1 (la clave `pulso_adquirible` que añadió `d82f2826a`; MS-1138), `prueba_capas` 3 (dos guiones que dependen de `laboratorios/`, MS-1100) y `prueba_recetas_demo` 9 (MS-1100). Tanda rápida: 23 de 25 bien; las otras dos son esas.
+- **SIN JUGAR y sin oír.** Mirado en 20 capturas. Se ve en `tools\probar_dibujo.cmd`; con cuatro páginas, en `tools\probar_monte_sumicio.cmd` (MS-1137). Detalle en `docs/GAMEFEEL_LIBRO_2026-12-29.md`.

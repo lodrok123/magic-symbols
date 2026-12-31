@@ -78,6 +78,17 @@ static var ESCALA_FORMA: float = 1.0           ## × el radio de la zona: tamañ
 
 const CONDICIONES: Array = [["al_impactar", "al impactar"], ["al_acabar", "al acabar"], ["a_la_vez", "a la vez"]]
 
+## 29/12/2026 · GAMEFEEL DEL LIBRO (lo que faltaba de main; con todos los interruptores apagados el libro es el de antes).
+static var RELLENO_INTELIGENTE: bool = true             ## el libro rellena solo en el orden sello → glifos
+static var SELLO_SUSTITUYE_DESDE_HUECO: bool = false    ## un sello dibujado en un hueco sustituye al ya escrito
+static var LATIDO_DESTINO: bool = true                  ## el borde del destino elegido respira despacio
+static var COLOR_ELEMENTO: bool = true                  ## cada sello se escribe con la tinta de su elemento
+static var T_BORRADO: float = 0.28                      ## s que tarda en irse un glifo borrado (0 = de golpe)
+static var SONIDO_ESCRIBIR: String = "pluma_escribe"    ## suena al escribirse la runa en su sitio
+static var SONIDO_FIN_TRAZO: String = ""                ## al soltar el trazo ("" = nada)
+static var SONIDO_BORRAR_TRAZO: String = "borrar"       ## al borrar lo dibujado con clic derecho
+static var DB_BORRAR_TRAZO: float = -25.0               ## volumen de ese borrado (más bajo que borrar un glifo)
+
 ## LA LÁMINA (22/11, la trajo Pablo: «añade este libro»): cuero rojo, esquinas de bronce con rubíes, lomo dorado y dos páginas de pergamino vacías, con transparencia.
 ## Todo se coloca en COORDENADAS DE LÁMINA (px de la imagen, 1513 × 926), como en las láminas del libro de siempre: para mover algo, se cambian estos números.
 ## Medido sobre los píxeles (pergamino): izquierda x 97–722, y 53–824 · derecha x 782–1409, y 56–824 · lomo x 722–782. Las de abajo llevan margen para no pisar las
@@ -317,6 +328,12 @@ var _cand_clave: String = ""                   ## caché de las notas en vivo: q
 var _cand_vivos: Dictionary = {}               ## id -> true si aún puede salir con lo dibujado
 
 var _cand_lider: String = ""
+
+var _borrado: Dictionary = {}                  ## {destino, nombre, letra, t}: el glifo que se está yendo
+
+var _tinte: Color = TINTA                      ## el color de lo que se dibuja ahora (va hacia el del sello que se reconoce)
+
+var desviado_de: String = ""                   ## si el último gesto fue a otro sitio que el elegido (relleno inteligente), el que estaba elegido
 
 # ---------------------------------------------------------------------------------------------------------------------
 #  El nombre del hechizo se puede cambiar (12/12, Pablo; cierra el «Falta: renombrar en el libro» de H16)

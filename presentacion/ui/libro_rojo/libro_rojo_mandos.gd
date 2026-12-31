@@ -20,6 +20,10 @@ func abrir() -> void:
 		_t_hueco_nuevo = 0.0
 	if _pagina_tiene_dos_sellos():
 		Repertoire.libro = "avanzado"            # una página combinada guardada se lee como combinada
+	if RELLENO_INTELIGENTE and not ver_anidacion:
+		destino = destino_natural()              # 29/12/2026: se abre apuntando a lo que le falta a la página
+	_borrado = {}
+	_tinte = TINTA
 	get_tree().paused = true
 	Sfx.play_ui("libro_abre")
 	queue_redraw()
@@ -61,8 +65,14 @@ func cerrar(lanzar: bool = false) -> void:
 ## 22/12/2026: cerrar el libro o pasar de página durante la espera (`PAUSA_GESTO`) tiraba la runa recién dibujada. Con ᚱ, suelo o buscar aprendidas un palo ya no se escribe al soltar
 ## (puede ser su arranque), así que «fuego, Muro y T» perdía el Muro. Si lo dibujado ya es una runa que la jugadora conoce, se escribe; un garabato se tira, como siempre.
 func _escribir_pendiente() -> void:
-	if _cuenta <= 0.0 or _dibujando or grabando or _trazo_rechazado or _trazos.is_empty() or not _es_runa_conocida(preparar_trazos(_trazos)):
+	if _cuenta <= 0.0 or _dibujando or grabando or _trazo_rechazado or _trazos.is_empty():
 		return
+	var prep: Array = preparar_trazos(_trazos)
+	if not _es_runa_conocida(prep):
+		# 29/12/2026: también lo que el relleno inteligente llevaría a otro sitio.
+		var otro: String = _destino_por_familia(prep, _leer(prep)) if RELLENO_INTELIGENTE and familia_esperada() != "" else ""
+		if otro == "" or otro == "lleno":
+			return
 	_cierre = "cerrar"
 	cerrar_gesto()
 	_cierre = "pausa"
@@ -124,7 +134,7 @@ func terminar_renombrar(guardar: bool) -> void:
 				PlayLog.event("hechizo_renombrado", {"pagina": c.page, "nombre": c.nombre_pagina(c.page), "propio": c.nombre_es_propio(c.page)})
 	queue_redraw()
 
-## Pone el libro en la página `i` (0-2) si la jugadora ya la tiene. Lo usan la pestaña del lateral y las teclas 1/2/3. Devuelve false si no se puede.
+## Pone el libro en la página `i` (índice desde 0) si la jugadora ya la tiene. Lo usan la pestaña del lateral, las teclas 1-4 y Q / E. Devuelve false si no se puede.
 func ir_a_pagina(i: int) -> bool:
 	var c: Grimorio = caster()
 	if c == null or i < 0 or i >= mini(Repertoire.pages_available(Grimorio.PAGES), c.pages.size()):
@@ -132,13 +142,36 @@ func ir_a_pagina(i: int) -> bool:
 	terminar_renombrar(false)
 	_escribir_pendiente()                      # antes de cambiar: la runa dibujada es de la página que se deja
 	c.select_page(i)
+	_borrado = {}
 	if _pagina_tiene_dos_sellos():
 		Repertoire.libro = "avanzado"
 	elif Repertoire.libro == "avanzado" and _libro_previo != "avanzado":
 		Repertoire.libro = _libro_previo
-	elegir_destino("nucleo")
+	elegir_destino(destino_natural() if RELLENO_INTELIGENTE and not ver_anidacion else "nucleo")
 	queue_redraw()
 	return true
+
+## Cuántas páginas enseña el libro ahora (las que la jugadora tiene).
+func paginas_en_uso() -> int:
+	var c: Grimorio = caster()
+	return 0 if c == null else mini(Repertoire.pages_available(Grimorio.PAGES), c.pages.size())
+
+## Q / E: la página de al lado, con vuelta. Devuelve false si solo hay una.
+func pasar_pagina(paso: int) -> bool:
+	var c: Grimorio = caster()
+	var total: int = paginas_en_uso()
+	if c == null or total <= 1:
+		return false
+	return ir_a_pagina(posmod(c.page + paso, total))
+
+## Las flechas ▲ ▼ de la pestaña (solo con más de cuatro páginas): la primera página del capítulo de al lado, con vuelta.
+func pasar_capitulo(paso: int) -> bool:
+	var c: Grimorio = caster()
+	var total: int = paginas_en_uso()
+	if c == null or total <= Grimorio.TECLAS_PAGINA:
+		return false
+	var capitulos: int = int(ceil(float(total) / float(Grimorio.TECLAS_PAGINA)))
+	return ir_a_pagina(posmod(c.capitulo() + paso, capitulos) * Grimorio.TECLAS_PAGINA)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -232,6 +265,8 @@ func _clic_anidacion(p: Vector2) -> bool:
 
 func _clic_derecho(p: Vector2) -> void:
 	if pagina_izq().has_point(p):
+		if not _trazos.is_empty() and Sfx.CATALOGO.has(SONIDO_BORRAR_TRAZO):
+			Sfx.play_ui(SONIDO_BORRAR_TRAZO, DB_BORRAR_TRAZO)      # 29/12/2026: borrar lo dibujado también se oye
 		_borrar_trazo()
 		_cuenta = 0.0
 		queue_redraw()
@@ -256,11 +291,27 @@ func _clic_derecho(p: Vector2) -> void:
 		return
 	for g in glifos_en_huecos():
 		if p.distance_to(pos_hueco(int(g["i"]))) <= radio_hueco() * 1.15:
-			c.quitar_glifo_hueco(int(g["i"]))
-			queue_redraw()
+			borrar_glifo(int(g["i"]))
 			return
 	if _pagina_tiene_dos_sellos() and (pos_sellos()[1] as Vector2).distance_to(p) <= radio_nucleo() * 0.62:
 		separar_sellos()
+
+## 29/12/2026 · Borra el glifo del hueco `i` (clic derecho): se va desvaneciendo y el destino pasa a ESE hueco. Público para las pruebas. false si estaba vacío.
+func borrar_glifo(i: int) -> bool:
+	var c: Grimorio = caster()
+	if c == null:
+		return false
+	var d: String = "hueco:%d" % i
+	var nombre: String = _simbolo_actual_de(d)
+	var letra: Array = _letra_de(d, nombre)        # antes de quitarlo
+	if not c.quitar_glifo_hueco(i):
+		return false
+	if T_BORRADO > 0.0 and nombre != "":
+		_borrado = {"destino": d, "nombre": nombre, "letra": letra, "t": 0.0}
+	if RELLENO_INTELIGENTE and not ver_anidacion:
+		destino = d
+	queue_redraw()
+	return true
 
 func _pulsar(nombre: String) -> void:
 	var c: Grimorio = caster()
@@ -299,6 +350,9 @@ func _pulsar(nombre: String) -> void:
 		_:
 			if nombre.begins_with("pagina:") and c != null:
 				ir_a_pagina(int(nombre.substr(7)))
+			elif nombre.begins_with("capitulo:"):
+				if pasar_capitulo(int(nombre.substr(9))):
+					Sfx.play_ui("pagina")
 			elif nombre.begins_with("practica:"):
 				practicar(nombre.substr(9))
 			elif nombre.begins_with("cat:"):

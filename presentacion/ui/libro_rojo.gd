@@ -67,12 +67,17 @@ func _input(ev: InputEvent) -> void:
 		elif abierto and not _dibujando and not grabando:
 			# 6/12/2026 (Pablo: «con el libro nuevo, el verde, han dejado de funcionar las páginas 1/2/3»): con el libro ABIERTO, 1/2/3 pasan página, como en el
 			# libro de siempre (`Spellbook`: «fuera lanza la página 2, dentro te lleva a ella»). Antes solo se podía cambiar con la pestaña del lateral.
-			for i in range(3):
-				if InputMap.has_action("pagina_%d" % (i + 1)) and ev.is_action("pagina_%d" % (i + 1)):
-					if ir_a_pagina(i):
-						Sfx.play_ui("pagina")
-					get_viewport().set_input_as_handled()
-					break
+			# 29/12/2026: con más de cuatro páginas 1-4 son las del CAPÍTULO abierto y Q / E pasan de página en página, con vuelta.
+			var lz: Grimorio = caster()
+			var tecla: int = Controles.tecla_pagina_de(ev)
+			if tecla >= 0:
+				if lz != null and ir_a_pagina(lz.pagina_de_tecla(tecla)):
+					Sfx.play_ui("pagina")
+				get_viewport().set_input_as_handled()
+			elif lz != null and not catalogo_abierto and (ev.is_action("pestana_anterior") or ev.is_action("pestana_siguiente")):
+				if pasar_pagina(-1 if ev.is_action("pestana_anterior") else 1):
+					Sfx.play_ui("pagina")
+				get_viewport().set_input_as_handled()
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -138,6 +143,7 @@ func _gui_input(ev: InputEvent) -> void:
 					_borrar_trazo()                  # empezar a dibujar tras un rechazo: se corrige desde cero
 				if _trazos.is_empty():
 					_tintas.clear()
+					_tinte = TINTA                   # 29/12/2026: un gesto nuevo empieza en tinta negra
 				_dibujando = true
 				_trazo = PackedVector2Array([mb.position])
 				_pluma_pos = mb.position
@@ -161,7 +167,8 @@ func _gui_input(ev: InputEvent) -> void:
 				else:
 					_pausa_gesto = _pausa_tras_soltar()
 					_cuenta = _pausa_gesto
-					Sfx.play_ui("trazo")
+					if SONIDO_FIN_TRAZO != "":
+						Sfx.play_ui(SONIDO_FIN_TRAZO)
 			_trazo = PackedVector2Array()
 			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:

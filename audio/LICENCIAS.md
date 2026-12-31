@@ -1,5 +1,12 @@
 # De dónde sale cada sonido
 
+## Libro de hechizos: borrar un glifo y escribir la runa (29/12/2026)
+
+Pendientes de validación auditiva (hechos en una sesión en la nube, sin oírlos).
+
+- `borrar_0..2.wav` (`Sfx.CATALOGO.borrar`, el raspador al quitar un glifo de su hueco): derivados de `fs_pluma_pergamino.mp3` (brktkrgll, Freesound 856167, CC0; crédito más abajo). Dos granos de 130 y 100 ms invertidos, remuestreo ×0,8, paso bajo de 24 dB/octava a 2 kHz y paso alto a 180 Hz, picos redondeados. Generador: `audio/gen_sfx_borrar.py`.
+- `Sfx.CATALOGO.pluma_escribe` no añade archivos: reutiliza `fs_conjuro_escritura_0..2.wav` (recortes de la misma pluma, crédito más abajo) a −17 dB.
+
 ## Reemplazos de lo estridente y lo sintético (22/12/2026)
 
 Montajes de recortes grabados, sin síntesis: `audio/gen_sfx_reemplazos_2026_12_22.py` (ahí está cada fuente, tono y filtro).

@@ -161,7 +161,8 @@ func _boton_pestana(nombre: String, r: Rect2, texto: String, activo: bool) -> vo
 	_texto(Vector2(r.get_center().x, r.get_center().y + 5.0), texto, 14, Color(1.0, 0.94, 0.82) if activo else Color(1.0, 0.94, 0.82, 0.7), true, r.size.x - 2.0)
 
 ## La guía de un gesto dibujándose (práctica): cada trazo con su punto de inicio y la punta que avanza.
-func _guia_animada(texto: String, caja: Rect2, k: float) -> void:
+func _guia_animada(texto: String, caja: Rect2, k: float, color: Color = Color(0.0, 0.0, 0.0, 0.0)) -> void:
+	var c_guia: Color = _c_acento if color.a <= 0.0 else color      # 29/12/2026: un sello se practica con la tinta de su elemento
 	var lado: float = minf(caja.size.x, caja.size.y) * 0.78
 	var origen: Vector2 = caja.get_center() - Vector2(lado, lado) * 0.5
 	var lineas: Array = TrazosRectos.guia_polilineas(texto)
@@ -174,7 +175,7 @@ func _guia_animada(texto: String, caja: Rect2, k: float) -> void:
 	for linea in lineas:
 		var l: PackedVector2Array = linea
 		var pts := PackedVector2Array([origen + l[0] * lado])
-		draw_circle(pts[0], 4.0, Color(_c_acento, 0.6))
+		draw_circle(pts[0], 4.0, Color(c_guia, 0.6))
 		for j in range(1, l.size()):
 			if hasta <= 0.0:
 				break
@@ -182,8 +183,8 @@ func _guia_animada(texto: String, caja: Rect2, k: float) -> void:
 			pts.append(origen + l[j - 1].lerp(l[j], clampf(hasta / seg, 0.0, 1.0)) * lado)
 			hasta -= seg
 		if pts.size() >= 2:
-			draw_polyline(pts, Color(_c_acento, 0.55), 3.0, true)
-			draw_circle(pts[pts.size() - 1], 4.5, Color(_c_acento, 0.8))
+			draw_polyline(pts, Color(c_guia, 0.55), 3.0, true)
+			draw_circle(pts[pts.size() - 1], 4.5, Color(c_guia, 0.8))
 		if hasta <= 0.0:
 			break
 

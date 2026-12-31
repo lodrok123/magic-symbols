@@ -48,10 +48,7 @@ func _tecla_de_grabacion(ev: InputEvent, k: Key) -> bool:
 	if k == KEY_DELETE:
 		_grab_borrar(true)
 		return true
-	for i in range(3):
-		if InputMap.has_action("pagina_%d" % (i + 1)) and ev.is_action("pagina_%d" % (i + 1)):
-			return true
-	return false
+	return Controles.tecla_pagina_de(ev) >= 0
 
 ## Como `Spellbook._erase`: Retroceso quita la última muestra; Supr, dos veces seguidas, todas.
 func _grab_borrar(todas: bool) -> void:
@@ -112,6 +109,15 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 	var lectura: Dictionary = _leer(enviar)
 	if es_destino_hijo():
 		return _cerrar_gesto_hijo(crudos, enviar, lectura)
+	desviado_de = ""
+	if RELLENO_INTELIGENTE:
+		var otro: String = _destino_por_familia(enviar, lectura)
+		if otro == "lleno":
+			return _rechazar(crudos, "Página llena: borra un glifo (clic derecho) para poner otro", lectura)
+		if otro != "":
+			desviado_de = destino
+			destino = otro
+			lectura = _leer(enviar)                  # la lectura que se apunta es la de la familia a la que va
 	# Anidación: el tope es de 6 glifos EN TOTAL entre los dos círculos.
 	if ver_anidacion and familia_esperada() == "glifo" and n_glifos_total() >= tope_total():
 		return _rechazar(crudos, "Ya hay %d glifos en total: quita o mueve uno" % tope_total(), lectura)
@@ -158,13 +164,70 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 		_t_combinar = 0.0
 		Sfx.play_ui("pagina")
 	_aceptar(simbolo, lectura, crudos, enviar)
-	if destino.begins_with("hueco:") or (destino == "nucleo" and _pasa_a_glifos()):
+	# 29/12/2026: un glifo desviado desde el núcleo en una página sin sello devuelve el destino al núcleo (lo que falta es el sello).
+	if desviado_de == "nucleo" and destino.begins_with("hueco:") and _simbolo_actual_de("nucleo") == "":
+		destino = "nucleo"
+	elif destino.begins_with("hueco:") or (destino == "nucleo" and _pasa_a_glifos()):
 		_siguiente_hueco_libre()
 	return true
 
 ## ¿Tras escribir el sello se sigue con los glifos? Solo si hay alguno que dibujar.
 func _pasa_a_glifos() -> bool:
 	return SALTO_A_GLIFOS and not ids_de_tab("glifos").is_empty()
+
+## 29/12/2026 · Lo que le TOCA a la página: sin sello (o sin glifos que dibujar), el núcleo; con sello, el primer hueco libre; con todo escrito, el núcleo.
+func destino_natural() -> String:
+	var f: Dictionary = _ficha()
+	if f.is_empty() or int(f.get("element", Runes.Type.NONE)) == Runes.Type.NONE or not _pasa_a_glifos():
+		return "nucleo"
+	var libre: int = primer_hueco_libre()
+	return "hueco:%d" % libre if libre >= 0 else "nucleo"
+
+## 29/12/2026 · ¿Lo dibujado es de la OTRA familia y debería ir a otro sitio? "" (se queda), el destino nuevo o "lleno" (glifo sin hueco libre). Manda lo esperado: si vale
+## para el destino elegido no se mueve. Solo en la página normal (ni anidación ni dos sellos).
+func _destino_por_familia(enviar: Array, lectura: Dictionary) -> String:
+	if ver_anidacion or _pagina_tiene_dos_sellos() or enviar.is_empty():
+		return ""
+	if destino == "nucleo":
+		if bool(lectura.get("accepted", false)) and Repertoire.element_active(String(lectura.get("name", ""))):
+			return ""
+		if enviar.size() == 1 and _es_raya_del_lanzador(enviar[0]) and _es_diagonal(enviar[0]):
+			return ""                               # una raya en diagonal es un sello mal hecho, no un Haz
+		if not _es_glifo_conocido(enviar):
+			return ""                               # ni sello ni glifo: que lo diga el lanzador
+		var libre: int = primer_hueco_libre()
+		return "hueco:%d" % libre if libre >= 0 else "lleno"
+	if destino.begins_with("hueco:"):
+		if _es_glifo_conocido(enviar) or (enviar.size() == 1 and _es_raya_del_lanzador(enviar[0])):
+			return ""
+		var sello: Dictionary = TrazosRectos.reconocer(enviar, TrazosRectos.ELEMENTOS)
+		if not bool(sello.get("accepted", false)) or not Repertoire.element_active(String(sello.get("name", ""))):
+			return ""
+		return "nucleo" if SELLO_SUSTITUYE_DESDE_HUECO or _simbolo_actual_de("nucleo") == "" else ""
+	return ""
+
+## ¿Lo dibujado es un glifo que la jugadora TIENE? Una raya recta (haz o muro según su orientación) o los trazos rectos, como el lanzador.
+func _es_glifo_conocido(enviar: Array) -> bool:
+	if enviar.size() == 1 and _es_raya_del_lanzador(enviar[0]):
+		var t: PackedVector2Array = enviar[0]
+		return Repertoire.sigil_active(Sigils.repertorio_de(Sigils.orientacion_linea(t[0], t[t.size() - 1])))
+	var r: Dictionary = TrazosRectos.reconocer(enviar, TrazosRectos.SELLOS)
+	return bool(r.get("accepted", false)) and Repertoire.sigil_active(Sigils.repertorio_de(String(r.get("name", ""))))
+
+## La raya como la mide el lanzador (`Grimorio.STRAIGHT_RATIO`), algo más ancha de manga que `_es_raya`.
+static func _es_raya_del_lanzador(t: PackedVector2Array) -> bool:
+	if t.size() < 2:
+		return false
+	var largo: float = 0.0
+	for j in range(1, t.size()):
+		largo += t[j].distance_to(t[j - 1])
+	var punta: float = t[0].distance_to(t[t.size() - 1])
+	return punta >= 1.0 and largo / punta <= Grimorio.STRAIGHT_RATIO
+
+## La misma regla de diagonal que `_es_runa_conocida`: el componente menor pasa de la mitad del mayor.
+static func _es_diagonal(t: PackedVector2Array) -> bool:
+	var v: Vector2 = t[t.size() - 1] - t[0]
+	return minf(absf(v.x), absf(v.y)) > maxf(absf(v.x), absf(v.y)) * 0.5
 
 ## El hijo de la anidación: no hay página del lanzador para él, así que se reconoce aquí, con el mismo reconocedor (`TrazosRectos`), la raya ᛁ y los mismos filtros
 ## (runa activa). No se lanza todavía.
@@ -205,6 +268,8 @@ func _cerrar_gesto_hijo(crudos: Array, enviar: Array, lectura: Dictionary) -> bo
 
 func _aceptar(simbolo: String, lectura: Dictionary, crudos: Array = [], enviar: Array = []) -> void:
 	anotar_reciente(simbolo)
+	if not _borrado.is_empty() and String(_borrado["destino"]) == destino:
+		_borrado = {}
 	_borrar_trazo()
 	_apuntar(true, simbolo, lectura)
 	if VUELO and not crudos.is_empty():

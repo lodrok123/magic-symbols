@@ -113,8 +113,20 @@ static var max_glifos: int = 0
 static var _avisado_lleno: Dictionary = {}       ## "elementos" / "glifos" -> ya se avisó una vez de que el libro está lleno
 
 
+## 29/12/2026 (Pablo: «aumentar las páginas a 4 en la demo cerca del final; posiblemente necesitemos escalarlo a al menos 16»): `Grimorio.PAGES` deja de ser «las tres
+## páginas» y pasa a ser el TOPE del libro (16). Dos cosas cambian aquí para que subir ese tope no cambie nada de lo que ya se jugaba:
+##   · `max_pages` 0 («sin progresión»: labs y pruebas que no aplican kit) ya no significa «todas las del libro» sino las de siempre, `PAGINAS_SIN_PROGRESION`
+##     (con 16 de tope, «todas» llenaba el HUD de dieciséis pestañas vacías).
+##   · `tope_paginas`: lo más que el libro enseña AHORA, sume lo que sume `Mejoras` (las hojas de grimorio). 0 = sin tope propio (solo `Grimorio.PAGES`). Lo fija la
+##     ruta de la demo (`Lanzador3D.aplicar_progresion`): ahí las páginas las decide la ruta (`Niveles.HECHIZOS_RUTA`, clave `paginas`), y una hoja de grimorio no
+##     adelanta la cuarta (antes de este cambio tampoco hacía nada: el libro se quedaba en 3).
+const PAGINAS_SIN_PROGRESION: int = 3
+static var tope_paginas: int = 0
+
+
 static func pages_available(total: int) -> int:
-	return total if max_pages <= 0 else clampi(max_pages, 1, total)
+	var n: int = mini(total, PAGINAS_SIN_PROGRESION) if max_pages <= 0 else clampi(max_pages, 1, total)
+	return n if tope_paginas <= 0 else clampi(n, 1, tope_paginas)
 
 
 ## HACIA DÓNDE SALE UN HECHIZO: ¿hacia el sector donde se dibujó, o hacia el

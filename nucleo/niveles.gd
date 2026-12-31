@@ -81,6 +81,9 @@ const RUTA_DEMO: Array = [
 ## todo lo de los niveles anteriores más lo suyo (`hechizos_ruta`), así nada desaparece al viajar. Lo que se gana en cofres (`glifo=`, `sello=`) se suma encima, como siempre.
 ## Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Valores de partida = la unión de los kits que tenían estos niveles (demo, proto_bosques, demo_inicio y
 ## canouro_fuego), para que ningún puzle se quede sin su hechizo; la curva de qué se gana dónde se decide al hacer los bosques oficiales.
+## 29/12/2026 (Pablo: «aumentar las páginas disponibles a 4 en la demo cerca del final»): la clave `paginas` dice cuántas páginas tiene el libro DESDE ese nivel (manda la del último
+## nivel que la lleve; sin ninguna, las del kit «demo»). Se hizo para la ruta de antes, con la cuarta en el Guardabosques, entonces penúltimo nivel. En la de hoy llega en Monte Sumicio, a
+## la vez que el agua: con un segundo elemento es cuando faltan páginas. Para moverla basta cambiar de fila esa clave.
 const HECHIZOS_RUTA: Dictionary = {
 	# 19/12/2026 (Pablo: «vamos a dar agua después del Canouro»): el agua sale de la ruta; la demo acaba en el Canouro y se juega sin ella.
 	# 20/12/2026 (Pablo: «tierra después de Ruinas 01»): la tierra también sale del arranque; se gana en la cima de la Torre da Hedra (Gondemunde). Hasta el Canouro, solo fuego.
@@ -95,6 +98,7 @@ const HECHIZOS_RUTA: Dictionary = {
 	# Haz y muro van además aquí para que quien abra el nivel suelto (o traiga una partida de antes) pueda resolver los puzles del bosque, que los piden.
 	# Pulso se aprende en la campana de la Fraga. El guardado migra los libros anteriores.
 	"Bosque01Prototipo01": {"glifos": ["haz", "muro"]},
+	"MonteSumicio": {"paginas": 4},
 	# 22/12/2026 (Pablo: «que el agua se obtenga en Monte Sumicio después del Canouro»): el sello lo da Marimanta (global.sello.agua). Aquí va además para que Gondemunde, que está hecho
 	# para agua desde la entrada, no se pueda pisar nunca sin ella (nivel abierto suelto, partida de prueba).
 	"Ruinas_01": {"sellos": ["agua"]},
@@ -123,7 +127,8 @@ static func en_ruta(nivel: String) -> bool:
 	return false
 
 
-## Los sellos y glifos con los que arranca `nivel` de la ruta: lo suyo y lo de todos los anteriores ({"sellos": [], "glifos": []}). Vacío si no es de la ruta.
+## Los sellos y glifos con los que arranca `nivel` de la ruta: lo suyo y lo de todos los anteriores ({"sellos": [], "glifos": [], "paginas": n}). Vacío si no es de la ruta.
+## `paginas` = 0 si ningún nivel hasta él las fija (valen las del kit «demo»).
 static func hechizos_ruta(nivel: String) -> Dictionary:
 	if not en_ruta(nivel):
 		return {}
@@ -133,8 +138,10 @@ static func hechizos_ruta(nivel: String) -> Dictionary:
 		orden.append(String(t[2]).get_slice(SEPARADOR, 0))
 	var sellos: Array = []
 	var glifos: Array = []
+	var paginas: int = 0
 	for n in orden:
 		var h: Dictionary = HECHIZOS_RUTA.get(n, {})
+		paginas = int(h.get("paginas", paginas))
 		for s in h.get("sellos", []):
 			if not sellos.has(s):
 				sellos.append(s)
@@ -143,7 +150,7 @@ static func hechizos_ruta(nivel: String) -> Dictionary:
 				glifos.append(g)
 		if n == nivel:
 			break
-	return {"sellos": sellos, "glifos": glifos}
+	return {"sellos": sellos, "glifos": glifos, "paginas": paginas}
 const T_FUNDIDO: float = 0.35
 const CAPA_FUNDIDO: int = 100
 const NOMBRE_FUNDIDO: String = "FundidoNiveles"

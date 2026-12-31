@@ -50,6 +50,8 @@ La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre e
 
 **Solo fuego hasta el Canouro.** El primer libro tiene capacidad para 4 elementos y ningún tope de glifos conocidos (`Lanzador3D.CAPACIDAD_RUTA_DEMO = [4, 0]`); un hechizo admite 6 glifos como máximo. Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`).
 
+**Páginas del libro:** 3 hasta Monte Sumicio, donde llega la cuarta (tecla `4`) y ya se queda: clave `paginas` de `Niveles.HECHIZOS_RUTA`. Pablo pidió «4 en la demo cerca del final» (29/12); el nivel lo eligió Claude y se cambia moviendo esa clave. Una hoja de grimorio no la adelanta (`Repertoire.tope_paginas`), y una cuarta página ya escrita no se pierde al volver atrás. Más en [PAGINAS_LIBRO_ESCALADO_2026-12-29.md](PAGINAS_LIBRO_ESCALADO_2026-12-29.md).
+
 **Huecos de glifo:** se empieza con 2 por página y el tercero lo suelta el Xigantón al caer (28/12; antes, su cofre). Desde el Bosque 01 hay 3 como poco aunque no se haya recogido (`Mejoras.minimo_huecos_ruta`).
 
 Los puzles que se resuelven antes del Canouro tienen que salir con fuego; lo comprueba `herramientas/prueba_ruta_solo_fuego.gd` con el kit real de la ruta.

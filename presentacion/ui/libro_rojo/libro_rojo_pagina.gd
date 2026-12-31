@@ -236,6 +236,20 @@ func familia_esperada() -> String:
 		return ""
 	return "glifo" if destino.begins_with("hueco:") or destino.begins_with("hijo_hueco:") else "sello"
 
+## 29/12/2026: la cabecera de la página izquierda dice qué HACER. En la anidación y al combinar, la de antes.
+func titulo_trazado() -> String:
+	var fam: String = familia_esperada()
+	if fam == "":
+		return texto_destino()
+	if not RELLENO_INTELIGENTE or ver_anidacion or not (destino == "nucleo" or destino.begins_with("hueco:")):
+		return "%s · dibuja un %s" % [texto_destino(), fam]
+	if destino == "nucleo":
+		return "Dibuja el sello" if _simbolo_actual_de("nucleo") == "" else "Sello escrito · dibuja otro para cambiarlo"
+	var i: int = int(destino.substr(6))
+	if _simbolo_actual_de(destino) != "":
+		return "Hueco %d ocupado · clic derecho lo borra" % (i + 1)
+	return "Dibuja un glifo · hueco %d de %d" % [i + 1, Grimorio.huecos_abiertos()]
+
 ## Qué círculo y qué hueco se rellena, para la cabecera de la página izquierda.
 func texto_destino() -> String:
 	var circulo: String = ""
@@ -296,6 +310,13 @@ func _simbolo_en_destino() -> String:
 		if int(g["i"]) == i:
 			return String(g["nombre"])
 	return ""
+
+## 29/12/2026: el primer hueco de la corona sin glifo (-1 = no queda ninguno).
+func primer_hueco_libre() -> int:
+	for g in glifos_en_huecos():
+		if String(g["nombre"]) == "":
+			return int(g["i"])
+	return -1
 
 func _siguiente_hueco_libre() -> void:
 	if es_destino_hijo():

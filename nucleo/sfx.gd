@@ -113,6 +113,11 @@ static var CATALOGO: Dictionary = {
 	"trazo":    {"f": ["trazo.wav"],    "db": -16.0, "tono": 0.18},
 	# 2/11 (tarea R): la pluma que suena MIENTRAS se arrastra el trazo (bucle; volumen por velocidad: `Spellbook`), y las hojas pasando para la animación de página (tarea L; sin uso aún).
 	"pluma_bucle":   {"f": ["fs_pluma_pergamino.mp3"], "db": -30.0, "tono": 0.0},
+	# 29/12/2026 (gamefeel del libro de hechizos, Pablo): la pluma al ESCRIBIR la runa aceptada en su hueco (los mismos recortes de 650 ms de la pluma que `conjuro_arcano`, más bajos:
+	# aquí acompañan a `sello_ok`, no a la carga de un elemento) y el RASPADOR al borrar un glifo (`audio/gen_sfx_borrar.py`: la misma pluma, invertida y apagada; sutil a propósito).
+	# Sin validar: se hicieron sin oírlos. `LibroRojo.SONIDO_ESCRIBIR` y `Grimorio.SONIDO_QUITAR_GLIFO` dicen quién los usa (y cómo volver a `trazo` y `pagina`).
+	"pluma_escribe": {"f": ["fs_conjuro_escritura_0.wav", "fs_conjuro_escritura_1.wav", "fs_conjuro_escritura_2.wav"], "db": -17.0, "tono": 0.06},
+	"borrar":        {"f": ["borrar_0.wav", "borrar_1.wav", "borrar_2.wav"], "db": -20.0, "tono": 0.08},
 	"paginas_bucle": {"validado": true, "f": ["fs_paginas_50_55_loop.wav"], "db": -16.0, "tono": 0.0},
 	"sello_ok": {"validado": true, "f": ["rev_sello_ok.wav"], "db": 0.0, "tono": 0.03},   # 6/12 revisión SFX S02
 	# 25/11 (Pablo): escritura + carga del elemento; se conserva la clave como alias

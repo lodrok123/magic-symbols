@@ -65,6 +65,7 @@ var _nombre_texto_visto: String = ""
 var _nombre_desde_ms: int = 0
 var ultimo_nombre: String = ""                    ## lo último que pintó (para las pruebas)
 var ultimo_tam_nombre: int = 0
+var ultimas_paginas: Array = []                   ## los índices de página que pintó la última vez (los del capítulo abierto)
 var nombres_pintados: Array = []                  ## [texto por página] del último dibujo, "" = no se pintó (para las pruebas)
 
 
@@ -148,14 +149,21 @@ func _draw() -> void:
 
 	var lanzador := caster as Lanzador3D
 	# 31/12: en un nivel `sin_hechizos` no hay páginas, ni nombre ni pista; la voltereta se queda.
-	var total: int = 0 if lanzador != null and lanzador.sin_hechizos() else Repertoire.pages_available(caster.PAGES)
+	var disponibles: int = 0 if lanzador != null and lanzador.sin_hechizos() else Repertoire.pages_available(caster.PAGES)
+	# 29/12/2026: se enseñan las páginas que tienen TECLA, las del capítulo abierto (`Grimorio.capitulo`). Con 4 o menos es lo de siempre; con más, cuatro pestañas y debajo unos puntos que
+	# dicen en qué capítulo se está. Fallo que evita: dieciséis pestañas en fila tapaban media pantalla y solo cuatro se podían pulsar.
+	var grimorio := caster as Grimorio
+	var con_capitulos: bool = grimorio != null and disponibles > Grimorio.TECLAS_PAGINA
+	var primera: int = grimorio.capitulo() * Grimorio.TECLAS_PAGINA if con_capitulos else 0
+	var total: int = clampi(disponibles - primera, 1, Grimorio.TECLAS_PAGINA) if con_capitulos else disponibles
+	ultimas_paginas = range(primera, primera + total)
 	var de_combate: bool = lanzador != null and not lanzador.libro_abierto() and not lanzador.fichas_combate.is_empty()
 	var y: float = size.y - 49.0
 	var sep: float = separacion()
 	var x0: float = size.x * 0.5 - float(total - 1) * 0.5 * sep
 
-	for i in range(total):
-		var centro := Vector2(x0 + float(i) * sep, y)
+	for i in ultimas_paginas:
+		var centro := Vector2(x0 + float(i - primera) * sep, y)
 		var k_no: float = 0.0
 		if i == _temblor_i:
 			k_no = clampf(float(_temblor_hasta - Time.get_ticks_msec()) / 1000.0 / _temblor_dur, 0.0, 1.0)
@@ -220,26 +228,29 @@ func _draw() -> void:
 				draw_circle(centro, radio * (1.0 + 0.6 * (1.0 - k)), Color(1.0, 0.97, 0.85, 0.55 * k))
 				draw_arc(centro, radio * (1.2 + 0.8 * (1.0 - k)), 0.0, TAU, 32, Color(1.0, 0.97, 0.85, k), 3.0, true)
 		if not _bloqueando:
-			_texto(centro + Vector2(0,28),Controles.texto_teclas("pagina_%d" % (i+1)),TemaInterfaz.TINTA_PERGAMINO if activa else TINTA,42)
+			_texto(centro + Vector2(0,28),Controles.texto_teclas("pagina_%d" % (i-primera+1)),TemaInterfaz.TINTA_PERGAMINO if activa else TINTA,42)
+
+	if con_capitulos:
+		_dibujar_capitulos(Vector2(size.x * 0.5, y + 42.0), grimorio.capitulo(), Grimorio.capitulos())
 
 	# H16: el nombre de la página activa, encima de las pestañas; desde el 22/12, el de cada una sobre la suya.
 	nombres_pintados.clear()
-	nombres_pintados.resize(total)
+	nombres_pintados.resize(primera + total)      # por índice de PÁGINA, también con capítulos
 	nombres_pintados.fill("")
-	var x_activa: float = x0 + float(clampi(int(caster.page), 0, maxi(total - 1, 0))) * sep if todos_los_nombres() else size.x * 0.5
+	var x_activa: float = x0 + float(clampi(int(caster.page) - primera, 0, maxi(total - 1, 0))) * sep if todos_los_nombres() else size.x * 0.5
 	if total > 0:
 		_dibujar_nombre(caster, Vector2(x_activa, y - ALTO_NOMBRE))
 	else:
 		ultimo_nombre = ""
 	if todos_los_nombres() and not _bloqueando and caster.has_method("nombre_pagina"):
 		var cede: float = clampf((float(Time.get_ticks_msec() - _nombre_desde_ms) / 1000.0 - T_NOMBRE_GRANDE) / T_NOMBRE_ENCOGE, 0.0, 1.0)
-		for i in range(total):
+		for i in ultimas_paginas:
 			if i == int(caster.page) or (lanzador != null and lanzador.prestamo_indice == i):
 				continue
 			var n: String = String(caster.call("nombre_pagina", i))
 			if n != "":
 				nombres_pintados[i] = n
-				_pintar_nombre(n, Vector2(x0 + float(i) * sep, y - ALTO_NOMBRE), TAM_NOMBRE + int(MenuPausa.hud[5]) * 3, Color(TINTA, 0.80 * cede), ANCHO_NOMBRE)
+				_pintar_nombre(n, Vector2(x0 + float(i - primera) * sep, y - ALTO_NOMBRE), TAM_NOMBRE + int(MenuPausa.hud[5]) * 3, Color(TINTA, 0.80 * cede), ANCHO_NOMBRE)
 	if total > 0:
 		_dibujar_pista(Vector2(size.x * 0.5, y - ALTO_PISTA))
 
@@ -254,6 +265,18 @@ func _draw() -> void:
 			draw_arc(c, RADIO * 0.35, -PI * 0.5, -PI * 0.5 + TAU * listo, 24, VELO, RADIO * 0.7, true)
 		if not _bloqueando:
 			_texto(c+Vector2(0,28),Controles.texto_teclas("voltereta"),TINTA)
+
+
+## 29/12/2026: los puntos de capítulo bajo las pestañas (uno por capítulo, relleno el abierto). Solo con más páginas que teclas.
+func _dibujar_capitulos(centro: Vector2, actual: int, n: int) -> void:
+	var paso: float = 11.0
+	var x: float = centro.x - paso * float(n - 1) * 0.5
+	for c in range(n):
+		var p := Vector2(x + paso * float(c), centro.y)
+		if c == actual:
+			draw_circle(p, 3.4, TINTA)
+		else:
+			draw_arc(p, 2.8, 0.0, TAU, 12, TINTA_SUAVE, 1.2, true)
 
 
 func _dibujar_nombre(caster: Node, pos: Vector2) -> void:

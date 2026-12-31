@@ -66,7 +66,10 @@ func _dibujar_notas() -> void:
 			var caja := Rect2(Vector2(x_in - 4.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
 			var t: String = TrazosRectos.texto_guia(String(id), delante == "sellos")
 			if t != "":
-				TrazosRectos.dibujar_guia(self, t, caja, col, 1.4)          # con el punto de inicio y la flecha: cómo se dibuja
+				# 29/12/2026: cada sello, apuntado con la tinta de su elemento (el nombre sigue en negro).
+				var tinta_sello: Color = color_de_sello(String(id)) if delante == "sellos" else TINTA
+				var col_guia: Color = Color(tinta_sello, col.a) if tinta_sello != TINTA else col
+				TrazosRectos.dibujar_guia(self, t, caja, col_guia, 1.6 if tinta_sello != TINTA else 1.4)          # con el punto de inicio y la flecha: cómo se dibuja
 			_texto(Vector2(caja.end.x + 8.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, col, false, f.size.x - alto - 74.0)
 			if lider:
 				_texto(Vector2(f.end.x - 34.0, y + alto * 0.5 + 6.0), "✓", 18, _c_acento)
@@ -155,7 +158,7 @@ func _dibujar_cuaderno() -> void:
 			var caja := Rect2(Vector2(c.position.x + 24.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
 			if sel:
 				draw_rect(Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto)), Color(_c_acento, 0.10))
-			TrazosRectos.dibujar_guia(self, TrazosRectos.texto_guia(String(id), cuaderno_tab == "sellos"), caja, TINTA, 1.3)
+			TrazosRectos.dibujar_guia(self, TrazosRectos.texto_guia(String(id), cuaderno_tab == "sellos"), caja, color_de_sello(String(id)) if cuaderno_tab == "sellos" else TINTA, 1.3)
 			_texto(Vector2(caja.end.x + 10.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, TINTA, false, mitad - alto - 60.0)
 			_botones["cat:%s" % String(id)] = Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto))
 			y += alto
@@ -177,7 +180,7 @@ func _dibujar_cuaderno() -> void:
 	_texto(Vector2(x, c.position.y + 68.0), "%s · %d %s" % [futhark if futhark != "" else _nombre_simbolo(sel_catalogo), n_trazos, "trazo" if n_trazos == 1 else "trazos"], 13, Color(TINTA, 0.6), false, mitad - 40.0)
 	var lado: float = minf(c.size.y * 0.30, mitad * 0.42)
 	if t != "":
-		_guia_animada(t, Rect2(Vector2(x, c.position.y + 82.0), Vector2(lado, lado)), clampf(_t_practica / T_PRACTICA, 0.0, 1.0))
+		_guia_animada(t, Rect2(Vector2(x, c.position.y + 82.0), Vector2(lado, lado)), clampf(_t_practica / T_PRACTICA, 0.0, 1.0), _color_guia(sel_catalogo, es_sello))
 	var fi: Array = ficha_de(sel_catalogo)
 	var xt: float = x + lado + 16.0
 	_texto(Vector2(xt, c.position.y + 104.0), String(fi[0]), 14, TINTA, false, c.end.x - xt - 20.0)
