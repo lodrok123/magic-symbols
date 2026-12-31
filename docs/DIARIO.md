@@ -20579,3 +20579,12 @@ Pablo: «añade tambien que la carga del jabali pueda dañar a los mismos sumici
 - **Lanzadores en un sitio de la ruta:** `escenas/ProbarSitio.tscn -- escena=… celda=x,y`, con partida vacía que no se guarda.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_choques` (65, con las 9.6 a 9.8 nuevas), `prueba_jabali_choca`, `prueba_generador_verraco` y `prueba_balance_combate`.
 - **SIN JUGAR.** `tools\probar_jabali_sumicio.cmd`.
+
+## 31/12/2026 · Bosque 02: «El peso tras la ventana» en el sitio de «La roca tras el seto» (MS-1116)
+
+Pablo: «MS-1116 Ok aceptado.»
+
+- **Qué cambia:** `b2_peso_lejos` montado en el claro del noroeste, con origen en (46,22). Se abre empujando la roca a la placa, o con Flecha + Rebote de fuego por la ventana hasta el peso. El haz no lo resuelve, ni barriendo.
+- **Flojo:** la ventana (54,26) parece un hueco por el que se pasa; un árbol tapa la llegada por el oeste. `prueba_colisiones_mapa` sigue conocida, ahora también con (54,26) (MS-1068).
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_peso_ventana_bosque02` (46, nueva) y `prueba_haz_puzles_02` (12).
+- **SIN JUGAR en su sitio** (la sala suelta, sí). `tools\probar_peso_ventana_ruta.cmd`.

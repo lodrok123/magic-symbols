@@ -34,13 +34,8 @@ func _escenario() -> void:
 	await _mover("cat12_vag", Vector2i.UP, 2)
 	await _mover("cat12_vag", Vector2i.LEFT, 3)
 	_ok("La vagoneta activa la placa y muestra el cofre", pz.nodo("cat12_placa").activo and not pz.nodo("cat12_cofre").es_oculto)
-	_ok("El seto impide el paso de la roca", not pz.nodo("cat6_roca").puede_moverse(Vector2i.RIGHT) and pz.nodo("cat6_cofre").es_oculto)
-	await _fuego(Vector2i(50,25), Vector3.BACK)
-	for intento in range(50):
-		if pz.nodo("cat6_roca").puede_moverse(Vector2i.RIGHT):
-			break
-		await avanzar_s(0.5)
-	_ok("Tras el fuego se libera el paso sin resolver la placa", pz.nodo("cat6_roca").puede_moverse(Vector2i.RIGHT) and not pz.nodo("cat6_placa").activo)
-	await _mover("cat6_roca", Vector2i.RIGHT, 2)
-	_ok("La roca activa la placa y revela el premio", pz.nodo("cat6_placa").activo and not pz.nodo("cat6_cofre").es_oculto)
+	# 31/12 (MS-1116): en el sitio de La roca tras el seto está El peso tras la ventana. Con el haz, desde delante de la ventana, no sale;
+	# sus dos soluciones se miden en prueba_peso_ventana_bosque02.
+	await _fuego(Vector2i(54,27), Vector3(-2, 0, -4))
+	_ok("El haz al peso, por la ventana, no abre la reja", not pz.nodo("cat6_rj").abierta)
 	# 21/12: peso_y_brasero (cat13) y rocas_dos_placas (cat5) ya no están en el mapa (criba de puzles de Pablo).

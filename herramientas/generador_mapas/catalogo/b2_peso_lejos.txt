@@ -2,7 +2,7 @@
 ; titulo El peso tras la ventana
 ; tipo premio
 ; necesita fuego
-; validacion pendiente
+; validacion aceptado
 ; pide fuego o empujar
 ; resuelto rj.abierta
 ; espejo no
@@ -13,6 +13,8 @@
 ; prueba nada_directo: golpe fuego cp con flecha+flecha+flecha desde 8:5 | nunca rj abierta | durante 7
 ; prueba nada_haz: golpe fuego cp con linea_x desde 8:5 | nunca rj abierta | durante 7
 ; prueba nada_ventana: no_cruza 8:5 a 8:3
+; prueba nada_barre: golpe fuego 8:3 con linea_x desde 8:6 sostener 5 barre 11:1 | nunca rj abierta | durante 4
+; prueba nada_barre_rebote: golpe fuego 8:3 con linea_x+rebote desde 8:6 sostener 5 barre 11:1 | nunca rj abierta | durante 4
 ; bioma bosque
 ##########
 ##.##....#

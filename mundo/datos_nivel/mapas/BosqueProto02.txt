@@ -21,12 +21,12 @@
 ##########,ggg#gggg###########################..~~......##########gggg####,ggg##################
 ##########ggg###ggg##########################..~.......############...........##################
 #######.##ggg###,ggg,#######################..######################..........##################
-###.T.....gg####,gggg,#######################.######################..........##################
-##.......ggg#####,ggg,#######################.##.....#############,...T...T....#################
-##.....vgggg######,ggg######################..##.....#############,...........##################
-#......vgggv######,ggg######################..##..z..##.ggggggg,,,,.....T.....##################
-#......ggg.v.#######ggg#####################..##.....##.ggggggggggg...........##################
-#ggSgggggggggggggg##gggg####################..##.....##.,vv,,gggggg...........##################
+###.T.....gg####,gggg,#######################.##.##....#############..........##################
+##.......ggg#####,ggg,#######################.##.##....###########,...T...T....#################
+##.....vgggg######,ggg######################..#...#....###########,...........##################
+#......vgggv######,ggg######################..#...####.#ggggggg,,,,.....T.....##################
+#......ggg.v.#######ggg#####################..#........#ggggggggggg...........##################
+#ggSgggggggggggggg##gggg####################..#........#,vv,,gggggg...........##################
 #ggggggggggggggggggg....##..################...........###,,#####v,............#################
 ##vv.vggg...####gggg...........##############......~~.############,............g################
 ##v...ggg...######gg...........###############......~..############.###........gg,.####,,#######
@@ -90,7 +90,7 @@
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
 ; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R vado de piedras · ~ río
 ; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":84,"ancho":96,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":40,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":60,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":1,"charcas":0,"claros":15,"cofres_variados":true,"decorado":true,"densidad_salas":1.0,"enemigos":0.8,"estilo":"bosque","forma":"rectangulo","fuentes_reactivas":1.0,"hierba_alta":15,"jarrones":3.0,"jarrones_zona":true,"kit":"proto_bosques","lado_max":8,"lado_min":4,"lados_salida":"o,n","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosqueProto02","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recolectables":3.0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"rotulos_limpios":true,"runas":"","sala_jefe":"jefe_elemental","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"Bosque01Prototipo01:llegada_b2=desde_proto01,MonteSumicio:desde_fraga=desde_proto02","semilla":3,"silueta":60,"simetria":true,"sinuosidad":60,"solo_aceptados":false,"suavizados":2,"tamano_claro":6,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Bosque 02 (proto)","titulos_claros":""}
-; puzles 1>lugar_porton_leno 2>lugar_muino_ribera 3>rocas_dos_placas 4>roca_tras_seto 5>campamento 6>cofre_balsa 7>lugar_apostadero_biosbardo 8>puente_aliviadero 9>riega_pulsador 10>lugar_foxo_lobo 11>dos_riegos 12>gotera_brasero 13>vagoneta_curva 14>jefe_elemental 15>peso_y_brasero 16>buscar_farol_movil
+; puzles 1>lugar_porton_leno 2>lugar_muino_ribera 3>rocas_dos_placas 4>b2_peso_lejos 5>campamento 6>cofre_balsa 7>lugar_apostadero_biosbardo 8>puente_aliviadero 9>riega_pulsador 10>lugar_foxo_lobo 11>dos_riegos 12>gotera_brasero 13>vagoneta_curva 14>jefe_elemental 15>peso_y_brasero 16>buscar_farol_movil
 ; anadidos cofre|comun|oro:20+flor_luna:2|72,25
 ; apariciones a0<pz9
 ;
@@ -188,11 +188,18 @@
 ; pieza cat5_roca roca_empujable 15 77 tam=pequena
 ; muros_ruina 15 72 17 74 cierra
 ; pieza cat5_cofre cofre 16 73 modelo=raro abierto=bosqueproto02.cat5.cofre da=alga_cueva:2+panal:1
-; pieza cat6_roca roca_empujable 49 26 tam=pequena
-; pieza cat6_seto seto 50 26
-; pieza cat6_placa pulsador 51 26 modo=presencia peso=1
-; puzle cat6_marca cuando=cat6_placa.pulsado hace=flag.poner(bosqueproto02.cat6.hecho)
-; pieza cat6_cofre cofre 51 24 aparece_si=flag.bosqueproto02.cat6.hecho abierto=bosqueproto02.cat6.cofre da=oro:20+raiz:2
+; 31/12 (MS-1116, Pablo: «Ok aceptado»): El peso tras la ventana (b2_peso_lejos, origen 46,22) en el sitio de La roca tras el seto. La roca va a la placa, o Flecha + Rebote de fuego por la ventana
+; pieza cat6_mv decorado 54 26 modelo=ss_wall_dmg_02 bajo=si
+; pieza cat6_cp colgante 52 23 tipo=contrapeso lado=n
+; pieza cat6_rj puerta 48 24 modelo=reja
+; pieza cat6_placa pulsador 47 25 modo=presencia peso=1
+; pieza cat6_roca roca_empujable 50 27 tam=pequena
+; puzle cat6_suelta cuando=cat6_placa.pulsado hace=cat6_cp.soltar
+; puzle cat6_abre cuando=cat6_cp.tira hace=cat6_rj.abrir
+; puzle cat6_marca cuando=cat6_cp.tira hace=flag.poner(bosqueproto02.cat6.hecho)
+; puzle cat6_calza cuando=flag.bosqueproto02.cat6.hecho hace=cat6_cp.soltar
+; muros_ruina 46 22 55 26
+; pieza cat6_cofre cofre 48 23 abierto=bosqueproto02.cat6.cofre da=oro:20+raiz:2
 ; pieza cat7_foso cuenca 30 7 celdas=30,7..32,9 nivel=0.35 estable=si
 ; pieza cat7_manantial manantial 30 7 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza cat7_riego pulsador 29 11 modo=agua rearme=2
@@ -255,7 +262,7 @@
 ; zona 77,1..88,11 bosque mezcla=0.5 nombre=claro_1 rotulo=El_paso_a_Monte_Sumicio botin=bosque
 ; zona 53,68..64,79 bosque mezcla=0.5 nombre=pz_lugar_muino_ribera rotulo=El_muíño_de_la_ribera botin=bosque
 ; zona 11,68..22,79 bosque mezcla=0.5 nombre=pz_rocas_dos_placas botin=bosque
-; zona 44,20..55,32 bosque mezcla=0.5 nombre=pz_roca_tras_seto botin=bosque
+; zona 44,20..55,32 bosque mezcla=0.5 nombre=pz_b2_peso_lejos rotulo=El_peso_tras_la_ventana botin=bosque
 ; zona 82,48..93,59 bosque mezcla=0.5 nombre=campamento_5 rotulo=El_campamento_rateiro botin=campamento
 ; zona 25,2..37,13 bosque mezcla=0.5 nombre=pz_cofre_balsa botin=bosque
 ; zona 34,44..46,56 bosque mezcla=0.5 nombre=pz_lugar_apostadero_biosbardo rotulo=El_apostadero botin=bosque
