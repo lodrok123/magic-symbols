@@ -594,6 +594,17 @@ func _menu_abrir() -> void:
 	menu.id_pressed.emit(menu.get_item_id(0))
 	await _asentar()
 	_ok(String((_ui.get("_par") as Dictionary)["nombre"]) == nombres[0], "elegir la primera entrada abre «%s»" % nombres[0])
+	# 31/12: el panel conoce todos los kits del juego (faltaban «bosque01», «bosque02», «canouro_fuego» y «pasadizo»: al abrir un mapa con uno de ellos enseñaba otro).
+	var kits: Array = []
+	for campo_k in (_ui.get_script() as Script).get_script_constant_map()["CAMPOS"]:
+		if String(campo_k.get("k", "")) == "kit":
+			kits = (campo_k["op"] as Array).map(func(o: Array) -> String: return String(o[0]))
+	var sin_opcion: Array = Lanzador3D.PROGRESIONES.keys().filter(func(k: Variant) -> bool: return not kits.has(String(k)))
+	_ok(sin_opcion.is_empty(), "el panel ofrece todos los kits de `PROGRESIONES`", "faltan %s" % str(sin_opcion))
+	# 31/12: un mapa con un kit propio de `PROGRESIONES` (no solo el que casualmente sea el más reciente) enseña ESE kit en su control.
+	_ok(nombres.has("Bosque01Prototipo01") and bool(_ui.call("_abrir_mapa", "Bosque01Prototipo01")), "abrir «Bosque01Prototipo01» (kit «bosque01») no falla")
+	await _asentar()
+	_controles_cuadran("tras abrir «Bosque01Prototipo01»")
 
 
 # --- 4 · recargar el catálogo ---
@@ -1090,7 +1101,9 @@ static func _lineas_sin_generador(m: Dictionary) -> String:
 func _fase2() -> void:
 	var Gen: GDScript = load(RUTA_GENERADOR)
 	var ed = _ui.get("_editor")
-	await _limpiar({"algoritmo": "salas", "semilla": 5, "ancho": 40, "alto": 34, "nombre": "PruebaUI", "v": 2})
+	# 31/12: se parte de un mapa SIN receta y con el kit de serie: la receta y el kit del último mapa abierto (el más reciente del disco, cambia de un día a otro) no se arrastran a esta fase.
+	(_ui.get("_par") as Dictionary).erase("receta")
+	await _limpiar({"algoritmo": "salas", "semilla": 5, "ancho": 40, "alto": 34, "nombre": "PruebaUI", "v": 2, "kit": "pruebas"})
 	# 1 · elegir «Recorrido».
 	_ui.call("_cambio", "algoritmo", "recorrido")         # (lo mismo que el desplegable; al final se elige también desde él)
 	await _asentar()
