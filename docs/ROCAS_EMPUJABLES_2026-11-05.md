@@ -41,7 +41,7 @@ Peso (`peso_valor`): roca pequeña 1 · roca mediana 2 · bloque de piedra 3 · 
 - `tam` por defecto `mediana`. `tam=grande` se rechaza con aviso (las grandes son muro).
 - `variante` por defecto la del bioma (`RocasEstilizadas.variante_actual()`).
 - `forma` = índice del modelo (`roca_est_<n>` para la mediana, `piedra_est_<n>` para la pequeña); si no es del tamaño pedido se usa el de por defecto (mediana 1, pequeña 0).
-- Otras claves: `atado=si`, `aspecto=carro`, `atascado=si` (no se mueve nunca).
+- Otras claves: `atado=si`, `aspecto=carro`, `atascado=si` (no se mueve nunca), `vuelve_plato=si` (si cayó a un plato o una placa de más abajo, vuelve a su sitio cuando ella se aleja; 31/12, el montacargas de La ladera).
 - Mismas señales y condiciones que `bloque` (`movido`, `reaparece`; `quieto`, `en_marcha`).
 
 Las rocas de decorado (`; decorado roca_est_musgo_N x y`) siguen siendo fijas: están horneadas en el nivel. Para hacer empujable una concreta, sustituirla por una `pieza … roca_empujable` en su casilla.

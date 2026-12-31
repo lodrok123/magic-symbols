@@ -9,7 +9,7 @@
 | Barril de puzle | Explota, rueda o se queda tirado | 12 s tras explotar, 3 s si cae al agua o al vacío, 8 s si se abandona. Si el puzle ya está resuelto, no vuelve |
 | Barril de pelea | Explota | No vuelve hasta recargar. Ninguna sala lo necesita |
 | Roca y bloque | Arrinconados, en agua o en lava | 3 s si ya no se pueden mover y no pisan una placa; 1,2 s desde el agua o la lava |
-| Roca caída a un nivel más bajo | Se tira por un borde o una rampa | Solo cuando ella se aleja más de 7 casillas: tirarla también es una forma de resolver. Si ha caído en un plato o una placa, no vuelve |
+| Roca caída a un nivel más bajo | Se tira por un borde o una rampa | Solo cuando ella se aleja más de 7 casillas: tirarla también es una forma de resolver. Si ha caído en un plato o una placa, no vuelve, salvo que la pieza lleve `vuelve_plato=si` (el montacargas de La ladera) |
 | Vagoneta | Al final de la vía | Como la roca, si no se puede mover. Rota contra su muro es la solución |
 | Soga de cesta, cubo o balanza | Se quema | 6 s |
 | Tablas de la pasarela | Arden | 6 s |
@@ -46,16 +46,15 @@ Pasada del 31/12/2026, sobre la copia de trabajo de ese momento (con cambios de 
 | Cueva de Terra Fina, Bosque 01, Bosque 02, Cueva del Canouro, Monte Sumicio | 0 | — |
 | Gondemunde: patio, casas, Prisión Moura, Torre de Hedra y terrazas secas | 0 | — |
 | Bosque 03 | 0 | Dos salas sin veredicto (abajo) |
-| La ladera | **1** | El montacargas (abajo) |
+| La ladera | 0 | Daba 1, el montacargas; arreglado (abajo) |
 
 Ninguna pieza se queda sin regla de vuelta, y de todas las zonas que se cierran se sale después de guardar dentro y continuar.
 
-### El fallo: el montacargas de La ladera (MS-1135, decide Pablo)
+### El montacargas de La ladera, arreglado (MS-1135)
 
-Si lo primero que se hace es empujar la piedra grande, baja la rampa, cae en el plato y la plataforma sube vacía. La piedra ya no se puede mover y no vuelve sola: la regla que devuelve las piedras caídas no toca las que están en un plato. La jugadora no queda encerrada, y al salir del nivel y volver a entrar la piedra está otra vez arriba, pero la sala no lo cuenta. Guarda un cofre épico y no cierra el paso.
+Era el único fallo de la primera pasada. Si lo primero que se hacía era empujar la piedra grande, bajaba la rampa, caía en el plato y la plataforma subía vacía. Ya no se podía mover ni volvía sola, y la sala quedaba sin arreglo hasta salir del nivel.
 
-La prueba **sigue en fallo** a propósito hasta que se decida. No cuenta con una jugadora que corra a subirse mientras la plataforma arranca; `prueba_cuestas_ruinas` (5.6) dice que empujar y correr no llega a tiempo.
-
+Pablo, el 31/12: «sí, que la piedra vuelva arriba». Ahora vuelve cuando ella se aleja más de 7 casillas, como las demás piedras caídas, y solo en esta sala. Con ella cerca se queda en el plato, así que no la deja caer de la torre del cofre. `prueba_cuestas_ruinas` lo comprueba (5.51 y 5.52), y las dos soluciones siguen valiendo.
 En la misma sala, la piedra pequeña se puede sacar al pasillo y desde allí no se devuelve empujando. No es un fallo: queda la solución del muro de tierra, hecha en el motor con la pequeña fuera. La sala pide tierra, que se gana después, en la Torre de Hedra.
 
 ### Sin veredicto: dos salas del Bosque 03

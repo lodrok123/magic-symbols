@@ -20230,3 +20230,13 @@ Pablo: «Si ve preparando un pequeño escenario pars la captura de los gatipedro
   - El gato pasea de este a oeste (`paseo_u` sobre x): a ratos queda a 5,5 casillas y la doble falla.
 - **Avisos de `comprobar` aceptados:** «El de la otra orilla» tiene una sola solución segura; es lo pedido y va dicho en su análisis.
 - **Sin jugar.** `tools\revisar_conceptos_gatipedros_terrafina.cmd`. MS-1127.
+
+## 31/12/2026 · El montacargas de La ladera ya no se queda sin arreglo (MS-1135)
+
+Pablo: «MS-1135: sí, que la piedra vuelva arriba».
+
+- **Qué cambia:** la piedra grande que cae en el plato vuelve a su sitio cuando ella se aleja más de 7 casillas (3 s después), y la plataforma baja. Es un dato de la pieza, `vuelve_plato=si`, puesto solo en `cats5_rg` de La ladera, en su sala de PtCuestasRuinas y en la plantilla `cr_montacargas`.
+- **Por qué así:** la regla de las piedras caídas no toca las que están en un plato o una placa porque suelen estar sirviendo. Cambiarla para todas rompería las salas donde se deja la piedra puesta y se sigue adelante. El cofre está a 3 casillas del plato: mientras lo abre, no se mueve nada.
+- **Prueba:** `prueba_sin_salida` pregunta por ese dato igual que el juego. `prueba_cuestas_ruinas` lleva 5.51 (cerca, no vuelve) y 5.52 (lejos, vuelve).
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_cuestas_ruinas montacargas` (en La ladera y en su sala) y `prueba_sin_salida GondLadera solo=3`.
+- **SIN JUGAR.** Se ve en `tools\probar_gondemunde.cmd ladera`, en el montacargas. Lo flojo: con ella dentro de la sala no pasa nada, hay que salir para que vuelva, y eso no se dice.

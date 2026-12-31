@@ -449,6 +449,7 @@ func _crear_roca_empujable(pz: Pieza, cont: Node) -> void:
 	rq.atado = bool(pz.p.get("atado", false))
 	rq.aspecto = String(pz.p.get("aspecto", ""))
 	rq.atascado = bool(pz.p.get("atascado", false))
+	rq.vuelve_plato = bool(pz.p.get("vuelve_plato", false))
 	cont.add_child(rq)
 	pz.nodo = rq
 

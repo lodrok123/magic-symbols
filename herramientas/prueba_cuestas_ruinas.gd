@@ -357,6 +357,13 @@ func _t_montacargas() -> void:
 	await _tira(rg, E)
 	await avanzar_s(5.0)
 	_ok("5.5 nada: la grande sola sube la plataforma vacía", _l(rg.celda) == Vector2i(6, 3) and _alto_plataforma() > 1.8, "%s %.2f" % [str(_l(rg.celda)), _alto_plataforma()])
+	# 31/12 (MS-1135): no vuelve mientras ella sigue en la sala (el cofre está a 3 casillas del plato); al alejarse, sí, y la sala queda como al principio
+	colocar_jugador(_p(9, 5))
+	await avanzar_s(6.0)
+	_ok("5.51 con ella cerca, la grande no vuelve", _l(rg.celda) == Vector2i(6, 3) and _alto_plataforma() > 1.8, "%s %.2f" % [str(_l(rg.celda)), _alto_plataforma()])
+	colocar_jugador(_p(4, 19))
+	await avanzar_s(10.0)
+	_ok("5.52 al alejarse, la grande vuelve arriba y la plataforma baja", _l(rg.celda) == Vector2i(3, 3) and _alto_plataforma() < 0.3, "%s %.2f" % [str(_l(rg.celda)), _alto_plataforma()])
 	# ¿empujar y correr?
 	await _sala(5, "montacargas")
 	rg = _roca("rg")

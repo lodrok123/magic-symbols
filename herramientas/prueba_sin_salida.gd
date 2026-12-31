@@ -1179,7 +1179,7 @@ func _andar_y_que_pase(rocas: Array, metas: Array, estados: Array, vistos: Dicti
 			if c == b.origen or cels.has(b.origen) or not Cuestas.caidas or Cuestas.y_centro(c) > Cuestas.y_centro(b.origen) - ChoquesSS.H_CAIDA:
 				continue
 			_colocar_todas(rocas, cels)
-			if bool(b.call("_sirviendo")):
+			if bool(b.call("_sirviendo")) and not b.vuelve_plato:      # 31/12 (MS-1135): con `vuelve_plato=si` el juego la devuelve también desde el plato
 				continue
 			candidatas = region.keys().filter(func(q: Vector2i) -> bool: return Vector2(q - c).length() > 7.0 and q != b.origen and not cels.has(q))
 			nuevas0[i] = b.origen

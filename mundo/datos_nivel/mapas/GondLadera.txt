@@ -184,7 +184,7 @@
 ; rampa 6 33 7 33 o
 ; pieza cats5_el ascensor 19 22 plato=18,22 pide=2 niveles=2 vel=0.6
 ; pieza cats5_cofre cofre 21 21 modelo=epico abierto=gondladera.cats5.cofre da=gema_baba:1
-; pieza cats5_rg roca_empujable 15 22 tam=mediana
+; pieza cats5_rg roca_empujable 15 22 tam=mediana vuelve_plato=si
 ; pieza cats5_rp roca_empujable 21 25 tam=pequena
 ; desnivel 13 20 15 22
 ; rampa 16 21 17 22 o

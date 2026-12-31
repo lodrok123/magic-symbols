@@ -105,6 +105,7 @@ var _celda_conduce: Vector2i = SIN_CONDUCIR
 const SIN_CONDUCIR: Vector2i = Vector2i(-9999, -9999)
 var aspecto: String = ""                 ## 25/12: `aspecto=carro`: la roca se dibuja como un carro de tablones (objetos/carro_carga_3d.gd); solo el dibujo
 var atascado: bool = false              ## 25/12: `atascado=si`: hundido en el barro, no se mueve nunca (ni viento ni golpes); al empujarlo, patina
+var vuelve_plato: bool = false          ## 31/12 (MS-1135): `vuelve_plato=si`: si cayó a un plato o una placa de más abajo y ella se aleja, vuelve a su casilla como cualquier otra piedra caída
 var carro: Node3D = null                ## el dibujo del carro, si lo es
 var hundido_en_lava: bool = false               ## true mientras está hundido en la lava (oculto, fuera de los grupos `peso` y `empujable`) hasta que reaparece en su casilla del mapa
 var hundimientos: int = 0               ## veces que se ha hundido (las pruebas)
@@ -757,7 +758,7 @@ func _process(delta: float) -> void:
 	if _t_vigilar > 0.0:
 		return
 	_t_vigilar = 0.25
-	if (_perdido() or _abajo_y_lejos()) and not _sirviendo():
+	if (_abajo_y_lejos() and vuelve_plato) or ((_perdido() or _abajo_y_lejos()) and not _sirviendo()):
 		_t_perdido += 0.25
 		if _t_perdido >= T_PERDIDO:
 			_reaparecer()

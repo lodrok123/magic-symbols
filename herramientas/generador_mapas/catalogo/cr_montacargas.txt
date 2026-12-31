@@ -25,5 +25,5 @@
 ; desnivel 8 1 10 3 2
 ; pieza el ascensor 7 3 plato=6,3 pide=2 niveles=2 vel=0.6
 ; pieza cofre cofre 9 2 abierto=$NIVEL.$ID.cofre da=oro:60
-; pieza rg roca_empujable 3 3 tam=mediana
+; pieza rg roca_empujable 3 3 tam=mediana vuelve_plato=si
 ; pieza rp roca_empujable 9 6 tam=pequena

@@ -344,7 +344,7 @@ const CLAVES: Dictionary = {
 	"estalagmita": {"cae": "s:n|e|s|o", "flag": "flag"},
 	"geoda": {"flag": "flag", "escala": "f", "cerca": "f"},
 	"bloque": {"material": "s:piedra|hielo", "conductor": "b", "atado": "b"},     # 16/12: `atado=si`: con cuerda, se empuja al vacío y cuelga        # RF08: `conductor=si`: parado, su casilla lleva la corriente
-	"roca_empujable": {"tam": "s:mediana|pequena", "variante": "s:musgo|neutra|magma", "forma": "f", "atado": "b", "aspecto": "s:carro", "atascado": "b"},
+	"roca_empujable": {"tam": "s:mediana|pequena", "variante": "s:musgo|neutra|magma", "forma": "f", "atado": "b", "aspecto": "s:carro", "atascado": "b", "vuelve_plato": "b"},
 	"vagoneta": {"rieles": "celdas", "sentido": "s:n|e|s|o"},
 	"aguja": {"a": "s:n|e|s|o", "b": "s:n|e|s|o", "tronco": "s:n|e|s|o"},
 	"estatuas": {"celdas": "celdas", "secuencia": "secuencia", "flag": "flag"},

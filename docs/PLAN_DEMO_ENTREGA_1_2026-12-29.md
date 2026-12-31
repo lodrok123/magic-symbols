@@ -13,7 +13,7 @@
 | I-2 Inventario | **Hecho** (`30e98fea3`): 64 cofres, tabla en `RUTA_DEMO.md`. Queda una pregunta para Pablo (MS-1125) |
 | I-3 Hondero | Hecho; Pablo cierra MS-1111 |
 | I-4 Glifos | **Hecho** (`6eaeaa24a`). La prueba encontró un fallo real: los glifos ganados se perdían en Monte Sumicio. Arreglado |
-| I-5 Salas sin salida | Lista y prueba hechas ([SALAS_SIN_SALIDA](SALAS_SIN_SALIDA_2026-12-30.md)): once mapas de doce sin fallos. Falta el montacargas de La ladera (MS-1135, decide Pablo); dos salas del Bosque 03, sin veredicto |
+| I-5 Salas sin salida | **Hecho** (`8a9b01834`, [SALAS_SIN_SALIDA](SALAS_SIN_SALIDA_2026-12-30.md)): los doce mapas sin fallos; el montacargas de La ladera, arreglado el 31/12 (MS-1135). Dos salas del Bosque 03, sin veredicto |
 | I-6 Primer tramo | **Hecho** (`6f39d0280`): de «Nueva partida» a la puerta del Bosque 01. Hay que repetirlo cuando Pablo cierre la cueva |
 | I-7 Métricas | **Hecho** (`a6f3602ea`). Falta la partida de Pablo |
 | I-8 Decisiones y código | Sin empezar; pide respuestas de Pablo (MS-1059, MS-1062, MS-688) |
@@ -87,7 +87,7 @@ Es la tarea más larga de la entrega y va la primera: las demás se miden con el
 - **Hoy:** hay una docena de pruebas sueltas de barriles y rocas que vuelven a su sitio, de rejas resueltas que siguen abiertas y de «El cebo». No hay ninguna general para toda la ruta.
 - **Falta:** primero, una lista por mapa de todo lo que se puede perder, romper o gastar en una sala (barril, roca, caja, cuerda, agua, enemigo que hace de pieza) y qué lo devuelve. Después, una prueba que recorra esa lista: pierde cada pieza y mira que vuelve o que la sala sigue teniendo salida.
 - **Hecho cuando:** la lista no tiene ninguna pieza sin regla de vuelta y la prueba pasa en los mapas de la ruta.
-- **31/12:** la lista está completa y la prueba es `prueba_sin_salida`. Pasa en once de doce; La ladera da 1 fallo real, pendiente de MS-1135.
+- **31/12:** la lista está completa y la prueba es `prueba_sin_salida`. Pasa en los doce mapas; el único fallo, el montacargas de La ladera, se arregló el mismo día (MS-1135). `cat14` y `cat15` del Bosque 03 quedan sin veredicto: la búsqueda no se acaba.
 
 ### I-6. El recorrido real, por tramos que se pasan la partida · S
 
