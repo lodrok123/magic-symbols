@@ -1,0 +1,52 @@
+{
+ "puzzles": [
+  {
+   "id": "gp_dormilon",
+   "titulo": "1 · El dormilón",
+   "nivel": "Terra Fina, despensa: entrada",
+   "sala": 0,
+   "receta": "sin hechizo · Fuego + Flecha · Fuego.",
+   "objetivo": "Aprender que al Gatipedro se le captura y que el ruido cuenta.",
+   "antes": "Un Gatipedro dormido de pie en mitad de la sala. La única otra salida tiene sal en el umbral.",
+   "solucion": "Acercarse andando y cogerlo.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Montar la sala. Sin medir en este montaje: que tras despertarse acabe siempre en la sal y no dando vueltas por la sala.",
+   "huella": "2693ba8762b9"
+  },
+  {
+   "id": "gp_dos_bocas",
+   "titulo": "2 · El pasillo de dos bocas",
+   "nivel": "Terra Fina, despensa: pasillo de las tinajas",
+   "sala": 0,
+   "receta": "sin hechizo · Fuego + Flecha · Fuego.",
+   "objetivo": "Usar el sitio: el gato corre al lado contrario de Mid y la sal le cierra una boca.",
+   "antes": "Un Gatipedro pasea por un pasillo de una casilla de ancho con dos bocas a la sala; la del este tiene una raya de sal.",
+   "solucion": "Entrar por la boca sin sal: huye hacia la otra, la sal lo frena y queda acorralado.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Montarla en el sitio nuevo. Sin medir: que un fuego dejado en la boca libre le cierre esa salida (hoy el brasero encendido no lo desvía).",
+   "huella": "412e0ae1d0f5"
+  },
+  {
+   "id": "gp_lejano",
+   "titulo": "3 · El de la otra orilla",
+   "nivel": "Terra Fina, despensa: el aljibe",
+   "sala": 0,
+   "receta": "Fuego + Flecha ×2 · Fuego + Flecha.",
+   "objetivo": "Alargar el hechizo con un segundo glifo para alcanzar lo que no se puede pisar.",
+   "antes": "Un canal separa a Mid del Gatipedro, que pasea a cinco casillas de la orilla. A su lado hay una jaula abierta.",
+   "solucion": "Flecha doble desde la orilla: el impacto lo pone en pánico y se mete en la jaula, que se cierra.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Montar la sala. El gato pasea de lado y a ratos queda a 5,5 casillas, donde la doble falla: hay que fijarle el paseo de este a oeste. Decidir cómo se recoge el premio del otro lado (propongo que cuente al cerrarse la jaula).",
+   "huella": "d2e342c12243"
+  },
+  {
+   "id": "gp_aguador",
+   "titulo": "4 · El aguador",
+   "nivel": "Terra Fina, despensa: pasillo del fondo",
+   "sala": 0,
+   "receta": "Fuego, y después sin hechizo · sin hechizo, y después Fuego + Flecha · sin hechizo.",
+   "objetivo": "Leer lo que hace el gato y quitarle la respuesta: gastarle el agua, secar la sal o cogerlo mientras estornuda.",
+   "antes": "El mismo pasillo de dos bocas con sal, pero este Gatipedro lleva agua. En la pared, un brasero apagado a una casilla de donde pasea.",
+   "solucion": "Encender el brasero dos veces desde la sala: lo apaga a estornudos y se queda sin agua. Después, como en el pasillo anterior.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Montar la sala con el brasero en la pared. Sin medir: que estornude también cuando pasea un poco más lejos del brasero, y cuánto margen hay para cogerlo durante el estornudo.",
+   "huella": "adf5d542cb07"
+  }
+ ]
+}

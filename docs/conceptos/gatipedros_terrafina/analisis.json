@@ -1,0 +1,42 @@
+{
+ "fecha": "2026-12-31",
+ "autor": "Claude",
+ "titulo": "Captura de Gatipedros en Terra Fina",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Cuatro rincones de un mismo sitio pequeño, aparte de la plaza: allí sí se lanzan hechizos. Mid lleva fuego, Flecha y dos huecos. Plano de arriba en casillas; esquema, no el aspecto final. Lo rechazado no se monta.",
+ "puzles": {
+  "gp_dormilon": {
+   "existe": "Dormido, despertar por ruido, sal como pared y captura acorralado: están en el juego y Pablo validó la sal el 28/12.",
+   "falta": "Montar la sala. Sin medir en este montaje: que tras despertarse acabe siempre en la sal y no dando vueltas por la sala.",
+   "riesgo": "La sala es ancha (3 casillas): despierto puede esquivar a Mid por un lado en vez de quedar acorralado. Si pasa, se estrecha a un pasillo.",
+   "mejora": "Empezar con él a la vista desde la puerta, para que nadie entre corriendo sin haberlo visto.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "gp_dos_bocas": {
+   "existe": "Es la estación del paseante de PtGatipedro, que Pablo ya jugó: pasillo de dos bocas, sal en una y gato sin agua.",
+   "falta": "Montarla en el sitio nuevo. Sin medir: que un fuego dejado en la boca libre le cierre esa salida (hoy el brasero encendido no lo desvía).",
+   "riesgo": "Las tres soluciones se parecen: lo que cuenta es la boca, no el hechizo. Para un tutorial vale; como puzle suelto sería pobre.",
+   "mejora": "Que desde la sala se vean las dos bocas y la sal a la vez, sin mover la cámara.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "gp_lejano": {
+   "existe": "Alcances, impacto, pánico y jaula, medidos en el motor el 31/12. La flecha de fuego cruza un canal de una casilla; Mid y el gato, no.",
+   "falta": "Montar la sala. El gato pasea de lado y a ratos queda a 5,5 casillas, donde la doble falla: hay que fijarle el paseo de este a oeste. Decidir cómo se recoge el premio del otro lado (propongo que cuente al cerrarse la jaula).",
+   "riesgo": "Tiene una sola solución segura. Es lo que pediste (alcanzarlo con la flecha doble), pero no cumple lo de tres caminos. Y la flecha corta lo hace estornudar: si la jaula quedara a más de 4 casillas, el impacto no lo llevaría dentro.",
+   "mejora": "Si se quiere otro camino: una pasarela larga por la que se llega a 4 casillas andando despacio; corriendo, se asusta y se aleja.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "gp_aguador": {
+   "existe": "Es la estación del aguador de PtGatipedro. Medido el 31/12: encender un brasero a 1 casilla le da miedo 30, estornuda y lo apaga en 2 s; a 2 casillas solo se pone en alerta.",
+   "falta": "Montar la sala con el brasero en la pared. Sin medir: que estornude también cuando pasea un poco más lejos del brasero, y cuánto margen hay para cogerlo durante el estornudo.",
+   "riesgo": "El brasero tapa la vista: quien lo encienda desde la sala puede no ver el estornudo. Si no se ve, la solución más bonita no se descubre.",
+   "mejora": "Brasero bajo o ventanuco abierto por arriba, para que se vea al gato apagarlo.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  }
+ }
+}

@@ -20215,3 +20215,18 @@ Pablo: «Bloquea también los lanzables en la ciudad».
 - **Por qué así:** el mismo interruptor del nivel, no otro: «en la ciudad no se lanza nada» es una sola regla.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_terrafina_plaza` (49), `prueba_terrafina_casa_mid` (43) y `escenario_consumibles_tanda` (52, los lanzables en un nivel normal). Con el corte quitado, la de la casa da 2 fallos («la G no lanza el objeto de la rueda», «el objeto no se gasta»).
 - **SIN JUGAR.** `tools\probar_terrafina_plaza.cmd`. MS-1130.
+
+## 31/12/2026 · Captura de Gatipedros en Terra Fina: tanda de conceptos y medidas
+
+Pablo: «Si ve preparando un pequeño escenario pars la captura de los gatipedros.» (30/12: «un gatipedro lejado al que alcanzar con una flecha doble, uno al que usar el escenario pra que tome la sal y atraparlo, etc..»)
+
+- **Qué hay:** tanda `docs/conceptos/gatipedros_terrafina/` con cuatro láminas (el dormilón, el pasillo de dos bocas, el de la otra orilla, el aguador). Nada montado: espera `revision.json`. Supuesto dicho a Pablo: es un sitio aparte de la plaza, donde sí se lanza.
+- **Medido en el motor (escena real, mapa temporal ya borrado):**
+  - Flecha de fuego: muere a 4,07 casillas; doble, a 5,08. Gato a 5 casillas: la simple no le da (miedo 30, estornuda), la doble sí (miedo 90).
+  - Tras el impacto entra en una jaula a 4 casillas o menos en cualquier dirección (2,3–4,4 s), también tras una esquina; a 5 o más, no: deja de huir a 4,35 casillas.
+  - Canal `~` de una casilla y murete (`bajo=si`): la flecha los cruza, Mid y el gato no. La sima no deja pasar la flecha. Un comentario de `terreno_3d.gd` (línea 82) dice que el agua apaga la flecha de fuego: medido, la cruza.
+  - La hierba seca ardiendo no le da miedo (0) y el brasero encendido no lo desvía: «evita lo caliente» no está montado.
+  - Encender un brasero a 1 casilla: miedo 30, estornuda y lo apaga en 2 s; a 2 casillas, solo alerta.
+  - El gato pasea de este a oeste (`paseo_u` sobre x): a ratos queda a 5,5 casillas y la doble falla.
+- **Avisos de `comprobar` aceptados:** «El de la otra orilla» tiene una sola solución segura; es lo pedido y va dicho en su análisis.
+- **Sin jugar.** `tools\revisar_conceptos_gatipedros_terrafina.cmd`. MS-1127.

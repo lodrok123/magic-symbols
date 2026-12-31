@@ -1,0 +1,192 @@
+{
+ "titulo": "Captura de Gatipedros en Terra Fina",
+ "nota": "Cuatro rincones de un mismo sitio pequeño, aparte de la plaza: allí sí se lanzan hechizos. Mid lleva fuego, Flecha y dos huecos. Plano de arriba en casillas; esquema, no el aspecto final. Lo rechazado no se monta.",
+ "fecha": "2026-12-31",
+ "puzles": [
+  {
+   "id": "gp_dormilon",
+   "titulo": "1 · El dormilón",
+   "nivel": "Terra Fina, despensa: entrada",
+   "etapa": "cueva",
+   "filas": [
+    "##########",
+    "#........#",
+    "#J....g..s",
+    "#........#",
+    "##########"
+   ],
+   "leyenda": {
+    "g": {"color": "#e8dcc0", "icono": "Gp", "texto": "Gatipedro dormido de pie", "paso": "si"},
+    "s": {"color": "#f4f4f0", "icono": "s", "texto": "sal seca: el gato no la pisa", "paso": "si"}
+   },
+   "textos": [
+    ["Qué enseña", ["Que no se le mata: se le coge.", "Andando no se despierta."]],
+    ["Si se despierta", ["Huye hacia la salida del fondo,", "frena ante la sal y la prueba.", "Entre la sal y Mid no tiene", "por dónde irse."]],
+    ["Medido", ["La sal seca es pared para él;", "a Mid no la para."]]
+   ],
+   "flechas": [
+    {"de": [1, 2], "a": [5, 2], "color": "verde", "que": "andando, sin correr"},
+    {"de": [6, 2], "a": [8.4, 2], "color": "gris", "que": "si huye, hasta la sal"}
+   ],
+   "objetivo": "Aprender que al Gatipedro se le captura y que el ruido cuenta.",
+   "antes": "Un Gatipedro dormido de pie en mitad de la sala. La única otra salida tiene sal en el umbral.",
+   "solucion": "Acercarse andando y cogerlo.",
+   "fallo": "Quien corre o lanza lo despierta: lo ve huir, frenar en seco ante la sal y hacer la mueca. Aprende que la sal lo para y que aún puede cogerlo.",
+   "soluciones": [
+    {"sin_hechizo": true, "como": "Andar hasta él sin correr y cogerlo dormido."},
+    {"sello": "fuego", "glifos": ["flecha"], "como": "Despertarlo de un flechazo: huye, la sal lo frena y queda acorralado; llegar y cogerlo."},
+    {"sello": "fuego", "glifos": [], "como": "Un toque de fuego cerca: se asusta, retrocede hasta la sal y queda entre ella y Mid."}
+   ],
+   "analisis": {
+    "existe": "Dormido, despertar por ruido, sal como pared y captura acorralado: están en el juego y Pablo validó la sal el 28/12.",
+    "falta": "Montar la sala. Sin medir en este montaje: que tras despertarse acabe siempre en la sal y no dando vueltas por la sala.",
+    "riesgo": "La sala es ancha (3 casillas): despierto puede esquivar a Mid por un lado en vez de quedar acorralado. Si pasa, se estrecha a un pasillo.",
+    "mejora": "Empezar con él a la vista desde la puerta, para que nadie entre corriendo sin haberlo visto.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "gp_dos_bocas",
+   "titulo": "2 · El pasillo de dos bocas",
+   "nivel": "Terra Fina, despensa: pasillo de las tinajas",
+   "etapa": "cueva",
+   "filas": [
+    "#########",
+    "#...J...#",
+    "#.#####s#",
+    "#...g...#",
+    "#########"
+   ],
+   "leyenda": {
+    "g": {"color": "#e8dcc0", "icono": "Gp", "texto": "Gatipedro sin agua, paseando", "paso": "si", "premio": true},
+    "s": {"color": "#f4f4f0", "icono": "s", "texto": "sal seca: el gato no la pisa", "paso": "si"}
+   },
+   "textos": [
+    ["Qué enseña", ["A elegir por dónde se entra:", "el gato huye de Mid."]],
+    ["La idea", ["Dos bocas. Una tiene sal.", "Entrar por la libre lo empuja", "contra la sal."]],
+    ["Fallar", ["Entrar pisando la sal: el gato", "sale por la otra boca y hay", "que volver a empezar."]]
+   ],
+   "flechas": [
+    {"de": [4, 1], "a": [1, 1.6], "color": "verde", "que": "rodear a la boca libre"},
+    {"de": [1, 2.4], "a": [3.4, 3], "color": "verde", "que": "entrar"},
+    {"de": [4.6, 3], "a": [7, 2.6], "color": "gris", "que": "huye y da con la sal"}
+   ],
+   "objetivo": "Usar el sitio: el gato corre al lado contrario de Mid y la sal le cierra una boca.",
+   "antes": "Un Gatipedro pasea por un pasillo de una casilla de ancho con dos bocas a la sala; la del este tiene una raya de sal.",
+   "solucion": "Entrar por la boca sin sal: huye hacia la otra, la sal lo frena y queda acorralado.",
+   "fallo": "Entrando por la boca de la sal, el gato sale por la libre a la sala. Se ve por dónde se ha ido: la próxima vez se entra por ahí.",
+   "soluciones": [
+    {"sin_hechizo": true, "como": "Entrar por la boca libre y avanzar: queda entre la sal y Mid; cogerlo."},
+    {"sello": "fuego", "glifos": ["flecha"], "como": "Flechazo desde la boca libre a lo largo del pasillo: corre en pánico contra la sal; llegar y cogerlo."},
+    {"sello": "fuego", "glifos": [], "como": "Toque de fuego en la boca libre al entrar: se asusta y retrocede hasta la sal."}
+   ],
+   "analisis": {
+    "existe": "Es la estación del paseante de PtGatipedro, que Pablo ya jugó: pasillo de dos bocas, sal en una y gato sin agua.",
+    "falta": "Montarla en el sitio nuevo. Sin medir: que un fuego dejado en la boca libre le cierre esa salida (hoy el brasero encendido no lo desvía).",
+    "riesgo": "Las tres soluciones se parecen: lo que cuenta es la boca, no el hechizo. Para un tutorial vale; como puzle suelto sería pobre.",
+    "mejora": "Que desde la sala se vean las dos bocas y la sal a la vez, sin mover la cámara.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "gp_lejano",
+   "titulo": "3 · El de la otra orilla",
+   "nivel": "Terra Fina, despensa: el aljibe",
+   "etapa": "cueva",
+   "filas": [
+    "#########",
+    "#..g..j.#",
+    "#.......#",
+    "#.......#",
+    "#.......#",
+    "#~~~~~~~#",
+    "#..J....#",
+    "#########"
+   ],
+   "leyenda": {
+    "g": {"color": "#e8dcc0", "icono": "Gp", "texto": "Gatipedro, a 5 casillas de la orilla", "paso": "si"},
+    "j": {"color": "#8a6a3a", "icono": "j", "texto": "jaula abierta, a 3 casillas del gato", "paso": "si"},
+    "~": {"color": "#3c78b4", "icono": "agua", "texto": "canal: ni Mid ni el gato lo cruzan; la flecha sí", "paso": "no"}
+   },
+   "textos": [
+    ["Qué enseña", ["Que dos Flechas llegan una", "casilla más lejos que una."]],
+    ["Medido", ["Flecha: muere a 4,07 casillas.", "Flecha doble: a 5,08.", "Con el impacto entra en la jaula", "en 2,3 a 4 s si está a 4 o menos."]],
+    ["Fallar", ["La flecha simple cae una casilla", "antes: el gato da un salto,", "estornuda y sigue en su sitio."]]
+   ],
+   "flechas": [
+    {"de": [3, 6], "a": [3, 2.1], "color": "naranja", "que": "una Flecha: se queda corta"},
+    {"de": [3.4, 6], "a": [3.2, 1.2], "color": "rojo", "que": "dos Flechas: le da"},
+    {"de": [3.6, 1], "a": [5.6, 1], "color": "gris", "que": "pánico: a la jaula"}
+   ],
+   "objetivo": "Alargar el hechizo con un segundo glifo para alcanzar lo que no se puede pisar.",
+   "antes": "Un canal separa a Mid del Gatipedro, que pasea a cinco casillas de la orilla. A su lado hay una jaula abierta.",
+   "solucion": "Flecha doble desde la orilla: el impacto lo pone en pánico y se mete en la jaula, que se cierra.",
+   "fallo": "La flecha de un glifo se apaga una casilla antes del gato, a la vista: falta alcance, no puntería.",
+   "soluciones": [
+    {"sello": "fuego", "glifos": ["flecha", "flecha"], "como": "Flecha doble desde el borde del canal."},
+    {"sello": "fuego", "glifos": ["flecha"], "como": "Con una sola Flecha, pegada al borde y esperando a que el paseo lo acerque. Sin medir: puede no llegar nunca."}
+   ],
+   "analisis": {
+    "existe": "Alcances, impacto, pánico y jaula, medidos en el motor el 31/12. La flecha de fuego cruza un canal de una casilla; Mid y el gato, no.",
+    "falta": "Montar la sala. El gato pasea de lado y a ratos queda a 5,5 casillas, donde la doble falla: hay que fijarle el paseo de este a oeste. Decidir cómo se recoge el premio del otro lado (propongo que cuente al cerrarse la jaula).",
+    "riesgo": "Tiene una sola solución segura. Es lo que pediste (alcanzarlo con la flecha doble), pero no cumple lo de tres caminos. Y la flecha corta lo hace estornudar: si la jaula quedara a más de 4 casillas, el impacto no lo llevaría dentro.",
+    "mejora": "Si se quiere otro camino: una pasarela larga por la que se llega a 4 casillas andando despacio; corriendo, se asusta y se aleja.",
+    "coste": "medio",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "gp_aguador",
+   "titulo": "4 · El aguador",
+   "nivel": "Terra Fina, despensa: pasillo del fondo",
+   "etapa": "cueva",
+   "filas": [
+    "#########",
+    "#...J...#",
+    "#.##B##s#",
+    "#...g...#",
+    "#########"
+   ],
+   "leyenda": {
+    "g": {"color": "#e8dcc0", "icono": "Gp", "texto": "Gatipedro con agua para dos estornudos", "paso": "si", "premio": true},
+    "s": {"color": "#f4f4f0", "icono": "s", "texto": "sal: su estornudo la deshace, el fuego la seca", "paso": "si"},
+    "B": {"color": "#7a5a3a", "icono": "brasero", "texto": "brasero apagado en un ventanuco", "paso": "no"}
+   },
+   "textos": [
+    ["Qué enseña", ["Que el gato contesta: acorralado,", "estornuda la sal y se va."]],
+    ["Medido", ["Encender algo a 1 casilla le", "hace estornudar y lo apaga.", "Cada estornudo gasta la mitad", "de su agua."]],
+    ["Fallar", ["Hacer lo del pasillo anterior:", "la sal se moja, el gato pasa.", "Se ve la sal oscura y el charco."]]
+   ],
+   "flechas": [
+    {"de": [4, 1.2], "a": [4, 1.9], "color": "naranja", "que": "encender dos veces: se queda sin agua"},
+    {"de": [1, 2.4], "a": [3.4, 3], "color": "verde", "que": "entrar por la boca libre"},
+    {"de": [6.4, 1.2], "a": [7, 1.9], "color": "rojo", "que": "o secar la sal con fuego"}
+   ],
+   "objetivo": "Leer lo que hace el gato y quitarle la respuesta: gastarle el agua, secar la sal o cogerlo mientras estornuda.",
+   "antes": "El mismo pasillo de dos bocas con sal, pero este Gatipedro lleva agua. En la pared, un brasero apagado a una casilla de donde pasea.",
+   "solucion": "Encender el brasero dos veces desde la sala: lo apaga a estornudos y se queda sin agua. Después, como en el pasillo anterior.",
+   "fallo": "Acorralado, estornuda sobre la sal, la deshace y escapa por ahí. Quien lo ve entiende que el agua es su salida.",
+   "soluciones": [
+    {"pasos": [
+      {"sello": "fuego", "glifos": [], "como": "Toque al brasero desde la sala, dos veces: dos estornudos, sin agua."},
+      {"sin_hechizo": true, "como": "Entrar por la boca libre y cogerlo contra la sal."}
+    ]},
+    {"pasos": [
+      {"sin_hechizo": true, "como": "Entrar por la boca libre: acorralado, estornuda la sal."},
+      {"sello": "fuego", "glifos": ["flecha"], "como": "Flecha de fuego por encima de la sal: se seca y vuelve a cerrarle el paso."}
+    ]},
+    {"sin_hechizo": true, "como": "Acorralarlo y cogerlo mientras estornuda, antes de que cruce."}
+   ],
+   "analisis": {
+    "existe": "Es la estación del aguador de PtGatipedro. Medido el 31/12: encender un brasero a 1 casilla le da miedo 30, estornuda y lo apaga en 2 s; a 2 casillas solo se pone en alerta.",
+    "falta": "Montar la sala con el brasero en la pared. Sin medir: que estornude también cuando pasea un poco más lejos del brasero, y cuánto margen hay para cogerlo durante el estornudo.",
+    "riesgo": "El brasero tapa la vista: quien lo encienda desde la sala puede no ver el estornudo. Si no se ve, la solución más bonita no se descubre.",
+    "mejora": "Brasero bajo o ventanuco abierto por arriba, para que se vea al gato apagarlo.",
+    "coste": "medio",
+    "recomendacion": "aceptar"
+   }
+  }
+ ]
+}
