@@ -671,6 +671,8 @@ func _explotar() -> void:
 	# Lo que está al alcance y sabe recibir una explosión.
 	for n in get_tree().get_nodes_in_group("explosionable"):
 		if is_instance_valid(n) and n != self and n is Node3D and _alcanza_a(n as Node3D, punto) and n.has_method("recibir_explosion"):
+			if n is MuroAgrietado3D:
+				(n as MuroAgrietado3D).causa_externa = {"por": "barril", "causante_id": id_pieza}      # MS-858: para el registro
 			n.call("recibir_explosion", punto)
 	# Cadena: los otros barriles al alcance se encienden (cada uno con su mecha y su aviso).
 	for n in get_tree().get_nodes_in_group(GRUPO_BARRILES):

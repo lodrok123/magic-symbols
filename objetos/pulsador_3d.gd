@@ -434,7 +434,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if modo != "palanca" or not ev.is_action_pressed("interactuar", false):     # E, sin repetición
 		return
 	if _jugadora_cerca(ALCANCE_PALANCA):
-		pulsar()
+		pulsar(true)
 		get_viewport().set_input_as_handled()
 
 
@@ -1025,8 +1025,11 @@ func punto_activacion() -> Vector3:
 
 
 ## Para las pruebas y los botones de la interfaz: dispararlo sin hechizo.
-func pulsar() -> void:
+func pulsar(de_jugadora: bool = false) -> void:
 	if not activo:
+		if modo == "palanca":      # MS-858: antes de disparar, para que en el registro salga por delante de lo que provoca
+			PlayLog.event("palanca_usada", {"celda": [celda.x, celda.y], "id": "" if str(name).begins_with("@") else str(name),
+				"tipo": "pulsador", "estado": "activada", "jugadora": de_jugadora})
 		_disparar(modo)
 
 

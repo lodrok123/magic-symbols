@@ -106,7 +106,7 @@ func golpeada_por_jefe(c: Combate3D) -> bool:
 	var d: Vector3 = c.global_position - global_position
 	d.y = 0.0
 	dir_caida = d.normalized() if d.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
-	romper()
+	romper({"por": "enemigo", "causante_id": str(c.nombre)})
 	return true
 
 

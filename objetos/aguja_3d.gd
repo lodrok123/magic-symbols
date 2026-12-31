@@ -306,12 +306,14 @@ func salida_desde(de: Vector2i) -> Vector2i:
 	return ramal() if de == tronco else tronco
 
 
-func cambiar() -> void:
+func cambiar(de_jugadora: bool = false) -> void:
 	if _t > 0.0:
 		return
 	_t = T_ENFRIAR
 	en_b = not en_b
 	cambios += 1
+	PlayLog.event("palanca_usada", {"celda": [celda.x, celda.y], "id": "" if str(name).begins_with("@") else str(name),
+		"tipo": "aguja", "estado": "b" if en_b else "a", "jugadora": de_jugadora})
 	_pintar()
 	_girar_tramo()
 	# 30/11 (auditoría «generados al día»): antes pedía «boton», que no existe en `Sfx.CATALOGO` (la aguja callaba en todos los niveles, también en los
@@ -352,7 +354,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	var d: Vector3 = j.global_position - global_position
 	d.y = 0.0
 	if d.length() <= ALCANCE_USAR:
-		cambiar()
+		cambiar(true)
 		get_viewport().set_input_as_handled()
 
 

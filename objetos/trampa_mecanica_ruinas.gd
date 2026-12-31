@@ -332,6 +332,8 @@ func _afectar(c: Vector2i, punto: Vector3) -> void:
 	_afectados[c] = true
 	for n in get_tree().get_nodes_in_group("explosionable"):
 		if n is Node3D and is_instance_valid(n) and _celda_de(n) == c and n.has_method("recibir_explosion"):
+			if n is MuroAgrietado3D:
+				(n as MuroAgrietado3D).causa_externa = {"por": "trampa", "forma": tipo, "causante_id": "" if str(name).begins_with("@") else str(name)}
 			n.call("recibir_explosion", punto)
 	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE):
 		if n is Cuerda3D and is_instance_valid(n) and (n as Cuerda3D).celda == c:

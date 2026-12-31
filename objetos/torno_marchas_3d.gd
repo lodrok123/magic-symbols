@@ -251,12 +251,14 @@ func enlazar_molino(molino: Node3D) -> void:
 	_molino = molino
 
 
-func cambiar_marcha() -> void:
+func cambiar_marcha(de_jugadora: bool = false) -> void:
 	if _t > 0.0:
 		return
 	_t = T_ENFRIAR
 	lenta = not lenta
 	cambios += 1
+	PlayLog.event("palanca_usada", {"celda": [celda.x, celda.y], "id": "" if str(name).begins_with("@") else str(name),
+		"tipo": "torno", "estado": "lenta" if lenta else "rapida", "jugadora": de_jugadora})
 	_colocar_pinon()
 	_colocar_mango()
 	Sfx.play(self, "boton_clic")
@@ -322,7 +324,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if not ev.is_action_pressed("interactuar", false):
 		return
 	if _cerca_palanca():
-		cambiar_marcha()
+		cambiar_marcha(true)
 		get_viewport().set_input_as_handled()
 
 

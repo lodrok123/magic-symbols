@@ -133,6 +133,8 @@ func _explotar() -> void:
 	# Lo que está al alcance y sabe recibir una explosión (como Barril3D._explotar).
 	for n in get_tree().get_nodes_in_group("explosionable"):
 		if is_instance_valid(n) and n != self and n is Node3D and (n as Node3D).global_position.distance_to(punto) <= RADIO and n.has_method("recibir_explosion"):
+			if n is MuroAgrietado3D:
+				(n as MuroAgrietado3D).causa_externa = {"por": "geoda", "causante_id": "" if str(name).begins_with("@") else str(name)}
 			n.call("recibir_explosion", punto)
 			rotos.append(n)
 	_golpear(punto)

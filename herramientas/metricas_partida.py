@@ -791,6 +791,38 @@ def guardar_historial(ruta, filas):
         w.writerows(sorted(viejas + filas, key=lambda r: r["partida"]))
 
 
+def causa_muro(e):
+    """«haz de fuego», «barril (f6_grande)»… del evento `muro_roto` (31/12/2026, MS-858)."""
+    por = e.get("por", "?")
+    if por == "hechizo":
+        forma = forma_de(e.get("glifos")) if e.get("glifos") else (e.get("forma") or "toque")
+        por = "%s de %s" % (forma, e.get("elemento") or "?")
+    elif por == "trampa" and e.get("forma"):
+        por = "trampa (%s)" % e["forma"]
+    elif e.get("causante_id"):
+        por = "%s (%s)" % (por.replace("_", " "), e["causante_id"])
+    else:
+        por = por.replace("_", " ")
+    return por + (", choque térmico" if e.get("choque_termico") else "")
+
+
+def lineas_muros_palancas(ev):
+    """Qué rompió cada muro agrietado y las palancas usadas. Los registros anteriores al 31/12/2026 no traen estos eventos: no sale nada."""
+    L = []
+    muros = [e for e in ev if e.get("evento") == "muro_roto"]
+    if muros:
+        L.append("- Muros rotos (%d): %s" % (len(muros), " · ".join("%s %s %s con %s" % (mmss(e.get("t", 0)),
+            str(e.get("tipo", "muro")).replace("_", " "), e.get("id") or e.get("celda"), causa_muro(e)) for e in muros[:20])))
+    usos = [e for e in ev if e.get("evento") == "palanca_usada"]
+    suyos = [e for e in usos if e.get("jugadora")]
+    if suyos:
+        c = collections.Counter(str(e.get("id") or e.get("celda")) for e in suyos)
+        L.append("- Palancas usadas con E (%d): %s" % (len(suyos), " · ".join("%s ×%d" % kv for kv in c.most_common(10))))
+    if len(usos) > len(suyos):
+        L.append("- Palancas movidas sin la jugadora: %d" % (len(usos) - len(suyos)))
+    return L
+
+
 def resumen_tramo(t):
     ev = t["ev"]
     info = t["info"]
@@ -844,6 +876,7 @@ def resumen_tramo(t):
     caidos = collections.Counter(e.get("nombre", "?") for e in ev if e.get("evento") == "goblin_muere")
     if caidos:
         L.append("- Enemigos caídos: " + " · ".join("%s ×%d" % kv for kv in caidos.most_common(10)))
+    L += lineas_muros_palancas(ev)
     for a in atascos(ev):
         L.append("- **Atasco**: %s en %s (casilla %s), %s sin conseguir nada" % (mmss(a["t0"]), a["zona"], a["celda"], mmss(a["dura"])))
     for r in repeticiones(ev):

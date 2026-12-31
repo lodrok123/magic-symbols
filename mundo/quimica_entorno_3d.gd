@@ -224,6 +224,8 @@ static func mojar(arbol: SceneTree, celdas: Array, punto: Vector3, runa: RuneDat
 			vistos[n] = true
 			if not celdas.has(Terreno3D.celda_de(n.global_position)) or absf(n.global_position.y - punto.y) > Terreno3D.ALTO_NIVEL * 0.5:
 				continue
+			if n is MuroAgrietado3D:
+				(n as MuroAgrietado3D).causa_externa = {"por": "agua_derramada", "elemento": "agua"}      # MS-858: para el registro
 			n.on_spell_hit(runa, n.global_position - punto, agua)
 			res["alcanzados"] += 1
 			if grupo == "combate3d":

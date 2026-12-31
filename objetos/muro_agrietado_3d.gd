@@ -31,6 +31,8 @@ signal roto
 signal calienta                         ## la roca TÉRMICA se pone al rojo (un hechizo de fuego)
 signal se_enfria                        ## … y se le pasa el calor sin que el agua la haya partido
 
+var causa_externa: Dictionary = {}      ## la pone quien lo golpea (barril, geoda, trampa, agua derramada) justo antes, para el evento `muro_roto`; se gasta en ese golpe
+
 const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
 const GRUPO_MURO: String = "muro_agrietado3d"     ## el agua derramada (tinaja, jarrón) los busca por aquí
 const ALTO: float = 1.6
@@ -285,15 +287,17 @@ func _reaccion_termica(rune_data: RuneData, hechizo: Hechizo = null) -> String:
 	return ""
 
 
-func _golpe_termico(rune_data: RuneData, hechizo: Hechizo = null) -> void:
+func _golpe_termico(rune_data: RuneData, hechizo: Hechizo = null, por: Dictionary = {}) -> void:
 	match _reaccion_termica(rune_data, hechizo):
 		"calienta":
 			calentar()
 		"parte":
+			var causa: Dictionary = por.duplicate()
+			causa["choque_termico"] = true
 			if termica:
-				romper()
+				romper(causa)
 			else:
-				_choque()
+				_choque(causa)
 
 
 ## ¿Es piedra que sufre el choque térmico? La roca térmica siempre; el muro normal desde el 21/12 (regla `choque_muros`); las columnas no.
@@ -302,7 +306,7 @@ func sufre_choque() -> bool:
 
 
 ## El choque térmico en el muro normal: varios golpes de tierra de una vez, con vapor. Si aguanta, se queda frío y más agrietado.
-func _choque() -> void:
+func _choque(por: Dictionary = {}) -> void:
 	recibidos += QUIMICA.CHOQUE_GOLPES
 	calor_s = 0.0
 	caliente = false
@@ -310,7 +314,7 @@ func _choque() -> void:
 		VfxPuzle3D.vapor(get_parent() as Node3D, global_position + Vector3(0.0, 0.8, 0.0), 1.8)
 	if flag_dano != "": Flags.i().poner(flag_dano, mini(recibidos, golpes))
 	if recibidos >= golpes:
-		romper()
+		romper(por)
 	else:
 		_agrietar(float(recibidos) / float(golpes))
 
@@ -488,15 +492,17 @@ func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
 
 
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
+	var por: Dictionary = causa_externa if not causa_externa.is_empty() else _causa_hechizo(rune_data, hechizo)
+	causa_externa = {}
 	if sufre_choque() and _reaccion_termica(rune_data, hechizo) != "":
-		_golpe_termico(rune_data, hechizo)
+		_golpe_termico(rune_data, hechizo, por)
 		return
 	if reaccion_a(rune_data, hechizo) == "":
 		return
 	recibidos += 1
 	if flag_dano != "": Flags.i().poner(flag_dano,recibidos)
 	if recibidos >= golpes:
-		romper()
+		romper(por)
 		return
 	_agrietar(float(recibidos) / float(golpes))
 
@@ -517,7 +523,7 @@ func on_pulso(pulso: Pulso3D) -> bool:
 	pulsos_recibidos += 1
 	recibidos += 1
 	if recibidos >= golpes:
-		romper()
+		romper({"por": "pulso"})
 		return true
 	_agrietar(float(recibidos) / float(golpes))
 	return false
@@ -525,17 +531,74 @@ func on_pulso(pulso: Pulso3D) -> bool:
 
 ## Barril3D: una explosión al alcance lo rompe de una vez.
 func recibir_explosion(_punto: Vector3) -> void:
+	var por: Dictionary = causa_externa if not causa_externa.is_empty() else {"por": "explosion"}
+	causa_externa = {}
 	if termica:
 		return                                  # la roca térmica no se rompe con golpes ni explosiones: solo con el choque de calor y frío
-	romper()
+	romper(por)
+
+
+## --- Para el registro de la partida (31/12/2026, MS-858): el evento `muro_roto` ---
+
+func _causa_hechizo(runa: RuneData, hechizo: Hechizo) -> Dictionary:
+	var elemento: String = hechizo.elemento if hechizo != null else ""
+	if elemento == "" and runa != null and not runa.tags.is_empty():
+		elemento = str(runa.tags[0])
+	var forma: String = ""
+	var glifos: Array = []
+	if hechizo != null:
+		glifos = Array(hechizo.orden_glifos) if not hechizo.orden_glifos.is_empty() else hechizo.glifos.keys()
+		if hechizo.toque:
+			forma = "toque"
+		elif hechizo.suelo:
+			forma = "suelo"
+		elif hechizo.es_muro:
+			forma = "muro"
+		elif hechizo.haz:
+			forma = "haz"
+		elif hechizo.proyectil:
+			forma = "proyectil"
+		else:
+			forma = "volumen"
+	return {"por": "hechizo", "elemento": elemento, "forma": forma, "glifos": glifos}
+
+
+## Quien llama a `romper()` sin decir nada. La vagoneta se reconoce aquí (acaba de chocar mirando a esta casilla); lo demás (la acción `romper` de un puzle) queda en «otro».
+func _causa_sin_dato() -> Dictionary:
+	if get_parent() != null:
+		for n in get_parent().get_children():
+			if n.has_method("_muro_en") and not bool(n.get("destrozada")) and int(n.get("choques")) > 0 and (n.get("celda") as Vector2i) + (n.get("_dir") as Vector2i) == celda:
+				return {"por": "vagoneta", "causante_id": _id_registro(n)}
+	return {"por": "otro"}
+
+
+## El id de la pieza en el mapa es el nombre del nodo; sin nombre puesto (@…), vacío.
+func _id_registro(n: Node) -> String:
+	var id: String = str(n.name)
+	return "" if id.begins_with("@") else id
+
+
+func _apuntar_rotura(por: Dictionary) -> void:
+	var tipo: String = "muro"
+	if is_in_group("columna_jefe"):
+		tipo = "columna_jefe"
+	elif por_pulso:
+		tipo = "columna"
+	elif termica:
+		tipo = "roca_termica"
+	var datos: Dictionary = {"celda": [celda.x, celda.y], "id": _id_registro(self), "tipo": tipo}
+	datos.merge(por if not por.is_empty() else _causa_sin_dato(), true)
+	PlayLog.event("muro_roto", datos)
 
 
 ## --- Romperse ---
 
-func romper() -> void:
+## `por` = qué lo rompe, para el registro de la partida ({"por": "barril", "causante_id": …}); no cambia nada de lo que pasa.
+func romper(por: Dictionary = {}) -> void:
 	if roto_ya:
 		return
 	roto_ya = true
+	_apuntar_rotura(por)
 	if flag_dano != "": Flags.i().poner(flag_dano,golpes)
 	collision_layer = 0                     # el nodo se queda (los puzles lo consultan), pero ya no se golpea
 	if _luz_calor != null:                  # 21/12: la luz del calor se quedaba encendida sobre la casilla vacía
