@@ -23,7 +23,8 @@
 #      o un total > 0, es MAL con esos fallos (nunca 0).
 #   8. Una prueba que no puede correr aqui (p. ej. necesita ventana) imprime "SALTADA: <motivo>" y sale con quit(0): veredicto SALTADA, 0 fallos, no es MAL.
 #      Solo vale si ademas no hubo lineas FALLO, total > 0, errores de codigo, crash, cuelgue ni codigo de salida distinto de 0.
-# Veredicto: BIEN (0 fallos, sin errores de codigo, salida 0) / MAL (fallos > 0, o regla 5/6) / SIN RESULTADO (regla 7) / SALTADA (regla 8).
+#   9. Una prueba que provoca errores a proposito imprime "ERRORES ESPERADOS: n": no cuentan los n primeros, y si salen menos es MAL (igual que en pruebas_paralelo.ps1).
+# Veredicto: BIEN (0 fallos, sin errores de codigo de mas, salida 0) / MAL (fallos > 0, o regla 5/6) / SIN RESULTADO (regla 7) / SALTADA (regla 8).
 #   SIN RESULTADO no suma al TOTAL: se cuenta aparte.
 # pruebas.cmd sale con 1 si alguna prueba salio MAL o SIN RESULTADO (y con 0 si todas BIEN o SALTADA).
 #
@@ -61,7 +62,7 @@ $continuacion = '^\s+(at:|GDScript backtrace|\[\d+\])'
 # Devuelve: Impreso (el MAYOR N de las lineas de resultado, o $null), LineasFallo (lineas FALLO sueltas), Avisos, Medidas (lineas "AVISO"),
 # Errores (errores de codigo), Crash, Mostrar (lineas que se ensenan: FALLO y errores de codigo, sin ruido)
 function Analizar([string[]]$lineas) {
-    $r = [ordered]@{ Impreso = $null; LineasFallo = 0; Saltada = $null; Avisos = 0; Medidas = 0; Errores = 0; Crash = $false; Mostrar = New-Object System.Collections.Generic.List[string] }
+    $r = [ordered]@{ Impreso = $null; LineasFallo = 0; Saltada = $null; Avisos = 0; Medidas = 0; Errores = 0; Esperados = 0; Codigo = $null; Crash = $false; Mostrar = New-Object System.Collections.Generic.List[string] }
     $saltando = $false
     $mostrado = $false
     foreach ($l in $lineas) {
@@ -89,6 +90,8 @@ function Analizar([string[]]$lineas) {
             }
         }
         if ($t -cmatch '^SALTADA:') { $r.Saltada = $t; $r.Mostrar.Add($l); continue }   # regla 8
+        if ($t -cmatch '^ERRORES ESPERADOS:\s*(\d+)\s*$') { $r.Esperados = [int]$Matches[1]; continue }   # regla 9
+        if ($t -cmatch '^CODIGO DE SALIDA:\s*(-?\d+)\s*$') { $r.Codigo = [int]$Matches[1]; continue }     # lo escribe prueba_una.cmd
         if ($l -match $crash) { $r.Crash = $true; $r.Mostrar.Add($l); $mostrado = $true }
         elseif ($l -match $errorCodigo) { $r.Errores++; $r.Mostrar.Add($l); $mostrado = $true }
         elseif ($l -match '^ERROR:') { $r.Mostrar.Add($l); $mostrado = $true }
@@ -120,11 +123,15 @@ function Veredicto($r, [bool]$colgada = $false, $codigo = $null) {
     }
     if ($vistos -gt 0) {
         $v = 'MAL'
-        if ($r.Errores -gt 0) { $v = 'MAL (+ERROR DE CODIGO)' }
+        if ($r.Errores -gt $r.Esperados) { $v = 'MAL (+ERROR DE CODIGO)' }
         return [pscustomobject]@{ Fallos = $vistos; Veredicto = $v; Notas = $notas }
     }
-    if ($r.Errores -gt 0) {                                                                                # regla 5
-        $notas.Add(("{0} errores de codigo con 0 fallos: cuenta como 1 fallo" -f $r.Errores))
+    if ($r.Errores -lt $r.Esperados) {                                                                     # regla 9
+        $notas.Add(("se esperaban {0} errores de codigo y salieron {1}: cuenta como 1 fallo" -f $r.Esperados, $r.Errores))
+        return [pscustomobject]@{ Fallos = 1; Veredicto = 'MAL (FALTAN ERRORES ESPERADOS)'; Notas = $notas }
+    }
+    if ($r.Errores -gt $r.Esperados) {                                                                     # regla 5
+        $notas.Add(("{0} errores de codigo con 0 fallos: cuenta como 1 fallo" -f ($r.Errores - $r.Esperados)))
         return [pscustomobject]@{ Fallos = 1; Veredicto = 'MAL (ERROR DE CODIGO)'; Notas = $notas }
     }
     if ($codigo -ne $null -and $codigo -ne 0) {                                                            # regla 6
@@ -137,7 +144,7 @@ function Veredicto($r, [bool]$colgada = $false, $codigo = $null) {
 if ($Una) {
     $lineas = Get-Content -LiteralPath $Archivo -Encoding UTF8
     $r = Analizar $lineas
-    $res = Veredicto $r
+    $res = Veredicto $r $false $r.Codigo
     $linea = '=' * 64
     Write-Output $linea
     $res.Notas | ForEach-Object { Write-Output $_ }
@@ -269,7 +276,7 @@ $total = ($filas | Where-Object { $_.Fallos -ne $null } | Measure-Object -Proper
 if ($total -eq $null) { $total = 0 }
 $sin = @($filas | Where-Object { $_.Veredicto -eq 'SIN RESULTADO' })
 $mal = @($filas | Where-Object { $_.Veredicto -like 'MAL*' })
-$conErr = @($filas | Where-Object { $_.Errores -gt 0 })
+$conErr = @($filas | Where-Object { $_.Errores -gt 0 -and $_.Veredicto -notlike 'BIEN*' })
 $desc = @($filas | Where-Object { $_.Descuadre })
 $salt = @($filas | Where-Object { $_.Veredicto -eq 'SALTADA' })
 Write-Output ('=' * 64)
