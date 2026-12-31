@@ -20260,3 +20260,13 @@ Pablo: «trae los archivos de la copia, lanza tools\probar_cueva_concepto.cmd, h
 - **Visto y sin arreglar:** en la galería de los gatopedros, el arco de mina de (20,109) tiene la boca tapiada por `tc_muro_trisquel 20 108` y la vía acaba contra el muro.
 - **Pruebas** (`prueba_cueva_concepto` por partes): 0 fallos en `macizo`, `nivel`, `camino`, `lejos`, `muro`, `vagoneta`, `jefe` y `muerte`, y en `prueba_generador_plantillas` y `prueba_compila`. **`puzles` da 4 fallos**: la copia se diseñó con el haz de 4 casillas y aquí es de 2. Medido: las raíces arden desde la casilla de al lado (15,69) y no desde (16,69); las tres lesmas caen con 2 haces acercándose, no con uno, y abren la reja y la puerta. Se puede pasar, pero ya no se cumple la idea de «un solo haz da a las tres». La prueba no se ha tocado.
 - **SIN JUGAR.** Se ve en `tools\probar_cueva_concepto.cmd`; capturas en `docs/capturas/cueva_concepto_2026-12-30/`.
+
+## 31/12/2026 · GRAFOS y la copia de la cueva, guardados en git
+
+Pablo: «Guardar lo de aquí. Commits de la cueva copia y GRAFOS; la Fraga y las ramas, después».
+
+- **Qué cambia:** entra GRAFOS (`GRAFOS.cmd`, `herramientas/generador_mapas/abrir_nivel.gd` y `tarjetas/`). La copia de la cueva la confirmó su sesión (83bd45c7c), con el concepto de partida que GRAFOS abre.
+- **Ojo:** aquí había tres archivos de `tarjetas/` atrasados, iguales a commits anteriores de `main` (0d8a1f639 y b00b66af1), con el concepto ya en su última versión. Se han puesto los de `origin/main`; no se ha perdido nada.
+- **Qué sigue solo en GitHub:** las ramas de la nube salen de `main`, separado de esta rama el 24/12: sin guiones en capas y sin el haz de 2 casillas. Fusionar `main` choca en 12 archivos de texto, sobre todo `libro_rojo.gd` (8 trozos). Faltan el libro del 29/12 (`main`), el Bosque 01 de `claude/hopeful-pasteur-ku25yt` y la limpieza de documentos de `claude/peaceful-knuth-kw6t7k`. Del Bosque 01 hay tres versiones (esta rama, la de la nube y la que lleva los cambios de la Fraga): Pablo tiene que elegir.
+- **Pruebas:** 0 fallos en `prueba_compila` y en `prueba_tarjetas` (64 comprobaciones), sobre la copia de trabajo, con cambios de otra sesión en `catalogo_puzles.gd`. `gd_claude.ps1` no admite pruebas en subcarpetas: la orden está en la cabecera de la prueba.
+- **SIN ABRIR A MANO.** Se ve en `GRAFOS.cmd Cueva_Terrafina`.
