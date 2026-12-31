@@ -55,10 +55,14 @@ static func leer_texto(texto: String) -> void:
 			caidas = true
 		if t.size() > 4 and t[0] == "pieza":
 			_leer_limpias(t)
-		if t.size() < 5 or not (t[0] == "desnivel" or t[0] == "rampa"):
+		if t.size() < 5 or not (t[0] == "desnivel" or t[0] == "rampa" or t[0] == "limpia"):
 			continue
 		var r := Rect2i(mini(t[1].to_int(), t[3].to_int()), mini(t[2].to_int(), t[4].to_int()), absi(t[3].to_int() - t[1].to_int()) + 1, absi(t[4].to_int() - t[2].to_int()) + 1)
-		if t[0] == "desnivel":
+		if t[0] == "limpia":          # 31/12: `; limpia x0 y0 x1 y1`, casillas sin hierba (una sima en mitad del bosque)
+			for y in range(r.position.y, r.end.y):
+				for x in range(r.position.x, r.end.x):
+					limpias[Vector2i(x, y)] = true
+		elif t[0] == "desnivel":
 			for y in range(r.position.y, r.end.y):
 				for x in range(r.position.x, r.end.x):
 					terrazas[Vector2i(x, y)] = maxi(1, t[5].to_int()) if t.size() > 5 else 1

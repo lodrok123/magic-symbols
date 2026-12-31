@@ -59,6 +59,9 @@ static var SUELO_REAL: bool = true
 static var FILA_CON_RAYA: bool = false
 ## 27/12/2026 (MS-1018) · interruptor de prototipo: la trampa con Pulso (ᚱ) suelta su onda desde su casilla al explotar. Apagado de serie (antes el Pulso no hacía nada en una trampa).
 static var PULSO_AL_SALTAR: bool = false
+## 31/12/2026 (Pablo: «Flecha mueve el suelo; Haz y Muro le dan forma») · PROTOTIPO, apagado de serie. Encendido: Suelo + Flecha AVANZA (`SueloAvanza`), y Suelo + Haz o Muro sin flecha da la forma quieta
+## (fuego, agua… una fila; tierra un tramo, el Muro de través). Manda sobre `REGUERO` y `FILA_CON_RAYA`. La escalera, el hielo, Suelo solo y Posición sin flecha no cambian.
+static var SUELO_AVANZA: bool = false
 const REAL_FUEGO_CONTAGIA: bool = false        ## 26/12/2026: la casilla viva que prende hierba arde SOLA («el elemento se queda en la casilla»); true = el fuego salta a las vecinas como cualquier otro
 const REAL_TIC_S: float = 0.25                 ## 26/12/2026: cada cuánto mira la casilla viva su suelo (¿la han secado?, ¿la han mojado?)
 const QUIMICA_AGUA = preload("res://mundo/quimica_agua_3d.gd")
@@ -155,7 +158,7 @@ static func celda_de_plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3) 
 ## pisable si es suelo firme. Si delante no cabe (pared, agua, otra altura, ya hay losa), se queda a los pies como desde el 28/11. Con flecha sigue siendo el tramo; con posición, la casilla apuntada. Solo la tierra.
 static func celda_base(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> Vector2i:
 	var pies: Vector2i = celda_de_plantar(lanzador, h, origen)
-	if lanzador == null or h == null or h.elemento != "tierra" or not h.suelo or es_tramo(h) or h.glifos.has("posicion"):
+	if lanzador == null or h == null or h.elemento != "tierra" or not h.suelo or es_tramo(h) or es_avance(h) or h.glifos.has("posicion"):
 		return pies
 	if Vector2(dir.x, dir.z).length() < 0.001:
 		return pies
@@ -175,7 +178,31 @@ static func celda_base(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: V
 
 ## ¿Es tierra + suelo + flecha (el tramo de suelo pisable en una dirección)?
 static func es_tramo(h: Hechizo) -> bool:
-	return h != null and h.suelo and h.elemento == "tierra" and h.glifos.has("flecha")
+	if h == null or not h.suelo or h.elemento != "tierra":
+		return false
+	if not SUELO_AVANZA:
+		return h.glifos.has("flecha")
+	# 31/12: con la flecha la losa avanza (no es tramo), salvo la escalera; sin flecha, el Haz o el Muro tienden el tramo quieto
+	if h.glifos.has("flecha"):
+		return ESCALERA and peldanos_de(h) > 0
+	return h.glifos_linea() > 0
+
+
+## 31/12/2026 · ¿Se sostiene solo? No (fuego, agua, rayo…): es lo que puede ir en fila o avanzar como trampa.
+static func _sin_sosten(h: Hechizo) -> bool:
+	var m: Dictionary = Materia.de(h)
+	return not (Materia.es_solido(m) and Materia.enfria(m)) and not Materia.golpea(m)
+
+
+## 31/12/2026 · ¿AVANZA? Suelo + Flecha con `SUELO_AVANZA` (tierra o lo que no se sostiene; el hielo sigue ignorando la flecha; la escalera es un tramo).
+static func es_avance(h: Hechizo) -> bool:
+	return SUELO_AVANZA and h != null and h.suelo and h.glifos.has("flecha") and not es_escalera(h) and (h.elemento == "tierra" or _sin_sosten(h))
+
+
+## 31/12/2026 · El criterio de Muro (el de la fila de través): rayas verticales y al menos tantas como horizontales.
+static func de_muro(h: Hechizo) -> bool:
+	var verticales: int = int(h.glifos.get("linea_z", 0))
+	return verticales > 0 and verticales >= int(h.glifos.get("linea_x", 0))
 
 
 ## 27/12/2026: cuántos peldaños pide el hechizo (uno por glifo `altura`), con tope `ESCALERA_MAX_PELDANOS`.
@@ -190,7 +217,7 @@ static func vida_escalera(h: Hechizo) -> float:
 
 ## 27/12/2026 · ¿Es la ESCALERA? Un tramo con `altura`, con `ESCALERA` encendida.
 static func es_escalera(h: Hechizo) -> bool:
-	return ESCALERA and es_tramo(h) and peldanos_de(h) > 0
+	return ESCALERA and es_tramo(h) and h.glifos.has("flecha") and peldanos_de(h) > 0
 
 
 ## Cuántas casillas cubre el tramo: `TRAMO_BASE_CAS` + 1 por línea (cualquier orientación), con tope `TRAMO_MAX_CAS`. La escalera (27/12): una por peldaño + 1 de rellano por línea, tope `ESCALERA_MAX_CAS`.
@@ -203,6 +230,8 @@ static func largo_tramo(h: Hechizo) -> int:
 ## 26/12/2026 · ¿Es un REGUERO? Suelo + flecha con un elemento que no se sostiene solo (ni sólido frío ni sólido denso). Con `REGUERO` apagado nunca. `es_tramo` sigue siendo solo tierra.
 ## 27/12/2026 (MS-1018): con `FILA_CON_RAYA` también es reguero Suelo + alguna raya SIN flecha (antes la raya no cambiaba nada).
 static func es_reguero(h: Hechizo) -> bool:
+	if SUELO_AVANZA:
+		return h != null and h.suelo and not h.glifos.has("flecha") and h.glifos_linea() > 0 and _sin_sosten(h)
 	if not REGUERO or h == null or not h.suelo or not (h.glifos.has("flecha") or (FILA_CON_RAYA and h.glifos_linea() > 0)):
 		return false
 	var m: Dictionary = Materia.de(h)
@@ -211,6 +240,8 @@ static func es_reguero(h: Hechizo) -> bool:
 
 ## 27/12/2026 (MS-1018): ¿la fila va DE TRAVÉS, centrada en la casilla de delante (o la apuntada)? Suelo + Muro sin flecha: rayas verticales y al menos tantas como horizontales (el criterio de `muro_geo`).
 static func es_de_traves(h: Hechizo) -> bool:
+	if SUELO_AVANZA:
+		return h != null and not h.glifos.has("flecha") and (es_reguero(h) or es_tramo(h)) and de_muro(h)
 	if not FILA_CON_RAYA or not es_reguero(h) or h.glifos.has("flecha"):
 		return false
 	var verticales: int = int(h.glifos.get("linea_z", 0))
@@ -301,6 +332,24 @@ static func _plan_de_traves(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, p
 	return plan
 
 
+## 31/12/2026: los desvíos laterales de una figura de `n` casillas de través, en orden (0, lado, otro lado…); la de más, al lado más cercano de quien lanza (como `_plan_de_traves`).
+static func orden_de_traves(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, c0: Vector2i, paso: Vector2i, n: int) -> Array[int]:
+	var res: Array[int] = [0]
+	if n <= 1:
+		return res
+	var quien: Vector3 = origen
+	if not h.glifos.has("posicion") and lanzador != null and lanzador.jugador != null:
+		quien = (lanzador.jugador as Node3D).global_position
+	var signo: int = Lanzador3D.GeometriaV2.lado_par_muro(Vector2(quien.x, quien.z) / Terreno3D.casilla, c0, Vector2i(-paso.y, paso.x))
+	if n % 2 == 1:
+		signo = 1
+	for d in range(1, n):
+		for s in [signo, -signo]:
+			if res.size() < n and d <= (n >> 1 if s == signo else (n - 1) >> 1):
+				res.append(s * d)
+	return res
+
+
 ## El paso (1 casilla) del tramo: el eje dominante de `dir` (como `Lanzador3D.celdas_plataforma_tierra`). Sin dirección, hacia el norte del mapa (0, -1).
 static func paso_de(dir: Vector3) -> Vector2i:
 	var paso := Vector2i(0, -1)
@@ -376,6 +425,8 @@ static func plan_escalera(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir
 static func plan_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> Dictionary:
 	if es_escalera(h):
 		return plan_escalera(lanzador, h, origen, dir)      # 27/12 (MS-1038)
+	if es_de_traves(h):
+		return _plan_tramo_de_traves(lanzador, h, origen, dir)      # 31/12
 	var c0: Vector2i = celda_de_plantar(lanzador, h, origen)
 	var plan: Dictionary = {"c0": c0, "base": 0.0, "pasos": [], "motivo": _motivo_origen_tramo(c0)}
 	if plan["motivo"] != "":
@@ -428,13 +479,56 @@ static func plan_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: V
 	return plan
 
 
+## 31/12/2026: el tramo de tierra DE TRAVÉS (Suelo + Muro), centrado en la casilla de delante. En cada casilla vale lo del tramo (vacío → losa, firme → capa, lava → roca); el agua la hunde y corta ese lado.
+static func _plan_tramo_de_traves(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> Dictionary:
+	var c0: Vector2i = celda_de_plantar(lanzador, h, origen)
+	var plan: Dictionary = {"c0": c0, "base": 0.0, "pasos": [], "motivo": _motivo_origen_tramo(c0)}
+	if plan["motivo"] != "":
+		return plan
+	var base: float = Terreno3D.y_pies(c0)
+	plan["base"] = base
+	var paso: Vector2i = paso_de(dir)
+	var cortados: Dictionary = {}
+	for off in orden_de_traves(lanzador, h, origen, c0, paso, largo_tramo(h)):
+		var lado: int = signi(off)
+		if cortados.has(lado):
+			continue
+		var c: Vector2i = c0 + paso + Vector2i(-paso.y, paso.x) * off
+		var caso_: int = decidir("tierra", c) if Terreno3D.en_mapa(c) else Caso.NADA
+		var motivo: String = ""
+		if not Terreno3D.en_mapa(c):
+			motivo = "fuera del mapa"
+		elif Terreno3D.plataformas_tierra.has(c):
+			continue
+		elif Lava3D.en(c) != null:
+			caso_ = CASO_LAVA
+		elif caso_ == Caso.NADA and Terreno3D.es_agua(c):
+			caso_ = CASO_HUNDE
+			if lado != 0:
+				cortados[lado] = true
+		elif caso_ == Caso.NADA:
+			motivo = "no hay suelo"
+		elif caso_ == Caso.CAPA_TIERRA and (Terreno3D.bloqueada(c) or not is_equal_approx(Terreno3D.y_pies(c), base)):
+			motivo = "la casilla está ocupada" if Terreno3D.bloqueada(c) else "el suelo cambia de altura"
+		if motivo != "":
+			if lado == 0:
+				plan["motivo"] = motivo
+				return plan
+			cortados[lado] = true
+			continue
+		(plan["pasos"] as Array).append({"c": c, "caso": caso_, "lado": lado})
+	if (plan["pasos"] as Array).is_empty():
+		plan["motivo"] = "no hay dónde tender el suelo"
+	return plan
+
+
 ## 28/11, del playtest grabado de Pablo en el Lago de la Coca: lanzó tierra + suelo (SIN flecha) ocho veces de pie junto a un hueco de la cola y las ocho se quedó en una capa a sus pies
 ## (`suelo_plantado … capa_tierra`): no tapó ninguno. Si la casilla de AL LADO, hacia donde apunta, es una poza o un hueco tapable (`Lanzador3D.pozas_tapables`) con agua y sin losa,
 ## tierra + suelo pone la losa AHÍ (la tapa) en vez de la capa a los pies. Solo esa casilla contigua; para llegar más lejos sigue haciendo falta la flecha (el tramo).
 const SIN_TAPA: Vector2i = Vector2i(-9999, -9999)
 
 static func tapa_vecina(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> Vector2i:
-	if lanzador == null or h == null or h.elemento != "tierra" or not h.suelo or es_tramo(h) or h.glifos.has("posicion") or lanzador.pozas_tapables.is_empty():
+	if lanzador == null or h == null or h.elemento != "tierra" or not h.suelo or es_tramo(h) or es_avance(h) or h.glifos.has("posicion") or lanzador.pozas_tapables.is_empty():
 		return SIN_TAPA
 	if Vector2(dir.x, dir.z).length() < 0.001:
 		return SIN_TAPA
@@ -449,6 +543,8 @@ static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 	var c: Vector2i = celda_base(lanzador, h, origen, dir)
 	if not Terreno3D.en_mapa(c):
 		return "fuera del mapa"
+	if es_avance(h):
+		return SueloAvanza.rechazo(lanzador, h, origen, dir)      # 31/12
 	if es_tramo(h):
 		return String(plan_tramo(lanzador, h, origen, dir)["motivo"])
 	if es_reguero(h):
@@ -479,6 +575,8 @@ static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 	if motivo != "":
 		PlayLog.event("suelo_rechazado", {"elemento": h.elemento, "celda": [c.x, c.y], "motivo": motivo})
 		return 0
+	if es_avance(h):
+		return SueloAvanza.lanzar(lanzador, h, origen, dir)      # 31/12
 	if es_tramo(h):
 		return _plantar_tramo(lanzador, h, origen, dir)
 	if es_reguero(h):
@@ -535,6 +633,8 @@ static func _plantar_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, di
 	var paso: Vector2i = paso_de(dir)
 	var tramo: Dictionary = {"h": h, "pasos": plan["pasos"], "i": 0, "t": 0.0, "base": float(plan["base"]), "dura": duracion, "grupo": _grupos_creados,
 		"paso": paso, "dir3": Vector3(paso.x, 0.0, paso.y), "polvo": null, "c0": c0}
+	if es_de_traves(h):
+		tramo["traves"] = true                    # 31/12: cortar un lado no corta el otro
 	if es_escalera(h):
 		tramo["escalera"] = true                  # 27/12: se decide al lanzar; apagar `ESCALERA` a media subida no cambia lo que ya crece
 		duracion = vida_escalera(h)
@@ -621,6 +721,22 @@ static func paso_tramo(lanzador: Lanzador3D, tramo: Dictionary) -> bool:
 		return _paso_reguero(lanzador, tramo)
 	if bool(tramo.get("escalera", false)):
 		return _paso_escalera(lanzador, tramo)
+	if not bool(tramo.get("traves", false)):
+		return _paso_losa(lanzador, tramo)
+	# 31/12: de través, cada lado se corta solo
+	var q: Dictionary = (tramo["pasos"] as Array)[int(tramo["i"])]
+	var lado: int = int(q.get("lado", 0))
+	var cortados: Dictionary = tramo.get("cortados", {})
+	if cortados.has(lado) or _paso_losa(lanzador, tramo):
+		return true
+	if lado == 0:
+		return int(q["caso"]) == CASO_HUNDE
+	cortados[lado] = true
+	tramo["cortados"] = cortados
+	return true
+
+
+static func _paso_losa(lanzador: Lanzador3D, tramo: Dictionary) -> bool:
 	var i: int = int(tramo["i"])
 	var p: Dictionary = (tramo["pasos"] as Array)[i]
 	var c: Vector2i = p["c"]
@@ -720,7 +836,8 @@ static func _helar_agua(lanzador: Lanzador3D, c: Vector2i, duracion: float) -> b
 	return true
 
 
-static func _montar(lanzador: Lanzador3D, h: Hechizo, c: Vector2i, caso_: int, duracion: float, grupo_id: int = 0) -> GlifoSuelo:
+## `dibujo` (31/12): el que ya traía la pieza en marcha (`SueloAvanza`); pasa a ser el de la trampa sin parpadear.
+static func _montar(lanzador: Lanzador3D, h: Hechizo, c: Vector2i, caso_: int, duracion: float, grupo_id: int = 0, dibujo: Node3D = null) -> GlifoSuelo:
 	var s := GlifoSuelo.new()
 	s.grupo = grupo_id
 	s.name = "Suelo_%s" % NOMBRES_CASO[caso_]
@@ -736,7 +853,11 @@ static func _montar(lanzador: Lanzador3D, h: Hechizo, c: Vector2i, caso_: int, d
 	lanzador.mundo.add_child(s)
 	var y: float = (Terreno3D.alto_agua - 0.02) if caso_ == Caso.PLATAFORMA_HIELO else (Terreno3D.y_pies(c) + GlifoSueloVfx.ALTO_CAPA_M)
 	s.global_position = Terreno3D.centro_de(c, y)
-	s._dibujar()
+	if dibujo != null:
+		s._vfx = dibujo
+		dibujo.reparent(s)
+	else:
+		s._dibujar()
 	lanzador.registrar_suelo(s)
 	if caso_ == Caso.TRAMPA and SUELO_REAL:
 		s._tocar_suelo()
@@ -747,13 +868,7 @@ static func _montar(lanzador: Lanzador3D, h: Hechizo, c: Vector2i, caso_: int, d
 func _tocar_suelo() -> void:
 	var m: Dictionary = Materia.de(hechizo)
 	var moja_: bool = Materia.moja(m)
-	var ardia: bool = _casilla_ardiendo()
-	if moja_:
-		_tocar_sin_agua()
-	else:
-		lanz.marcar_celda(hechizo.elemento, celda)
-	if not REAL_FUEGO_CONTAGIA and not ardia:
-		_no_contagiar()
+	tocar_casilla(lanz, hechizo, celda)
 	_teme_agua = Materia.calienta(m)
 	if moja_ and Terreno3D.estados.tiene(celda, EstadosSuelo3D.MOJADA):
 		# lo mojado dura lo que la casilla viva (en hierba serían 8 s si no)
@@ -762,37 +877,57 @@ func _tocar_suelo() -> void:
 		Pulso3D.charcos[celda] = int(Pulso3D.charcos.get(celda, 0)) + 1
 
 
+## Toca la casilla `c` como un hechizo de su elemento, sin agua en la simulación y sin contagiar el fuego (lo hacen la trampa al nacer y, desde el 31/12, el suelo que avanza al pasar).
+static func tocar_casilla(lanzador: Lanzador3D, h: Hechizo, c: Vector2i) -> void:
+	var ardia: bool = not _fuego_de_hierba_en(lanzador, c).is_empty()
+	if Materia.moja(Materia.de(h)):
+		_tocar_sin_agua(lanzador, h.elemento, c)
+	else:
+		lanzador.marcar_celda(h.elemento, c)
+	# El fuego que ha prendido esta casilla no salta a las vecinas: la maqueta solo contagia desde casillas con `contagia`, y la clave se conserva al pasar de prendiendo a ardiendo.
+	if not REAL_FUEGO_CONTAGIA and not ardia:
+		var d: Dictionary = _fuego_de_hierba_en(lanzador, c)
+		if not d.is_empty():
+			d["contagia"] = false
+
+
 ## Lo que hace `Lanzador3D.marcar_celda` menos el agua de la simulación (`ReaccionesAgua3D`): la maqueta (hierba, objetos de la casilla) y el estado del suelo, con la misma guarda de altura (H4: el agua solo a nivel 0).
-func _tocar_sin_agua() -> void:
-	if lanz.mundo == null or not Terreno3D.en_mapa(celda) or lanz._agua_o_hielo_en_altura(elemento, celda):
+static func _tocar_sin_agua(lanzador: Lanzador3D, elemento_: String, c: Vector2i) -> void:
+	if lanzador.mundo == null or not Terreno3D.en_mapa(c) or lanzador._agua_o_hielo_en_altura(elemento_, c):
 		return
-	var punto: Vector3 = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
-	if lanz.mundo.has_method("_al_impactar"):
-		lanz.mundo.call("_al_impactar", elemento, punto)
-	ReaccionesSuelo3D.aplicar(AccionElemental.nueva(elemento, punto))
+	var punto: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
+	if lanzador.mundo.has_method("_al_impactar"):
+		lanzador.mundo.call("_al_impactar", elemento_, punto)
+	ReaccionesSuelo3D.aplicar(AccionElemental.nueva(elemento_, punto))
 
 
 ## La casilla de hierba de la maqueta que arde en esta casilla (`_hf`, fase prendiendo o ardiendo), o {} si no arde ninguna.
-func _fuego_de_hierba() -> Dictionary:
-	if lanz == null or lanz.mundo == null or not is_instance_valid(lanz.mundo):
+static func _fuego_de_hierba_en(lanzador: Lanzador3D, c: Vector2i) -> Dictionary:
+	if lanzador == null or lanzador.mundo == null or not is_instance_valid(lanzador.mundo):
 		return {}
-	var hf: Variant = lanz.mundo.get("_hf")
-	if not (hf is Dictionary) or not (hf as Dictionary).has(celda):
+	var hf: Variant = lanzador.mundo.get("_hf")
+	if not (hf is Dictionary) or not (hf as Dictionary).has(c):
 		return {}
-	var d: Dictionary = (hf as Dictionary)[celda]
+	var d: Dictionary = (hf as Dictionary)[c]
 	var fase: int = int(d.get("fase", 0))
 	return d if (fase == FASE_PRENDIENDO or fase == ReaccionesSuelo3D.FASE_ARDIENDO) else {}
 
 
 func _casilla_ardiendo() -> bool:
-	return not _fuego_de_hierba().is_empty()
+	return not _fuego_de_hierba_en(lanz, celda).is_empty()
 
 
-## El fuego que ha prendido esta casilla viva no salta a las vecinas (ni a los objetos que arden de al lado): la maqueta solo contagia desde casillas con `contagia`, y la clave se conserva al pasar de prendiendo a ardiendo.
-func _no_contagiar() -> void:
-	var d: Dictionary = _fuego_de_hierba()
-	if not d.is_empty():
-		d["contagia"] = false
+## 31/12: la casilla viva que venía andando agacha la hierba de donde se queda (al pasar no la toca).
+func agachar_hierba() -> void:
+	if not _vfx is GlifoSueloVfx.CasillaViva.Trampa:
+		return
+	var t: GlifoSueloVfx.CasillaViva.Trampa = _vfx
+	t.agacha = GlifoSueloVfx.CasillaViva.AGACHAR.get(elemento, [])
+	if t.agacha.is_empty() or t.gastada:
+		return
+	GlifoSueloVfx.CasillaViva.sujetar_hierba(t)
+	if not t.hierba.is_empty():
+		t.create_tween().tween_method(t.agachar, 0.0, 1.0, GlifoSueloVfx.CasillaViva.T_AGACHAR_S)
 
 
 ## 26/12/2026: deja de sostener su charco (al explotar, al retirarse y al salir del árbol).

@@ -519,7 +519,10 @@ func _pintar_previsualizacion(origen: Vector3, dir: Vector3) -> void:
 		cs = [celda_de((jugador as Node3D).global_position + lado_p * PiedraTierra.DISTANCIA_CAS * Terreno3D.casilla)]
 	if hechizo != null and hechizo.suelo and motivo == "":
 		# 28/11: el suelo se planta a tus pies (o en el punto con posición): una casilla, o las del tramo de tierra + suelo + flecha
-		if GlifoSuelo.es_tramo(hechizo):
+		if GlifoSuelo.es_avance(hechizo):      # 31/12: por donde pasará la figura
+			var paso_fig: Dictionary = SueloAvanza.recorrido(self, hechizo, origen, dir)
+			cs = paso_fig["pasan"]
+		elif GlifoSuelo.es_tramo(hechizo):
 			cs = []
 			for p_s in (GlifoSuelo.plan_tramo(self, hechizo, origen, dir)["pasos"] as Array):
 				cs.append(p_s["c"])

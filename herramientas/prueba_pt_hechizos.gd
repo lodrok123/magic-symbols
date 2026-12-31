@@ -31,7 +31,8 @@ func _escenario() -> void:
 	# Se apagan todos antes de entrar, para ver que el nivel los enciende y que al salir los deja como estaban.
 	var lista: Array = [["res://magia/glifo_suelo.gd", "ESCALERA"], ["res://magia/lanzador_3d.gd", "POSICION_SOBRE_CORNISA"], ["res://presentacion/ui/casillas_hechizo.gd", "VERAZ"],
 		["res://presentacion/ui/casillas_hechizo.gd", "TIEMPOS"], ["res://nucleo/hechizo.gd", "TOQUE_CON_APOYO"], ["res://magia/glifo_suelo.gd", "FILA_CON_RAYA"],
-		["res://magia/glifo_suelo.gd", "PULSO_AL_SALTAR"], ["res://magia/geometria_hechizo.gd", "MURO_EN_PUNTO_A_REJILLA"], ["res://nucleo/hechizo.gd", "HAZ_GIRA"]]
+		["res://magia/glifo_suelo.gd", "PULSO_AL_SALTAR"], ["res://magia/geometria_hechizo.gd", "MURO_EN_PUNTO_A_REJILLA"], ["res://nucleo/hechizo.gd", "HAZ_GIRA"],
+		["res://magia/glifo_suelo.gd", "SUELO_AVANZA"]]
 	var originales: Dictionary = {}
 	for it in lista:
 		var g: GDScript = load(it[0])
@@ -51,8 +52,9 @@ func _escenario() -> void:
 		await process_frame
 		n += 1
 	await avanzar_s(1.0)
-	_ok("1b once pruebas, usa su archivo de prueba y la demostración llega apagada", rev.piezas.size() == 11 and String(rev.ruta_revision) == RUTA and not bool(rev.demo_activa), "%d %s" % [rev.piezas.size(), rev.ruta_revision])
-	_ok("1c al entrar se encienden los interruptores que existen", _antes.keys().all(func(it: Array) -> bool: return bool((load(it[0]) as GDScript).get(it[1]))), "%d de %d existen" % [_antes.size(), lista.size()])
+	_ok("1b quince pruebas, usa su archivo de prueba y la demostración llega apagada", rev.piezas.size() == 15 and String(rev.ruta_revision) == RUTA and not bool(rev.demo_activa), "%d %s" % [rev.piezas.size(), rev.ruta_revision])
+	# 31/12: `SUELO_AVANZA` solo se enciende en sus cuatro salas (se comprueba en `_suelo_que_avanza`).
+	_ok("1c al entrar se encienden los interruptores que existen", _antes.keys().all(func(it: Array) -> bool: return it[1] == "SUELO_AVANZA" or bool((load(it[0]) as GDScript).get(it[1]))), "%d de %d existen" % [_antes.size(), lista.size()])
 	for i in rev.piezas.size():
 		if not rev.faltan(i).is_empty():
 			_aviso("interruptor que todavía no existe", "%s: %s" % [rev.piezas[i]["id"], ", ".join(rev.faltan(i))])
@@ -69,6 +71,7 @@ func _escenario() -> void:
 	await _muro()
 	await _haz_barre()
 	await _haz_sigue()
+	await _suelo_que_avanza()
 	# --- al salir, como estaban
 	maqueta.queue_free()
 	await avanzar(10)
@@ -92,6 +95,7 @@ func _ir(i: int) -> void:
 
 func _limpiar() -> void:
 	await avanzar_s(0.5)
+	lanzador.retirar_avances()
 	for e in lanzador._plataformas_tierra:
 		(e as Dictionary)["resta"] = 0.0
 	lanzador._avanzar_caducidades(0.1)
@@ -128,7 +132,8 @@ func _colocaciones() -> void:
 		var lleva: Array = f.map(func(d: Dictionary) -> Array: return d["components"][0]["sigils"])
 		_ok("2b prueba %d: las teclas 1-3 llevan sus recetas" % [i + 1], lleva == (rev.piezas[i]["recetas"] as Array).map(func(r: Array) -> Array: return r[1]), str(lleva))
 	for id in ["cornisa_goblin", "toque_goblin", "buscar_goblin", "rebote_goblin_a", "rebote_goblin_b", "fila_goblin", "pulso_goblin", "muro_goblin",
-			"haz_barre_a", "haz_barre_b", "haz_barre_c"]:
+			"haz_barre_a", "haz_barre_b", "haz_barre_c",
+			"avanza_goblin", "ola_goblin_a", "ola_goblin_b", "ola_goblin_c", "gira_goblin"]:
 		var g: Combate3D = rev._nodo_pieza(id)
 		_ok("2c %s está y espera quieto" % id, g != null and g.quieto, "")
 
@@ -157,7 +162,7 @@ func _teclas_y_veredicto() -> void:
 	await _pulsar(KEY_ENTER)
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(RUTA)) if FileAccess.file_exists(RUTA) else null
 	_ok("4 Intro, 1, Intro: queda Aceptado en el archivo", j is Dictionary and String(((j as Dictionary).get("puzles_juego", {}) as Dictionary).get("escalera", {}).get("decision", "")) == "aceptado")
-	_ok("4b la aceptada no sale de la lista y lleva ✔", rev.piezas.size() == 11 and rev.actual == 0 and String(rev._hud.text).contains("✔"))
+	_ok("4b la aceptada no sale de la lista y lleva ✔", rev.piezas.size() == 15 and rev.actual == 0 and String(rev._hud.text).contains("✔"))
 	rev.revision = {}
 	rev._leer_revision()
 	_ok("4c el veredicto se vuelve a leer", rev.decision_de("escalera") == "aceptado")
@@ -437,6 +442,31 @@ func _filtro() -> void:
 	Engine.remove_meta("revision_solo")
 	for it in originales_filtro:
 		(load(it[0]) as GDScript).set(it[1], originales_filtro[it])
+
+
+## 31/12: las cuatro salas del suelo que avanza, una comprobación por sala.
+func _suelo_que_avanza() -> void:
+	var mal: Array = []
+	for i in rev.piezas.size():
+		rev.ir_a(i)
+		if GlifoSuelo.SUELO_AVANZA != (String(rev.piezas[i]["id"]) in ["suelo_avanza", "suelo_ola", "suelo_gira", "losa_avanza"]):
+			mal.append(rev.piezas[i]["id"])
+	_ok("S el suelo que avanza solo está encendido en sus cuatro salas", mal.is_empty(), str(mal))
+	for caso in [["suelo_avanza", 0, ["avanza_goblin"]], ["suelo_ola", 0, ["ola_goblin_a", "ola_goblin_b", "ola_goblin_c"]], ["suelo_gira", 1, ["gira_goblin"]]]:
+		await _ir(_idx(caso[0]))
+		var goblins: Array = (caso[2] as Array).map(func(id: String) -> Combate3D: return rev._nodo_pieza(id))
+		var vidas: Array = goblins.map(func(g: Combate3D) -> float: return g.health)
+		var salio: bool = await _receta(caso[1], NORTE)
+		await avanzar_s(2.0)
+		var heridos: int = 0
+		for i in goblins.size():
+			heridos += int((goblins[i] as Combate3D).health < float(vidas[i]))
+		_ok("S %s: el suelo llega y hiere a %d" % [caso[0], goblins.size()], salio and heridos == goblins.size(), "heridos %d, suelos en %s" % [heridos, _celdas_suelo()])
+	await _ir(_idx("losa_avanza"))
+	var bien: bool = await _receta(0, NORTE)
+	await avanzar_s(2.0)
+	_ok("S losa_avanza: la losa la cruza al otro lado de la sima", bien and celda_jugador() == Vector2i(9, 167) and Terreno3D.plataformas_tierra.is_empty(), "%s %s" % [celda_jugador(), Terreno3D.plataformas_tierra])
+	_ok("S al otro lado hay un cofre", rev._pieza_nodo("losa_cofre") != null)
 
 
 func _fila() -> void:

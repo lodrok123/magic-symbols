@@ -63,7 +63,7 @@ static func prever(lanzador: Lanzador3D, datos: Dictionary, origen: Vector3, dir
 	ultimo_recorrido = {}
 	if h == null:
 		return res
-	if GlifoSuelo.es_fila(h):
+	if GlifoSuelo.es_fila(h) or GlifoSuelo.es_avance(h):          # 31/12: el suelo que avanza tampoco vuela
 		return res                                               # 28/11: tierra + suelo + flecha tiende suelo (26/12: y el reguero deja trampas), no vuela: no hay recorrido que simular (el indicador pinta las casillas)
 	if (h.solido_quieto or h.glifos.has("posicion")) and lanzador.rechazo_de_construccion(datos, origen, dir) != "":
 		return res                                           # el lanzamiento se negaría: no pasa nada

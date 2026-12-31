@@ -82,6 +82,27 @@ var PRUEBAS: Array = [
 		"haz": "Mantén la 1 y sigue con el ratón al goblin que va y viene.",
 		"pasa": "Puedes tenerlo dentro del chorro mientras anda. En ANTES se sale enseguida.",
 		"interruptores": [[HECHIZO, "HAZ_GIRA"]]},
+	# 31/12: «Flecha mueve el suelo; Haz y Muro le dan forma» (`GlifoSuelo.SUELO_AVANZA`).
+	{"id": "suelo_avanza", "titulo": "El suelo avanza", "desde": Vector2i(9, 139), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 132, 15, 9),
+		"recetas": [["fuego", ["suelo", "flecha"]], ["agua", ["suelo", "flecha"]], ["fuego", ["suelo", "flecha", "linea_x"]]],
+		"haz": "Mira al goblin y suelta la 1. Luego apunta a tu derecha, donde no hay nadie.",
+		"pasa": "El suelo sale de tus pies y avanza: si encuentra al goblin, estalla; si no, se queda esperando. Con el Haz avanzan tres en fila.",
+		"interruptores": [[GLIFO_SUELO, "SUELO_AVANZA"]]},
+	{"id": "suelo_ola", "titulo": "La ola", "desde": Vector2i(9, 150), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 143, 15, 9),
+		"recetas": [["fuego", ["suelo", "flecha", "linea_z"]], ["agua", ["suelo", "flecha", "linea_z"]], ["fuego", ["suelo", "linea_z"]]],
+		"haz": "Mira a los tres goblins y suelta la 1 o la 2. Con la 3 compara.",
+		"pasa": "La 1 y la 2 barren de lado a lado, como una ola. La 3 deja la fila quieta delante de ti.",
+		"interruptores": [[GLIFO_SUELO, "SUELO_AVANZA"]]},
+	{"id": "suelo_gira", "titulo": "El suelo rebota y busca", "desde": Vector2i(9, 161), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 154, 15, 9),
+		"recetas": [["fuego", ["suelo", "flecha", "rebote"]], ["fuego", ["suelo", "flecha", "buscar"]], ["agua", ["suelo", "flecha", "buscar"]]],
+		"haz": "Suelta la 1 contra el muro de delante y luego hacia el brasero de tu derecha. Suelta la 2 y la 3 mirando al frente.",
+		"pasa": "La 1 da media vuelta al chocar con el muro y enciende el brasero. La 2 y la 3 giran solas hasta el goblin.",
+		"interruptores": [[GLIFO_SUELO, "SUELO_AVANZA"]]},
+	{"id": "losa_avanza", "titulo": "La losa te lleva", "desde": Vector2i(9, 171), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 165, 15, 10),
+		"recetas": [["tierra", ["suelo", "flecha"]], ["tierra", ["suelo", "linea_x"]], ["tierra", ["suelo", "flecha", "linea_z"]]],
+		"haz": "En el borde de la sima, mira al cofre y suelta la 1 sin moverte. Prueba la 2 y la 3. F5 empieza de nuevo.",
+		"pasa": "La 1 te lleva en la losa hasta el otro lado. La 2 tiende un puente quieto. La 3 es una balsa ancha por la que puedes andar.",
+		"interruptores": [[GLIFO_SUELO, "SUELO_AVANZA"]]},
 ]
 
 var mostradas: Array = []               ## las de PRUEBAS que se enseñan (`solo=`), en su orden
@@ -161,6 +182,10 @@ func _poner(ruta: String, nombre: String, v: bool) -> void:
 		(load(ruta) as GDScript).set(nombre, v)
 
 
+## 31/12: estos solo se encienden mientras se está en una sala que los pide: `SUELO_AVANZA` cambia lo que hace Suelo + Flecha y rompería las salas del reguero y del Pulso.
+const SOLO_EN_SU_SALA: PackedStringArray = ["SUELO_AVANZA"]
+
+
 ## Al entrar: guarda cómo estaba cada interruptor y enciende los de las pruebas que se enseñan.
 func _encender() -> void:
 	_guardados = []
@@ -171,7 +196,8 @@ func _encender() -> void:
 			if v != null and not vistos.has(it):          # varias pruebas comparten interruptor: se guarda el valor de antes, no el ya encendido
 				vistos.append(it)
 				_guardados.append([it[0], it[1], v])
-				_poner(it[0], it[1], true)
+				if not SOLO_EN_SU_SALA.has(it[1]):
+					_poner(it[0], it[1], true)
 
 
 func _reponer() -> void:
@@ -225,10 +251,14 @@ func ir_a(i: int) -> bool:
 	var lz: Lanzador3D = _lanzador()
 	if lz != null:
 		lz._cancelar_modo()
+		lz.retirar_avances()          # 31/12: el suelo en marcha no pasa a la prueba siguiente
 		if lz.libro_abierto():
 			lz.close_book()
 		for s in lz.suelos_vivos():
 			(s as GlifoSuelo).retirar("revision")
+	for g in _guardados:          # los de una sola sala: como estaban, salvo en la suya
+		if SOLO_EN_SU_SALA.has(g[1]):
+			_poner(g[0], g[1], true if (piezas[destino]["interruptores"] as Array).any(func(it: Array) -> bool: return it[1] == g[1]) else g[2])
 	actual = -1          # para que `preparar_libro` de la base no use la prueba anterior
 	var bien: bool = super.ir_a(destino)
 	_quietos()
@@ -256,12 +286,12 @@ func _nodo_pieza(id: String) -> Combate3D:
 func _quietos() -> void:
 	_cuenta_goblin = -1.0
 	goblin_suelto = false
-	for id in ["buscar_brasero", "rebote_brasero"]:          # apagados otra vez al entrar en una prueba
+	for id in ["buscar_brasero", "rebote_brasero", "gira_brasero"]:          # apagados otra vez al entrar en una prueba
 		var brasero: Node = _pieza_nodo(id)
 		if brasero != null:
 			brasero.call("apagar_llama")
 	for id in ["cornisa_goblin", "toque_goblin", "buscar_goblin", "rebote_goblin_a", "rebote_goblin_b", "fila_goblin", "pulso_goblin", "muro_goblin",
-			"haz_barre_a", "haz_barre_b", "haz_barre_c", "haz_sigue_goblin"]:
+			"haz_barre_a", "haz_barre_b", "haz_barre_c", "haz_sigue_goblin", "avanza_goblin", "ola_goblin_a", "ola_goblin_b", "ola_goblin_c", "gira_goblin"]:
 		var g: Combate3D = _nodo_pieza(id)
 		if g == null or g.muerto:
 			continue

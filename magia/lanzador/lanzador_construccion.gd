@@ -445,6 +445,27 @@ func _avanzar_tramos(delta: float) -> void:
 			GlifoSuelo.fin_tramo(tr)
 			_tramos.erase(tr)
 
+## 31/12 · EL SUELO QUE AVANZA (`SueloAvanza`, `GlifoSuelo.SUELO_AVANZA`): los lanzamientos en marcha, con el reloj de las caducidades.
+func iniciar_avance(a: SueloAvanza) -> void:
+	_avances.append(a)
+
+func avance_acabado(a: SueloAvanza) -> void:
+	_avances.erase(a)
+
+## Quita de golpe lo que está en marcha (limpiar una sala de pruebas).
+func retirar_avances() -> void:
+	for a in _avances.duplicate():
+		if is_instance_valid(a):
+			(a as SueloAvanza)._acabar()
+	_avances.clear()
+
+func _avanzar_avances(delta: float) -> void:
+	for a in _avances.duplicate():
+		if is_instance_valid(a):
+			(a as SueloAvanza).avanzar(delta)
+		else:
+			_avances.erase(a)
+
 func _avanzar_plataformas_tierra(delta: float) -> void:
 	for plataforma in _plataformas_tierra.duplicate():
 		if plataforma.has("asienta"):
@@ -698,6 +719,7 @@ func _recalcular(c: Vector2i) -> void:
 func _avanzar_caducidades(delta: float) -> void:
 	_avanzar_tramos(delta)
 	_avanzar_losa_montada(delta)
+	_avanzar_avances(delta)             # antes que las plataformas: la losa que se queda se asienta en este mismo paso
 	_avanzar_plataformas_tierra(delta)
 	if _piedra_tierra != null and is_instance_valid(_piedra_tierra):
 		_piedra_tierra.avanzar(delta)

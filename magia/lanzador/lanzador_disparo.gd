@@ -359,7 +359,7 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	desplaza_mano = Vector3.ZERO
 	_haz_sost = {}
 	_losa_ventana = {}
-	if hechizo != null and n > 0 and GlifoSuelo.es_tramo(hechizo) and not GlifoSuelo.es_escalera(hechizo):      # 27/12: la escalera no se monta
+	if hechizo != null and n > 0 and GlifoSuelo.es_tramo(hechizo) and not GlifoSuelo.es_escalera(hechizo) and not GlifoSuelo.SUELO_AVANZA:      # 27/12: la escalera no se monta · 31/12: con el suelo que avanza, tampoco
 		_abrir_ventana_losa(indice, hechizo, dir)       # 20/12 (F5): volver a pulsar la página monta la losa que te lleva
 	if bool(datos.get("haz_sostenible", false)) and hechizo != null and hechizo.haz and _vivo_reciente != null and is_instance_valid(_vivo_reciente):
 		_abrir_ventana_haz(datos, hechizo, origen, dir, _vivo_reciente)

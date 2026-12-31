@@ -55,9 +55,10 @@ static func sin_efecto(h: Hechizo) -> PackedStringArray:
 	var rama: String = rama_de(h)
 	if rama == "":
 		return nada
-	if h.rebotes > 0 and not (rama == "proyectil" or rama == "toque" or (rama == "volumen" and h.volumen_viaja) or (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS)):      # 26/12: el haz hereda los glifos
+	var avanza: bool = rama == "suelo" and GlifoSuelo.es_avance(h)      # 31/12: el suelo que avanza rebota y (menos la tierra) busca
+	if h.rebotes > 0 and not (avanza or rama == "proyectil" or rama == "toque" or (rama == "volumen" and h.volumen_viaja) or (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS)):      # 26/12: el haz hereda los glifos
 		nada.append("rebote")
-	if h.busca > 0.0 and rama != "proyectil" and rama != "orbita" and rama != "toque" and not (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS):
+	if h.busca > 0.0 and not (avanza and h.elemento != "tierra") and rama != "proyectil" and rama != "orbita" and rama != "toque" and not (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS):
 		nada.append("buscar")
 	if h.resuena > 0.0 and rama == "suelo" and not (GlifoSuelo.PULSO_AL_SALTAR and _es_trampa(h)):      # 27/12/2026 (MS-1041): con `PULSO_AL_SALTAR` la trampa sí suelta la onda al explotar
 		nada.append("raido")
@@ -84,7 +85,7 @@ static func calcular(h: Hechizo) -> Dictionary:
 			notas.append("te sigue")
 			fines.append(Vector2i(0, 0))
 		"suelo":
-			_suelo(h, golpe, fines)
+			_suelo(h, golpe, paso, fines)
 			if h.glifos.has("posicion"):
 				r["apuntas"] = true
 		"haz":
@@ -244,7 +245,22 @@ static func _num(v: float) -> String:
 
 ## ᛒ: a los pies, o (tierra) en la casilla de delante; con flecha, el tramo de losas o (26/12/2026) el reguero de `GlifoSuelo`. 27/12 (MS-1041, `VERAZ`): con Posición la fila sale del punto apuntado,
 ## como en el juego: el reguero empieza EN la casilla apuntada y el tramo de tierra (y la escalera), en la de después.
-static func _suelo(h: Hechizo, golpe: Dictionary, fines: Array) -> void:
+static func _suelo(h: Hechizo, golpe: Dictionary, paso: Dictionary, fines: Array) -> void:
+	if GlifoSuelo.es_avance(h):
+		# 31/12: por donde pasa, `paso`; donde se queda, `golpe` (suponiendo que no choca con nada)
+		var f: Dictionary = SueloAvanza.figura(h)
+		var x0: int = DONDE_APUNTAS if h.glifos.has("posicion") else 0
+		var fin: int = x0 + SueloAvanza.alcance(h)
+		var ancho: int = int(f["ancho"])
+		for y in range(-((ancho - 1) >> 1), (ancho >> 1) + 1):
+			for i in int(f["largo"]):
+				if fin - i >= (x0 if h.glifos.has("posicion") else 1):
+					golpe[Vector2i(fin - i, y)] = true
+					fines.append(Vector2i(fin - i, y))
+			for x in range(x0 if h.glifos.has("posicion") else 1, fin):
+				if not golpe.has(Vector2i(x, y)):
+					paso[Vector2i(x, y)] = true
+		return
 	if GlifoSuelo.es_fila(h):
 		var reguero: bool = GlifoSuelo.es_reguero(h)
 		var n: int = GlifoSuelo.largo_reguero(h) if reguero else GlifoSuelo.largo_tramo(h)
@@ -252,9 +268,9 @@ static func _suelo(h: Hechizo, golpe: Dictionary, fines: Array) -> void:
 		if VERAZ and h.glifos.has("posicion"):
 			primera = DONDE_APUNTAS if reguero else DONDE_APUNTAS + 1
 		var onda_trampas: bool = GlifoSuelo.PULSO_AL_SALTAR and _es_trampa(h)      # 27/12/2026 (MS-1041): cada trampa suelta su onda
-		if reguero and GlifoSuelo.es_de_traves(h):
+		if GlifoSuelo.es_de_traves(h):
 			# 27/12/2026 (MS-1041): fila de través, centrada en la casilla de delante (o la apuntada); con número par la de más va a y = +1.
-			var x: int = DONDE_APUNTAS if (VERAZ and h.glifos.has("posicion")) else 1
+			var x: int = (DONDE_APUNTAS + (0 if reguero else 1)) if (VERAZ and h.glifos.has("posicion")) else 1
 			for y in range(-((n - 1) >> 1), (n >> 1) + 1):
 				golpe[Vector2i(x, y)] = true
 				if onda_trampas:

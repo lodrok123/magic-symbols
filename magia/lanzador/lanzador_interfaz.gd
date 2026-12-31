@@ -340,7 +340,9 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 	if hechizo != null and hechizo.en_punto:
 		salida.append("Nace donde apuntas")
 	if hechizo != null and hechizo.suelo:
-		if GlifoSuelo.es_reguero(hechizo):     # 26/12/2026: el reguero no planta la casilla de la jugadora; con Posición empieza en la apuntada
+		if GlifoSuelo.es_avance(hechizo):     # 31/12: el suelo que avanza
+			salida.append_array(_notas_de_avance(hechizo))
+		elif GlifoSuelo.es_reguero(hechizo):     # 26/12/2026: el reguero no planta la casilla de la jugadora; con Posición empieza en la apuntada
 			salida.append("Empieza en la casilla apuntada" if hechizo.glifos.has("posicion") else "Empieza en la casilla de delante")
 			# 27/12/2026 (MS-1018): la fila de Suelo + Muro va de través y lo dice
 			salida.append(("Fila de través: %d casillas" if GlifoSuelo.es_de_traves(hechizo) else "Reguero: %d casillas hacia donde apuntas") % GlifoSuelo.largo_reguero(hechizo))
@@ -350,6 +352,8 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 			var peldanos: int = GlifoSuelo.peldanos_de(hechizo)
 			var rellano: int = GlifoSuelo.largo_tramo(hechizo) - peldanos
 			salida.append("Escalera: %d %s hacia donde apuntas%s" % [peldanos, "peldaño" if peldanos == 1 else "peldaños", " + %d de rellano" % rellano if rellano > 0 else ""])
+		elif GlifoSuelo.es_tramo(hechizo) and GlifoSuelo.es_de_traves(hechizo):      # 31/12
+			salida.append("Tiende suelo de través: %d casillas" % GlifoSuelo.largo_tramo(hechizo))
 		elif GlifoSuelo.es_tramo(hechizo):
 			salida.append("Tiende suelo: %d casillas hacia donde apuntas" % GlifoSuelo.largo_tramo(hechizo))
 	if hechizo != null:
@@ -359,6 +363,27 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 		if hechizo.es_piedra_tierra():
 			salida.append("Piedra escudo: levita a tu lado, te sigue y para flechas y bolas; al acabar cae y golpea")      # 7/12/2026 (Pablo): antes «escalón»
 	return salida
+
+## 31/12/2026: lo que dice el libro de Suelo + Flecha.
+static func _notas_de_avance(h: Hechizo) -> Array[String]:
+	var salida: Array[String] = []
+	var tierra: bool = h.elemento == "tierra"
+	var lejos: int = SueloAvanza.alcance(h)
+	var f: Dictionary = SueloAvanza.figura(h)
+	if tierra:
+		salida.append("La losa sale %s y avanza %d casillas; si vas encima, te lleva" % ["donde apuntas" if h.glifos.has("posicion") else "bajo tus pies", lejos])
+	else:
+		salida.append("El suelo avanza %d casillas y se queda esperando" % lejos)
+	if int(f["ancho"]) > 1:
+		salida.append(("Balsa de %d de ancho" if tierra else "Avanza como una ola de %d de ancho") % int(f["ancho"]))
+	elif int(f["largo"]) > 1:
+		salida.append("En columna de %d" % int(f["largo"]))
+	if h.rebotes > 0:
+		salida.append("Contra una pared, da media vuelta")
+	if h.busca > 0.0 and not tierra:
+		salida.append("Gira hacia el enemigo cercano")
+	return salida
+
 
 ## 8.8: ¿se puede lanzar una receta con estos glifos? Devuelve "" si sí, o el aviso. Pensado para que el libro avise ANTES de
 ## cerrarlo (spellbook.gd es de Pablo: la llamada la pone él; mientras, `cast_page` ya se niega con este mismo aviso).

@@ -20353,3 +20353,17 @@ Pablo: «Haz el paso 4 y luego detente: Bosque 01: enseñarte las tres versiones
 - **Ojo si se elige la rehecha:** el vestido (`laboratorios/santuario_abc.gd` y los suyos), `fraga_cailiag.gd` y `ruinas_fraga.gd` van por casillas del mapa de 40 × 92 y no le sirven. Tampoco da el Pulso.
 - **Recomendado:** la de ahora, con la práctica del Rebote en la sala vacía de detrás de la laxe, los épicos en salas de Rebote y la hierba en focos. Sin montar.
 - **Pruebas:** `prueba_compila`, 0. **SIN JUGAR.**
+
+## 31/12/2026 · Prototipo: la Flecha mueve el suelo; el Haz y el Muro le dan forma (MS-1142)
+
+Pablo: «Pasa suelo + flecha puede ser que el suelo se mueva y para haz puede ser un suelo mas largo como lo ves?» y «Haz el prototipo y incluye a la tierra.»
+
+- **Qué hay:** `magia/suelo_avanza.gd`, con el interruptor `GlifoSuelo.SUELO_AVANZA`, **apagado de serie**. Se enciende solo en cuatro salas nuevas de PtHechizos (`SOLO_EN_SU_SALA` en `revision_hechizos.gd`), porque rompía la sala del Pulso.
+- **Fuego y agua:** Suelo + Flecha = una casilla viva que sale de los pies, avanza 4 casillas (+1 por flecha de más) a 2,5 casillas/s, estalla si da con un enemigo o un objeto y, si no, se queda de trampa. + Haz, avanza la fila entera; + Muro, una ola; + Rebote, media vuelta en la pared; + Buscar, gira hacia el enemigo cercano. Sin Flecha, Haz o Muro dejan la fila quieta.
+- **Tierra:** la losa sale bajo los pies y lleva a quien va encima. Al cruzar la sima se para en firme y se deshace. Si se le acaba el alcance sobre el vacío, se queda de losa quieta. En el agua se hunde. + Muro, balsa. El puente quieto pasa a ser Suelo + Haz. Buscar no hace nada con la tierra.
+- **No cambia:** la escalera, el hielo, Suelo solo ni Suelo + Posición. Con el interruptor no se abre la ventana de montar la losa (`losa_montada.gd` no se ha tocado).
+- **No pasa por debajo de rejas:** se dejó fuera a propósito, porque abriría puzles cerrados.
+- **Puzles de puente si se enciende:** en la ruta solo depende de él La cima (Torre de Hedra), y medido en GondTorre se resuelve igual: con Flecha o con Muro la losa la deja al otro lado, y con Haz el hueco queda tapado. Su prueba escrita (`gs_cima`) habría que cambiarla, porque la jugadora ya no se queda en el borde. Los demás son de niveles de prueba (PtRevisionLaminas, PtTierra, PtTrampas, PtGmCauces, PtCombinados, RuinasGlifos). Las pozas de la Coca dejan de taparse con la Flecha.
+- **Mapa:** línea nueva `; limpia x0 y0 x1 y1` (`mundo/cuestas_3d.gd`): casillas sin hierba. En los bosques la hierba crece encima de la sima; solo se ha quitado en la sala de la losa.
+- **Pruebas:** 0 fallos en `prueba_suelo_avanza` (nueva, 76), `prueba_pt_hechizos` (135), `prueba_cuestas` y `prueba_compila`; antes del último retoque del mapa, también en `glifo_suelo`, `suelo_reguero`, `suelo_real`, `suelo_escalera`, `entrega_hechizos`, `libro_veraz`, `plataforma_tierra`, `puente_sin_barrera`, `campos_ejecutados` y `casilla_viva`. Ajeno: `prueba_recetas_demo` 9 (MS-1100).
+- **SIN JUGAR.** Se ve en `tools\probar_suelo_avanza.cmd`. Lo flojo: al salir, la hierba del suelo asoma por la losa; los sonidos son los de siempre.

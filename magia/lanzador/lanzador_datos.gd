@@ -610,6 +610,9 @@ static var POZAS_CON_MURO: bool = false
 ## Tramos de tierra + suelo + flecha que están CRECIENDO (ronda 4): {h, pasos, i, t, base, dura, grupo, paso, dir3, polvo, c0}. La casilla `i` sale cuando `t` llega a `i × GlifoSuelo.TRAMO_PASO_S`.
 var _tramos: Array[Dictionary] = []
 
+## 31/12/2026 · lo lanzado con Suelo + Flecha que está AVANZANDO (`SueloAvanza`, con `GlifoSuelo.SUELO_AVANZA`).
+var _avances: Array = []
+
 ## 20/12/2026 · LA LOSA QUE TE LLEVA (tierra_identidad, lámina 7, F5; ver `LosaMontada`): lanzado el tramo (tierra + suelo + flecha), volver a pulsar su página antes de
 ## VENTANA_LOSA_S monta a la jugadora en una losa que nace bajo sus pies y cruza el vacío. El resto del tramo que aún no ha salido se cancela.
 const VENTANA_LOSA_S: float = 0.8

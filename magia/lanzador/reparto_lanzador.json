@@ -219,6 +219,7 @@
     "var:pozas_tapables",
     "static var:POZAS_CON_MURO",
     "var:_tramos",
+    "var:_avances",
     "const:VENTANA_LOSA_S",
     "var:_losa_ventana",
     "var:losa_montada",
@@ -332,6 +333,7 @@
     "static func:aviso_tinta",
     "static func:avisos_de",
     "static func:notas_de",
+    "static func:_notas_de_avance",
     "static func:aviso_receta",
     "func:cast_page"
    ]
@@ -363,6 +365,10 @@
     "func:montar_losa",
     "func:losa_montada_acabada",
     "func:_avanzar_losa_montada",
+    "func:iniciar_avance",
+    "func:avance_acabado",
+    "func:retirar_avances",
+    "func:_avanzar_avances",
     "func:iniciar_tramo",
     "func:_avanzar_tramos",
     "func:_avanzar_plataformas_tierra",

@@ -130,15 +130,61 @@
 ##...............##
 ###################
 ###################
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+###################
+###################
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+###################
+###################
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##..........T....##
+##...............##
+###################
+###################
+##...............##
+##...............##
+##...............##
+##               ##
+##               ##
+##               ##
+##...............##
+##...............##
+##...............##
+##...............##
+###################
+###################
 ; ======================================================================================================================
 ;  PtHechizos (27/12/2026) · NIVEL HECHO A MANO para revisar de una vez las siete novedades de hechizos. Escena: escenas/PruebaPtHechizos.tscn · tools\probar_hechizos.cmd
 ;  De abajo (inicio) arriba, una sala cerrada por prueba: 1 escalera · 2 cornisa · 3 libro · 4 toque · 5 fila · 6 pulso · 7 muro.
 ;  30/12: dos salas más por debajo del inicio (toque con Buscar y toque con Rebote) y, debajo, dos del chorro que gira (el haz barre y el haz sigue a un goblin).
+;  31/12: y cuatro del suelo que avanza (Suelo + Flecha): avanza, la ola, rebota y busca, y la losa que te lleva sobre la sima.
 ;  La revision (teclas, panel, veredicto e interruptores) la pone escenas/revision_hechizos.gd; entre sala y sala se va con AvPag / RePag.
 ; ======================================================================================================================
 ; # pared · . suelo · S inicio · (espacio) sima · T brasero
 ;
-; zona 1,1..17,130 bosque mezcla=0.5
+; zona 1,1..17,175 bosque mezcla=0.5
 ;
 ; camara 2,73..16,85
 ; camara 2,62..16,70
@@ -151,6 +197,10 @@
 ; camara 2,99..16,107
 ; camara 2,110..16,118
 ; camara 2,121..16,129
+; camara 2,132..16,140
+; camara 2,143..16,151
+; camara 2,154..16,162
+; camara 2,165..16,174
 ;
 ; pieza inicio entrada 9 83
 ;
@@ -189,3 +239,17 @@
 ; pieza haz_barre_c goblin 11 116 quieto=si
 ; chorro que gira: un goblin que va y viene entre 8,125 y 11,125 (lo pone a andar la revisión). La jugadora, a una casilla de su fila: desde dos, 11,125 queda fuera del chorro
 ; pieza haz_sigue_goblin goblin 9 125 quieto=si
+;
+; 31/12 · el suelo que avanza: un goblin a cuatro casillas de frente
+; pieza avanza_goblin goblin 9 135 quieto=si
+; la ola: tres goblins en fila de lado a lado a cuatro casillas
+; pieza ola_goblin_a goblin 8 146 quieto=si
+; pieza ola_goblin_b goblin 9 146 quieto=si
+; pieza ola_goblin_c goblin 10 146 quieto=si
+; rebota y busca: un muro (repisa alta) a tres casillas de frente, un goblin a un lado y un brasero apagado a tres casillas a la derecha
+; desnivel 8 158 9 158 2
+; pieza gira_goblin goblin 11 159 quieto=si
+; pieza gira_brasero brasero 12 161
+; la losa: sima de tres casillas a todo lo ancho y un cofre al otro lado
+; pieza losa_cofre cofre 9 166 abierto=pthechizos.losa.cofre da=oro:10
+; limpia 1 168 17 170

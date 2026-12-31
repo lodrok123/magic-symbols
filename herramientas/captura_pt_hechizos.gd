@@ -16,6 +16,8 @@ const PRINCIPAL: Dictionary = {
 const GIRAN: PackedStringArray = ["haz_barre", "haz_sigue"]
 const FOTOS_GIRO: PackedFloat32Array = [0.3, 0.6, 0.9, 1.3]
 const DOS_FOTOS: PackedStringArray = ["toque_buscar", "toque_rebote"]
+## 31/12: las del suelo que avanza, [hechizo (0-2)]: una foto al salir, otra a medio camino y otra ya parado.
+const AVANZAN: Dictionary = {"suelo_avanza": 2, "suelo_ola": 0, "suelo_gira": 1, "losa_avanza": 0}
 
 var salida: String = ""
 
@@ -53,6 +55,17 @@ func _escenario() -> void:
 		var n_foto: int = i + 1
 		if GIRAN.has(id):
 			await _giro(rev, i, id, "%d_%s" % [n_foto, id])
+			continue
+		if AVANZAN.has(id):
+			rev.piezas[i]["demo_sitio"] = [null, NORTE]
+			_ok("hechizo de %s" % id, rev.demostrar("receta:%d" % int(AVANZAN[id])))
+			var t0: float = reloj.t
+			for f in [["1_sale", 0.35], ["2_medio", 1.1], ["3_parado", 3.2]]:
+				await avanzar_s(maxf(float(f[1]) - (reloj.t - t0), 0.0))
+				await _foto("%d_%s_%s" % [n_foto, id, f[0]])
+			lanzador.retirar_avances()
+			for s in lanzador.suelos_vivos():
+				(s as GlifoSuelo).retirar("foto")
 			continue
 		await _foto("%d_%s_llegada" % [n_foto, id])
 		var p: Array = PRINCIPAL[id]
