@@ -16,6 +16,8 @@ extends RefCounted
 
 ## Cuerpos: el id que se pide a Pj3D y la complexión de partida (1 = como viene la malla). La del varón lleva lo que FormaVaron no puede hacer porque mueve
 ## articulaciones: hombros más anchos (clavícula), tronco de arriba algo mayor y pelvis un poco más estrecha.
+## EL VARÓN ES PROVISIONAL (1/1/2027, Pablo al ver la lámina: «no me convence la silueta. Se nota que está modificada»). Se ha pedido a Meshy un cuerpo de
+## varón entero (arte/meshy/PROMPTS_HABITANTE_VARON.md). Cuando llegue, sus medidas de aquí vuelven a 1,0: ya no habrá que fingir los hombros.
 const CUERPOS: Dictionary = {
 	"mujer": {"personaje": "habitante_mujer", "alto": 1.0, "cabeza": 1.0, "piernas": 1.0, "torso": 1.0, "hombros": 1.0, "pecho": 1.0, "cadera": 1.0},
 	"varon": {"personaje": "habitante_varon", "alto": 1.04, "cabeza": 0.97, "piernas": 1.0, "torso": 1.0, "hombros": 1.22, "pecho": 1.05, "cadera": 0.96},

@@ -17960,3 +17960,11 @@ Pablo: «Dos cuerpos, reutiliza jugadora_intermedia y añade cierta varianza sut
 - **Toca archivos del Juego y de Pipeline (avisado aquí):** `jugador/pj_3d.gd` distingue `personaje` (quién es) de `id` (qué cuerpo lleva) con las tablas `CUERPO_DE` y `FORMA_DE`; ids nuevos `habitante_mujer` y `habitante_varon`; el equipo, la ropa fija, la ropa de serie y el rol se miran por `personaje`. Para la jugadora y los demás personajes `personaje == id` y nada cambia. Método nuevo `colorear(pelo, piel)`. `presentacion/material_personaje_3d.gd`: el shader de juguete gana tres uniforms (`recolor`, `color_pelo`, `tinte_piel`), apagados por defecto.
 - **Pruebas de antes:** diez pasan sin fallos con el código nuevo (lista en el documento). En la sesión en la nube fallan `ropa_capa`, `rig_chaman`, `lab_jugadora`, `movimiento_jugadora` y `partida`, y fallan igual con el código anterior (comparadas línea a línea); no se han investigado.
 - **Falta:** la cabeza de Meshy, las capas de oficio y de habitante, y colocar a alguien en un nivel.
+
+## 1/1/2027 · El varón derivado no convence: cuerpo entero a Meshy (Pablo, chat)
+Pablo, al ver la lámina: «no me convence la silueta. Se nota que está modificada». Corrige el veredicto de la entrada anterior, que daba el cuerpo por bueno.
+- **Por qué se nota:** la deformación cambia anchos por alturas, pero las piernas (muslo curvo, rodillas hacia dentro), los hombros caídos y el tronco sin espalda siguen siendo los de ella. Arreglarlo pide mover articulaciones, y entonces ya no le valen ni los clips ni la ropa.
+- **Pedido:** `arte/meshy/PROMPTS_HABITANTE_VARON.md`: cuerpo base de varón entero, descalzo y en ropa interior, hermano de `jugadora_intermedia` (misma proporción, altura, pose y colores de partida), con lo que hay que revisar antes de pasarlo a 3D.
+- **En el juego:** `habitante_varon` y `FormaVaron` quedan como **provisionales**, marcados en el código. No hay ningún varón colocado en ningún nivel.
+- **Se queda:** el cuerpo de mujer, `Complexion`, el color por shader y `personaje` / `id` en `Pj3D`.
+- **Pendiente cuando llegue el GLB:** rig con el esqueleto de ella (Blender), cambiar `CUERPO_DE`, y la ropa: pasarla de un cuerpo a otro midiendo los dos (sin probar) o encajarla prenda a prenda.

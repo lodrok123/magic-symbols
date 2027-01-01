@@ -7,11 +7,17 @@ tinte → oficio → habitante).
 
 ## Veredicto
 
-- **El cuerpo de varón sale de `jugadora_intermedia` y sirve.** Misma malla, mismo esqueleto, mismos clips y
-  **toda** la ropa de la jugadora le vale sin ajustar nada.
-- **La cabeza no sirve: se lee como una chica.** Hace falta una cabeza de varón de Meshy (pedido abajo).
+- **El cuerpo de varón sacado de `jugadora_intermedia` NO sirve.** Pablo, al ver la lámina: *«no me convence la
+  silueta. Se nota que está modificada»*. Funciona (misma malla, mismo esqueleto, le vale toda la ropa), pero
+  se ve lo que es: ella con la cadera recortada. Se pide a Meshy el **cuerpo entero de varón**:
+  `arte/meshy/PROMPTS_HABITANTE_VARON.md`. Lo que hay en el juego como `habitante_varon` es **provisional**
+  hasta que llegue.
+- **La cabeza tampoco servía**: se lee como una chica. Va en el mismo pedido.
 - **La varianza funciona**, y lo que de verdad distingue a un vecino de otro al tamaño del juego es el
   **color del pelo** y, cuando la haya, la ropa. Las proporciones solo evitan el efecto de clones.
+- **Lo que se queda tal cual:** el cuerpo de mujer, `Complexion` (semilla, rangos, colores), el color de pelo
+  y piel en el shader y la separación `personaje` / `id` de `Pj3D`. Nada de eso depende de cómo se haga el
+  varón.
 
 Láminas (las hace `herramientas/captura_habitantes.gd`):
 
@@ -23,10 +29,10 @@ Láminas (las hace `herramientas/captura_habitantes.gd`):
 | ![juego](capturas/habitantes/juego.png) | Los dieciséis al tamaño del juego (100 px por personaje) y ampliados ×3. |
 | ![poses](capturas/habitantes/poses.png) | El varón andando, corriendo, hablando y quieto, de frente y de lado. Abajo, el más ancho de hombros que puede salir, con túnica y capelina. |
 
-## Por qué el cuerpo sí y la cabeza no
+## Por qué no sirven ni el cuerpo ni la cabeza
 
-El cuerpo es forma: se puede medir y mover. `FormaVaron` ensancha la cintura y el tronco, estrecha la pelvis
-y los muslos y aplana el pecho y las nalgas. Medido en la malla (alto 1,0, semiancho sin brazos):
+**El cuerpo.** `FormaVaron` ensancha la cintura y el tronco, estrecha la pelvis y los muslos y aplana el
+pecho y las nalgas. Medido en la malla (alto 1,0, semiancho sin brazos):
 
 | | mujer | varón |
 |---|---|---|
@@ -37,7 +43,19 @@ y los muslos y aplana el pecho y las nalgas. Medido en la malla (alto 1,0, semia
 Encima van las proporciones de hueso del varón (`Complexion.CUERPOS`): hombros ×1,22, pecho ×1,05,
 cadera ×0,96, cabeza ×0,97 y un 4 % más alto.
 
-La cabeza es dibujo y peinado, y ninguno de los dos se arregla moviendo vértices:
+Los números salen, y aun así se nota. Lo que lo delata es lo que una deformación por alturas **no toca**:
+
+- **Las piernas siguen siendo las de ella**: el muslo curvo, las rodillas hacia dentro y los pies separados.
+  Al estrechar la cadera sin cambiar eso, queda un hueco entre las piernas que no es de nadie.
+- **Los hombros son los suyos, estirados**: caídos y redondos, ahora más lejos. Y los brazos, igual de finos.
+- **El tronco es un tubo**: al ensanchar la cintura hasta la axila desaparece la curva de ella, pero no
+  aparece la forma de él (espalda más ancha que la cintura).
+- **La cintura del pantalón sigue alta**, donde la lleva ella.
+
+Seguir afinando constantes no lo arregla: habría que mover articulaciones, y entonces ya no le valen ni los
+clips ni la ropa, que era la razón de derivarlo. Por eso, cuerpo nuevo.
+
+**La cabeza.** Es dibujo y peinado, y ninguno de los dos se arregla moviendo vértices:
 
 - **La cara está pintada en la textura**: ojos grandes con pestañas, colorete y labios. Cambiar la mandíbula
   no cambia eso.
@@ -49,43 +67,22 @@ La cabeza es dibujo y peinado, y ninguno de los dos se arregla moviendo vértice
 
 ## Qué hay que pedir a Meshy
 
-Un personaje de varón completo, en el estilo de la jugadora, del que se usará **solo la cabeza** (cara, pelo,
-orejas y cuello), cosida al hueso `Head` del cuerpo que ya tenemos. Se pide entero porque Meshy hace mejor
-una cabeza con su cuerpo que una cabeza suelta, y porque así queda la malla por si algún día se quiere un
-cuerpo de varón propio.
+El pedido completo, con los prompts, lo que revisar antes de pasar a 3D y lo que viene después, está en
+**`arte/meshy/PROMPTS_HABITANTE_VARON.md`**. En corto:
 
-**Referencia de estilo para el generador de imágenes:** la vista de frente de la mujer en
-`docs/capturas/habitantes/cuerpos.png` (arriba a la izquierda).
+- Un **cuerpo base de varón entero**, hermano del de ella: descalzo, con ropa interior lisa, misma proporción
+  (4,5 cabezas), misma altura y misma A-pose. Referencia: `arte/meshy/jugadora_intermedia_base_descalza_v1.png`.
+- **Pelo corto y pegado**, orejas y nuca a la vista.
+- **Pelirrojo y con su tono de piel**: el color de cada vecino se cambia en el shader midiendo la textura.
+- **Articulaciones a la misma altura que las de ella**: es lo que permite pasarle su ropa.
 
-**Imagen de concepto:**
+**Qué cuesta frente al derivado:** el cuerpo nuevo hay que riggearlo (misma cadena que ella; necesita
+Blender) y la ropa de ella deja de valerle sin más. El plan es pasarla de un cuerpo a otro midiendo los dos
+(la misma idea de `FormaVaron`, con medidas reales); está sin probar. Si no queda bien, se encaja prenda a
+prenda como las de ella.
 
-> Same 3D chibi character style, same body proportions, same head size, same skin tone and same painted
-> face style as the reference character. New character: a young adult MALE elf villager with long pointed
-> ears. SHORT hair, cropped close at the sides and back, the ears and the whole neck fully visible, a short
-> tousled fringe that does not cover the eyebrows, ginger orange hair. Masculine face: thicker straight
-> eyebrows, smaller narrower eyes with NO eyelashes and no eyeliner, no blush on the cheeks, no lipstick,
-> a slightly wider jaw and chin, calm friendly expression, no beard. Plain cream linen shirt with a small
-> collar, plain olive green trousers, brown leather boots. EMPTY HANDS, no props, no hat, no scarf, nothing
-> around the neck. Full body, front view, symmetrical A-pose with arms 35 degrees away from the body, palms
-> down, fingers apart, legs slightly apart, plain light background, soft even lighting.
-
-Si sale con pestañas o colorete: *"remove eyelashes, remove blush, plain skin on the cheeks"*. Si el pelo
-tapa las orejas o la nuca: *"hair much shorter, ears and nape fully uncovered"*.
-
-**Meshy, de imagen a 3D** (con vistas de lado y espalda si las genera):
-
-> chibi male elf villager, short hair, A-pose, empty hands, game character, ready for rig, no props
-
-Nombre al instalar: `habitante_varon_meshy`. Lo que importa al revisarlo:
-
-1. **Pelo corto y pegado**, sin mechones sueltos: tiene que seguir leyéndose con un gorro o un turbante
-   encima, y sin pelo bajo el cuello no hay que esconder zonas con cada prenda.
-2. **Pelirrojo y piel clara como la jugadora**: el color de pelo y el tono de piel se cambian en el shader
-   midiendo el color de la textura (ver abajo); con otros colores de partida hay que volver a medir.
-3. **Cuello a la vista**: por ahí se corta.
-
-Con esa cabeza se decide, mirando otra lámina, si hace falta además una **segunda cabeza de mujer** (otro
-peinado): ahora todas las vecinas llevan la melena de la jugadora.
+Con el varón delante se decide, mirando otra lámina, si hace falta además una **segunda cabeza de mujer**
+(otro peinado): ahora todas las vecinas llevan la melena de la jugadora.
 
 ## Cómo está hecho
 

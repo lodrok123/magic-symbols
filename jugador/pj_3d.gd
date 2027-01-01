@@ -302,6 +302,8 @@ const CUERPO_DE: Dictionary = {
 }
 ## La FORMA que se le da a la malla del cuerpo y de cada prenda al cargarla (personaje -> forma). «varon» = FormaVaron (jugador/forma_varon.gd): la misma
 ## deformación del espacio para la piel y para la ropa, así una prenda encajada para la mujer le vale al varón sin volver a encajarla.
+## PROVISIONAL: Pablo rechazó la silueta del varón derivado («se nota que está modificada»). Cuando llegue su cuerpo de Meshy
+## (arte/meshy/PROMPTS_HABITANTE_VARON.md), `habitante_varon` apunta a su propio GLB en CUERPO_DE y sale de aquí.
 const FORMA_DE: Dictionary = {
 	"habitante_varon": "varon",
 }

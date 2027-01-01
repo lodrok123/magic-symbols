@@ -3,6 +3,12 @@ extends RefCounted
 
 ## EL CUERPO DE VARÓN, SACADO DEL DE `jugadora_intermedia` (1/1/2027, Pablo: «crea un modelo masculino como base»).
 ##
+## PROVISIONAL. Pablo, al ver la lámina: «no me convence la silueta. Se nota que está modificada». Las medidas salen (cadera/cintura de 1,80 a 1,09), pero
+## lo que esta cuenta no toca delata el origen: las piernas (muslo curvo, rodillas hacia dentro), los hombros caídos y el tronco sin forma de espalda. No
+## afinar más estas constantes: se ha pedido a Meshy un cuerpo de varón entero (arte/meshy/PROMPTS_HABITANTE_VARON.md). Cuando llegue, `habitante_varon`
+## deja de pasar por aquí. Lo que sí puede quedar de este archivo es el mecanismo (una misma función del espacio para la piel y para la ropa) para pasar
+## las prendas de ella al cuerpo de él, con medidas de los dos cuerpos en lugar de estas.
+##
 ## No es un modelo nuevo: es una DEFORMACIÓN DEL ESPACIO, como `herramientas/rig/muslos_intermedia.py`. La misma cuenta se aplica al cuerpo y a cada prenda,
 ## así la ropa sigue a la piel y una prenda encajada UNA vez para la mujer vale también para el varón. El esqueleto NO cambia (mismos huesos, mismo reposo,
 ## mismo Skin): le valen los mismos clips y las mismas prendas. Lo que necesita mover articulaciones (hombros más anchos) no va aquí: lo pone
