@@ -34,7 +34,7 @@ const FLAGS_PARTIDA: Dictionary = {
 	# 24/12: la salida de la cueva solo sale con el jefe vencido y la carta dejada.
 	"CuevaCanouro": [HiloDemo.F_VISTO, HiloDemo.F_VENCIDO, HiloDemo.F_GRIMORIO, HiloDemo.F_BRAZALETE, HiloDemo.F_NOTA],
 	# `a_gondemunde` solo se crea con el sello del agua ganado (monte_sumicio_visita.gd → EncargoMarimanta.tiene_agua).
-	"MonteSumicio": [EncargoMarimanta.SELLO_GANADO + "agua"],
+	"MonteSumicio": [EncargoMarimanta.SELLO_GANADO + "agua", "montesumicio.leccion.partir"],      # la peña del camino, ya partida: entera lo mide el 7
 	# Ida: las vigas ya han pasado y el hogar está abierto (puesto_leonardo.gd).
 	"PuestoLeonardo": [HiloDemo.F_VIGAS],
 	# Vuelta de la cueva: además, el Canouro vencido (quita el tronco de `a_bosque`).
@@ -66,8 +66,10 @@ const SALIDAS_CERRADAS: Dictionary = {
 	# La salida no existe hasta dejar la carta (canouro_desenlace.gd); el testigo es el suelo donde nacerá.
 	"CuevaCanouro": [{"salida": HiloDemo.SALIDA_PUESTO, "antes": "dejar la carta", "flags": [HiloDemo.F_VISTO, HiloDemo.F_VENCIDO, HiloDemo.F_GRIMORIO, HiloDemo.F_BRAZALETE],
 		"abre": [HiloDemo.F_NOTA], "testigo": Vector2i(9, 14)}],
-	# La salida no existe sin el sello del agua (monte_sumicio_maqueta.gd `abrir_camino_gondemunde`); el testigo es la casilla donde nacerá.
-	"MonteSumicio": [{"salida": "a_gondemunde", "antes": "ganar el agua", "flags": [], "abre": [EncargoMarimanta.SELLO_GANADO + "agua"], "testigo": "celda_gondemunde"}],
+	# La salida no existe sin el sello del agua (monte_sumicio_maqueta.gd `abrir_camino_gondemunde`); el testigo es el lado de acá de la peña que cierra el camino.
+	"MonteSumicio": [{"salida": "a_gondemunde", "antes": "ganar el agua y partir la peña", "flags": [], "abre": [EncargoMarimanta.SELLO_GANADO + "agua", "montesumicio.leccion.partir"], "testigo": Vector2i(13, 23)},
+		# 01/01/2027: con el agua, la salida ya existe y solo la cierra la peña: ni de frente ni rodeando la empalizada.
+		{"salida": "a_gondemunde", "antes": "partir la peña, con el agua ganada", "flags": [EncargoMarimanta.SELLO_GANADO + "agua"], "abre": ["montesumicio.leccion.partir"], "testigo": Vector2i(13, 23)}],
 	"Ruinas_01": [
 		# Las tres rejas del umbral (Ruinas_01.txt, rj_u1..3): las alza la tierra sobre la losa.
 		{"salida": HiloDemo.SALIDA_TRANSITO, "antes": "poner la tierra en la losa del umbral", "flags": [], "abre": ["ruinas01.umbral.abierto"], "piezas": ["rj_u1", "rj_u2", "rj_u3"],

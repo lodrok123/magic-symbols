@@ -88,5 +88,5 @@ func _initialize() -> void:
 	# La cancela, en la fila 21, y la Fraga abajo, en la subida.
 	_ok(Terreno3D.celda_de(maq.porton.global_position) == Vector2i(11, 21), "la cancela está en (11, 21)")
 	_ok(Terreno3D.celda_de(maq.inicio.global_position).y >= 28, "la Fraga queda al pie de la subida nueva")
-	print("\n%d fallo(s)" % _fallos)
+	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)

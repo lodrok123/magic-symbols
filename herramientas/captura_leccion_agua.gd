@@ -1,6 +1,6 @@
 extends SceneTree
 ## 01/01/2027 (MS-1145) · Fotos de la lección de agua con la cámara del juego: las tres paradas antes, a medias y resueltas, y la línea de rocas desde arriba.
-##   godot --fixed-fps 30 --path . --script res://herramientas/captura_leccion_agua.gd -- salida=C:/ruta/carpeta
+##   godot --fixed-fps 30 --path . --script res://herramientas/captura_leccion_agua.gd -- salida=C:/ruta/carpeta [solo=norte]   (norte: el tapón de rocas de detrás de la torre)
 
 const LeccionAgua = preload("res://nucleo/leccion_agua.gd")
 const Probar = preload("res://herramientas/probar_leccion_agua.gd")
@@ -66,6 +66,19 @@ func _correr() -> void:
 	Partida.carpeta = "user://partidas_captura_leccion_agua/"
 	Partida.AUTOGUARDADO = false
 	LeccionAgua.activa = true
+
+	await _montar("torre", Vector3(22.6, 0.0, 1.3))
+	await _frames(60)
+	await _foto("norte_0_oeste")
+	Probar._poner(current_scene.get_node("Visita")._mid, _suelo(Vector3(30.0, 0.0, 1.3)))
+	await _frames(60)
+	await _foto("norte_1_este")
+	Probar._poner(current_scene.get_node("Visita")._mid, _suelo(Vector3(24.0, 0.0, 16.6)))
+	await _frames(60)
+	await _foto("norte_2_desde_la_puerta")
+	if OS.get_cmdline_user_args().has("solo=norte"):
+		quit()
+		return
 
 	await _montar("torre", Vector3(27.6, 0.0, 17.6))
 	await _colocar_marimanta()

@@ -77,7 +77,7 @@ Contado en los mapas el 30/12/2026 y repasado el 01/01/2027: **65 cofres** (26 c
 Fuera de esa cuenta, porque no están en un mapa sino en un guion:
 
 - **Cueva del Canouro** (`escenas/canouro_desenlace.gd`): el Brazal del Resguardo y el grimorio.
-- **Monte Sumicio** (`escenas/monte_sumicio_visita.gd`): el sello del agua (cofre legendario), el uniforme (cofre épico) y un ingrediente en el cofre de cada una de las tres pallozas con vecino: baya, seta asada y resina. Marimanta da además un tintero entero (+20 de tinta) por su encargo.
+- **Monte Sumicio** (`escenas/monte_sumicio_visita.gd`): el sello del agua (cofre legendario), el uniforme (cofre épico) y un ingrediente en el cofre de cada una de las tres pallozas con vecino: baya, seta asada y resina. Marimanta da además un tintero entero (+20 de tinta) por su encargo. Con el agua ganada, su **lección** (encendida el 01/01/2027, MS-1145): apagar tres lumbres, llenar el abrevadero del corral y partir con fuego y agua la peña que cierra el camino de Gondemunde. Solo la peña es obligatoria.
 
 El épico de las terrazas (`cofre_b3`) da solo oro y una poción, y la regla dice que un épico nunca da solo eso: lo decide Pablo.
 

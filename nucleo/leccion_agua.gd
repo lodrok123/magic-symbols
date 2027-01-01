@@ -2,10 +2,10 @@ extends RefCounted
 ## 01/01/2027 · LA LECCIÓN DE AGUA DE MARIMANTA (MS-1145; láminas de docs/conceptos/leccion_agua_marimanta, aceptadas por Pablo: «si aceptado vamos a preparar la prueba»).
 ## Cuatro momentos en Monte Sumicio, en lugar de «coger el sello y marcharse»: apagar tres lumbres, llenar el abrevadero, partir la peña del camino de Gondemunde y, opcional,
 ## la hoja cosida (la cuarta página). Aquí solo viven el interruptor y las flags; lo que pasa fuera está en `escenas/leccion_agua_marimanta.gd` y la hoja en `escenas/hoja_cosida_marimanta.gd`.
-## APAGADA DE SERIE: la ruta no cambia hasta que Pablo la juegue. La enciende `escenas/PruebaLeccionAgua.tscn` (tools\probar_leccion_agua.cmd).
+## ENCENDIDA EN LA RUTA desde el 01/01/2027 (Pablo: «Enciéndela»). Con `activa = false` Monte Sumicio queda como antes. Para jugarla suelta: tools\probar_leccion_agua.cmd.
 ## Sin `class_name`: se usa con `const LeccionAgua = preload("res://nucleo/leccion_agua.gd")`.
 
-static var activa: bool = false
+static var activa: bool = true
 
 const APAGAR := "montesumicio.leccion.apagar"
 const LLENAR := "montesumicio.leccion.llenar"

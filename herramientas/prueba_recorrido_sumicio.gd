@@ -22,6 +22,7 @@ var _fallos := 0
 var _paso := 0
 var _f := 0
 var _espera := 0
+var _hoja_desde := 0
 var _viaje_ms := 0
 var _camino: Array = []
 var _celda_pendiente := Vector2i(-1, -1)
@@ -256,6 +257,9 @@ func _process(_d: float) -> bool:
 			if _salida_sumicio == null:
 				_fin()
 				return false
+			# La lección de agua, hecha (01/01/2027): mientras está a medias Marimanta espera fuera y en el despacho no hay a quién entregar. La lección la mide prueba_leccion_agua.
+			for paso in ["montesumicio.leccion.apagar", "montesumicio.leccion.llenar", "montesumicio.leccion.partir"]:
+				Flags.i().poner(paso)
 			_pisar(_salida_sumicio)
 		13:
 			if not _esperar_viaje(Niveles.ESCENAS["MonteSumicio"]):
@@ -270,6 +274,11 @@ func _process(_d: float) -> bool:
 			v._interior.ir_a_planta(v._interior.planta_de("marimanta"))
 			_entrega()
 		14:
+			# La hoja se cose en el libro delante de Marimanta (01/01/2027): lo entregado se mira cuando acaba.
+			if current_scene.get_node("Visita")._en_ceremonia() and Time.get_ticks_msec() - _hoja_desde < 60000:
+				return false
+			_ok(Flags.i().tiene(EncargoMarimanta.ENTREGADO), "11.1 Marimanta recibe el trabajo de campo")
+			_ok(Flags.i().tiene(EncargoMarimanta.TINTERO), "11.2 Marimanta da el tintero en mano (22/12: premio del encargo opcional; ya no hay cofre para él)")
 			_ok(Flags.i().tiene(EncargoMarimanta.COFRE_AGUA), "12.1 el cofre del agua sigue abierto al volver a Sumicio")
 			_ok(Mejoras.nivel(Tinta.MEJORA_TINTERO) == _tintero_antes + 1, "12.2 Marimanta da un tintero (%d → %d)" % [_tintero_antes, Mejoras.nivel(Tinta.MEJORA_TINTERO)])
 			_ok(is_equal_approx(Tinta.por_tintero(), 20.0), "12.2b un tintero son +20 de tinta máxima: %s" % Tinta.por_tintero())
@@ -382,7 +391,5 @@ func _entrega() -> void:
 	var maq: Node = current_scene.get_node("Maqueta")
 	_poner(maq.marimanta.global_position + Vector3(0, 0, 1.2))
 	_tintero_antes = Mejoras.nivel(Tinta.MEJORA_TINTERO)
-	for i in range(v.ENTREGA.size()):
-		v._interactuar()
-	_ok(Flags.i().tiene(EncargoMarimanta.ENTREGADO), "11.1 Marimanta recibe el trabajo de campo")
-	_ok(Flags.i().tiene(EncargoMarimanta.TINTERO), "11.2 Marimanta da el tintero en mano (22/12: premio del encargo opcional; ya no hay cofre para él)")
+	v._interactuar()
+	_hoja_desde = Time.get_ticks_msec()

@@ -102,7 +102,7 @@ func _a_entera() -> void:
 	await _terminar_ceremonia()
 	for i in 90:
 		await process_frame
-	_ok("A7 al acabar, la frase de Marimanta", String(v._dialogo.text).contains("El sello del agua") and String(v._dialogo.text).contains("Gondemunde"), v._dialogo.text)
+	_ok("A7 al acabar, la frase de Marimanta", String(v._dialogo.text).contains("El sello del agua") and String(v._dialogo.text).contains("fuera te enseño"), v._dialogo.text)
 	_ok("A8 se restaura todo: cámara de la torre, luz, Mid suelta y cofre abierto", get_root().get_camera_3d() == v._sala_torre.camara
 		and is_equal_approx((v._sala_torre.camara as Camera3D).environment.ambient_light_energy, luz0) and not bool(v._mid.get("animacion_externa"))
 		and String(v._cofre_agua.estado_nombre()) == "abierto" and v._sala_torre.planta == 4, "planta %d, cofre %s" % [v._sala_torre.planta, v._cofre_agua.estado_nombre()])
@@ -178,8 +178,11 @@ func _b_pagina() -> void:
 	for f in EncargoMarimanta.PASOS:
 		Flags.i().poner(String(f))
 	EncargoMarimanta.sincronizar()
-	for i in range(v.ENTREGA.size()):
-		v._marimanta_despues()
+	v._marimanta_despues()
+	for i in 900:                         # la hoja se cose delante de ella (01/01/2027); el aviso sale al acabar
+		if not v._en_ceremonia():
+			break
+		await process_frame
 	_ok("B4 al entregar, en el acto: 4 páginas, tintero y aviso con la tecla", Repertoire.pages_available(Grimorio.PAGES) == 4 and Flags.i().tiene(EncargoMarimanta.TINTERO)
 		and Flags.i().tiene(EncargoMarimanta.CUARTA_PAGINA) and String(v._dialogo.text).contains("página más: tecla 4"), v._dialogo.text)
 	_ok("B4b una sola vez", not EncargoMarimanta.dar_pagina())

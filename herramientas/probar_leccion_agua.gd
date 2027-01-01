@@ -35,10 +35,6 @@ func _ready() -> void:
 	print("PROBAR_LECCION_AGUA listo · parada %s" % parada)
 
 
-func _exit_tree() -> void:
-	LeccionAgua.activa = false
-
-
 ## Partida vacía con la admisión hecha, el uniforme, el sello del agua y los pasos anteriores a `donde` resueltos.
 static func preparar_partida(donde: String) -> void:
 	Flags.nuevo()

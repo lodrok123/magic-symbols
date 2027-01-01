@@ -50,7 +50,7 @@ func _process(_d: float) -> bool:
 			if not _entrar_por_la_puerta():
 				return false
 		4:
-			print("\n%d fallo(s)" % _fallos)
+			print("FALLOS: %d" % _fallos)
 			quit(1 if _fallos > 0 else 0)
 			return true
 	_paso += 1

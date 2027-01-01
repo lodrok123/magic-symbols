@@ -20845,3 +20845,16 @@ Pablo: «Baja los muros del lado de la cámara Revisa el como se comprimen los m
 - **Coste en la gráfica, rocas viejas → ahora:** vagoneta 5,4 → 7,4 ms; haz 4,8-5,5 → 6,65; el resto, hasta 0,9 más. Los calzos son unos 0,4 de ellos: lo primero que recortar.
 - **Pruebas:** 0 fallos en `prueba_piezas_cueva` (42), `prueba_compila`, `prueba_colision_contorno`, `prueba_colisiones_forma`, `prueba_cueva_terra_fina_escena`, `prueba_materiales_cueva`, `prueba_xiganton_cueva_ruta`, `prueba_pasadizo_terrafina`, `prueba_camara_perspectiva` y `prueba_camara_a_lab`. `prueba_capas` sigue con cuatro dependencias ajenas (MS-1100).
 - **SIN JUGAR.** Se ve en `tools\probar_piezas_cueva.cmd` (MS-1152). Lo flojo: quedan 11 juntas abiertas de 0,4 a 1,1 u, las peores en (73,12) y (54,16); dándose la vuelta del todo, el muro es una fila baja con mucha roca lisa encima.
+
+## 01/01/2027 · La lección de agua de Marimanta, encendida en la ruta (MS-1145)
+
+Pablo: «Enciéndela».
+
+- **Qué cambia:** `LeccionAgua.activa := true`. Con el agua ganada, Marimanta sale con Mid: tres lumbres, abrevadero y peña. Solo la peña es obligatoria, porque cierra el camino de Gondemunde, que es donde acaba la primera ronda del playtest.
+- **Tres fallos que salieron al encenderla, arreglados:**
+  - La primera lumbre pisaba el centro de la casilla de delante de la puerta de la torre y la cerraba entera: un hechizo lanzado al salir moría al nacer. Va 20 cm más al este.
+  - **Se llegaba al camino sin partir la peña**, rodeando la empalizada por fuera (oeste, norte y este). Cerrado al norte, detrás de la torre, donde solo hay una casilla hasta el borde del mapa, con las mismas rocas de la línea. Fuera no había nada que recoger.
+  - Al llegar viajando desde otro nivel, el repaso de las matas daba error: `current_scene` está vacía durante el cambio de escena.
+- **Pruebas puestas al día con lo decidido, sin aflojarlas:** `sumicio_agua`, `agua_ceremonia`, `recorrido_sumicio` (objetivos nuevos, la peña antes del camino y la hoja que se cose) y `nivel_ruta`, que gana un caso: con el agua y la peña entera, la salida existe y no se alcanza. `leccion_agua solo=rodeos` empuja también contra las rocas del norte.
+- **Pruebas:** 0 fallos con la lección encendida en `prueba_ruta_demo` (161), `prueba_nivel_ruta -- MonteSumicio` (72), `prueba_glifos_ganados` (agua y acumulado), `prueba_leccion_agua`, `prueba_hoja_cosida`, `prueba_agua_ceremonia`, `prueba_sumicio_agua` (71), `prueba_recorrido_sumicio`, las demás del pueblo y de la torre, `prueba_final_gondemunde`, `prueba_guardado_cierre` y `prueba_compila`. Parte de la tanda se repitió: el PC se quedó sin memoria.
+- **SIN JUGAR ni oír.** Se ve en `tools\probar_leccion_agua.cmd [torre|corral|camino|hoja]`. Flojo: con la lección a medias Marimanta espera fuera, y quien vuelva con el encargo hecho no puede entregarlo hasta partir la peña; el cerdo quizá se deslice al ir a beber; en la hoja, el diálogo tapa a Marimanta y el nido se sale de su ficha.

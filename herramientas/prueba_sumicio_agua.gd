@@ -6,7 +6,7 @@ extends SceneTree
 ## 2. El tintero es el premio del trabajo de campo (opcional): lo da Marimanta al entregarlo, una vez, y no toca el agua.
 ## 3. El camino de Gondemunde: una salida al este de la cancela, fuera de la empalizada, alcanzable a pie, hacia Ruinas_01:desde_sumicio; SOLO existe con el agua. Su entrada de vuelta
 ##    `desde_gondemunde` existe siempre y se sale de ella a pie. Sin agua, pisar la casilla avisa de qué falta (el agua) y no viaja.
-## 4. Los textos: el objetivo dice «abre el cofre legendario» hasta tener el agua y «toma el camino de Gondemunde» después; nada habla del tintero en el cofre.
+## 4. Los textos: el objetivo dice «abre el cofre legendario» hasta tener el agua, luego los pasos de la lección de Marimanta (01/01/2027) y, partida la peña, «toma el camino de Gondemunde»; nada habla del tintero en el cofre.
 ## 5. Guardar y cargar punto por punto (la ranura real de `Partida`, en una carpeta propia): tras el guardia, tras la audiencia, tras el uniforme (también guardada DENTRO de la torre, en el
 ##    despacho), con el cofre aparecido, con el agua, y volver a montar el nivel con el sello ya ganado (viaje: el libro se reinicia al montar y Sumicio no pasa por Puzle3D).
 ##    En cada uno: el nivel monta, se llega a pie a lo siguiente, nada del agua se pierde, y nunca queda abierto el cofre sin el agua.
@@ -184,8 +184,9 @@ func _flujo_completo() -> void:
 			entrada = e
 	_ok("3.5 existe la entrada de vuelta desde_gondemunde, y de ella se llega a la llegada (no queda encerrada)", entrada != null
 		and _a_pie(Terreno3D.celda_de((entrada as Node3D).global_position)).has(Terreno3D.celda_de(maq.inicio.global_position)))
-	# Sin agua: pisar la casilla avisa y no viaja.
-	v._mid.position = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
+	# Sin agua: llegar al camino avisa y no viaja. Desde la lección de agua (01/01/2027) el camino lo cierra la peña: se avisa delante de ella.
+	var ante: Vector2i = maq.CELDA_PENA + Vector2i(-1, 0)
+	v._mid.position = Terreno3D.centro_de(ante, Terreno3D.y_pies(ante))
 	await process_frame
 	await process_frame
 	_ok("3.6 sin agua, la casilla avisa de qué falta: «%s»" % v._dialogo.text, String(v._dialogo.text).contains("agua"))
@@ -219,7 +220,7 @@ func _flujo_completo() -> void:
 	_ok("1.8 NO da el tintero", Mejoras.nivel(Tinta.MEJORA_TINTERO) == _tintero_base and not Flags.i().tiene(EncargoMarimanta.TINTERO))
 	_ok("3.8 con el agua se abre el camino: salida a Ruinas_01:desde_sumicio en la casilla %s" % c, maq.salida_gondemunde != null
 		and String(maq.salida_gondemunde.destino) == "Ruinas_01:desde_sumicio" and (maq.salida_gondemunde.celdas as Array).has(c), str(maq.salida_gondemunde))
-	_ok("4.3 con el agua el objetivo manda tomar el camino de Gondemunde: «%s»" % v._objetivo_libre(), v._objetivo_libre().contains("Gondemunde") and not v._objetivo_libre().to_lower().contains("tintero"))
+	_ok("4.3 con el agua, aún en la torre, el objetivo es salir con Marimanta: «%s»" % v._objetivo_libre(), v._objetivo_libre() == "Sal con Marimanta.")
 	# El primer uso: se recuerda que se puede dibujar, se lanza un toque de agua con el libro y el aviso se va.
 	await process_frame
 	await process_frame
@@ -230,12 +231,15 @@ func _flujo_completo() -> void:
 	await process_frame
 	# No se exige charco: la aldea está en alto (Lanzador3D._agua_o_hielo_en_altura) y el suelo de la torre es de la sala, no del terreno. En ninguno de los dos queda mojado.
 	_ok("1.9d fuera, en la aldea, el toque de agua también sale", await _tocar_agua())
-	_ok("3.9 el motivo de ir a Gondemunde se dice al abrir el cofre (el encargo es opcional)", _texto_cofre.contains("Gondemunde"), _texto_cofre)
+	_ok("3.9 al abrir el cofre Marimanta la lleva fuera (el motivo de ir a Gondemunde lo dice al partirse la peña: prueba_leccion_agua 2.13)", _texto_cofre.contains("fuera te enseño"), _texto_cofre)
 	# El encargo es opcional y da el tintero.
 	for i in range(v.ENCARGO.size()):
 		v._marimanta_despues()
 	_ok("2.1 el encargo se recibe (opcional)", EncargoMarimanta.recibido())
-	_ok("2.2 con el encargo a medias el objetivo sigue siendo el camino: «%s»" % v._objetivo_libre(), v._objetivo_libre().contains("Gondemunde") and v._objetivo_libre().contains("opcional"))
+	_ok("2.2b fuera, lo primero es la lección: «%s»" % v._objetivo_libre(), v._objetivo_libre() == "Apaga las tres lumbres.")
+	for paso in ["montesumicio.leccion.apagar", "montesumicio.leccion.llenar", "montesumicio.leccion.partir"]:
+		Flags.i().poner(paso)
+	_ok("2.2 con la lección hecha y el encargo a medias el objetivo sigue siendo el camino: «%s»" % v._objetivo_libre(), v._objetivo_libre().contains("Gondemunde") and v._objetivo_libre().contains("opcional"))
 	for f in EncargoMarimanta.PASOS:
 		Flags.i().poner(String(f))
 	EncargoMarimanta.sincronizar()
@@ -352,7 +356,7 @@ func _final_de_la_ronda() -> void:
 	await _guardar_y_cargar(_visita()._mid.global_position)
 	for i in 90:
 		await process_frame
-	_ok("6.4 «Continuar» la deja en el camino, con el agua, y el final no se repite solo", _maq().cerca_del_camino(_visita()._mid.global_position) and EncargoMarimanta.tiene_agua()
+	_ok("6.4 «Continuar» la deja en el camino, con el agua, y el final no se repite solo", maxi(absi(_celda_mid().x - _maq().celda_gondemunde.x), absi(_celda_mid().y - _maq().celda_gondemunde.y)) <= 1 and EncargoMarimanta.tiene_agua()
 		and FinDemo.terminada(HiloDemo.FIN_SUMICIO) and not FinDemo.en_marcha and int(_maq().salida_gondemunde.veces) == 0, str(_celda_mid()))
 	_ok("6.5 …y desde ahí se vuelve a pie al poblado", _a_pie(_celda_mid()).has(_frente_puerta_torre()))
 	await _guardar_y_cargar(_maq().porton.global_position + Vector3(0, 0, -3.0))
@@ -364,6 +368,13 @@ func _andar_hasta_gondemunde() -> void:
 	var v: Node = _visita()
 	var maq: Node = _maq()
 	var salida: SalidaNivel3D = maq.salida_gondemunde
+	# La peña que cierra el camino (01/01/2027): partirla con hechizos lo mide prueba_leccion_agua; aquí, lo que pasa después. Queda apuntada en la partida.
+	var leccion: Node = current_scene.get_node_or_null("LeccionAguaExterior")
+	if leccion != null and is_instance_valid(leccion.pena) and not leccion.pena.roto_ya:
+		leccion.pena.calentar()
+		leccion.pena.romper()
+		for k in 60:
+			await process_frame
 	var destino: String = salida.destino
 	salida.destino = "NoExiste:nada"
 	var vetadas: Dictionary = {}      # donde el cuerpo se queda enganchado aunque la casilla cuente como libre: se rodea, como haría quien juega

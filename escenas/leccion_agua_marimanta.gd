@@ -16,7 +16,7 @@ const TINTE_ROCA := Color(0.66, 0.80, 0.88)       ## el de las peñas de la esca
 
 const TALLA_LUMBRE := 0.56
 const ANCHO_DIANA := 1.1          ## ancho de la caja de acierto de cada lumbre (van a 1,7 u una de otra)
-const LUMBRES := [Vector3(24.9, 0.0, 15.0), Vector3(26.9, 0.0, 15.0), Vector3(28.9, 0.0, 15.0)]      ## una por casilla: una flecha parada en una casilla toca todo lo que hay en ella
+const LUMBRES := [Vector3(25.1, 0.0, 15.0), Vector3(26.9, 0.0, 15.0), Vector3(28.9, 0.0, 15.0)]      ## una por casilla: una flecha parada en una casilla toca todo lo que hay en ella. La primera no puede tocar el centro de la suya: es la de delante de la puerta de la torre y quedaría cerrada
 const ZONA_LUMBRES := Rect2(24.3, 13.9, 5.6, 3.0)     ## se apartan las matas de flores, solo en la lección
 const ABREVADERO := Vector3(42.1, 0.0, 40.4)          ## en mitad del lado sur de la cerca del corral grande
 const BEBEDEROS := {"JabaliManso": Vector3(42.65, 0.0, 39.45), "Cerdo": Vector3(41.45, 0.0, 39.45)}
@@ -209,6 +209,8 @@ func _apartar_matas() -> void:
 		await get_tree().process_frame
 	for i in 20:
 		await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	for nombre in ["Vegetacion", "AtrezoSH"]:
 		var r: Node = mundo.find_child(nombre, true, false)
 		if r == null:
@@ -216,7 +218,11 @@ func _apartar_matas() -> void:
 		for h in r.get_children():
 			if h is Node3D and not (h is MultiMeshInstance3D) and _estorba((h as Node3D).global_position):
 				h.queue_free()
-	for m in get_tree().current_scene.find_children("*", "MultiMeshInstance3D", true, false):
+	# La escena del nivel, subiendo desde el mundo: al llegar viajando, `current_scene` está vacía mientras dura el cambio.
+	var escena: Node = mundo
+	while escena.get_parent() != null and escena.get_parent() != get_tree().root:
+		escena = escena.get_parent()
+	for m in escena.find_children("*", "MultiMeshInstance3D", true, false):
 		if not is_ancestor_of(m):
 			_clarear(m as MultiMeshInstance3D)
 
@@ -295,7 +301,7 @@ func _montar_pena() -> void:
 		_guardar())
 
 
-## La línea natural de granito, de la empalizada al borde sur: rocas del pueblo a escala uniforme y, debajo, una pared continua sin juntas por casilla.
+## La línea natural de granito, de la empalizada al borde sur (y el tapón del norte, para que no se rodee el castro): rocas del pueblo a escala uniforme y, debajo, una pared continua sin juntas por casilla.
 func _montar_linea() -> void:
 	linea = Node3D.new()
 	linea.name = "LineaGranito"
@@ -304,12 +310,22 @@ func _montar_linea() -> void:
 	rng.seed = 1012027
 	var materiales := {}
 	var k := 0
-	for tramo: Vector2 in LINEA:
+	var tramos := []
+	for t: Vector2 in LINEA:
+		tramos.append(Vector3(X_LINEA, t.x, t.y))
+	# El rodeo por detrás: por fuera de la empalizada se daba la vuelta al castro y se bajaba al camino sin partir la peña (medido, 01/01/2027).
+	# Se cierra donde es más estrecho, al norte, entre la empalizada y el borde del mapa.
+	var anillo: Dictionary = mundo.get_node("Maqueta")._anillo
+	if not anillo.is_empty():
+		tramos.append(Vector3(anillo.centro.x, 0.0, anillo.centro.z - float(anillo.radio) + 0.3))
+	for tramo3: Vector3 in tramos:
+		var x := tramo3.x
+		var tramo := Vector2(tramo3.y, tramo3.z)
 		var z := tramo.x
 		while z < tramo.y - 0.01:
 			var largo := minf(1.15, tramo.y - z)
-			var centro := Vector3(X_LINEA, 0.0, z + largo * 0.5)
-			centro.y = _suelo(Vector3(X_LINEA, 0.0, minf(centro.z, 71.0))) + 1.5
+			var centro := Vector3(x, 0.0, z + largo * 0.5)
+			centro.y = _suelo(Vector3(x, 0.0, minf(centro.z, 71.0))) + 1.5
 			var cuerpo := StaticBody3D.new()
 			cuerpo.collision_layer = Terreno3D.CAPA_SOLIDO
 			cuerpo.collision_mask = 0
@@ -328,9 +344,9 @@ func _montar_linea() -> void:
 			var zr := tramo.x + largo_tramo * (float(i) + 0.5) / float(n)
 			if zr > 71.2:
 				continue
-			_roca(Vector3(X_LINEA + rng.randf_range(-0.14, 0.14), 0.0, zr), rng.randf_range(1.35, 1.7), k, rng, materiales)
+			_roca(Vector3(x + rng.randf_range(-0.14, 0.14), 0.0, zr), rng.randf_range(1.35, 1.7), k, rng, materiales)
 			if k % 3 == 1:
-				_roca(Vector3(X_LINEA + (0.55 if k % 2 == 0 else -0.55), 0.0, zr + 0.45), rng.randf_range(0.65, 0.9), k + 1, rng, materiales)
+				_roca(Vector3(x + (0.55 if k % 2 == 0 else -0.55), 0.0, zr + 0.45), rng.randf_range(0.65, 0.9), k + 1, rng, materiales)
 			k += 1
 
 

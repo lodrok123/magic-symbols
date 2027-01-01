@@ -229,6 +229,10 @@ func _paseo() -> void:
 	await _montar(true)
 	var lec := _lec()
 	_ok("2.0 encendida: hay tres lumbres, abrevadero, peña y línea", lec != null and lec.lumbres.size() == 3 and lec.abrevadero != null and lec.pena != null and lec.linea != null)
+	var maq: Node = current_scene.get_node("Maqueta")
+	var puerta: Vector3 = (maq.torre as Node3D).to_global(_visita()._hueco_puerta(maq.torre) + Vector3.BACK * 0.76)
+	_ok("2.0c la puerta de la torre queda libre: se llega desde la cancela y allí se puede lanzar", not Terreno3D.bloqueada(Terreno3D.celda_de(puerta))
+		and maq._alcanzables(Terreno3D.celda_de(maq.porton.global_position + Vector3(0, 0, -2.0))).has(Terreno3D.celda_de(puerta)), str(Terreno3D.celda_de(puerta)))
 	_ok("2.0b el corral pierde el tramo del abrevadero (2 de 3)", _tramos_sur() == 2, str(_tramos_sur()))
 	await _hasta(func() -> bool: return lec.marimanta != null, 120)
 	_ok("2.1 Marimanta sale de la torre con Mid", lec.marimanta != null and lec.fuera())
@@ -451,6 +455,19 @@ func _rodeos() -> void:
 		var colado := not await _empujar(Vector3(px, 0.0, 50.0), Vector3(1.0, 0.0, -0.6), al_oeste)
 		_ok("6.%d ni pegada a la empalizada (desde x %.1f)" % [3 + i, px], not colado, str(_visita()._mid.position))
 	var maq: Node = current_scene.get_node("Maqueta")
+	# El rodeo por detrás del castro, por fuera de la empalizada (01/01/2027): cerrado al norte, también pegada al borde del mapa.
+	var xn: float = maq._anillo.centro.x
+	var al_oeste_norte := func(p: Vector3) -> bool: return p.x < xn + 0.4
+	await _empujar(Vector3(xn - 5.0, 0.0, 1.2), Vector3.RIGHT, al_oeste_norte)
+	_ok("6.5a control: por detrás del castro se anda hasta las rocas (x %.1f)" % _visita()._mid.position.x, _visita()._mid.position.x > xn - 3.5)
+	var colados3 := []
+	var z3 := 0.3
+	while z3 < maq._anillo.centro.z - maq._anillo.radio - 0.3:
+		for dir: Vector3 in [Vector3.RIGHT, Vector3(1.0, 0.0, 1.0), Vector3(1.0, 0.0, -1.0)]:
+			if not await _empujar(Vector3(xn - 1.5, 0.0, z3), dir, al_oeste_norte):
+				colados3.append("%.1f %s → %s" % [z3, dir, _visita()._mid.position])
+		z3 += 0.5
+	_ok("6.5b y no se pasa al otro lado", colados3.is_empty(), "; ".join(colados3.slice(0, 6)))
 	_ok("6.5 la salida existe y queda al otro lado de la línea", maq.salida_gondemunde != null and (maq.celda_gondemunde.x + 0.5) * Terreno3D.casilla > x + 1.0)
 	var entrada := current_scene.get_node(HiloDemo.ENTRADA_DESDE_GONDEMUNDE) as Node3D
 	var forma := PhysicsShapeQueryParameters3D.new()
