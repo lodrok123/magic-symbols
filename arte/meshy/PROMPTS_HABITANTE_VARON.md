@@ -41,6 +41,15 @@ en piezas aparte. Mismo esqueleto `mixamorig` con dedos (65 huesos + `headfront`
 > shorts, modest coverage, no anatomy detail under the fabric. Preserve the reference's proportions, pose, framing and render style;
 > change only the body shape and the head as described. One single character, no panels, no text, no props.
 
+**Vistas de lado y de espalda** (para pasarle a Meshy las tres; se piden DESPUÉS de elegir el frente, con el frente elegido como
+referencia, una imagen por vista):
+
+> The exact same character, same body, same underwear, same A-pose, same height and same framing as the reference image, seen from
+> the BACK. Plain light grey background, soft even lighting, no text.
+
+> The exact same character, same body, same underwear, same height and same framing as the reference image, seen from his LEFT SIDE
+> in strict profile, arms slightly away from the body so the torso outline is visible. Plain light grey background, no text.
+
 **Si sale mal:**
 
 - **Sigue pareciendo ella con el pelo corto:** *"more masculine body: wider shoulders, straighter waist, narrower hips, straight legs"*.
