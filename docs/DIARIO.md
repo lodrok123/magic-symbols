@@ -20739,3 +20739,17 @@ Pablo: «Probar los muros, medir que no haya superficies dentadas como antes» y
 - **Lo que queda en los muros** (ocho huecos de 0,4 a 1,1 u y unos pocos escalones) va en la lista que se ha pasado a la sesión que los está retocando; aquí no se ha tocado ninguno.
 - **Pruebas:** 0 fallos en prueba_compila, prueba_cueva_terrafina, prueba_cueva_terra_fina_escena, recorrido_ruta_tramo1, prueba_glifos_cueva, prueba_xiganton_cueva_ruta, prueba_limo_combate, prueba_reparto_cofres, prueba_nivel_ruta, prueba_ruta_solo_fuego y prueba_piezas_cueva (esta, con los muros de la otra sesión a medias).
 - **SIN JUGAR.** Lo flojo: en la captura de la galería los limos de tierra se confunden con las losas del camino.
+
+## 01/01/2027 · La fase II del Canouro responde a la última vuelta de ella, y el anillo no prende solo
+
+Pablo jugó la cueva (run 2027-01-01T01-35-09; lo leído está en MS-1159), preguntó cómo haría que la fase II respondiera más y, con la propuesta delante: «Ok haz la prueba con tus sugerencias».
+
+- **Lo que fallaba:** el jefe elige una vez por vuelta mirando solo ese instante, y salía siempre la manada, sin daño. El anillo final prendió a los 0,27 s con una flecha lanzada durante el rugido, que seguía en el aire.
+- **Memoria:** recuerda lo que ella hizo desde la decisión anterior. Golpe a 3 casillas o menos estando él sin velo: aliento al levantarse, desde donde cayó. Antorcha encendida que no lo cegó: aullido, que sustituye al rugido automático de las vueltas pares. Rodar o no parar: manada. Tras cegarlo con una antorcha, se posa en la más alejada de ella (a 3 puestos o menos, tope 6 s).
+- **Manada:** el de verdad cambia de sitio con una copia, las siluetas son de su tamaño (las del lab miden 1 m y se sabía cuál era) y salta donde marcó el círculo, 2 s antes. 14 de daño, el de la emboscada. Un golpe al de verdad la corta.
+- **Ventanas:** la caída por antorcha dura 3,5 s (eran 5); cortarle un ataque sigue dando 5, también si lo ciega una antorcha a mitad. Lejos de la orilla cae al suelo y vuelve saltando.
+- **Anillo:** el rugido apaga también lo que ella tenga volando o saliendo de la mano (devuelve la tinta), y un haz no lo prende en los primeros 0,8 s.
+- **Solo en la ruta.** En `canouro_encuentro.gd` y en el lab, ganchos con el valor de siempre. En `magia/`, un parámetro: `cancelar_conjuro(con_rotulo)`.
+- **A saber:** el quemado también cuenta como golpe de cerca si ella se acerca mientras arde.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_canouro_ruta_fase2` (nueva, 82), `prueba_canouro_ruta_especiales` (182), `prueba_canouro_circular_vfx` (38), `prueba_ruta_demo` (161) y `captura_canouro_ruta_especiales` (41, con fotos miradas). La nueva sale con -1073741819 tras `FALLOS: 0`, el cierre del motor ya conocido. En rojo desde antes: «viaje asentado» (`prueba_canouro_ruta`, MS-1089) y «Tres hechizos preparados» y «Reaparecen las motas» (`prueba_canouro_completo`, MS-1067).
+- **SIN JUGAR (MS-1159).** `tools\probar_ruta_demo.cmd canouro`. Lo flojo: la cámara en el salto de la manada, que arranca lejos de la orilla, y si se nota que responde.

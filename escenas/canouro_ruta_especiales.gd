@@ -8,8 +8,15 @@ extends "res://escenas/canouro_circular_vfx.gd"
 ##   · M4: cortar un ataque abre 5 s (en la fase 1 además se queda quieto ese rato);
 ##   · M1: la última llama es SIEMPRE el final: al 10 % de vida no baja más, ruge, apaga el fuego de ella y corre el anillo; prenderlo lo remata;
 ##   · M3: el ataque se elige por lo que ella está haciendo (`elegir`), no por rondas.
+##
+## 01/01/2027 · Fase 2, para que responda más:
+##   · decide con lo que ella ha hecho desde la decisión anterior (`_olvidar_vuelta`) y, si le pegó de cerca caído, echa el aliento al levantarse;
+##   · las vueltas pares no rugen solas; tras cegarlo con una antorcha se va a posar a la más lejana; la caída dura 3,5 s;
+##   · la manada cambia de sitio con una copia y acaba en un salto de verdad, con su círculo de aviso; cortada a golpes, abre el premio;
+##   · el rugido de la última llama apaga también lo que ella tenga volando o saliendo de la mano.
 
 const Encuentro = preload("res://escenas/canouro_encuentro.gd")
+const ToqueIman = preload("res://magia/toque_iman.gd")
 
 ## Sucesos que van al registro de la partida (además de los que empiezan por un prefijo de PREFIJOS). Nada de los de cada fotograma: llenarían el registro.
 const SUCESOS: Array = ["bloqueo", "bloqueo_golpe", "espalda", "vinculo_cortado", "absorbidos", "anillo_prendido"]
@@ -24,6 +31,7 @@ const RUGIDO_S: float = 1.0                        ## el primer rugido al llegar
 const RUGIDO_CORTO_S: float = 0.35                 ## los siguientes, antes de repetir el anillo
 const RESPIRO_S: float = 0.8                       ## del anillo prendido a la muerte
 const ARDE_TRAS_MORIR_S: float = 2.6               ## lo que aguanta el anillo ardiendo desde que prende entero
+const HAZ_ANILLO_S: float = 0.8                    ## al empezar a correr el anillo, un haz no lo prende
 const MIRA_FUEGO_S: float = 0.1                    ## cada cuánto mira si hay fuego de ella bajo la niebla del anillo
 
 # M3
@@ -39,6 +47,17 @@ const QUIETA_RADIO: float = 1.0                    ## ...estas casillas
 const CERCA_ALIENTO: float = 6.0
 const LEJOS_CARGAS: float = 3.0
 const OLVIDO_ANTERIOR_S: float = 8.0               ## sin ataques este rato, se puede repetir el último (como `control` del lab): sin esto la fase 2 hace la manada una vez y se calla
+
+# Fase 2
+const CERCA_PEGAR: float = 3.0                     ## casillas: un golpe suyo desde aquí, con él sin velo, se contesta
+const FRACCION_ANDANDO: float = 0.6                ## parte de la vuelta en movimiento para «no para»
+const VEL_ANDANDO: float = 0.4                     ## casillas/s: por debajo no cuenta como moverse
+const CAIDA_S: float = 3.5                         ## la caída por una antorcha
+const PUESTOS_HUIDA: int = 3                       ## hasta cuántos puestos busca la antorcha más lejana de ella
+const AVISO_MANADA_S: float = 1.6                  ## cuándo sale el círculo del salto de la manada
+const SALTO_MANADA_S: float = 2.85                 ## cuándo salta (lo que dura la manada del lab)
+const CORTE_MANADA_S: float = 0.4                  ## desde cuándo un golpe la corta
+const LEJOS_SITIO: float = 1.5                     ## casillas: a esto de ella, como poco, se cambia por una copia
 
 enum Remate { NADA, RUGE, ANILLO, CARGA, PRENDIDO, HECHO }
 
@@ -58,6 +77,21 @@ var _ancla: Vector3 = Vector3.INF
 var _t_quieta: float = 0.0
 var _t_ultimo_ataque: float = 0.0
 
+# Fase 2: lo que ella ha hecho desde la última decisión
+var _mem_pego: bool = false
+var _mem_antorcha: bool = false
+var _mem_rodo: bool = false
+var _t_vuelta: float = 0.0
+var _t_andando: float = 0.0
+var _vida_antes: float = 0.0
+var _sitio_antes: Vector3 = Vector3.INF
+var _usadas: Dictionary = {}                       ## antorchas encendidas que ya lo cegaron
+var _cegado: bool = false                          ## en la vuelta siguiente huye a la antorcha lejana
+var _lejos_orilla: bool = false                    ## ataca sin estar en la orilla (manada cambiada o al levantarse)
+var _salto_destino: Vector3 = Vector3.INF          ## adónde va a saltar la manada (INF = aún sin aviso)
+var _salto_lanzado: Vector3 = Vector3.INF          ## salto de la manada en el aire, para el registro
+var _aviso_manada: AvisoAtaque3D = null
+
 
 func _ready() -> void:
 	# Sin `super`: el del lab monta su rótulo, abre los archivos de telemetría, toca `fin_de_demo` y no se para con la pausa.
@@ -68,6 +102,8 @@ func _ready() -> void:
 	ver = "D"
 	level = 3
 	premio = PREMIO_S
+	g.rugido_automatico = false
+	g.exp_caida = CAIDA_S
 	configurar_variante()
 	Engine.set_meta("can_lab", self)
 	add_child(visuals)
@@ -104,6 +140,13 @@ func _physics_process(dt: float) -> void:
 	if fase != _fase_contada:
 		_fase_contada = fase
 		_olvidar_hechizos()
+		_olvidar_vuelta()
+		_quitar_salto_manada()
+		_cegado = false
+		_lejos_orilla = false
+		g.huida = -1
+	if fase == 2:
+		_recordar(dt)
 	if _ancla == Vector3.INF or dist(mid.position, _ancla) > QUIETA_RADIO * u:
 		_ancla = mid.position
 		_t_quieta = 0.0
@@ -150,6 +193,8 @@ func run(dt: float, speed: float) -> void:
 	var ataque: String = action
 	var antes: float = mid.vida
 	super.run(dt, speed)
+	if fase == 2 and action == "manada" and _salto_destino == Vector3.INF and age >= AVISO_MANADA_S:
+		_avisar_salto_manada()
 	if not ended and mid.vida < antes:
 		_anotar("dano_especial", {"cantidad": snappedf(antes - mid.vida, 0.1)}, ataque)
 
@@ -159,6 +204,19 @@ func evento_arena(nombre) -> void:
 	if _anillo_en_llamas() and nombre in ["mota", "cegado_exterior"]:
 		event(nombre)
 		return
+	if nombre in ["salto_cegado", "cegado_exterior"]:
+		_anotar_ceguera()
+	elif nombre in ["furia", "fin", "acecho"]:
+		_quitar_salto_manada()
+		_salto_lanzado = Vector3.INF
+	elif _salto_lanzado != Vector3.INF and nombre in ["golpe_suelo", "caida_fuego"]:
+		_anotar("salto_manada", {"destino": coords(_salto_lanzado), "golpea": nombre == "golpe_suelo" and dist(mid.position, boss.position) <= Encuentro.RADIO_CAIDA}, "manada")
+		_salto_lanzado = Vector3.INF
+	# Cegarlo en mitad de un especial de la fase 2 es cortarlo: el premio entero, no la ceguera corta.
+	if nombre == "cegado_exterior" and fase == 2 and action != "" and level > 0:
+		event(nombre)
+		reward("¡Cegado!", premio)
+		return
 	super.evento_arena(nombre)
 
 
@@ -167,7 +225,12 @@ func reward(label: String, duration: float) -> void:
 	if _remate == Remate.ANILLO and action == "circulo":
 		_rematar()
 		return
+	var lejos: bool = fase == 2 and _lejos_orilla
 	super.reward(label, duration)
+	if lejos:
+		# Lejos de la orilla cae al suelo y luego vuelve saltando: cegado echaría a andar por el río.
+		g._indice = g._cercana(boss.position)
+		g._estado(P.CAIDO, premio)
 	if fase == 1:
 		# Como cuando lo deslumbra un brasero, pero toda la ventana: si no, sale expuesto y sigue pegando.
 		g._cancelar()
@@ -179,6 +242,10 @@ func reward(label: String, duration: float) -> void:
 func impact(who, h, d: Vector3) -> bool:
 	if loaded and not ended and who == boss and h != null:
 		_contar(h)
+		if action == "manada" and fase == 2 and age >= CORTE_MANADA_S:
+			super.impact(who, h, d)
+			reward("¡Manada rota!", premio)
+			return false                              # ya sin velo: el golpe que la corta también pega
 	return super.impact(who, h, d)
 
 
@@ -206,7 +273,166 @@ func _olvidar_hechizos() -> void:
 
 func begin(op: String) -> void:
 	_olvidar_hechizos()
+	_quitar_salto_manada()
 	super.begin(op)
+	if op == "manada" and fase == 2:
+		_cambiarse_por_una_copia()
+
+
+func stop(why: String) -> void:
+	if action == "":
+		return
+	if why != "carga_real":
+		_quitar_salto_manada()
+	super.stop(why)
+	g.levantandose = false
+	# Lo delató otra luz estando fuera de la orilla: cae donde está, para volver saltando.
+	if why == "luz" and fase == 2 and _lejos_orilla:
+		g._indice = g._cercana(boss.position)
+		g._estado(P.CAIDO, maxf(0.1, float(boss._cv2._t_niebla)))
+
+
+func trace(a: Vector3, b: Vector3, beam: bool) -> void:
+	# Un haz que ya venía sostenido no prende el anillo nada más empezar a correr.
+	if beam and action == "circulo" and age < HAZ_ANILLO_S:
+		return
+	super.trace(a, b, beam)
+
+
+# ---------------------------------------------------------------------------------------------------------------- fase 2 · al levantarse, la antorcha lejana y la manada
+## El encuentro pregunta al acabar una caída, antes de saltar a la orilla.
+func al_levantarse() -> bool:
+	if fase != 2 or level < 2 or not loaded or ended or action != "" or mid.muerto or not _mem_pego:
+		return false
+	_olvidar_anterior()
+	if not can_do("aliento"):
+		return false
+	_anotar("elige", {"ataque": "aliento", "motivo": "le_pego_de_cerca"}, "aliento")
+	_olvidar_vuelta()
+	_lejos_orilla = true
+	begin("aliento")
+	g.levantandose = true
+	return true
+
+
+## El encuentro avisa antes de elegir rumbo para una vuelta nueva.
+func al_empezar_vuelta() -> void:
+	_lejos_orilla = false
+	if not _cegado or fase != 2:
+		return
+	_cegado = false
+	var mejor: int = -1
+	var lejos: float = -1.0
+	for i in g.exteriores.size():
+		if absi(i - g._indice) > PUESTOS_HUIDA or g.rotas.has(g.exteriores[i]):
+			continue
+		var d: float = dist(g.exteriores[i].global_position, mid.position)
+		if d > lejos:
+			lejos = d
+			mejor = i
+	g.huida = mejor
+	_anotar("huye_lejos", {"indice": mejor}, "")
+
+
+func _anotar_ceguera() -> void:
+	_cegado = true
+	_mem_antorcha = false
+	for r in g.exteriores:
+		if r.is_lit:
+			_usadas[r] = true
+
+
+func _recordar(dt: float) -> void:
+	var lejos: float = dist(mid.position, boss.position) / u
+	if boss.health < _vida_antes - 0.001 and cv.expuesto() and lejos <= CERCA_PEGAR:
+		_mem_pego = true
+	_vida_antes = boss.health
+	for r in g.exteriores:
+		if not r.is_lit:
+			_usadas.erase(r)
+		elif not _usadas.has(r) and not g.rotas.has(r):
+			_mem_antorcha = true
+	if float(mid.get("_t_roll")) > 0.0:
+		_mem_rodo = true
+	if _sitio_antes != Vector3.INF:
+		_t_vuelta += dt
+		if dist(mid.position, _sitio_antes) > VEL_ANDANDO * u * dt:
+			_t_andando += dt
+	_sitio_antes = mid.position
+
+
+func _olvidar_vuelta() -> void:
+	_mem_pego = false
+	_mem_antorcha = false
+	_mem_rodo = false
+	_t_vuelta = 0.0
+	_t_andando = 0.0
+	_sitio_antes = Vector3.INF
+	_vida_antes = boss.health if is_instance_valid(boss) else 0.0
+
+
+func _no_para() -> bool:
+	return _mem_rodo or (_t_vuelta > 0.0 and _t_andando / _t_vuelta >= FRACCION_ANDANDO)
+
+
+## El de verdad ocupa el sitio de una copia (al azar) y en el suyo queda una silueta quieta.
+func _cambiarse_por_una_copia() -> void:
+	if bodies.size() < 2:
+		return
+	for b in bodies:
+		b.n.scale = boss.pj.scale                     # del tamaño del jefe: las del lab miden 1 m y se sabría cuál es el de verdad
+	var primero: int = randi() % 2
+	for k in 2:
+		var b: Dictionary = bodies[(primero + k) % 2]
+		var sitio: Vector3 = g._seguro(b.p)
+		if dist(sitio, mid.position) < LEJOS_SITIO * u:
+			continue
+		var antes: Vector3 = boss.position
+		_humo(antes)
+		_humo(sitio)
+		boss.position = sitio
+		b.start = antes
+		b.p = antes
+		b.delay = INF
+		b.n.position = antes
+		if dist(antes, target) > 0.01:
+			b.n.look_at(target, Vector3.UP, true)
+		origin = sitio
+		face = xz(target - sitio).normalized()
+		g._mirar(target)
+		_lejos_orilla = true
+		return
+
+
+func _humo(p: Vector3) -> void:
+	Encuentro.Impactos.velo(g._m, p + Vector3.UP * Encuentro.Tamano.de_antes(1.0), face, false)
+	ripples(p, 1.3 * u, 0.5, true)
+	sparks(p + Vector3.UP * 0.5, 14, false)
+
+
+func _avisar_salto_manada() -> void:
+	_salto_destino = g._seguro(mid.position)
+	_aviso_manada = AvisoAtaque3D.circulo(g._m, _salto_destino, Encuentro.RADIO_CAIDA, maxf(0.0, SALTO_MANADA_S - age) + Encuentro.VUELO, boss)
+
+
+func _quitar_salto_manada() -> void:
+	if is_instance_valid(_aviso_manada):
+		_aviso_manada.cancelar()
+	_aviso_manada = null
+	_salto_destino = Vector3.INF
+
+
+## Al acabar la manada (`run` del lab): salta donde marcó el aviso. El salto es el de la emboscada (daño y retirada), sin su cuenta ni su aro.
+func cargar_tras_accion() -> void:
+	if fase != 2 or _salto_destino == Vector3.INF:
+		super.cargar_tras_accion()
+		return
+	var destino: Vector3 = _salto_destino
+	_salto_destino = Vector3.INF
+	_aviso_manada = null                              # se borra solo al caer
+	_salto_lanzado = destino
+	g._indice = g._cercana(destino)
+	g._saltar(destino, P.GARRA)
 
 
 ## El anillo lo lleva `turno` (M1), no la rueda de ataques.
@@ -215,14 +441,20 @@ func toca_anillo() -> bool:
 
 
 func elegir(lista: Array) -> String:
-	if elapsed - _t_ultimo_ataque > OLVIDO_ANTERIOR_S:
-		previous = ""
+	_olvidar_anterior()
 	for par in _motivos():
 		var op: String = par[0]
 		if lista.has(op) and can_do(op):
 			_anotar("elige", {"ataque": op, "motivo": par[1]}, op)
+			if fase == 2:
+				_olvidar_vuelta()
 			return op
 	return ""
+
+
+func _olvidar_anterior() -> void:
+	if elapsed - _t_ultimo_ataque > OLVIDO_ANTERIOR_S:
+		previous = ""
 
 
 ## Los ataques que tienen motivo ahora, por orden de preferencia: [[ataque, motivo], ...].
@@ -250,11 +482,13 @@ func _motivos() -> Array:
 			if lejos >= LEJOS_SALTO:
 				r.append(["salto", "ella_lejos"])
 		2:
-			if g.exteriores.any(func(a) -> bool: return a.is_lit and not g.rotas.has(a)):
+			if _mem_pego and lejos <= CERCA_ALIENTO:
+				r.append(["aliento", "le_pego_de_cerca"])
+			if _mem_antorcha or g.exteriores.any(func(a) -> bool: return a.is_lit and not g.rotas.has(a)):
 				r.append(["aullido", "antorcha_encendida"])
 			if _t_quieta >= QUIETA_S and lejos <= CERCA_ALIENTO:
 				r.append(["aliento", "ella_quieta"])
-			r.append(["manada", "sin_otro_motivo"])
+			r.append(["manada", "no_para" if _no_para() else "sin_otro_motivo"])
 		3:
 			if _recibidos >= HECHIZOS_PARA_ESCUDO:
 				r.append(["escudo", "le_llueven_hechizos"])
@@ -298,7 +532,9 @@ func turno(dt: float) -> bool:
 			_t_mira -= dt
 			if _t_mira <= 0.0:
 				_t_mira = MIRA_FUEGO_S
-				_prender_con_fuego_del_suelo()
+				# Lo que deje en el suelo un haz sostenido espera lo mismo que el propio haz.
+				if age >= HAZ_ANILLO_S or mid.lanz._haz_sost.is_empty():
+					_prender_con_fuego_del_suelo()
 			if _anillo_en_llamas() and cv.expuesto():
 				g._velo()
 			return super.turno(dt)
@@ -399,6 +635,7 @@ func _apagar_fuego() -> void:
 	var l: Lanzador3D = mid.lanz
 	if l == null or not is_instance_valid(l):
 		return
+	_apagar_lanzados(l)
 	var celdas: Dictionary = {}
 	var muros: Array = []
 	for z in l._zonas_v2.duplicate():
@@ -422,6 +659,25 @@ func _apagar_fuego() -> void:
 		var p: Vector3 = efecto.global_position
 		if celdas.has(Terreno3D.celda_de(p)) or muros.any(func(c: Vector3) -> bool: return dist(p, c) < 0.35):
 			efecto.morir()
+
+
+## El fuego de ella que aún no ha llegado: lo que está saliendo de la mano (se le devuelve lo pagado) y lo que vuela (se deshace sin impacto ni materia).
+## El haz se queda: lo para `trace`. Lo ajeno (trampas) no se toca.
+func _apagar_lanzados(l: Lanzador3D) -> void:
+	if l.conjurando and String(l._conjuro_pago.get("elemento", "")) == "fuego":
+		l.cancelar_conjuro(false)
+	for n in l.get_children():
+		var vivo := n as HechizoVivo
+		if vivo == null or vivo.is_queued_for_deletion() or vivo.elemento != "fuego" or vivo.h == null or vivo.h.haz or (vivo.linaje != null and vivo.linaje.ajeno):
+			continue
+		var imantado: bool = vivo.get_children().any(func(x: Node) -> bool: return x.get_script() == ToqueIman)
+		if not (vivo.proyectil and vivo.activo) and not imantado:
+			continue
+		if vivo.proyectil:
+			vivo.terminado.emit("alcance", vivo.p, -vivo.v.normalized(), "")      # el dibujo se encoge y se va, como al agotar su alcance
+		vivo.activo = false
+		vivo._parar_sonido_vuelo()
+		vivo.queue_free()
 
 
 func _quitar_rastro() -> void:
@@ -465,6 +721,7 @@ func finish(motivo) -> void:
 	ended = true
 	action = ""
 	forced = ""
+	_quitar_salto_manada()
 	clear_fx()
 	# Muerto por el anillo, las brasas se consumen solas (`_physics_process` de la base las sigue caducando).
 	_limpiar_sueltos(motivo == "victoria" and (_remate == Remate.PRENDIDO or _remate == Remate.HECHO))

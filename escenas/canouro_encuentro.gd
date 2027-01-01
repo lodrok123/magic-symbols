@@ -98,6 +98,12 @@ var _salto_corto := 4.5
 var _impulso := 0.0
 var _t_aviso := 0.0
 var cuenta := {}
+# 01/01/2027 · Ganchos de la fase 2 de la ruta (canouro_ruta_especiales.gd). Con estos valores, el combate de siempre.
+const TOPE_HUIDA := 6.0               ## s de vuelta andando hacia `huida`; pasados, se posa donde esté
+var rugido_automatico := true         ## las vueltas pares rugen
+var exp_caida := EXP_CAIDA            ## lo que dura la caída por una antorcha
+var huida := -1                       ## antorcha exterior a la que va antes de posarse; -1 = ronda de siempre
+var levantandose := false             ## ataca sin haberse levantado aún del suelo
 
 class Bestia extends Guardian:
 	signal fuego_absorbido(dir: Vector3)
@@ -326,7 +332,7 @@ func _postura(dt: float) -> void:
 		aire = sin(PI*t/VUELO)
 	elif paso==Paso.TAMBALEO:
 		cansancio = smoothstep(0.,0.55,t)
-	elif paso in [Paso.CAIDO,Paso.ATURDIDO,Paso.FRENA]:
+	elif paso in [Paso.CAIDO,Paso.ATURDIDO,Paso.FRENA] and not levantandose:
 		cansancio = 1.0
 	elif paso == Paso.PATRULLA:
 		tension = 0.36
@@ -737,7 +743,7 @@ func _destello(r: Reactivo3D) -> void:
 		jefe._niebla.disipar(0.25)
 		_evento("salto_cegado")
 		_saltar(_seguro(jefe.position.lerp(_pos(CENTRO),0.56)),Paso.CAIDO)
-	elif paso in [Paso.PATRULLA,Paso.AMAGO,Paso.RUGIDO]:
+	elif paso in [Paso.PATRULLA,Paso.AMAGO,Paso.RUGIDO] or levantandose:
 		_exponer(2.6)
 		_estado(Paso.CEGADO,2.6)
 		_evento("cegado_exterior")
@@ -780,8 +786,8 @@ func _volar() -> void:
 		Paso.PATRULLA:
 			_nueva_vuelta()
 		Paso.CAIDO:
-			_exponer(EXP_CAIDA)
-			_estado(Paso.CAIDO,EXP_CAIDA)
+			_exponer(exp_caida)
+			_estado(Paso.CAIDO,exp_caida)
 
 			_evento("caida")
 		Paso.GARRA:
@@ -806,13 +812,23 @@ func _nueva_vuelta() -> void:
 	_turno += 1
 	_reloj = 0.0
 	_intento = false
+	huida = -1
+	if especiales: especiales.al_empezar_vuelta()
 	_elegir_rumbo()
 	_seguir()
 
 func _seguir() -> void:
 	_estado(Paso.PATRULLA,0.0,"Acércate al río y dispara a la antorcha cuando fije el salto")
 
+func _toca_posarse() -> bool:
+	return _reloj >= 2.85 and (huida < 0 or _indice == huida)
+
 func _elegir_rumbo() -> void:
+	if huida >= 0:
+		if _indice != huida:
+			_sentido = signi(huida-_indice)
+			_indice += _sentido
+		return
 	if _indice <= 0:
 		_sentido = 1
 	if _indice >= exteriores.size()-1:
@@ -829,30 +845,36 @@ func _patrullar(dt: float) -> void:
 			_reloj += dt
 			if not _intento and _reloj >= 1.35:
 				_intento = true
-				if _turno % 2 == 0:
+				if rugido_automatico and _turno % 2 == 0:
 					_estado(Paso.RUGIDO,0.85,"El rugido apagará las llamas")
 					_oleada()
 				else:
 					_estado(Paso.AMAGO,0.62,"El Canouro se agazapa…")
 
 				return
+			if huida >= 0 and _reloj >= TOPE_HUIDA:
+				huida = -1
+				_indice = _cercana(jefe.position)
 			var destino := _puesto(_indice)
 			if exteriores[_indice].is_lit and _plano(jefe.position,destino) < 5.2:
+				huida = -1
 				_sentido *= -1
 				_elegir_rumbo()
 				_aro_objetivo.visible = false
 				_evento("desvio")
 				return
-			if _reloj > 1.6 and _reloj + _plano(jefe.position,destino)/7.8 >= 2.85:
+			if _reloj > 1.6 and _reloj + _plano(jefe.position,destino)/7.8 >= 2.85 and (huida < 0 or _indice == huida):
 				_aro_objetivo.global_position = exteriores[_indice].global_position + Vector3.UP*0.1
 				_aro_objetivo.visible = true
 				_aro_objetivo.material_override.albedo_color = Color(0.52,0.68,0.95)
 				_mensaje = "Sigue el aro azul. Espera al destello dorado."
 			if _avanzar(destino,7.8+1.36*sin(_reloj*4.2),dt):
-				if _reloj >= 2.85:
+				if _toca_posarse():
 					_preparar_salto()
 				else:
 					_elegir_rumbo()
+					if huida >= 0 and _indice == huida and _plano(jefe.position,_puesto(huida)) < 0.03:
+						jefe.moviendo = 0
 		Paso.RUGIDO, Paso.AMAGO:
 			_mirar(_jug.position)
 			if t <= 0.0:
@@ -865,6 +887,8 @@ func _patrullar(dt: float) -> void:
 				_velo()
 				_sentido *= -1
 				_indice = _cercana(jefe.position)
+				huida = -1
+				if especiales: especiales.al_empezar_vuelta()
 				_elegir_rumbo()
 				_seguir()
 		Paso.FIJA:
@@ -874,6 +898,8 @@ func _patrullar(dt: float) -> void:
 		Paso.GARRA, Paso.CAIDO:
 			if t <= 0.0:
 				_velo()
+				if paso == Paso.CAIDO and especiales and especiales.al_levantarse():
+					return
 				_saltar(_puesto(_indice),Paso.PATRULLA)
 
 func _indicar_alcance() -> void:

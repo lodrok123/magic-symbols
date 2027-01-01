@@ -21,6 +21,7 @@ func _escenario() -> void:
 		return
 	await _fase_1()
 	await _fase_2()
+	await _respuestas_fase_2()
 	await _fase_3()
 	await _final_del_anillo()
 
@@ -154,6 +155,40 @@ func _fase_2() -> void:
 			"manada":
 				await _a_una_copia("2.manada")
 		await _acabar()
+
+
+## La manada con el cambio de sitio (las tres figuras), su círculo de aviso y el aliento que suelta al levantarse de una caída.
+func _respuestas_fase_2() -> void:
+	c.health = Guion.LIMITE
+	c.quemando = 0.0
+	await _hasta(func() -> bool: return g.paso == P.PATRULLA and lab.action == "" and c.stun_timer <= 0.0, 20.0)
+	_poner(g._pos(g.CENTRO), Vector3.RIGHT, 0.1)
+	lab.cd.clear()
+	lab.previous = ""
+	g._reloj = 0.0
+	if await _forzar("manada"):
+		await _seguir(1.0)
+		_ok("2.manada: tres figuras", lab.bodies.filter(func(b: Dictionary) -> bool: return b.active and b.n.visible).size() == 2, str(lab.bodies.size()))
+		await _foto("2_manada_tres")
+		await _seguir(1.3)
+		_ok("2.manada: el círculo del salto", lab._salto_destino != Vector3.INF)
+		await _foto("2_manada_aviso")
+	await _hasta(func() -> bool: return g.paso == P.PATRULLA and lab.action == "", 12.0)
+	c.health = Guion.LIMITE
+	c.quemando = 0.0
+	lab.cd.clear()
+	lab.previous = ""
+	# Caído y con un golpe de cerca: al levantarse, el aliento.
+	g._exponer(1.5)
+	g._estado(P.CAIDO, 1.5)
+	var hacia: Vector3 = g._pos(g.CENTRO) - c.position
+	_poner(c.position, hacia if Vector2(hacia.x, hacia.z).length() > 0.1 else Vector3.RIGHT, 2.0)
+	await _seguir(0.2)
+	c.receive_damage(5.0)
+	_ok("2.levantarse: echa el aliento", await _hasta(func() -> bool: return lab.action == "aliento", 4.0), str([g.paso, lab.action]))
+	await _seguir(2.5)
+	await _foto("2_aliento_levantarse")
+	await _acabar()
 
 
 func _a_una_copia(rotulo: String) -> void:

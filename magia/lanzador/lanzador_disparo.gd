@@ -119,7 +119,7 @@ func gesto_de(receta: Receta3D, rune: RuneData) -> Dictionary:
 
 ## 6/12 (tanda 1): corta el conjuro en marcha ANTES de que salga el hechizo y devuelve lo cobrado al soltar (tinta, frascos, pigmento y recarga de la página, tal como
 ## estaban). Devuelve si canceló algo. La fase «runa» que emite es la que ya usan ConjuroVfx3D y VfxToyJuego para retirar lo que quedara de un conjuro sin disparar.
-func cancelar_conjuro() -> bool:
+func cancelar_conjuro(con_rotulo: bool = true) -> bool:
 	if not CANCELA_CONJURO or not conjurando or _conjuro_pago.is_empty():
 		return false
 	var p: Dictionary = _conjuro_pago
@@ -143,7 +143,8 @@ func cancelar_conjuro() -> bool:
 			tinta._t_vuelo = 0.0
 		tinta.cambiada.emit()
 	conjuro_fase.emit("runa", String(p["elemento"]), _pos_mano())
-	avisar("Cancelado", Color(0.8, 0.85, 0.9))
+	if con_rotulo:                                  # 01/01/2027: el rugido del Canouro lo corta sin rótulo (sin textos en pantalla)
+		avisar("Cancelado", Color(0.8, 0.85, 0.9))
 	PlayLog.event("conjuro", {"pagina": indice + 1, "elemento": String(p["elemento"]), "cancelado": true, "a_los": snappedf(_t_conjuro, 0.01)})
 	return true
 

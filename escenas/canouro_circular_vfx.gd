@@ -33,6 +33,13 @@ func conectar_arena():
 func configurar_variante():
 	next = 5.0
 
+## Ganchos del encuentro que solo usa la ruta (canouro_ruta_especiales.gd).
+func al_levantarse() -> bool:
+	return false
+
+func al_empezar_vuelta() -> void:
+	pass
+
 func prepare_rig():
 	super.prepare_rig()
 	if not pose_ready: return
