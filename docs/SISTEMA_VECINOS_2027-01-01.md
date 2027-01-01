@@ -131,6 +131,13 @@ El sorteo ya elige varones (`CUERPOS_EN_ESPERA` está vacío).
 **Defectos que se ven y no se han arreglado:** el mandil de él deja asomar un trozo de pantalón en una esquina del bajo; el cuello de la camisa
 le sube un poco hacia la barbilla; en el chaleco asoma algo de camisa en el hombro. Son de la pasada automática, no del cuerpo.
 
+## Kits por oficio (1/1/2027, noche): el cantero
+
+El cantero no lleva el conjunto base ni ninguna prenda heredada de la jugadora: trae su bombacho, sus botas, su túnica, sus brazales y su cinturón
+con correa y martillo, en ranuras propias (`piernas`, `pies`, `brazos`, `cinto`, añadidas al final de la lista). Salieron los seis de una sola lámina
+y una sola generación de Meshy. Solo hay versión de varón. La túnica y el bombacho se tiñen (la tela, no el bordado); el cuero no.
+Cómo se hace un kit así: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo E. Lámina: `docs/capturas/vecinos/cantero.png`.
+
 ## Qué se ha comprobado y qué no
 
 - (1/1/2027, tarde: `prueba_vecinos` 37 de 37 y `prueba_habitantes` 41 de 41, ya con el varón de malla propia y las seis prendas nuevas.)

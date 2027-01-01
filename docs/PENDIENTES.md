@@ -283,12 +283,15 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 
 ## Vecinos por oficios (1/1/2027, noche; decisiones de Pablo al ver la lámina del cantero)
 
-- [ ] **Kits por oficio en vez de la ropa de la jugadora intermedia.** Pablo: «no es necesario integrar la ropa de mid, vamos a crear módulos por
-  profesiones de los npcs». Primera lámina: el cantero (túnica, pantalón, botas, brazales, cinturón con correa y martillo, piedra). Revisada, sin
-  generar. Lo que se vio: el cinturón con la correa suelta y el martillo fundido no se puede vestir tal como está dibujado (pedirlo en tres: cinturón
-  en aro, martillo solo, correa puesta o fuera); las prendas llegan a unos 250 px cada una (mejor 1024); el pelo y el adorno de la referencia no
-  están entre las piezas. Implica partir la ranura `base` en piernas y pies y encajar directamente sobre `habitante_varon`.
-  Sin contestar: ¿las piezas se mezclan entre oficios o cada oficio es un traje cerrado?
+- [x] **Kits por oficio en vez de la ropa de la jugadora intermedia.** Pablo: «no es necesario integrar la ropa de mid, vamos a crear módulos por
+  profesiones de los npcs». Hecho el primero, el **cantero**: las seis piezas en un lote de Meshy (30 créditos), cinco instaladas sobre
+  `habitante_varon` y el oficio `cantero` en `vecinos.json`. Cómo: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo E.
+- [ ] **Del cantero queda:** la versión de mujer (pasar el kit del varón a `jugadora_intermedia`: `pasar_ropa_a_cuerpo.gd` vale en los dos
+  sentidos, sin probar); la piedra del lote (es un objeto, no ropa); el martillo va fundido al cinturón (no se puede llevar a la mano); optimizar
+  polígonos (el kit son 67 000 triángulos, a ojo: túnica 24 000, cinturón 14 000); un poco de piel asoma por el puño de la manga, de lado.
+- [ ] **Sin contestar:** ¿las piezas se mezclan entre oficios o cada oficio es un traje cerrado? Hoy el cantero solo usa las suyas, en ranuras
+  nuevas (`piernas`, `pies`, `brazos`, `cinto`); los oficios de antes siguen con el conjunto base.
 - [ ] **Cabezas como pieza.** Pablo: «Integraría distintas caras para dar diversidad». Pedido de arte y plan: `arte/meshy/PROMPTS_CABEZAS_VECINOS.md`.
   Hacer UNA de prueba antes de pedir las demás (la costura del cuello y el tono de piel están sin probar).
-
+- [ ] **«Vestir al mouro»** (la nota de más arriba): puede que Pablo se refiriera al varón base del pueblo (los mouros son los elfos) y no al espectro
+  enemigo. Preguntado, sin respuesta.

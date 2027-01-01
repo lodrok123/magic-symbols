@@ -1,0 +1,22 @@
+{
+	"_prendas": [
+		"cantero_cinturon"
+	],
+	"_notas": [
+		"1/1/2027. Cinturón con correa y martillo del kit del cantero, sobre habitante_varon. Llega ya colocado de herramientas/rig/colocar_kit.py."
+	],
+	"cantero_cinturon": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 2,
+		"margen": 0.006,
+		"sobre": [
+			"cantero_tunica",
+			"cantero_pantalon"
+		],
+		"atenuar_piernas": true,
+		"sin_brazos": true
+	}
+}

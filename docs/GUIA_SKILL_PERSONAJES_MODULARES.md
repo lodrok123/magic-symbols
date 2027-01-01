@@ -9,7 +9,7 @@ El sistema que alimenta está en `docs/SISTEMA_VECINOS_2027-01-01.md`. Los pedid
 
 ## Qué tiene que saber hacer la skill
 
-Cuatro encargos, que son los cuatro que llegaron en esta sesión. Cada uno es un procedimiento cerrado con su comprobación.
+Cinco encargos, que son los que llegaron en esta sesión. Cada uno es un procedimiento cerrado con su comprobación.
 
 | Encargo | Entra | Sale |
 |---|---|---|
@@ -17,6 +17,7 @@ Cuatro encargos, que son los cuatro que llegaron en esta sesión. Cada uno es un
 | **B. Una prenda nueva** | imagen de la prenda SOLA sobre fondo liso | `arte/modelos/ropa_int_<pieza>.glb` + entrada en `ropa.json` |
 | **C. El armario para otro cuerpo** | un cuerpo con el mismo esqueleto | `ropa_var_<pieza>.glb` de todas las prendas, sin encajar ninguna a mano |
 | **D. Alta en el sistema** | prendas instaladas | pieza en `nucleo/datos/vecinos.json` (ranura, tela teñible, colores por oficio) |
+| **E. Un kit por oficio** | lámina con todas las piezas sueltas de un oficio | todas sus prendas instaladas desde UNA generación |
 
 Cuándo debe saltar: «crea un personaje / un cuerpo / un habitante», «te paso la ropa», «viste a X», «pásale esta prenda al
 varón», «añade esta pieza a los oficios», o una imagen de lámina de personaje o de prendas con intención de meterla en el juego.
@@ -91,6 +92,31 @@ lo apunta en `oculta`. Lo que hace la herramienta y por qué (cada punto fue un 
 Vale para cualquier cuerpo con los 65 huesos de Mixamo. El mouro (`fantasma_elfo_rig`) los tiene, con el prefijo `mixamorig:`
 en vez de `mixamorig_`: habría que enseñarle a la herramienta esa equivalencia (ver `docs/PENDIENTES.md`).
 
+## E. Un kit entero por oficio, en un lote (el cantero, 1/1/2027 noche)
+
+Pablo: «no es necesario integrar la ropa de mid, vamos a crear módulos por profesiones» y «genera por lotes como has hecho con otros
+assets. Hazlo con muchos polígonos para no perder detalle y después quitamos nosotros los polígonos optimizando». Es el camino barato y
+el que mejor salió: **una lámina con todas las piezas sueltas = una generación = 30 créditos**, en vez de 30 por prenda.
+
+1. **La lámina:** las piezas sueltas, separadas entre sí, cada una hueca y en su postura de uso (la correa dibujada pasando por el
+   hombro sale puesta). Al lado, el personaje vestido en tres vistas: es la referencia de cómo debe quedar, no se manda a Meshy.
+2. **Generar el panel de las piezas** sin `--caras` (malla densa; el cantero, 1,7 millones de triángulos).
+3. **Partir el lote:** `arte/meshy/separar_lamina.py <lote.glb> <carpeta> --lamina <panel con fondo blanco> --ids ...`. Los pares (botas,
+   brazales) salen como dos piezas: se usa una y se refleja.
+4. **Colocar** cada pieza sobre el cuerpo: `herramientas/rig/colocar_kit.py` con un `kit_<oficio>_<cuerpo>.json`. Tres modos: `caja`
+   (túnica, pantalón, cinturón: la caja de la pieza a una caja del cuerpo, con las mangas giradas al brazo), `pie` (bota: suela al suelo,
+   puntera adelante) y `hueso` (brazal: un tubo a lo largo de un hueso). Suelda, reduce y **hornea una textura propia por pieza**: el
+   atlas del lote mezcla las islas de todas y, sin eso, cada costura coge el color de la pieza vecina (rayas claras sobre el cuero).
+5. **Encajar e instalar:** `CUERPO=habitante_varon herramientas/rig/instalar_prenda.sh <oficio>_<pieza> <colocada.glb>`, con
+   `"ya_colocada": true` en su config. De dentro afuera: lo de debajo primero, y cada pieza con `sobre` las que tapa.
+6. **Zonas del cuerpo:** sin el conjunto base debajo, cada pieza apaga el trozo de piel que tapa (`piel_torso`, `piel_brazo`, `piel_codo`,
+   `piel_muslos`, `piel_pies` en `tools/autorig_habitante_varon.py`). Sin eso el brazo asoma por la manga al andar.
+7. **Alta** como en D, con ranuras propias (`piernas`, `pies`, `brazos`, `cinto`) y un oficio sin `base`.
+
+Dos avisos que costaron una vuelta: las ventanas de tinte se miden con la textura **en lineal** (es como la ve el shader; medida en
+sRGB, la del cantero teñía el bordado y dejaba la tela), y `nucleo/datos/vecinos.json` se edita como texto, no volcándolo desde un
+programa (pierde su formato de una línea por receta).
+
 ## D. Alta en el sistema de vecinos
 
 En `nucleo/datos/vecinos.json`, la pieza: `ranura` (`base`, `falda`, `torso`, `abrigo`, `tocado`), `prenda` (un id, o
@@ -116,7 +142,8 @@ toque el conjunto base o el shader, comparar la lámina de la jugadora en pose f
 - Todo en castellano: código, comentarios, documentos y mensajes.
 - Cada archivo tiene dueño (`docs/PROPIETARIOS.md`); lo que se toque de otro se dice en `docs/DIARIO.md`.
 - No `git add -A`: Godot, al importar, deja `.uid` sueltos del generador de mapas y toca un `.blend.import`; se descartan.
-- Los pedidos a Meshy son kits modulares (una prenda, una imagen), no personajes vestidos.
+- Los pedidos a Meshy son piezas sueltas (una por imagen, o un oficio entero en una lámina: encargo E), no personajes vestidos: de un
+  personaje vestido la ropa sale soldada al cuerpo y sin lo que queda tapado.
 - Un cuerpo derivado deformando otro no vale: Pablo lo rechazó a la primera («se nota que está modificada»). Un cuerpo nuevo se
   pide entero.
 - Antes de gastar créditos, decir cuántos. Después, decir cuántos quedan.
@@ -130,7 +157,7 @@ description: Crea cuerpos y prendas para los habitantes de Terra Fina a partir d
   del armario a otro cuerpo y alta en el sistema de vecinos). Úsala cuando Pablo pase una lámina de personaje o de ropa, o
   pida un cuerpo, un atuendo o un oficio nuevo.
 ---
-1. Decidir cuál de los cuatro encargos es (A cuerpo, B prenda, C armario, D alta). Pueden ir encadenados.
+1. Decidir cuál de los encargos es (A cuerpo, B prenda, C armario, D alta, E kit de oficio en un lote). Pueden ir encadenados.
 2. Comprobar el entorno (Godot, Blender, acceso a Meshy y saldo).
 3. Seguir el procedimiento del encargo en docs/GUIA_SKILL_PERSONAJES_MODULARES.md, mirando una lámina después de cada paso.
 4. Pasar las pruebas, regenerar el reparto y enseñárselo a Pablo.

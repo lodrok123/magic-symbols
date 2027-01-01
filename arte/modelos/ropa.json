@@ -284,7 +284,12 @@
 		"glb": "ropa_var_conjunto",
 		"capa": "medio",
 		"oculta": [
-			"piel_cuerpo"
+			"piel_cuerpo",
+			"piel_brazo",
+			"piel_codo",
+			"piel_pies",
+			"piel_muslos",
+			"piel_torso"
 		],
 		"cuerpo": "habitante_varon"
 	},
@@ -343,6 +348,7 @@
 			"pelo_fuera_capa_larga+capelina_campana",
 			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
 			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
 			"pelo_fuera_capelina_campana",
 			"pelo_fuera_capelina_campana+capucha_verde"
 		],
@@ -359,6 +365,7 @@
 			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
 			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
 			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
 			"pelo_fuera_capa_roja_v2+capucha_verde",
 			"pelo_fuera_capelina_campana+capucha_verde",
 			"pelo_fuera_capucha_verde"
@@ -398,6 +405,7 @@
 			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
 			"pelo_fuera_capa_roja_v2",
 			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
 			"pelo_fuera_capa_roja_v2+capucha_verde"
 		],
 		"cuerpo": "habitante_varon"
@@ -417,6 +425,49 @@
 	"sombrero_paja_var": {
 		"nombre": "Sombrero de paja (jugadora_intermedia)",
 		"glb": "ropa_var_sombrero_paja",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_pantalon_var": {
+		"nombre": "Cantero: bombacho (habitante_varon)",
+		"glb": "ropa_var_cantero_pantalon",
+		"capa": "medio",
+		"oculta": [
+			"piel_muslos"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_botas_var": {
+		"nombre": "Cantero: botas de cordones (habitante_varon)",
+		"glb": "ropa_var_cantero_botas",
+		"capa": "medio",
+		"oculta": [
+			"piel_pies"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_brazales_var": {
+		"nombre": "Cantero: brazales de cuero (habitante_varon)",
+		"glb": "ropa_var_cantero_brazales",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_tunica_var": {
+		"nombre": "Cantero: túnica cruzada con camisa (habitante_varon)",
+		"glb": "ropa_var_cantero_tunica",
+		"capa": "medio",
+		"oculta": [
+			"piel_torso",
+			"piel_brazo",
+			"piel_codo"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_cinturon_var": {
+		"nombre": "Cantero: cinturón triple con correa y martillo (habitante_varon)",
+		"glb": "ropa_var_cantero_cinturon",
 		"capa": "exterior",
 		"oculta": [],
 		"cuerpo": "habitante_varon"

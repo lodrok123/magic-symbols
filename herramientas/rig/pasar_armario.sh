@@ -16,7 +16,7 @@ python3 - "$@" <<'PY' > /tmp/pasar_armario.$$
 import json, sys
 ruta = "arte/modelos/ropa.json"
 d = json.load(open(ruta, encoding="utf-8"))
-pedidas = sys.argv[1:] or [k[:-4] for k, v in d.items() if k.endswith("_var") and v.get("cuerpo") == "habitante_varon"]
+pedidas = sys.argv[1:] or [k[:-4] for k, v in d.items() if k.endswith("_var") and v.get("cuerpo") == "habitante_varon" and k[:-4] + "_int" in d]      # las de un kit propio de él (cantero_*) no vienen de ella
 for p in pedidas:
     de = d.get(p + "_int")
     if de is None:

@@ -18011,3 +18011,23 @@ Pablo pasó dos láminas (un varón en tres vistas y seis prendas) y pidió: «M
 **Sin comprobar:** nada de esto dentro de un nivel ni en movimiento continuo (solo poses fijas); correr, rodar o lanzar con el varón; qué cuesta tener muchos en pantalla.
 **Defectos a la vista:** el mandil de él deja asomar pantalón en una esquina del bajo; el cuello de su camisa sube hacia la barbilla; algo de camisa en el hombro del chaleco; el pañuelo de ella deja fuera el pelo de la nuca.
 **Pendiente:** el encargo del mouro (`docs/PENDIENTES.md`, al final); `chaleco_bordado` y `turbante` (sin imagen); convertir `docs/GUIA_SKILL_PERSONAJES_MODULARES.md` en skill.
+
+### 2027-01-01 (noche) · Claude · El cantero: primer kit por oficio, de un solo lote de Meshy
+
+Pablo pasó la lámina del cantero (referencia vestida + piezas sueltas) y decidió: «no es necesario integrar la ropa de mid, vamos a crear módulos por profesiones», «integraría distintas caras para dar diversidad» y «genera por lotes… con muchos polígonos… y después quitamos nosotros los polígonos optimizando».
+
+- **Un lote, 30 créditos:** las seis piezas en un modelo denso (1,7 M de triángulos), `arte/meshy/entrada/cantero/`. Partido con `arte/meshy/separar_lamina.py`, que ya existía. Quedan 598 créditos.
+- **`herramientas/rig/colocar_kit.py`** (nuevo) y `herramientas/rig/kit_cantero_varon.json`: suelda, reduce, hornea una textura propia por pieza y la coloca sobre el cuerpo (por caja, por pie o a lo largo de un hueso).
+- **Cinco prendas nuevas del varón:** `cantero_{pantalon,botas,brazales,tunica,cinturon}_var` (`arte/modelos/ropa_var_cantero_*.glb`). El oficio `cantero` en `nucleo/datos/vecinos.json`, con cuatro ranuras nuevas al final (`piernas`, `pies`, `brazos`, `cinto`) y sin conjunto base.
+- **Pedido de cabezas:** `arte/meshy/PROMPTS_CABEZAS_VECINOS.md` (sin hacer nada más).
+
+**Archivos de otros dueños que he tocado:**
+- `herramientas/rig/encajar_ropa.py`: una opción nueva, `ya_colocada` (la prenda llega en su sitio y no se coloca). Sin ella, todo igual.
+- `herramientas/rig/instalar_prenda.sh`: `CUERPO=habitante_varon` la encaja sobre el varón. Sin la variable, como antes.
+- `tools/autorig_habitante_varon.py` y `arte/modelos/habitante_varon.glb`: `piel_cuerpo` partida en trozos (`piel_torso`, `piel_brazo`, `piel_codo`, `piel_muslos`, `piel_pies`) para que cada pieza apague solo lo que tapa. `conjunto_var` los apaga todos: los vecinos de antes se ven igual. Misma geometría.
+- `arte/modelos/ropa.json` (5 entradas) y `nucleo/datos/vecinos.json` (ranuras, 5 piezas, 1 oficio).
+
+**Comprobado:** `prueba_vecinos` 37/37, `prueba_habitantes` 41/41, `vestuario` y `jugadora_base` sin fallos. Mirado: cada pieza suelta por cinco lados, el cantero de pie y andando de cerca (`docs/capturas/vecinos/cantero.png`) y su fila en el reparto con los tintes.
+**Sin comprobar:** en un nivel, en movimiento continuo, corriendo; el coste en pantalla (el kit son 67 000 triángulos sin optimizar).
+**Defectos a la vista:** algo de piel asoma por el puño de la manga visto de lado; el cinturón queda algo hundido en la túnica por la espalda; al andar se ve la rodilla entre el bombacho y la bota; la cabeza es la del varón base, no la rizada de la lámina.
+

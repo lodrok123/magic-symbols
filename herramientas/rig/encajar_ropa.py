@@ -273,6 +273,8 @@ def nudo_perfil(n: list) -> list:
 
 
 def colocar(o: bpy.types.Object, cfg: dict) -> None:
+    if cfg.get("ya_colocada", False):
+        return      # 1/1/2027 (kits por oficio): la pieza llega ya en su sitio sobre el cuerpo, de `herramientas/rig/colocar_kit.py`
     if "perfil" in cfg:
         colocar_con_perfil(o, cfg)
         return

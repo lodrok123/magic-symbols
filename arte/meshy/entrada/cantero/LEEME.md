@@ -16,3 +16,19 @@ brazal 117 k, piedra 156 k):
         --ids tunica,cinturon,pantalon,bota_a,bota_b,brazal_a,brazal_b,piedra
 
 (`separar_lamina.py` busca las piezas sobre fondo blanco: por eso la copia de la lámina con el fondo crema pasado a blanco.)
+
+## Del lote al juego
+
+Las cinco piezas de ropa están instaladas sobre `habitante_varon` (`arte/modelos/ropa_var_cantero_<pieza>.glb`, ids `cantero_<pieza>_var`
+en `arte/modelos/ropa.json`) y dadas de alta como oficio `cantero` en `nucleo/datos/vecinos.json`. La piedra no es ropa: está en el lote,
+sin usar. Por cada pieza (la de las botas sale de `bota_a` y la de los brazales de `brazal_a`; la otra se hace por reflejo):
+
+    herramientas/rig/blender_nube.sh -b --factory-startup --python herramientas/rig/colocar_kit.py -- \
+        <carpeta>/tunica.glb arte/modelos/habitante_varon_encaje.glb <colocadas>/tunica.glb herramientas/rig/kit_cantero_varon.json tunica
+    CUERPO=habitante_varon GODOT=<godot> herramientas/rig/instalar_prenda.sh cantero_tunica <colocadas>/tunica.glb
+
+Orden: pantalón, botas, brazales, túnica (va sobre el pantalón) y cinturón (va sobre la túnica). `colocar_kit.py` suelda, reduce
+(túnica 24 000 triángulos, cinturón 14 000, pantalón y botas 12 000, brazales 5 000), hornea una textura propia por pieza y la lleva a
+su sitio; `instalar_prenda.sh` la saca de la piel, le pasa los pesos y monta el `.glb`. Esas cifras son de partida, holgadas: quedan
+por optimizar.
+

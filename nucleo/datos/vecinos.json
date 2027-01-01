@@ -1,7 +1,7 @@
 {
 	"_leeme": "Piezas, oficios y vecinos de Terra Fina. Lo lee jugador/vecinos.gd; se explica en docs/SISTEMA_VECINOS_2027-01-01.md. Lo comprueba herramientas/prueba_vecinos.gd.",
 
-	"ranuras": ["base", "falda", "torso", "abrigo", "tocado"],
+	"ranuras": ["base", "falda", "torso", "abrigo", "tocado", "piernas", "pies", "brazos", "cinto"],
 
 	"colores": {
 		"rojo": [0.0, 1.0, 1.0],
@@ -114,6 +114,41 @@
 			"prenda": {"mujer": "sombrero_paja_int", "varon": "sombrero_paja_var"},
 			"telas": {"cinta": {"tono": 0.0, "ancho": 0.045, "valor": [0.0, 0.6]}}
 		},
+		"tunica_cantero": {
+			"nombre": "Túnica cruzada de cantero (con su camisa)",
+			"ranura": "torso",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_tunica_var"},
+			"telas": {"tela": {"tono": 0.038, "ancho": 0.018, "valor": [0.0, 0.36]}}
+		},
+		"bombacho_cantero": {
+			"nombre": "Bombacho de cantero",
+			"ranura": "piernas",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_pantalon_var"},
+			"telas": {"tela": {"tono": 0.05, "ancho": 0.03, "valor": [0.0, 1.0]}}
+		},
+		"botas_cantero": {
+			"nombre": "Botas de cordones",
+			"ranura": "pies",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_botas_var"},
+			"telas": {"cuero": {"tono": 0.04, "ancho": 0.03, "valor": [0.0, 0.5]}}
+		},
+		"brazales_cantero": {
+			"nombre": "Brazales de cuero",
+			"ranura": "brazos",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_brazales_var"},
+			"telas": {"cuero": {"tono": 0.04, "ancho": 0.03, "valor": [0.0, 0.5]}}
+		},
+		"cinturon_cantero": {
+			"nombre": "Cinturón triple con correa y martillo",
+			"ranura": "cinto",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_cinturon_var"},
+			"telas": {"cuero": {"tono": 0.04, "ancho": 0.03, "valor": [0.0, 0.5]}}
+		},
 		"chaleco_bordado": {"nombre": "Chaleco abierto con ribete bordado", "ranura": "torso", "pendiente": true},
 		"turbante": {"nombre": "Turbante de tela", "ranura": "tocado", "pendiente": true}
 	},
@@ -212,6 +247,24 @@
 				"capa_campana.tela": {"azul": 2, "gris": 2, "pardo": 2, "ocre": 1, "morado": 1},
 				"capa_esclavina.tela": {"azul": 2, "gris": 2, "pardo": 2, "verde": 1},
 				"capucha.tela": {"gris": 1, "pardo": 1, "azul": 1}
+			}
+		},
+		"cantero": {
+			"nombre": "Cantero",
+			"cuerpos": {"varon": 1},
+			"piezas": {
+				"piernas": {"bombacho_cantero": 1},
+				"pies": {"botas_cantero": 1},
+				"torso": {"tunica_cantero": 1},
+				"brazos": {"brazales_cantero": 3, "": 1},
+				"cinto": {"cinturon_cantero": 4, "": 1}
+			},
+			"colores": {
+				"tunica_cantero.tela": {"": 3, "verde": 1, "azul": 1, "granate": 1, "oliva": 1},
+				"bombacho_cantero.tela": {"": 3, "pardo": 1, "oliva": 1},
+				"botas_cantero.cuero": {"": 1},
+				"brazales_cantero.cuero": {"": 1},
+				"cinturon_cantero.cuero": {"": 1}
 			}
 		}
 	},

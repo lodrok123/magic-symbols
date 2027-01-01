@@ -140,6 +140,32 @@ def _capuchas():
     return res
 
 
+SUBZONAS = ["piel_brazo", "piel_codo", "piel_pies", "piel_muslos", "piel_torso"]
+
+
+def _subzona(c):
+    """1/1/2027 (kits por oficio): `piel_cuerpo` en trozos, para que cada pieza de un kit apague solo lo que tapa. El cantero enseña el antebrazo, el
+    cuello y la rodilla: su túnica apaga `piel_torso`, `piel_brazo` (del hombro a tres cuartos del brazo) y `piel_codo` (de ahí al codo: una manga
+    corta lo dejaría a la vista), su bombacho `piel_muslos` (cadera y
+    muslo, hasta debajo de la rodilla) y sus botas `piel_pies` (pie y media espinilla). Lo demás (antebrazo, espinilla bajo la rodilla, hombro junto
+    al cuello) sigue siendo `piel_cuerpo`. El conjunto base los apaga todos."""
+    from mathutils import Vector
+    x, z = abs(c.x), c.z
+    if x > (AXILA[0] + (AXILA[1] - z) * 0.25 if z < AXILA[1] else 0.105):
+        hombro, codo = Vector(EXTREMIDADES["Arm"]), Vector(EXTREMIDADES["ForeArm"])
+        s = (Vector((x, c.y, z)) - hombro).dot(codo - hombro) / (codo - hombro).length_squared
+        return "piel_brazo" if s < 0.72 else ("piel_codo" if s < 0.98 else "piel_cuerpo")
+    if z < 0.19:
+        return "piel_pies"
+    if z < 0.265:
+        return "piel_cuerpo"
+    if z < 0.575:
+        return "piel_muslos"
+    if z < 0.718:
+        return "piel_torso"
+    return "piel_cuerpo"
+
+
 def partir_en_zonas(obj, rig):
     """El cuerpo en materiales con nombre para que la ropa apague lo que tapa (Ropa3D, `oculta` en ropa.json), como en ella:
       piel          lo que se ve siempre: cara, pelo, orejas, cuello, escote y manos;
@@ -187,13 +213,19 @@ def partir_en_zonas(obj, rig):
             mano = x > muneca[0] - 0.018 and muneca[2] - 0.13 < c.z < muneca[2] + 0.075
             escote = x < 0.040 and c.y < 0.0 and c.z > TRONCO["Neck"][2] - 0.040
             if not mano and not escote:
-                zona = zona_de("piel_cuerpo")
+                zona = zona_de(_subzona(c))
         p.material_index = zona
     cuenta = {n: 0 for n in indice}
     nombres = {v: k for k, v in indice.items()}
     for p in me.polygons:
         cuenta[nombres[p.material_index]] += 1
     print("zonas: " + ", ".join("%s %d" % (n, k) for n, k in cuenta.items()))
+    # Lo que apagaba `piel_cuerpo` entero (el conjunto base) apaga también sus trozos.
+    ropa = json.loads(RUTA_ROPA.read_text(encoding="utf-8"))
+    for prenda, d in ropa.items():
+        if d.get("cuerpo") == "habitante_varon" and "piel_cuerpo" in d.get("oculta", []):
+            d["oculta"] = [z for z in d["oculta"] if z not in SUBZONAS] + SUBZONAS
+    RUTA_ROPA.write_text(json.dumps(ropa, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
     if capuchas:
         RUTA_ZONAS_PELO.write_text(json.dumps(prendas_de, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
         # Cada capucha apaga, además de lo que apaga la de ella, las zonas de pelo de ESTE cuerpo en las que figura.
