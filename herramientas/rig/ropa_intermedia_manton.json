@@ -1,0 +1,61 @@
+{
+	"_prendas": [
+		"manton"
+	],
+	"_notas": [
+		"1/1/2027 (Pablo: lámina de ropa de los oficios, generada en Meshy por la API). El .glb de Meshy viene con la dimensión mayor en ±0,952: los nudos del perfil van en esas unidades, no en ±0,5 como los de diciembre."
+	],
+	"manton": {
+		"tris": 20000,
+		"parte": "todo",
+		"perfil": [
+			[
+				-0.749,
+				1.03,
+				[
+					0.24,
+					0.38,
+					0.3
+				],
+				-0.02
+			],
+			[
+				0.745,
+				1.36,
+				[
+					0.24,
+					0.38,
+					0.3
+				],
+				-0.005
+			]
+		],
+		"sobre": [
+			"conjunto"
+		],
+		"destino": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"margen": -1.0,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.26,
+			"z1": 1.34
+		},
+		"brazo": {
+			"x0": 0.03,
+			"x1": 0.22,
+			"peso": 0.8,
+			"z_baja0": 1.2,
+			"z_baja1": 1.3,
+			"parte_clavicula": 0.3
+		}
+	}
+}

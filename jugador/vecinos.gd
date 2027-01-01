@@ -135,7 +135,7 @@ static func ficha(id_oficio: String, semilla: int, cuerpo: String = "") -> Dicti
 	for r in ranuras():
 		var opciones: Dictionary = {}
 		for p in ((receta.get("piezas", {}) as Dictionary).get(r, {}) as Dictionary):
-			if String(p) == "" or (disponible(String(p)) and _admite(String(p), cuerpo)):
+			if String(p) == "" or (disponible(String(p)) and _admite(String(p), cuerpo) and _casa(String(p), f["piezas"].values())):
 				opciones[p] = receta["piezas"][r][p]
 		var elegida: String = _sorteo(dado, opciones)
 		if elegida == "" or tapadas.has(r):
@@ -254,7 +254,7 @@ static func atuendos_posibles(id_oficio: String) -> int:
 		for combo in combos:
 			var opciones: Array = []
 			for p in ((receta.get("piezas", {}) as Dictionary).get(r, {}) as Dictionary):
-				if String(p) == "" or disponible(String(p)):
+				if String(p) == "" or (disponible(String(p)) and _casa(String(p), combo["piezas"])):
 					opciones.append(String(p))
 			if opciones.is_empty() or (combo["tapadas"] as Array).has(r):
 				opciones = [""]
@@ -304,6 +304,9 @@ static func errores() -> Array:
 		for cuerpo in (p.get("cuerpos", []) as Array):
 			if not Complexion.CUERPOS.has(cuerpo):
 				res.append("pieza %s: cuerpo desconocido «%s»" % [id, cuerpo])
+		for otra in (p.get("no_con", []) as Array):
+			if not piezas().has(otra):
+				res.append("pieza %s: no casa con una pieza desconocida «%s»" % [id, otra])
 	for id in oficios():
 		var receta: Dictionary = oficio(id)
 		var algun_cuerpo: bool = false
@@ -356,6 +359,16 @@ static func _errores_de_clave(quien: String, clave: String, colores: Array, tabl
 		if String(c) != "" and not tabla.has(String(c)):
 			res.append("%s: color desconocido «%s» en %s" % [quien, c, clave])
 	return res
+
+
+## ¿Se puede llevar `id` con las piezas ya elegidas? `no_con` en el json: piezas de OTRA ranura con las que no casa.
+## 1/1/2027: el mandil es un tubo estrecho hasta la rodilla y la falda larga una campana; puestos a la vez, el mandil asomaba a rayas por dentro de la
+## falda (lámina de reparto). No es cosa de ranuras (una falda sí va con un corpiño o una túnica), así que se dice pieza a pieza.
+static func _casa(id: String, puestas: Array) -> bool:
+	for otra in puestas:
+		if (pieza(id).get("no_con", []) as Array).has(otra) or (pieza(String(otra)).get("no_con", []) as Array).has(id):
+			return false
+	return true
 
 
 static func _admite(id: String, cuerpo: String) -> bool:

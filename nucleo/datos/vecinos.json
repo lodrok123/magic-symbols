@@ -72,14 +72,49 @@
 			"telas": {"tela": {"tono": 0.0, "ancho": 0.04, "valor": [0.0, 1.0]}}
 		},
 
-		"falda_larga": {"nombre": "Falda larga con enagua", "ranura": "falda", "cuerpos": ["mujer"], "pendiente": true},
+		"falda_larga": {
+			"nombre": "Falda larga con enagua",
+			"ranura": "falda",
+			"cuerpos": ["mujer"],
+			"prenda": "falda_larga_int",
+			"telas": {"tela": {"tono": 0.975, "ancho": 0.03, "valor": [0.0, 1.0]}}
+		},
+		"corpino": {
+			"nombre": "Corpiño con cordones",
+			"ranura": "torso",
+			"cuerpos": ["mujer"],
+			"prenda": "corpino_int",
+			"telas": {"tela": {"tono": 0.62, "ancho": 0.05, "valor": [0.0, 1.0], "luz": 1.3}}
+		},
+		"mandil": {
+			"nombre": "Mandil de trabajo",
+			"ranura": "torso",
+			"no_con": ["falda_larga"],
+			"prenda": "mandil_int",
+			"telas": {"tela": {"tono": 0.1, "ancho": 0.025, "valor": [0.5, 1.0]}}
+		},
+		"manton": {
+			"nombre": "Mantón con broche",
+			"ranura": "abrigo",
+			"cuerpos": ["mujer"],
+			"prenda": "manton_int",
+			"telas": {"tela": {"tono": 0.975, "ancho": 0.03, "valor": [0.0, 1.0]}}
+		},
+		"panuelo": {
+			"nombre": "Pañuelo atado a la cabeza",
+			"ranura": "tocado",
+			"cuerpos": ["mujer"],
+			"prenda": "panuelo_int",
+			"telas": {"tela": {"tono": 0.62, "ancho": 0.05, "valor": [0.0, 1.0], "luz": 1.3}}
+		},
+		"sombrero_paja": {
+			"nombre": "Sombrero de paja",
+			"ranura": "tocado",
+			"prenda": "sombrero_paja_int",
+			"telas": {"cinta": {"tono": 0.0, "ancho": 0.045, "valor": [0.0, 0.6]}}
+		},
 		"chaleco_bordado": {"nombre": "Chaleco abierto con ribete bordado", "ranura": "torso", "pendiente": true},
-		"corpino": {"nombre": "Corpiño sin mangas", "ranura": "torso", "pendiente": true},
-		"mandil": {"nombre": "Mandil de trabajo", "ranura": "torso", "pendiente": true},
-		"manton": {"nombre": "Mantón de cuadros con flecos", "ranura": "abrigo", "pendiente": true},
-		"turbante": {"nombre": "Turbante de tela", "ranura": "tocado", "pendiente": true},
-		"panuelo": {"nombre": "Pañuelo atado a la cabeza", "ranura": "tocado", "pendiente": true},
-		"sombrero_paja": {"nombre": "Sombrero de paja", "ranura": "tocado", "pendiente": true}
+		"turbante": {"nombre": "Turbante de tela", "ranura": "tocado", "pendiente": true}
 	},
 
 	"oficios": {
@@ -98,7 +133,11 @@
 				"conjunto.camisa": {"": 3, "ocre": 1, "gris": 1},
 				"tunica_corta.tela": {"": 1, "pardo": 2, "oliva": 2, "ocre": 1},
 				"chaleco_cuero.tela": {"": 1, "pardo": 2},
-				"capucha.tela": {"": 1, "pardo": 2, "gris": 1}
+				"capucha.tela": {"": 1, "pardo": 2, "gris": 1},
+				"falda_larga.tela": {"pardo": 3, "oliva": 2, "azul": 1, "": 1},
+				"mandil.tela": {"": 3, "gris": 1, "oliva": 1},
+				"panuelo.tela": {"": 1, "rojo": 2, "ocre": 1, "verde": 1},
+				"sombrero_paja.cinta": {"": 2, "azul": 1, "verde": 1, "pardo": 1}
 			}
 		},
 		"hilandera": {
@@ -116,7 +155,11 @@
 				"conjunto.camisa": {"": 3, "gris": 1},
 				"tunica_corta.tela": {"granate": 3, "morado": 2, "azul": 1},
 				"tunica_campana.tela": {"granate": 2, "morado": 2, "pardo": 1},
-				"capelina.tela": {"granate": 2, "pardo": 1, "gris": 1}
+				"capelina.tela": {"granate": 2, "pardo": 1, "gris": 1},
+				"falda_larga.tela": {"": 2, "morado": 2, "pardo": 2, "azul": 1},
+				"corpino.tela": {"": 3, "morado": 2, "granate": 2, "verde": 1},
+				"manton.tela": {"": 3, "morado": 1, "pardo": 2, "azul": 1},
+				"panuelo.tela": {"": 2, "granate": 2, "gris": 1}
 			}
 		},
 		"calderero": {
@@ -187,8 +230,8 @@
 			"oficio": "hilandera",
 			"cuerpo": "mujer",
 			"semilla": 2,
-			"piezas": {"torso": "tunica_corta", "abrigo": ""},
-			"colores": {"tunica_corta.tela": "granate", "conjunto.pantalon": "pardo"},
+			"piezas": {"falda": "falda_larga", "torso": "corpino", "abrigo": "manton", "tocado": ""},
+			"colores": {"falda_larga.tela": "pardo", "corpino.tela": "", "manton.tela": "", "conjunto.camisa": ""},
 			"pelo": "cano",
 			"piel": "triguena"
 		}

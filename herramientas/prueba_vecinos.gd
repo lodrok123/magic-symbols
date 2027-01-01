@@ -131,11 +131,22 @@ func _probar() -> void:
 	var f_t: Dictionary = Vecinos.ficha("calderero", 1)
 	_ok("3 y quien no lleva capucha sí lo lleva", String(f_t["piezas"].get("tocado", "")) == "turbante", str(f_t["piezas"]))
 	Vecinos.recargar()
-	var sorteada: Dictionary = Vecinos.ficha("labradora", 5)
-	var pedida: Dictionary = Vecinos.ficha("labradora", 5, "varon")
+	# Con un oficio cuyas piezas valen para los dos cuerpos: si una pieza es solo de ella (la falda), a él le sale otra cosa en esa ranura, y así debe ser.
+	var sorteada: Dictionary = Vecinos.ficha("viajera", 5)
+	var pedida: Dictionary = Vecinos.ficha("viajera", 5, "varon")
 	_ok("3 el cuerpo en espera se puede pedir a mano, y pedirlo no cambia las piezas ni los colores", pedida["cuerpo"] == "varon" and sorteada["cuerpo"] == "mujer"
 		and pedida["piezas"] == sorteada["piezas"] and pedida["colores"] == sorteada["colores"], "%s / %s" % [Vecinos.texto(sorteada), Vecinos.texto(pedida)])
 	_ok("3 un cuerpo que no existe no da ficha", Vecinos.ficha("labradora", 5, "ogro").is_empty())
+	var juntas: int = 0
+	var con_mandil: int = 0
+	var con_falda: int = 0
+	for i in N:
+		var fl: Dictionary = Vecinos.ficha("labradora", i)
+		con_mandil += int(String(fl["piezas"].get("torso", "")) == "mandil")
+		con_falda += int(String(fl["piezas"].get("falda", "")) == "falda_larga")
+		juntas += int(String(fl["piezas"].get("torso", "")) == "mandil" and String(fl["piezas"].get("falda", "")) == "falda_larga")
+	_ok("3 dos piezas que no casan (mandil y falda larga) no salen juntas, y las dos siguen saliendo", juntas == 0 and con_mandil > 10 and con_falda > 10,
+		"%d con mandil, %d con falda, %d con las dos, de %d" % [con_mandil, con_falda, juntas, N])
 
 	# 4 · montar
 	var f4: Dictionary = {}
@@ -180,14 +191,14 @@ func _probar() -> void:
 
 	# 5 · con nombre
 	var h: Dictionary = Vecinos.ficha_de("hilandera_del_castano")
-	_ok("5 la hilandera del castaño: cana, de granate y sin abrigo, como está escrita", not h.is_empty() and h["complexion"]["pelo"] == "cano"
-		and h["piezas"].get("torso", "") == "tunica_corta" and not (h["piezas"] as Dictionary).has("abrigo")
-		and h["colores"].get("tunica_corta.tela", "") == "granate" and h["nombre"] == "La hilandera del castaño", Vecinos.texto(h))
+	_ok("5 la hilandera del castaño: cana, con corpiño, mantón y falda parda y sin pañuelo, como está escrita", not h.is_empty() and h["complexion"]["pelo"] == "cano"
+		and h["piezas"].get("torso", "") == "corpino" and h["piezas"].get("abrigo", "") == "manton" and not (h["piezas"] as Dictionary).has("tocado")
+		and h["colores"].get("falda_larga.tela", "") == "pardo" and h["nombre"] == "La hilandera del castaño", Vecinos.texto(h))
 	_ok("5 sus colores son solo de piezas que lleva", h["colores"].keys().all(func(k): return (h["piezas"] as Dictionary).values().has(String(k).get_slice(".", 0))),
 		str(h["colores"]))
 	_ok("5 un vecino que no existe no da ficha", Vecinos.ficha_de("nadie").is_empty())
 	var pj5: Pj3D = Vecinos.montar(h)
-	_ok("5 y se monta", pj5 != null and Array(pj5.ropa_puesta()) == ["conjunto_int", "tunica_verde_int"], str(pj5.ropa_puesta() if pj5 != null else []))
+	_ok("5 y se monta", pj5 != null and Array(pj5.ropa_puesta()) == ["conjunto_int", "falda_larga_int", "corpino_int", "manton_int"], str(pj5.ropa_puesta() if pj5 != null else []))
 	if pj5 != null:
 		pj5.free()
 
