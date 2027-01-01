@@ -20728,3 +20728,14 @@ Pablo: «Primero commit y push».
 - **Pruebas:** 0 fallos en `prueba_quimica_entorno` (109, sección 13 nueva), `prueba_compila` y otras 12 de muros, toque y química. `prueba_prevision_hechizo` y `prueba_atajos_quimica`, conocidas (MS-1065, MS-1070). De 29 plantillas con ese muro, 26 bien y ningún «nada» roto; `gs_caneria`, `vuelta_al_sello` y `lf_sello_enfria` fallaban ya sin el cambio. Ocho plantillas con muro no traen líneas de prueba y no están comprobadas. Pasadas con los cambios de aspecto del muro que otra sesión tiene sin confirmar.
 - **Queda:** un fuego mantenido no conserva la peña al rojo: la calienta una vez y se enfría a los 8 s aunque siga ardiendo al lado.
 - **SIN JUGAR.**
+
+## 01/01/2027 · Cueva de Terra Fina: limos y medida de los muros
+
+Pablo: «Probar los muros, medir que no haya superficies dentadas como antes» y «Meter limos como enemigos».
+
+- **Limos:** tierra en 28,37 y 30,37 (galería), agua en 66,15 y tierra en 67,16 (claro del tesoro). Todos a 4 casillas o más de las aberturas. Iba un quinto, de agua, en 43,29: la sala es pequeña y quedaba pegado a la puerta. Los cuatro gatos siguen hasta que se acepte el tutorial.
+- **Medida:** `herramientas/medir_dientes_muros.gd`, con la misma vara para las rocas de antes y las piezas de Meshy (562, a las 2:56). Huecos 15 → 8, vacíos 15 → 0, escalones de fondo 259 → 61, de cresta 146 → 26, dientes 118 → 89. Con `romper` saltan hueco, fondo y cresta; el diente NO lo detecta, así que ese número no prueba nada.
+- **Ojo:** la cresta se mide en los nodos y no ve los muros que se hunden por shader. Una primera pasada dio 342 huecos y era falsa: los modelos van a ×8 y los rayos atravesaban triángulos diminutos.
+- **Lo que queda en los muros** (ocho huecos de 0,4 a 1,1 u y unos pocos escalones) va en la lista que se ha pasado a la sesión que los está retocando; aquí no se ha tocado ninguno.
+- **Pruebas:** 0 fallos en prueba_compila, prueba_cueva_terrafina, prueba_cueva_terra_fina_escena, recorrido_ruta_tramo1, prueba_glifos_cueva, prueba_xiganton_cueva_ruta, prueba_limo_combate, prueba_reparto_cofres, prueba_nivel_ruta, prueba_ruta_solo_fuego y prueba_piezas_cueva (esta, con los muros de la otra sesión a medias).
+- **SIN JUGAR.** Lo flojo: en la captura de la galería los limos de tierra se confunden con las losas del camino.
