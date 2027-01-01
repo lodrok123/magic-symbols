@@ -125,7 +125,7 @@ func _montar_cuba() -> void:
 	var n: int = 18
 	for i in range(n):
 		var a: float = TAU * float(i) / float(n)
-		var duela := _malla_cuba(_caja_cuba(Vector3(TAU * CUBA_R / float(n) - 0.012, CUBA_ALTO + (0.05 if i % 4 == 0 else 0.0), 0.075)), madera, c)
+		var duela := _malla_cuba(_caja_cuba(Vector3(TAU * CUBA_R / float(n) - 0.012, CUBA_ALTO + (0.05 if i % 4 == 0 else 0.0), 0.115)), madera, c)
 		duela.position = Vector3(cos(a) * CUBA_R, CUBA_ALTO * 0.5, sin(a) * CUBA_R)
 		duela.rotation.y = -a + PI * 0.5
 	var base := CylinderMesh.new()
@@ -143,7 +143,7 @@ func _montar_cuba() -> void:
 	disco.bottom_radius = CUBA_R - 0.03
 	disco.height = 0.04
 	_agua_cuba = _malla_cuba(disco, agua_quieta(0.34), c)                    # 25/12/2026: el agua aprobada, oscura y quieta dentro de la cuba
-	_agua_cuba.position.y = CUBA_ALTO - 0.07
+	_agua_cuba.position.y = CUBA_ALTO - 0.145
 	# La cuña de atrás explica por qué está vencida hacia la pila (y por qué cae con un golpe).
 	var cuna := _malla_cuba(_caja_cuba(Vector3(0.5, 0.16, 0.5)), madera, self)
 	cuna.position = _hacia() * (_adelanto_cuba() - CUBA_R + 0.12) + Vector3(0.0, 0.05, 0.0)

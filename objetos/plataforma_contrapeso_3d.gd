@@ -154,14 +154,27 @@ func _poner_cota() -> void:
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------
-# Dibujo: la tabla y el plato (la balsa de los conjuntos, modelo Meshy; sin modelos, tablas), un pórtico de madera con dos poleas sobre ellos y
+# Dibujo: la tabla de madera y el plato (la balsa de los conjuntos), un pórtico de madera con dos poleas sobre ellos y
 # las cuerdas. Nada se estira: la balsa se escala igual en los tres ejes.
 
 func _montar() -> void:
 	var cas: float = Terreno3D.casilla
 	var o_p: Vector3 = Terreno3D.centro_de(plato, base_y) - global_position
 	o_p.y = 0.0
-	_tabla = _balsa(cas * ANCHO_TABLA, "Tabla")
+	_tabla = Node3D.new()
+	_tabla.name = "Tabla"
+	add_child(_tabla)
+	# La balsa irregular quedaba bajo la losa en reposo. Tablones planos a la cota de apoyo.
+	var ancho := cas * ANCHO_TABLA
+	for i in range(7):
+		var tabla := _caja(Vector3(ancho * 0.94, 0.13, ancho * 0.94 / 7.0 - 0.012), _mat_madera, _tabla)
+		tabla.position = Vector3(0.0, -0.065, float(i - 3) * ancho * 0.94 / 7.0)
+	# El mismo marco de bronce identifica el soporte móvil, con los cuatro remaches bajo los tirantes.
+	var marco := preload("res://arte/bosque03/herrajes_placa.scn").instantiate() as Node3D
+	var escala_marco := cas * ANCHO_TABLA * 0.42 / 1.05
+	marco.scale = Vector3(escala_marco, 0.65, escala_marco)
+	marco.position.y = -0.084
+	_tabla.add_child(marco)
 	_plato_n = _balsa(cas * ANCHO_PLATO, "Plato")
 	_plato_n.position = o_p
 	# el plato baja a un pozo poco hondo: un brocal de piedra a ras de suelo

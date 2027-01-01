@@ -25,6 +25,7 @@ func _initialize() -> void:
 	Estado.nuevo()
 	await _sueltos()
 	await _plantas()
+	await _suelo()
 	await _translucidas()
 	Terreno3D.olvidar_datos()
 	_cerrar_prueba()
@@ -34,9 +35,11 @@ func _sueltos() -> void:
 	var sensacion: bool = Sensacion3D.ACTIVA
 	Sensacion3D.ACTIVA = true
 	var j := Jugador3D.new()                       # fuera del árbol: solo se le pregunta dónde está
-	for id in PIEZAS:
+	var modelos := PIEZAS.merged({"patata": "patata", "polvo_golem": "polvo_golem",
+		"lavanda": "lavanda_suelta", "flor_silvestre": "silvestre_suelta"})
+	for id in modelos:
 		Estado.i().items = {}
-		var ruta: String = "res://arte/piezas/%s.tscn" % PIEZAS[id]
+		var ruta: String = "res://arte/piezas/%s.tscn" % modelos[id]
 		var b: BotinObjeto3D = BotinObjeto3D.soltar(_mundo, null, id, 1, Vector3(8.0, 0.0, 8.0))
 		await process_frame
 		var modelo: Node3D = b.get_node_or_null("modelo") as Node3D
@@ -98,6 +101,33 @@ func _plantas() -> void:
 		_ok("5 la planta %s del mundo conserva su modelo" % planta, r._id_visual() == casos[planta][0] and not dentro.has(casos[planta][1]), "%s %s" % [r._id_visual(), dentro])
 		r.queue_free()
 		x += 3
+
+
+func _suelo() -> void:
+	var casos := [
+		["lavanda", "bosque", "mata_lavanda"], ["flor_silvestre", "bosque", "mata_silvestre"],
+		["rebusca", "bosque", "hojarasca_rebusca"], ["rebusca", "ruinas", "cascote_rebusca"]]
+	var semilla := RecolectablesAzar.semilla_forzada
+	RecolectablesAzar.semilla_forzada = 170
+	for i in casos.size():
+		var caso: Array = casos[i]
+		var r := Recolectable3D.new()
+		r.bioma = caso[1]
+		r.preparar(Vector2i(i + 2, 5), "", 1.0, null, caso[0])
+		_mundo.add_child(r)
+		await process_frame
+		var id: String = caso[2]
+		_ok("Suelo · %s sin cuerpos añadidos" % id, _escenas(r).has(id) and r._visual.find_children("*", "PhysicsBody3D", true, false).is_empty())
+		var objeto := r.objeto
+		var cantidad := r.cantidad
+		Estado.i().items = {}
+		_ok("Suelo · %s se recoge una sola vez" % id, r.recoger() and not r.visible_en_mundo() and not r.recoger() and Estado.i().items.get(objeto, 0) == cantidad)
+		r._process(1.1)
+		await process_frame
+		_ok("Suelo · %s rebrota sin duplicarse" % id, r.visible_en_mundo() and _escenas(r).count(id) == 1)
+		r.queue_free()
+	RecolectablesAzar.semilla_forzada = semilla
+	Estado.i().items = {}
 
 
 func _translucidas() -> void:

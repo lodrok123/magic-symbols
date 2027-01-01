@@ -139,6 +139,15 @@ func _montar_raices() -> void:
 	# Origen de la masa: el centro de su borde SUR, a ras de suelo.
 	_masa.position = Vector3((float(r.position.x) + float(r.size.x) * 0.5) * Terreno3D.casilla, Terreno3D.alto_suelo, float(r.end.y) * Terreno3D.casilla)
 	add_child(_masa)
+	# Rasante cálida que desaparece al consumir la barrera.
+	var rasante := OmniLight3D.new()
+	rasante.light_color = Color(1.0, 0.77, 0.53)
+	rasante.light_energy = 2.25
+	rasante.light_volumetric_fog_energy = 0.0
+	rasante.omni_range = 5.8
+	rasante.shadow_enabled = false
+	_masa.add_child(rasante)
+	rasante.position = Vector3(-1.25, 2.15, 1.75)
 
 
 ## Respaldo: una maraña de 46 ramas secas (cilindros de 0,07-0,16 u de radio) que llena el rectángulo hasta ~2,6 u de alto.

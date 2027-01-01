@@ -21,8 +21,10 @@ signal paso_en_via(posicion: Vector2i)
 const MODELO: String = "res://arte/lostcave/piezas/lost_trolley_a.tscn"   ## la vagoneta del pack Lost Cave (fuera de git); sin ella, una caja de madera
 const ESCALA_MODELO: float = 1.0
 const ALTO_RIEL: float = 0.06
-const ANCHO_VIA: float = 0.62                 ## fracción de casilla entre los dos carriles
-const COLOR_RIEL: Color = Color(0.36, 0.33, 0.32)
+# Centros de las ruedas de lost_trolley_a a escala 0,68. La traviesa comparte esta galga.
+const ANCHO_VIA: float = 0.912 / 2.3
+const TRAVIESA := preload("res://arte/piezas/traviesa_mina.res")
+const COLOR_RIEL: Color = Color(0.57, 0.55, 0.51)
 const COLOR_TRAVIESA: Color = Color(0.42, 0.29, 0.17)
 const REBOTE_S: float = 0.3                    ## s tras romper un muro hasta que la vagoneta se hace pedazos (deja libre la entrada del nicho)
 
@@ -103,6 +105,7 @@ func _poner_modelo() -> bool:
 	var base := Node3D.new()                   # la transformación de la malla en su pieza (escala 0,68 y el centrado)
 	base.name = "malla"
 	base.transform = malla.transform
+	base.position.y += 0.05 + ALTO_RIEL
 	_giro.add_child(base)
 	var caja := MeshInstance3D.new()
 	caja.name = "caja"
@@ -286,32 +289,39 @@ func _dibujar_via() -> void:
 	mat_r.albedo_color = COLOR_RIEL
 	mat_r.metallic = 0.6
 	mat_r.roughness = 0.45
-	var mat_t := StandardMaterial3D.new()
-	mat_t.albedo_color = COLOR_TRAVIESA
-	mat_t.roughness = 0.95
 	for c_v in rieles.keys():
 		var c: Vector2i = c_v
 		var centro: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
-		for d in DIRS:
-			if not rieles.has(c + d):
-				continue
+		var vecinos: Array[Vector2i] = []
+		for v in DIRS:
+			if rieles.has(c + v):
+				vecinos.append(v)
+		for d in vecinos:
 			var eje: Vector3 = Vector3(float(d.x), 0.0, float(d.y))
 			var lado: Vector3 = Vector3(-eje.z, 0.0, eje.x)
+			# En los extremos la última rueda se apoya más allá del centro de la casilla.
+			var cola: float = 0.51 if vecinos.size() == 1 else 0.0
+			var largo: float = S * 0.5 + cola
 			for s in [-1.0, 1.0]:
 				var riel := MeshInstance3D.new()
 				var bm := BoxMesh.new()
-				bm.size = Vector3(0.07, ALTO_RIEL, S * 0.5 + 0.035) if d.x == 0 else Vector3(S * 0.5 + 0.035, ALTO_RIEL, 0.07)
+				bm.size = Vector3(0.09, ALTO_RIEL, largo) if d.x == 0 else Vector3(largo, ALTO_RIEL, 0.09)
 				bm.material = mat_r
 				riel.mesh = bm
-				riel.position = centro + eje * S * 0.25 + lado * (s * S * ANCHO_VIA * 0.5) + Vector3(0.0, 0.05 + ALTO_RIEL * 0.5, 0.0)
+				riel.position = centro + eje * (S * 0.25 - cola * 0.5) + lado * (s * S * ANCHO_VIA * 0.5) + Vector3(0.0, 0.05 + ALTO_RIEL * 0.5, 0.0)
+				riel.set_meta("tramo_via", Vector4i(c.x, c.y, d.x, d.y))
 				_via.add_child(riel)
 			var trav := MeshInstance3D.new()
-			var tm := BoxMesh.new()
-			tm.size = Vector3(S * (ANCHO_VIA + 0.2), 0.05, 0.16) if d.x == 0 else Vector3(0.16, 0.05, S * (ANCHO_VIA + 0.2))
-			tm.material = mat_t
-			trav.mesh = tm
-			trav.position = centro + eje * S * 0.3 + Vector3(0.0, 0.03, 0.0)
+			trav.mesh = TRAVIESA
+			trav.rotation.y = PI * 0.5 if d.x != 0 else 0.0
+			trav.position = centro + eje * S * 0.25
+			trav.set_meta("tramo_via", Vector4i(c.x, c.y, d.x, d.y))
 			_via.add_child(trav)
+			if cola > 0.0:
+				var final := trav.duplicate() as MeshInstance3D
+				final.remove_meta("tramo_via")
+				final.position = centro - eje * 0.36
+				_via.add_child(final)
 
 
 # --- la vía manda ----------------------------------------------------------------------------------------------------

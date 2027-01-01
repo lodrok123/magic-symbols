@@ -90,6 +90,10 @@ func _arrancar() -> void:
 		espera += get_process_delta_time()
 	_jug = Niveles._jugador(get_tree()) as Node3D
 	_noche_o_dia()
+	if CicloDia3D.HORA == HORA_NOCHE:
+		# Luz lateral sobre la rampa y el umbral. El farol y su colisión permanecen en su sitio.
+		_luz_de_paso(Vector2i(59, 30), Vector3(-0.65, 3.2, 1.15), 2.25, 6.8)
+		_luz_de_paso(Vector2i(67, 29), Vector3(-0.6, 2.3, 1.6), 1.3, 4.0)
 	_poner_hojas()
 	_montar_vigas()
 	_tronco(true)                                    # si la partida trae al Canouro vencido, el primer sondeo lo quita
@@ -97,6 +101,23 @@ func _arrancar() -> void:
 	puesto.connect("salio", _al_salir)
 	set_process(true)
 	get_tree().create_timer(ESPERA_DESPEJAR_S).timeout.connect(_despejar_camara)
+
+
+var _luces_de_paso: Array[OmniLight3D] = []
+
+
+func _luz_de_paso(c: Vector2i, desplazamiento: Vector3, energia: float, alcance: float) -> void:
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.86, 0.64)
+	luz.light_energy = energia
+	luz.omni_range = alcance
+	luz.shadow_enabled = false
+	luz.distance_fade_enabled = true
+	luz.distance_fade_begin = 28.0
+	luz.distance_fade_length = 9.0
+	m.add_child(luz)
+	_luces_de_paso.append(luz)
+	luz.global_position = Terreno3D.centro_de(c, Terreno3D.y_pies(c)) + desplazamiento
 
 
 ## La noche fija con lluvia: el ciclo se monta a la fuerza y la hora se para. Con el Canouro vencido, amanece (y la lluvia calla).
@@ -376,6 +397,9 @@ func _sondear() -> void:
 	if f.tiene(HiloDemo.F_VENCIDO):
 		if CicloDia3D.HORA != HORA_AMANECER and CicloDia3D.DURACION_DIA_S == 0.0:
 			CicloDia3D.HORA = HORA_AMANECER
+			for apoyo in _luces_de_paso:
+				apoyo.queue_free()
+			_luces_de_paso.clear()
 		_dia_en_la_casa()
 
 

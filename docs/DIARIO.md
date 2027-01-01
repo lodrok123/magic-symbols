@@ -20710,3 +20710,12 @@ Pablo: «Revisa las ramas y mergea todo el contenido en una unica rama».
 - **No entra, a propósito:** el Bosque 01 regenerado y su receta (Pablo eligió el de ahora, MS-1141); los números de la ruta de la nube (ruta vieja, con la cabaña); el arreglo del vapor que paraba flechas, que aquí ya estaba desde el 28/12; lo que la nube decía del código de antes de las capas. Sigue en el historial, por los padres de la fusión.
 - **Corregido de paso:** ARQUITECTURA.md decía que el haz mide 4 casillas y que el escudo solo lo lleva quien lo pide; ahora dice lo del 29 y el 30/12.
 - **Pruebas:** 0 fallos en prueba_compila y prueba_esqueleto.
+
+## 01/01/2027 · Arte y luz que estaban sin confirmar
+
+Pablo: «Primero commit y push».
+
+- **Qué entra:** cambios de una sesión anterior que nadie reclamaba (se preguntó a la única sesión activa, que los descartó como suyos). Matas de lavanda y de flor silvestre, patata y polvo de gólem con modelo propio; hojarasca o cascote con un destello al acercarse en la rebusca; la vía y las traviesas con la galga real de la vagoneta, también en la aguja; herrajes de bronce en las placas del bosque y en la tabla del contrapeso; luces de paso en el puesto de Leonardo de noche; raíces y gotera con luz que deja ver la forma; `Capacidades3D` no sigue si se descarga el nivel mientras espera.
+- **Qué queda fuera, de la sesión de la lección de agua:** `leccion_agua*`, `hoja_cosida*`, `monte_sumicio_*`, `jabali_manso.gd`, `libro_ceremonia_3d.gd`, `abrevadero_3d.gd` y la peña (`muro_agrietado_3d.gd` y `prueba_quimica_entorno.gd`).
+- **Pruebas:** 0 fallos en prueba_compila, prueba_botin_modelos, prueba_recolectables_azar, prueba_sonido_vagoneta, prueba_pila_rajada, prueba_gotera, prueba_trampas_pared (sale de la cuarentena por sí sola), prueba_aserradero, prueba_talleres_fraga, prueba_rocas_empujables, prueba_registro_muros_palancas, prueba_capacidades, prueba_puesto_leonardo y prueba_cuestas (en tres partes). prueba_capas da 4 dependencias sin excepción que no son de estos archivos.
+- **SIN JUGAR.**

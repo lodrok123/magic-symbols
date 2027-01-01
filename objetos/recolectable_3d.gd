@@ -48,7 +48,8 @@ const MODELO_PACK: Dictionary = {
 	"flor_luna": ["shd_flower_white_04", 2.0],
 	"flor_ardiente": ["shd_flower_red_03", 1.6],
 	"petalos": ["shd_flower_pink_04", 1.5],
-	"lavanda": ["shd_flower_pink_03", 1.4],
+	"lavanda": ["res://arte/piezas/mata_lavanda.tscn", 1.0],
+	"flor_silvestre": ["res://arte/piezas/mata_silvestre.tscn", 1.0],
 	"nenufar": ["shd_waterlily_patch_01", 1.0],
 	"espadana": ["shd_bulrush_02", 1.2],
 	# 7/12: dos fuentes del pack Lost Cave (arte/lostcave, fuera de git). Si el primer elemento empieza por `res://` es la RUTA COMPLETA; si no, `RUTA_PACK % id`.
@@ -355,6 +356,59 @@ func _usa_pieza_propia() -> bool:
 	return pieza_propia != "" and objeto == String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
 
 
+# Un único cuadrado compartido. El shader recibe la posición del jugador del sistema de oclusión.
+static var _reflejo_rebusca: QuadMesh
+
+static func _reflejo_suelo() -> QuadMesh:
+	if _reflejo_rebusca != null:
+		return _reflejo_rebusca
+	Ocluso3D.preparar()
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, blend_add, depth_draw_never;
+global uniform vec4 oc_jugador;
+varying float intensidad;
+void vertex() {
+	vec3 p = MODEL_MATRIX[3].xyz;
+	float cerca = 1.0 - smoothstep(2.0, 3.8, distance(p.xz, oc_jugador.xz));
+	float pulso = pow(max(0.0, sin(TIME * 2.8 + dot(p.xz, vec2(1.7, 0.6)))), 6.0);
+	intensidad = oc_jugador.w > 0.0 ? cerca * (0.18 + 0.82 * pulso) : 0.0;
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	VERTEX.xy *= 0.57 + 0.43 * pulso;
+}
+void fragment() {
+	vec2 d = abs(UV * 2.0 - 1.0);
+	float estrella = 1.0 - smoothstep(0.55, 1.0, d.x + d.y + 7.0*d.x*d.y);
+	ALBEDO = vec3(1.8, 1.35, 0.62);
+	ALPHA = intensidad * estrella;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	_reflejo_rebusca = QuadMesh.new()
+	_reflejo_rebusca.size = Vector2(0.23, 0.31)
+	_reflejo_rebusca.material = mat
+	return _reflejo_rebusca
+
+
+func _detalle_rebusca(base: Node3D) -> Node3D:
+	var grupo := Node3D.new()
+	grupo.add_child(base)
+	var es_bosque := bioma == "bosque"
+	var escena := preload("res://arte/piezas/hojarasca_rebusca.tscn") if es_bosque else preload("res://arte/piezas/cascote_rebusca.tscn")
+	var detalle := escena.instantiate() as Node3D
+	grupo.add_child(detalle)
+	Ocluso3D.convertir_nodo(detalle)
+	var luz := MeshInstance3D.new()
+	luz.name = "reflejo"
+	luz.mesh = _reflejo_suelo()
+	luz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	luz.position = Vector3(0.04, 0.49 if es_bosque else 0.55, 0.0)
+	grupo.add_child(luz)
+	return grupo
+
+
 func _poner_visual() -> void:
 	var id: String = _id_visual()
 	var n: Node3D = modelo_pack(objeto) if planta != REBUSCA and planta != "ramas" and not _usa_pieza_propia() else null
@@ -378,6 +432,8 @@ func _poner_visual() -> void:
 		n = _primitiva()
 	if n == null:
 		return
+	if planta == REBUSCA and objeto != "" and not _usa_pieza_propia() and VISUAL_REBUSCA.has(bioma):
+		n = _detalle_rebusca(n)
 	n.name = "visual"
 	n.rotation.y = deg_to_rad(90.0 * float(absi(celda.x * 31 + celda.y * 17) % 4))      # 4/11: múltiplo de 90° (antes % 360)
 	add_child(n)

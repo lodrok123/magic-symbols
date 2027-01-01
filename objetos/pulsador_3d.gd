@@ -139,6 +139,10 @@ func _poner_cuna(c: Dictionary) -> bool:
 	n.scale = Vector3.ONE * float(c["escala"])
 	n.position.y = float(c["alza"])
 	add_child(n)
+	if c == CUNA_BOSQUE:
+		# Herrajes fijos. Solo se hunde la tabla interior.
+		var herrajes := preload("res://arte/bosque03/herrajes_placa.scn").instantiate()
+		n.add_child(herrajes)
 	tabla.position.y += float(c["tabla"])
 	_cuerpo = tabla
 	_cuna = c
@@ -642,8 +646,8 @@ const CADA_GOTA: float = 1.3                 ## s entre dos gotas de la rajada
 const CELDA_RAYO: float = 0.08               ## u de la rejilla con la que se busca la piel del embudo
 ## La raja vista de frente: (x, u por debajo del borde). Baja quebrada desde la muesca hasta donde el embudo se une al pie.
 const TRAZO_RAJA: Array = [Vector2(0.0, 0.14), Vector2(-0.13, 0.2), Vector2(0.11, 0.26), Vector2(-0.09, 0.33), Vector2(0.07, 0.38), Vector2(-0.01, 0.43)]
-const MUESCA_MEDIA: float = 0.3             ## medio ancho de la muesca en el borde
-const MUESCA_HONDO: float = 0.28
+const MUESCA_MEDIA: float = 0.39             ## medio ancho de la muesca en el borde
+const MUESCA_HONDO: float = 0.32
 const LenguaGota = preload("res://objetos/lengua_cerrojo_3d.gd")
 var _fuga: Node3D = null                     ## todo lo de la rajada (mira siempre a +Z: no cuelga del giro del embudo)
 var _chorro_raja: MeshInstance3D = null      ## el agua que se escapa (se ve mientras hay agua)
@@ -894,7 +898,7 @@ func _poner_raja() -> void:
 	var borde: float = _borde_en(0.0)
 	var negro: StandardMaterial3D = _mate(Color(0.025, 0.018, 0.014))
 	negro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var rotura: StandardMaterial3D = _mate(Color(0.66, 0.5, 0.3), 0.7)            # el canto recién partido: bronce sin pátina
+	var rotura: StandardMaterial3D = _mate(Color(0.94, 0.72, 0.38), 0.52)            # el canto recién partido: bronce sin pátina
 	# La muesca: el canto con su grosor (de la cara de fuera a la de dentro) y un reborde negro por fuera.
 	var vertice := Vector2(0.0, borde - MUESCA_HONDO)
 	var lados: Array = [Vector2(-MUESCA_MEDIA, _borde_en(-MUESCA_MEDIA)), Vector2(MUESCA_MEDIA, _borde_en(MUESCA_MEDIA))]
@@ -916,15 +920,17 @@ func _poner_raja() -> void:
 	var orilla := PackedVector3Array()
 	for lado in lados:
 		var fin: Vector2 = vertice.lerp(lado, 0.93)
-		orilla.append_array(_cinta([vertice + Vector2(0.0, -0.02), fin + Vector2(0.0, -0.025)], [0.085, 0.055], 0.018))
+		orilla.append_array(_cinta([vertice + Vector2(0.0, -0.02), fin + Vector2(0.0, -0.025)], [0.115, 0.078], 0.018))
 	_malla_de(orilla, negro, "Muesca")
 	# La raja: trazo quebrado y grueso, con dos grietas cortas que salen de él.
 	var trazo: Array = TRAZO_RAJA.map(func(q: Vector2) -> Vector2: return Vector2(q.x, borde - q.y - (MUESCA_HONDO - 0.14)))
-	var anchos: Array = [0.12, 0.075, 0.07, 0.06, 0.05, 0.03]
+	var anchos: Array = [0.16, 0.105, 0.095, 0.085, 0.065, 0.035]
 	var raja := _cinta(trazo, anchos, 0.024)
 	raja.append_array(_cinta([trazo[1], (trazo[1] as Vector2) + Vector2(-0.09, -0.04)], [0.055, 0.012], 0.024))
 	raja.append_array(_cinta([trazo[3], (trazo[3] as Vector2) + Vector2(0.1, -0.045)], [0.05, 0.01], 0.024))
 	_malla_de(raja, negro, "Raja")
+	# Una sola arista de bronce expuesto separa la fisura de la pátina en sombra.
+	_malla_de(_cinta(trazo, [0.044, 0.04, 0.035, 0.03, 0.02, 0.01], 0.029, 0.055), rotura, "Arista")
 	# El chorretón húmedo bajo la raja, hasta el suelo.
 	var pie: Vector2 = trazo[trazo.size() - 1]
 	var chorreton: Array = [pie + Vector2(0.0, 0.08), Vector2(pie.x - 0.02, pie.y - 0.14), Vector2(pie.x + 0.015, 0.2), Vector2(pie.x, 0.03)]
@@ -933,7 +939,7 @@ func _poner_raja() -> void:
 	var frente: float = _piel(pie.x, 0.12, 0.0).z
 	var centro := Vector3(pie.x + 0.04, 0.022, frente + 0.2)
 	_malla_de(_mancha(centro, 0.56, 0.38, 0.0), _mate(Color(0.035, 0.035, 0.03, 0.55), 0.25), "Humedad")      # la piedra mojada alrededor
-	_malla_de(_mancha(centro + Vector3(0.02, 0.008, 0.02), 0.42, 0.27, 2.1), _mate(Color(0.12, 0.22, 0.27, 0.8), 0.05), "Charco")      # agua quieta: con luz de la escena (la aprobada no la recibe y brillaba en la penumbra)
+	_malla_de(_mancha(centro + Vector3(0.02, 0.008, 0.02), 0.52, 0.34, 2.1), _mate(Color(0.16, 0.34, 0.41, 0.84), 0.05), "Charco")      # agua quieta: con luz de la escena (la aprobada no la recibe y brillaba en la penumbra)
 	# El agua que se escapa por la raja: un arco del embudo al charco.
 	var sale: Vector3 = _piel((trazo[3] as Vector2).x, (trazo[3] as Vector2).y, 0.0)
 	var chorro := PackedVector3Array()

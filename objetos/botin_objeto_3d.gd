@@ -26,7 +26,8 @@ const TAMANO_MODELO: float = 0.4     ## u: lado mayor de la pieza cuando se ense
 const RADIO_ESFERA: float = 0.11
 ## Objetos cuya pieza SUELTA no es la de su columna `modelo`: esa columna también dibuja la planta del mundo (`Recolectable3D`), que tiene que seguir igual.
 ## "" = sigue con la esfera: la gota de veneno comparte `modelo` con la baba de lesma y saldrían idénticas, siendo ingredientes distintos.
-const MODELO_SUELTO: Dictionary = {"baya": "baya_suelta", "esporas": "bejin", "gota_veneno": ""}
+const MODELO_SUELTO: Dictionary = {"baya": "baya_suelta", "esporas": "bejin", "gota_veneno": "", "patata": "patata",
+	"lavanda": "lavanda_suelta", "flor_silvestre": "silvestre_suelta"}
 ## Los objetos cuya pieza pesa y se deja leída de antemano (`precargar`): las once de la hoja `materiales_botin`.
 const PRECARGA: Array = ["colmillo_goblin", "pelaje_loberno", "garra_canouro", "jiron_escudo", "baba_limo", "resina", "corteza", "carbon", "zanahoria", "baya", "esporas"]
 static var precarga_activa: bool = true      ## false = medir en frío (`medir_botin_modelos.gd`)

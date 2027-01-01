@@ -218,6 +218,7 @@ func _vestir_de_agua() -> void:
 	_brillo.emission = COLOR_AGUA
 	if _luz != null:
 		_luz.light_color = COLOR_AGUA
+		_luz.light_volumetric_fog_energy = 0.03
 	_humo.visible = false
 	var padre: Node = _brasas.get_parent()
 	_brasas.queue_free()
@@ -231,7 +232,7 @@ func _vestir_de_agua() -> void:
 				continue
 			m = m.duplicate() as BaseMaterial3D
 			m.albedo_texture = _en_gris(m.albedo_texture)
-			m.albedo_color = TINTE_FUENTE
+			m.albedo_color = TINTE_FUENTE.lightened(0.28)
 			m.emission_enabled = false
 			malla.set_surface_override_material(i, m)
 
@@ -478,6 +479,12 @@ func _animar(delta: float, ya: bool = false) -> void:
 		_posar_modelo(caida, bob * 1.5, tiembla * 2.0)
 		_brillo.emission_energy_multiplier = brillo
 		if _luz != null:
+			# La gotera debe dejar ver el perfil de piedra incluso durante el chorro.
+			if elemento == "agua":
+				if fase == Fase.FUEGO:
+					luz *= 0.48
+				elif fase == Fase.REPOSO:
+					luz = 0.27
 			_luz.light_energy = luz
 			_luz.position = boca_local()
 		_brasas.emitting = brasas

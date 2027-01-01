@@ -126,7 +126,11 @@ func _ready() -> void:
 	_m = get_parent()
 	# Se espera a que el piloto, la cámara A y la luz de la cueva hayan puesto lo suyo (todos lo hacen en su _ready o en el primer fotograma).
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	await get_tree().create_timer(0.5).timeout
 	if not is_inside_tree():
 		return
