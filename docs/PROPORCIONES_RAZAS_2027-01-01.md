@@ -3,16 +3,18 @@
 Medidos los 26 modelos con esqueleto de las dos razas que hay en `arte/modelos`: 17 sumicios (la familia goblin de Monte Sumicio,
 `presentacion/sumiciu_3d.gd`) y 9 mouros (los «elfos» del juego). Cada uno se compara con la figura base de su raza y tipo.
 
-**Resultado: 7 no cumplen, 6 están en el límite y 8 cumplen** (los 5 restantes son las figuras base).
+**Resultado: 11 no cumplen, 6 están en el límite y 5 cumplen** (los 4 restantes son las figuras base).
 
 | | No cumplen | En el límite |
 |---|---|---|
 | **Sumicios** | `goblin_warrior_chibi`, `goblin_base`, `dona_comba` | `goblin_archer_chibi`, `goblin_asesino`, `benvito`, `goblin_chaman_rig`, `marimanta`, `anciano_sumicio` |
-| **Mouros** | `jugadora_intermedia`, `fantasma_elfo_rig`, `pedro_chosco`, `chibi_elf` | — |
+| **Mouros** | los ocho que no son la jugadora: `elfo_base`, `alchemist_elf`, `fantasma_elfo_rig`, `pedro_chosco`, `jugadora_base`, `chibi_elf`, `woodland_wanderer_suave`, `moura_viajera` | — |
 
-La causa de fondo es la misma en las dos razas: conviven varios moldes de cuerpo. En los sumicios hay tres (el goblin de combate de
-cabeza grande, el vecino del poblado y el goblin esbelto de orejas cortas). En los mouros hay dos: el chibi de unas 3,5 cabezas y la
-jugadora nueva de 4,4.
+**El canon de los mouros es `jugadora_intermedia`** (decisión de Pablo, 1/1/2027): todos los mouros se miden contra ella. Es el
+único modelo con esa proporción, así que los otros ocho quedan fuera: son chibis de 3,3 a 3,8 cabezas y ella mide 4,44.
+
+En los sumicios conviven tres moldes de cuerpo: el goblin de combate de cabeza grande, el vecino del poblado y el goblin esbelto de
+orejas cortas.
 
 Láminas generales: [sumicios](capturas/proporciones_razas_2027-01-01/lamina_sumicios.png) ·
 [mouros](capturas/proporciones_razas_2027-01-01/lamina_mouros.png) ·
@@ -43,19 +45,20 @@ estimación: por eso su tolerancia en cabezas es más ancha.
 
 ## 2. Figuras base
 
-Una por raza y tipo. Se ha elegido la más cercana a la mediana de su grupo y, si se podía, sin gorro, para que su medida no sea
-estimada. Los ancianos no tienen figura propia: se comparan con el adulto de su género.
+En los sumicios, una por tipo: la más cercana a la mediana de su grupo y, si se podía, sin gorro, para que su medida no sea
+estimada; los ancianos se comparan con el adulto de su género. En los mouros la figura base es `jugadora_intermedia` para todos,
+porque no hay varón ni anciano con su proporción.
 
 | Raza | Tipo | Figura base | Cabezas | Piernas | Tronco | Brazo | Hombros | Orejas |
 |---|---|---|---|---|---|---|---|---|
 | Sumicio | varón | `grubwick_sumicio` (tejedor) | 3,28 | 0,42 | 0,21 | 0,23 | 0,25 | 0,69 |
 | Sumicio | mujer | `iria_sumicio` (panadera) | 3,23 | 0,40 | 0,22 | 0,23 | 0,21 | 0,64 |
 | Sumicio | aprendiz | `mosscap_sumicio` ≈ | 3,27 | 0,38 | 0,23 | 0,24 | 0,23 | 0,62 |
-| Mouro | varón | `elfo_base` | 3,64 | 0,49 | 0,20 | 0,24 | 0,18 | 0,35 |
-| Mouro | mujer | `jugadora_base` | 3,64 | 0,47 | 0,18 | 0,23 | 0,15 | 0,34 |
+| Mouro | todos | `jugadora_intermedia` (Mid) | 4,44 | 0,51 | 0,18 | 0,18 | 0,18 | 0,25 |
 
-Leídas juntas, las dos razas se distinguen bien: el sumicio tiene la cabeza algo mayor (3,3 cabezas frente a 3,6), las piernas más
-cortas (0,40 frente a 0,48), los hombros más anchos y las orejas casi el doble de largas (0,65 frente a 0,35 del alto).
+Leídas juntas, las dos razas se distinguen bien: el sumicio tiene la cabeza mucho mayor (3,3 cabezas frente a 4,4), las piernas más
+cortas (0,40 frente a 0,51), los hombros más anchos (0,21 – 0,25 frente a 0,18), los brazos más largos (0,23 frente a 0,18) y las
+orejas dos veces y media más largas (0,65 frente a 0,25 del alto).
 
 ---
 
@@ -141,45 +144,84 @@ modelos (10 de 17). Si el canon fuera el guerrero, la lista se invertiría: qued
 
 ![Mouros](capturas/proporciones_razas_2027-01-01/lamina_mouros.png)
 
-| Modelo | Tipo | Cabezas | Piernas | Tronco | Brazo | Hombros | Orejas | Veredicto |
-|---|---|---|---|---|---|---|---|---|
-| `elfo_base` | varón | 3,64 | 0,49 | 0,20 | 0,24 | 0,18 | 0,35 | **base** |
-| `fantasma_elfo_rig` | varón | 3,53 (−3) | 0,49 (0) | 0,20 (0) | **0,36 (+47)** | 0,19 (+3) | 0,39 (+11) | **no cumple** |
-| `pedro_chosco` ≈ | anciano | 3,51 (−4) | **0,38 (−24)** | **0,25 (+25)** | *0,20 (−17)* | **0,25 (+39)** | 0,37 (+5) | **no cumple** |
-| `alchemist_elf` | varón | 3,48 (−4) | 0,46 (−7) | 0,20 (−3) | 0,22 (−10) | 0,18 (+1) | 0,39 (+10) | cumple |
-| `jugadora_base` | mujer | 3,64 | 0,47 | 0,18 | 0,23 | 0,15 | 0,34 | **base** |
-| `jugadora_intermedia` | mujer | **4,44 (+22)** | 0,51 (+9) | 0,18 (−5) | **0,18 (−21)** | *0,18 (+21)* | *0,25 (−25)* | **no cumple** |
-| `chibi_elf` | mujer | 3,28 (−10) | **0,34 (−27)** | **0,30 (+62)** | 0,21 (−7) | 0,14 (−3) | 0,42 (+24) | **no cumple** |
-| `moura_viajera` | mujer | 3,77 (+4) | 0,49 (+3) | 0,18 (−2) | 0,20 (−13) | 0,13 (−11) | 0,31 (−9) | cumple |
-| `woodland_wanderer_suave` ≈ | mujer | 3,38 (−7) | 0,43 (−9) | 0,20 (+10) | 0,21 (−9) | 0,15 (+1) | — | cumple |
+Figura base de todos: `jugadora_intermedia`. «Cabeza ×» es la escala de cabeza que igualaría las 4,44 cabezas (orientativa, ver abajo).
+
+| Modelo | Tipo | Cabezas | Piernas | Tronco | Brazo | Hombros | Orejas | Cabeza × | Veredicto |
+|---|---|---|---|---|---|---|---|---|---|
+| `jugadora_intermedia` | mujer | 4,44 | 0,51 | 0,18 | 0,18 | 0,18 | 0,25 | — | **base** |
+| `jugadora_base` | mujer | **3,64 (−18)** | 0,47 (−8) | 0,18 (+5) | **0,23 (+27)** | 0,15 (−18) | **0,34 (+34)** | ×0,77 | **no cumple** |
+| `moura_viajera` | mujer | **3,77 (−15)** | 0,49 (−5) | 0,18 (+3) | 0,20 (+10) | **0,13 (−27)** | 0,31 (+22) | ×0,81 | **no cumple** |
+| `woodland_wanderer_suave` ≈ | mujer | **3,38 (−24)** | **0,43 (−16)** | 0,20 (+16) | *0,21 (+16)* | 0,15 (−17) | — | ×0,69 | **no cumple** |
+| `chibi_elf` | mujer | **3,28 (−26)** | **0,34 (−33)** | **0,30 (+70)** | *0,21 (+18)* | *0,14 (−20)* | **0,42 (+66)** | ×0,66 | **no cumple** |
+| `elfo_base` | varón | **3,64 (−18)** | 0,49 (−3) | 0,20 (+16) | **0,24 (+34)** | 0,18 (−1) | **0,35 (+39)** | ×0,77 | **no cumple** |
+| `alchemist_elf` | varón | **3,48 (−22)** | 0,46 (−10) | 0,20 (+13) | **0,22 (+21)** | 0,18 (0) | **0,39 (+53)** | ×0,72 | **no cumple** |
+| `fantasma_elfo_rig` | varón | **3,53 (−20)** | 0,49 (−3) | 0,20 (+16) | **0,36 (+96)** | 0,19 (+2) | **0,39 (+55)** | ×0,74 | **no cumple** |
+| `pedro_chosco` ≈ | anciano | **3,51 (−21)** | **0,38 (−26)** | **0,25 (+45)** | 0,20 (+11) | **0,25 (+38)** | **0,37 (+46)** | ×0,73 | **no cumple** |
 
 Las orejas de `woodland_wanderer_suave` van dentro de la capucha y no se miden.
 
-### No cumplen
+### Lo que falla en los ocho
 
-**`jugadora_intermedia`** (Mid, la jugadora desde el 3/12). 4,44 cabezas frente a 3,64: la cabeza es un 18 % más pequeña respecto al
-cuerpo. Es la proporción que se buscó a propósito (`PROMPTS_JUGADORA_INTERMEDIA.md`, «unas 4,5 cabezas»), pero es el único mouro
-que la tiene: los otros ocho están entre 3,3 y 3,8. Además el brazo es un 21 % más corto (0,18 del alto; es el más corto de las dos
-razas y en reposo la muñeca le queda por encima de la cadera), los hombros un 21 % más anchos y las orejas un 25 % más cortas.
+- **La cabeza.** Todos miden entre un 15 % y un 26 % menos de cabezas de alto: la cabeza es entre 1,2 y 1,35 veces la que toca.
+  Es la diferencia que se ve a la distancia del juego y la única que comparten los ocho.
+- **Las orejas** salen entre un 22 % y un 66 % más largas, pero casi todo es arrastre de la cabeza: medidas en cabezas son
+  1,1 en Mid y entre 1,2 y 1,4 en los demás. Al corregir la cabeza se corrigen.
+- **El brazo.** Mid lo tiene corto, 0,18 del alto: colgando, la muñeca llega justo a la cadera, que es lo que pedía su prompt.
+  Los chibis lo tienen entre 0,20 y 0,24 (el fantasma, 0,36), y la muñeca les queda por debajo de la cadera.
+- **Las piernas están bien** en los que las enseñan (`elfo_base`, `jugadora_base`, la Moura, el alquimista, el fantasma: de −3 % a
+  −10 %). Solo fallan donde el rig tiene la cadera baja bajo ropa larga.
 
-![jugadora_intermedia](capturas/proporciones_razas_2027-01-01/comparativa_jugadora_intermedia.png)
+### Uno a uno
 
-**`fantasma_elfo_rig`** (mouro espectral). Brazos un 47 % más largos que los de `elfo_base` (0,36 frente a 0,24). El resto es
-suyo porque lleva su mismo esqueleto: piernas y tronco coinciden exactamente. Si los brazos largos son parte del
-espectro, es el único rasgo que lo separa de «un mouro, pero difunto».
+**`jugadora_base`** (la jugadora chibi anterior). 3,64 cabezas (−18 %) y brazo un 27 % más largo. Hombros un 18 % más estrechos,
+dentro de tolerancia.
 
-![fantasma_elfo_rig](capturas/proporciones_razas_2027-01-01/comparativa_fantasma_elfo_rig.png)
+![jugadora_base](capturas/proporciones_razas_2027-01-01/comparativa_jugadora_base.png)
 
-**`pedro_chosco`**. Piernas un 24 % más cortas, tronco un 25 % más largo y hombros un 39 % más anchos; el brazo, un 17 % más corto.
-La cabeza sí es la de la raza (3,51). Dos avisos: la cadera es la del rig de Meshy, que bajo el hábito queda baja, y la barbilla va
-bajo la barba. Aun descontando eso, la anchura de hombros es real y se ve.
+**`elfo_base`** (esqueleto donante de la familia y NPC de Bosque 01). 3,64 cabezas (−18 %) y brazo un 34 % más largo. Piernas y
+hombros coinciden con los de Mid. Es la referencia que citan los prompts de Pedro Chosco y del mouro espectral: mientras no cambie,
+lo que se genere a partir de él volverá a salir chibi.
+
+![elfo_base](capturas/proporciones_razas_2027-01-01/comparativa_elfo_base.png)
+
+**`moura_viajera`**. La más cercana al canon en cabeza (3,77, −15 %) y, con Pedro Chosco, la única con el brazo dentro de tolerancia. Hombros un 27 %
+más estrechos (0,13 frente a 0,18).
+
+![moura_viajera](capturas/proporciones_razas_2027-01-01/comparativa_moura_viajera.png)
+
+**`pedro_chosco`**. 3,51 cabezas (−21 %), piernas un 26 % más cortas, tronco un 45 % más largo y hombros un 38 % más anchos. La
+cadera es la del rig de Meshy, que bajo el hábito queda baja, y la barbilla va bajo la barba; la cabeza y la anchura de hombros sí
+se ven.
 
 ![pedro_chosco](capturas/proporciones_razas_2027-01-01/comparativa_pedro_chosco.png)
 
-**`chibi_elf`** (la elfa antigua). Piernas un 27 % más cortas y tronco un 62 % más largo: su rig tiene la cadera a la altura del bajo
-del vestido. La cabeza está en el borde (3,28, −10 %). Ya no es la jugadora; solo importa si se vuelve a usar.
+**`fantasma_elfo_rig`** (mouro espectral). 3,53 cabezas (−20 %) y brazos el doble de largos que los de Mid (0,36 frente a 0,18).
+Lleva el esqueleto de `elfo_base` con los brazos estirados un 47 %.
+
+![fantasma_elfo_rig](capturas/proporciones_razas_2027-01-01/comparativa_fantasma_elfo_rig.png)
+
+**`alchemist_elf`**. 3,48 cabezas (−22 %) y brazo un 21 % más largo.
+
+![alchemist_elf](capturas/proporciones_razas_2027-01-01/comparativa_alchemist_elf.png)
+
+**`woodland_wanderer_suave`** (elfa jugadora anterior). 3,38 cabezas (−24 %, estimada bajo la capucha) y piernas un 16 % más cortas.
+
+![woodland_wanderer_suave](capturas/proporciones_razas_2027-01-01/comparativa_woodland_wanderer_suave.png)
+
+**`chibi_elf`** (la elfa antigua). La más lejana: 3,28 cabezas (−26 %), piernas un 33 % más cortas y tronco un 70 % más largo,
+porque su rig tiene la cadera a la altura del bajo del vestido.
 
 ![chibi_elf](capturas/proporciones_razas_2027-01-01/comparativa_chibi_elf.png)
+
+### Cómo llevarlos al canon
+
+- **Rehacer el modelo con Mid como referencia.** Es lo único que arregla cabeza, brazo y grosor a la vez. La imagen de referencia
+  de los prompts de mouros tiene que pasar a ser una captura de `jugadora_intermedia`; hoy citan `elfo_base` o `jugadora_base`.
+- **Encoger la cabeza en el juego** (`Pj3D.PROPORCIONES`, como ya se hace con `jugadora_base` a 0,80). La columna «Cabeza ×» da el
+  valor de partida. Es aproximada: supone que la cabeza encoge hacia la barbilla, y al reescalar el personaje a su altura el cuerpo
+  crece. Hay que volver a medir después. No arregla el brazo ni las manos, y el pelo y las orejas encogen con la cabeza.
+- **Orden sugerido**, por lo que se ve junto a Mid: `elfo_base` (además es la referencia de los demás), el mouro espectral, Pedro
+  Chosco y la Moura. `jugadora_base`, `chibi_elf`, `woodland_wanderer_suave` y `alchemist_elf` solo si van a seguir en el juego.
 
 ---
 
@@ -211,12 +253,16 @@ La altura que se le pide al juego incluye el gorro, así que un gorro alto encog
 
 ---
 
-## 6. Decisiones que esto deja abiertas
+## 6. Decisiones
+
+**Tomada (1/1/2027):** el canon de los mouros es `jugadora_intermedia`.
+
+**Abiertas:**
 
 1. **Canon de los sumicios.** Con el vecino como canon (lo tomado aquí), lo que hay que rehacer o corregir es el goblin de combate
    (cabeza) y el `goblin_base` (hombros y orejas). Con el de combate como canon, serían los diez del poblado.
-2. **Canon de los mouros.** Hoy la jugadora es la excepción. Si la proporción intermedia pasa a ser la de la raza, los otros ocho
-   quedan fuera: miden entre un 15 % y un 26 % menos de cabezas de alto.
+2. **Varón y anciano mouros.** Hoy se comparan con Mid porque no hay otra figura. Cuando exista un varón con su proporción
+   (lo natural es el `elfo_base` rehecho), pasa a ser la figura base de su tipo en `ROSTER`.
 3. **Estatura.** Fijar una altura de raza sin gorro (y si el goblin del bosque y el vecino deben medir lo mismo), y pedirla así en
    `sumiciu_3d.gd` y `ALTO_PJ`.
 

@@ -1269,7 +1269,6 @@
    "id": "elfo_base",
    "raza": "mouro",
    "grupo": "varon",
-   "base": true,
    "papel": "elfo base (esqueleto donante de la familia)",
    "barbilla": 0.725,
    "corona": 1.0,
@@ -1317,27 +1316,27 @@
     "hombros_cabezas": 0.6534091167814616,
     "cabezas_metodo_gd": 3.5985648303863984
    },
-   "figura_base": "elfo_base",
+   "figura_base": "jugadora_intermedia",
    "desviacion": {
-    "cabezas": 0.0,
-    "piernas": 0.0,
-    "tronco": 0.0,
-    "brazo": 0.0,
-    "hombros": 0.0,
-    "orejas": 0.0,
-    "mano": 0.0,
-    "pie": 0.0,
-    "cadera": 0.0
+    "cabezas": -0.181818181818182,
+    "piernas": -0.031683178271303625,
+    "tronco": 0.15900521880363838,
+    "brazo": 0.33985741248525714,
+    "hombros": -0.009676525893189902,
+    "orejas": 0.3880098901297919,
+    "mano": 0.044183000621321744,
+    "pie": 0.11059813845532318,
+    "cadera": 0.07964030231467634
    },
    "estado": {
-    "cabezas": "cumple",
+    "cabezas": "fuera",
     "piernas": "cumple",
     "tronco": "cumple",
-    "brazo": "cumple",
+    "brazo": "fuera",
     "hombros": "cumple",
-    "orejas": "cumple"
+    "orejas": "fuera"
    },
-   "veredicto": "base"
+   "veredicto": "fuera"
   },
   {
    "id": "alchemist_elf",
@@ -1390,27 +1389,27 @@
     "hombros_cabezas": 0.6317472369393816,
     "cabezas_metodo_gd": 2.3801976914742076
    },
-   "figura_base": "elfo_base",
+   "figura_base": "jugadora_intermedia",
    "desviacion": {
-    "cabezas": -0.04241071428571441,
-    "piernas": -0.06929094000633396,
-    "tronco": -0.02591098332910291,
-    "brazo": -0.09757380672526372,
-    "hombros": 0.009668676717167202,
-    "orejas": 0.09929797095757742,
-    "mano": 0.013302475300379646,
-    "pie": 0.016303234096858077,
-    "cadera": -0.052777783984471416
+    "cabezas": -0.21651785714285732,
+    "piernas": -0.09877876107283068,
+    "tronco": 0.12897425390087403,
+    "brazo": 0.2091224242800087,
+    "hombros": -0.00010140837662930835,
+    "orejas": 0.5258364558887303,
+    "mano": 0.05807321919616304,
+    "pie": 0.12870447989409528,
+    "cadera": 0.022659279658182818
    },
    "estado": {
-    "cabezas": "cumple",
+    "cabezas": "fuera",
     "piernas": "cumple",
     "tronco": "cumple",
-    "brazo": "cumple",
+    "brazo": "fuera",
     "hombros": "cumple",
-    "orejas": "cumple"
+    "orejas": "fuera"
    },
-   "veredicto": "cumple"
+   "veredicto": "fuera"
   },
   {
    "id": "fantasma_elfo_rig",
@@ -1463,25 +1462,25 @@
     "hombros_cabezas": 0.6543577973816165,
     "cabezas_metodo_gd": 3.400352065963326
    },
-   "figura_base": "elfo_base",
+   "figura_base": "jugadora_intermedia",
    "desviacion": {
-    "cabezas": -0.028268551236749095,
-    "piernas": 8.812882135167399e-08,
-    "tronco": -3.9634239534791504e-07,
-    "brazo": 0.4662210978586281,
-    "hombros": 0.0305850397300087,
-    "orejas": 0.11401457110834712,
-    "mano": -0.1365569361293446,
-    "pie": -0.22063692990684447,
-    "cadera": -0.2118050078597301
+    "cabezas": -0.20494699646643133,
+    "piernas": -0.03168309293468341,
+    "tronco": 0.15900475944073378,
+    "brazo": 0.9645272063081545,
+    "hombros": 0.020612556907927182,
+    "orejas": 0.5462632424470841,
+    "mano": -0.09840743070187152,
+    "pie": -0.13444082517371592,
+    "cadera": -0.14903292040276506
    },
    "estado": {
-    "cabezas": "cumple",
+    "cabezas": "fuera",
     "piernas": "cumple",
     "tronco": "cumple",
     "brazo": "fuera",
     "hombros": "cumple",
-    "orejas": "cumple"
+    "orejas": "fuera"
    },
    "veredicto": "fuera"
   },
@@ -1537,25 +1536,25 @@
     "hombros_cabezas": 0.8771930633587145,
     "cabezas_metodo_gd": 2.653955334214586
    },
-   "figura_base": "elfo_base",
+   "figura_base": "jugadora_intermedia",
    "desviacion": {
-    "cabezas": -0.03508771929824561,
-    "piernas": -0.23715448355140856,
-    "tronco": 0.2500006832165973,
-    "brazo": -0.16932351447651472,
-    "hombros": 0.391304421054548,
-    "orejas": 0.05221383380347144,
-    "mano": 0.2233658126469824,
-    "pie": -0.32206250941013004,
-    "cadera": 0.2409040459054148
+    "cabezas": -0.2105263157894739,
+    "piernas": -0.2613238540425139,
+    "tronco": 0.4487573153561497,
+    "brazo": 0.11298804650584415,
+    "hombros": 0.3778414277989042,
+    "orejas": 0.4604832078506036,
+    "mano": 0.27741778510726767,
+    "pie": -0.2470838849618172,
+    "cadera": 0.33973001926482693
    },
    "estado": {
-    "cabezas": "cumple",
+    "cabezas": "fuera",
     "piernas": "fuera",
     "tronco": "fuera",
-    "brazo": "limite",
+    "brazo": "cumple",
     "hombros": "fuera",
-    "orejas": "cumple"
+    "orejas": "fuera"
    },
    "veredicto": "fuera"
   },
@@ -1563,7 +1562,6 @@
    "id": "jugadora_base",
    "raza": "mouro",
    "grupo": "mujer",
-   "base": true,
    "papel": "Mid, jugadora chibi (hasta el 3/12)",
    "barbilla": 0.725,
    "corona": 1.0,
@@ -1611,27 +1609,27 @@
     "hombros_cabezas": 0.5432767148375469,
     "cabezas_metodo_gd": 3.0161016678645507
    },
-   "figura_base": "jugadora_base",
+   "figura_base": "jugadora_intermedia",
    "desviacion": {
-    "cabezas": 0.0,
-    "piernas": 0.0,
-    "tronco": 0.0,
-    "brazo": 0.0,
-    "hombros": 0.0,
-    "orejas": 0.0,
-    "mano": 0.0,
-    "pie": 0.0,
-    "cadera": 0.0
+    "cabezas": -0.18181818181818188,
+    "piernas": -0.07957725863804221,
+    "tronco": 0.049477063837477075,
+    "brazo": 0.27023606981677273,
+    "hombros": -0.17659599503384404,
+    "orejas": 0.336751010850288,
+    "mano": 0.011750384330875052,
+    "pie": 0.043274335690376864,
+    "cadera": -0.21707073267106547
    },
    "estado": {
-    "cabezas": "cumple",
+    "cabezas": "fuera",
     "piernas": "cumple",
     "tronco": "cumple",
-    "brazo": "cumple",
+    "brazo": "fuera",
     "hombros": "cumple",
-    "orejas": "cumple"
+    "orejas": "fuera"
    },
-   "veredicto": "base"
+   "veredicto": "fuera"
   },
   {
    "id": "chibi_elf",
@@ -1684,25 +1682,25 @@
     "hombros_cabezas": 0.474581414126233,
     "cabezas_metodo_gd": 2.8299398419900585
    },
-   "figura_base": "jugadora_base",
+   "figura_base": "jugadora_intermedia",
    "desviacion": {
-    "cabezas": -0.09836065573770503,
-    "piernas": -0.2743333343625832,
-    "tronco": 0.6182683339232575,
-    "brazo": -0.07356721494923113,
-    "hombros": -0.031149471980764343,
-    "orejas": 0.24232472309921382,
-    "mano": -0.07065224803918313,
-    "pie": -0.026788427566605932,
-    "cadera": -0.0933257296764759
+    "cabezas": -0.2622950819672132,
+    "piernas": -0.33207989829901763,
+    "tronco": 0.698335499586946,
+    "brazo": 0.17678833983229558,
+    "hombros": -0.2022445950153865,
+    "orejas": 0.6606788294071784,
+    "mano": -0.05973205477660881,
+    "pie": 0.015326656716636355,
+    "cadera": -0.29013817782960694
    },
    "estado": {
-    "cabezas": "cumple",
+    "cabezas": "fuera",
     "piernas": "fuera",
     "tronco": "fuera",
-    "brazo": "cumple",
-    "hombros": "cumple",
-    "orejas": "cumple"
+    "brazo": "limite",
+    "hombros": "limite",
+    "orejas": "fuera"
    },
    "veredicto": "fuera"
   },
@@ -1759,26 +1757,26 @@
     "hombros_cabezas": 0.5098354882682652,
     "cabezas_metodo_gd": 2.329007833397951
    },
-   "figura_base": "jugadora_base",
+   "figura_base": "jugadora_intermedia",
    "desviacion": {
-    "cabezas": -0.07187499999999969,
-    "piernas": -0.08914787848799144,
-    "tronco": 0.10255549807389586,
-    "brazo": -0.08963737656494919,
-    "hombros": 0.011119532265830179,
-    "orejas": 0.270075519736952,
-    "mano": 0.0027732564162075146,
-    "pie": 0.13822891376629864,
-    "cadera": 0.3249206718436142
+    "cabezas": -0.24062499999999987,
+    "piernas": -0.16163099334256203,
+    "tronco": 0.15710670683645933,
+    "brazo": 0.15637544090022537,
+    "hombros": -0.16744012763280913,
+    "orejas": 0.6977747348645755,
+    "mano": 0.014556227575820868,
+    "pie": 0.18748501387311434,
+    "cadera": 0.037319170875480534
    },
    "estado": {
-    "cabezas": "cumple",
-    "piernas": "cumple",
+    "cabezas": "fuera",
+    "piernas": "fuera",
     "tronco": "cumple",
-    "brazo": "cumple",
+    "brazo": "limite",
     "hombros": "cumple"
    },
-   "veredicto": "cumple"
+   "veredicto": "fuera"
   },
   {
    "id": "moura_viajera",
@@ -1831,33 +1829,34 @@
     "hombros_cabezas": 0.5011791017635973,
     "cabezas_metodo_gd": 3.4741629701082344
    },
-   "figura_base": "jugadora_base",
+   "figura_base": "jugadora_intermedia",
    "desviacion": {
-    "cabezas": 0.037735849056603765,
-    "piernas": 0.033512556169906116,
-    "tronco": -0.018237908813291348,
-    "brazo": -0.1325430102039663,
-    "hombros": -0.11103422259054996,
-    "orejas": -0.08746325314426528,
-    "mano": -0.11255353023027481,
-    "pie": -0.48253388083754256,
-    "cadera": 0.13402816276444773
+    "cabezas": -0.15094339622641517,
+    "piernas": -0.04873153981809075,
+    "tronco": 0.030336796845568337,
+    "brazo": 0.1018751574536021,
+    "hombros": -0.2680220186032065,
+    "orejas": 0.21983441879743681,
+    "mano": -0.10212569313740227,
+    "pie": -0.4601408782885098,
+    "cadera": -0.11213616139645322
    },
    "estado": {
-    "cabezas": "cumple",
+    "cabezas": "fuera",
     "piernas": "cumple",
     "tronco": "cumple",
     "brazo": "cumple",
-    "hombros": "cumple",
+    "hombros": "fuera",
     "orejas": "cumple"
    },
-   "veredicto": "cumple"
+   "veredicto": "fuera"
   },
   {
    "id": "jugadora_intermedia",
    "raza": "mouro",
    "grupo": "mujer",
-   "papel": "Mid, jugadora actual (desde el 3/12)",
+   "base": true,
+   "papel": "Mid, jugadora actual (desde el 3/12): canon de los mouros",
    "barbilla": 0.775,
    "corona": 1.0,
    "medidas": {
@@ -1904,27 +1903,27 @@
     "hombros_cabezas": 0.8064144328732378,
     "cabezas_metodo_gd": 3.665793223713761
    },
-   "figura_base": "jugadora_base",
+   "figura_base": "jugadora_intermedia",
    "desviacion": {
-    "cabezas": 0.22222222222222232,
-    "piernas": 0.08645729300461547,
-    "tronco": -0.047144492759623624,
-    "brazo": -0.21274476157471522,
-    "hombros": 0.21447065349299899,
-    "orejas": -0.25191752848279914,
-    "mano": -0.011613916350173836,
-    "pie": -0.04147934460761027,
-    "cadera": 0.2772545895641769
+    "cabezas": 0.0,
+    "piernas": 0.0,
+    "tronco": 0.0,
+    "brazo": 0.0,
+    "hombros": 0.0,
+    "orejas": 0.0,
+    "mano": 0.0,
+    "pie": 0.0,
+    "cadera": 0.0
    },
    "estado": {
-    "cabezas": "fuera",
+    "cabezas": "cumple",
     "piernas": "cumple",
     "tronco": "cumple",
-    "brazo": "fuera",
-    "hombros": "limite",
-    "orejas": "limite"
+    "brazo": "cumple",
+    "hombros": "cumple",
+    "orejas": "cumple"
    },
-   "veredicto": "fuera"
+   "veredicto": "base"
   }
  ]
 }

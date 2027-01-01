@@ -46,15 +46,15 @@ ROSTER = [
     {"id": "forest_witch_sumicio", "raza": "sumicio", "grupo": "aprendiz", "papel": "aprendiz Forest Witch", "barbilla": 0.630, "corona": 0.910, "tapa": "gorro"},
     {"id": "marimanta", "raza": "sumicio", "grupo": "anciana", "papel": "Maestre Marimanta (anciana)", "barbilla": 0.688, "corona": 0.950, "tapa": "gorro"},
     # ---- MOUROS (los «elfos» del juego: arte/meshy/PROMPTS_MOUROS_SANTA_COMPANA.md) ----
-    {"id": "elfo_base", "raza": "mouro", "grupo": "varon", "base": True, "papel": "elfo base (esqueleto donante de la familia)", "barbilla": 0.725, "corona": 1.000},
+    {"id": "elfo_base", "raza": "mouro", "grupo": "varon", "papel": "elfo base (esqueleto donante de la familia)", "barbilla": 0.725, "corona": 1.000},
     {"id": "alchemist_elf", "raza": "mouro", "grupo": "varon", "papel": "alquimista", "barbilla": 0.695, "corona": 0.975},
     {"id": "fantasma_elfo_rig", "raza": "mouro", "grupo": "varon", "papel": "mouro espectral (da mámoa)", "barbilla": 0.717, "corona": 1.000},
     {"id": "pedro_chosco", "raza": "mouro", "grupo": "anciano", "papel": "Pedro Chosco (anciano)", "barbilla": 0.715, "corona": 1.000, "tapa": "barba"},
-    {"id": "jugadora_base", "raza": "mouro", "grupo": "mujer", "base": True, "papel": "Mid, jugadora chibi (hasta el 3/12)", "barbilla": 0.725, "corona": 1.000},
+    {"id": "jugadora_base", "raza": "mouro", "grupo": "mujer", "papel": "Mid, jugadora chibi (hasta el 3/12)", "barbilla": 0.725, "corona": 1.000},
     {"id": "chibi_elf", "raza": "mouro", "grupo": "mujer", "papel": "elfa antigua", "barbilla": 0.695, "corona": 1.000},
     {"id": "woodland_wanderer_suave", "raza": "mouro", "grupo": "mujer", "papel": "elfa jugadora anterior", "barbilla": 0.665, "corona": 0.945, "tapa": "capucha", "orejas_tapadas": True},
     {"id": "moura_viajera", "raza": "mouro", "grupo": "mujer", "papel": "la Moura viajera", "barbilla": 0.735, "corona": 1.000},
-    {"id": "jugadora_intermedia", "raza": "mouro", "grupo": "mujer", "papel": "Mid, jugadora actual (desde el 3/12)", "barbilla": 0.775, "corona": 1.000},
+    {"id": "jugadora_intermedia", "raza": "mouro", "grupo": "mujer", "base": True, "papel": "Mid, jugadora actual (desde el 3/12): canon de los mouros", "barbilla": 0.775, "corona": 1.000},
 ]
 
 # Pj3D.PROPORCIONES (jugador/pj_3d.gd): [cabeza, piernas, torso, hombros, pecho, cadera]
@@ -301,7 +301,8 @@ def medir_todo():
 # ---------- figura base y tolerancias ----------
 # Cada modelo se compara con la FIGURA BASE de su raza y tipo (las filas con "base": True de ROSTER). Los ancianos no tienen
 # figura propia: se comparan con la del adulto de su género. Tolerancia = desviación relativa admitida respecto a la base.
-BASE_DE = {("sumicio", "anciano"): "varon", ("sumicio", "anciana"): "mujer", ("mouro", "anciano"): "varon"}
+# 1/1/2027 (Pablo: «el canon de los mouros es la jugadora intermedia»): todos los mouros, del tipo que sean, se comparan con ella.
+BASE_DE = {("sumicio", "anciano"): "varon", ("sumicio", "anciana"): "mujer", ("mouro", "anciano"): "mujer", ("mouro", "varon"): "mujer"}
 TOLERANCIA = {"cabezas": 0.10, "piernas": 0.12, "tronco": 0.20, "brazo": 0.15, "hombros": 0.20, "orejas": 0.25}
 TOLERANCIA_ESTIMADA = 0.15      # «cabezas» cuando la coronilla o la barbilla van tapadas (gorro, capucha, embozo, barba): se leen a ojo
 MARGEN = 1.25                   # hasta 1,25 veces la tolerancia se da por «en el límite»; por encima, «no cumple»
