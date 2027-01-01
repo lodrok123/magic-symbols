@@ -22,6 +22,17 @@ Salen del concepto `arte/conceptos/terra_fina_ciudad/oficios.png`.
 Con las ocho que ya existen serán dieciséis. **No hay cabezas en esta tanda**: la del calderero (viejo, barba blanca) espera a la base de
 varón (`PROMPTS_HABITANTE_VARON.md`), porque hasta tenerla no se sabe cómo se cose una cabeza al cuerpo.
 
+## Sobre qué cuerpo se hace cada una
+
+1/1/2027, Pablo: el modelo de varón para la ropa de ellos y el de la jugadora para los atuendos femeninos.
+
+| Sobre la jugadora (ya se puede) | Sobre el varón (cuando llegue su modelo) | Las dos |
+|---|---|---|
+| `falda_larga`, `corpino`, `manton`, `panuelo` | `turbante`, `chaleco_bordado` | `mandil`, `sombrero_paja` |
+
+Una prenda se encaja a un cuerpo. Las de «las dos» se generan una vez y se encajan dos veces, y la pieza queda con una prenda por cuerpo
+(`"prenda": {"mujer": …, "varon": …}` en `vecinos.json`). Las ocho prendas que ya tiene la jugadora se le encajarán también a él.
+
 ## Las cinco reglas de una pieza (son las que la hacen combinable)
 
 1. **Una sola tela principal, de un color liso y medio**, ni muy oscuro ni muy claro. El color de cada vecino se pone en el juego tiñendo
@@ -32,7 +43,8 @@ varón (`PROMPTS_HABITANTE_VARON.md`), porque hasta tenerla no se sabe cómo se 
 3. **Nada cuelga**: ni flecos largos, ni puntas de faja, ni cintas. Lo que cuelga pide huesos propios. Los flecos del mantón, cortos y
    pegados.
 4. **Grosor a la vista.** Cada capa se ve por fuera de la de debajo: sirve para que no se atraviesen al animar.
-5. **Vale para los dos cuerpos.** Sin pinzas de pecho ni cintura de avispa: se dibuja sobre la base y se encaja después a los dos.
+5. **Las de los dos cuerpos, sin anatomía.** El mandil y el sombrero, sin pinzas de pecho ni cintura marcada: se generan una vez y se
+   encajan a los dos.
 
 ---
 

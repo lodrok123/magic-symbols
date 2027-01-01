@@ -74,14 +74,33 @@ Nombre al instalar: `habitante_varon` (el GLB, `arte/modelos/habitante_varon.glb
 
 ---
 
-## 3. Qué pasa después (lo hace Claude cuando llegue el GLB)
+## 3. Cómo se entrega
 
-1. **Rig** con el esqueleto de ella. Necesita Blender.
+1/1/2027, Pablo: *«lo que te quiero dar es un modelo varón y creamos distintos modelos modificando levemente sus propiedades»*.
+
+- **Dónde:** el GLB de Meshy, tal cual, en `arte/meshy/entrada/habitante_varon/`, subido al repositorio. En el chat: «hay nuevos».
+- **Con texturas y sin rig.** El esqueleto se lo pone Claude (el de ella, para que compartan animaciones).
+- **En pose A o en T**, brazos separados del cuerpo y dedos separados.
+- **En ropa interior y descalzo.** Es lo único que no se puede arreglar después: la ropa va ENCIMA del cuerpo y apaga lo que tapa. Un
+  modelo que llega vestido no se puede desvestir; serviría como un personaje, no como base para piezas.
+- Vale un modelo que no salga de este pedido. Si el pelo o la piel son de otro color, se ajustan los umbrales del shader al instalarlo.
+
+**Un solo modelo.** Los distintos varones salen de él en el juego, como las mujeres de la jugadora: `Complexion` le cambia a cada uno
+estatura, hombros, pecho, cadera, largo de pierna y tamaño de cabeza (unos pocos puntos por ciento), y el pelo y la piel.
+
+---
+
+## 4. Qué pasa después (lo hace Claude cuando llegue el GLB)
+
+Blender ya funciona en la sesión de la nube (`herramientas/rig/blender_nube.sh`), así que todo esto se hace sin pasar por el ordenador de
+Pablo. Comprobado rehaciendo el cuerpo de la jugadora y uno de sus chalecos.
+
+1. **Rig** con el esqueleto de ella: `decimar_por_zonas.py` y un `tools/autorig_habitante_varon.py` con las articulaciones medidas en su
+   malla. Láminas de prueba en poses (brazos arriba, codos y rodillas a 90°, puño).
 2. **Cambio en el juego:** `Pj3D.CUERPO_DE["habitante_varon"]` pasa de `jugadora_intermedia` a `habitante_varon`, se quita su entrada de
-   `FORMA_DE` y las proporciones de partida del varón en `Complexion.CUERPOS` vuelven a 1,0 (ya no hay que fingir los hombros).
-3. **La ropa.** Las prendas de ella están encajadas a su cuerpo. Dos caminos, por orden:
-   - **Pasarlas de un cuerpo a otro midiendo los dos.** Con los dos cuerpos en el mismo esqueleto se puede calcular, hueso a hueso, cuánto
-     más ancho o estrecho es él y aplicar esa misma cuenta a cada prenda (es lo que hace hoy `FormaVaron`, pero con medidas reales en vez
-     de inventadas). En la ropa no se nota como en la piel: una camisa no tiene anatomía. **Sin probar.**
-   - **Si no queda bien:** encajarlas una a una con `herramientas/rig/encajar_ropa.py`, como las de ella (una config por prenda).
-4. **Lámina** nueva con `herramientas/captura_habitantes.gd` para decidir mirando.
+   `FORMA_DE`, las proporciones de partida del varón en `Complexion.CUERPOS` vuelven a 1,0 y sale de `Vecinos.CUERPOS_EN_ESPERA`.
+3. **Su ropa.** Cada prenda se vuelve a encajar a su cuerpo desde el mismo GLB de Meshy que la de ella (`encajar_ropa.py`, una config
+   por prenda y cuerpo) y se instala con otro id (`conjunto_var`, `chaleco_rojo_var`…). En `nucleo/datos/vecinos.json` la pieza pasa a
+   tener una prenda por cuerpo: `"prenda": {"mujer": "chaleco_rojo_int", "varon": "chaleco_rojo_var"}`. Primero el `conjunto` (camisa,
+   pantalón y botas), que es lo que le tapa el cuerpo; después las demás, por orden de uso.
+4. **Lámina** con `herramientas/captura_habitantes.gd` y `captura_vecinos.gd` para decidir mirando.

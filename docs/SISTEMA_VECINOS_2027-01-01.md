@@ -58,6 +58,10 @@ otros dos multiplican.
 3. Una **tela** es la ventana de color que se tiñe: `tono` y `ancho` (de qué color es la tela en la textura) y `valor` (entre qué claro
    y qué oscuro). Lo que cae fuera (ribetes, cuero, bordados) no se tiñe. Con `luz` se aclara una tela muy oscura al teñirla.
 
+**Una pieza con un modelo para cada cuerpo:** una prenda está encajada a un cuerpo, así que la misma pieza puede ser un `.glb` para
+ella y otro para él. Entonces `prenda` es una tabla: `"prenda": {"mujer": "chaleco_rojo_int", "varon": "chaleco_rojo_var"}`. A quien no
+tiene la suya, esa pieza no le sale. Las recetas de los oficios no cambian.
+
 **Un oficio:** una entrada en `"oficios"` con `cuerpos`, `piezas` por ranura y `colores` por `pieza.tela`. Los números son pesos: `3`
 sale el triple que `1`. La pieza `""` es «nada en esa ranura». Una tela sin colores en la receta va en su color de origen.
 
@@ -92,7 +96,7 @@ El pedido de esas ocho piezas, con las reglas que hacen que una pieza sea combin
 | `jugador/vecinos.gd` (`Vecinos`) | Sortea la ficha, monta el personaje, lista lo pendiente y comprueba el json. |
 | `jugador/pj_3d.gd` | `tenir_prenda(prenda, telas)`. |
 | `presentacion/material_personaje_3d.gd` | El shader de juguete aprende a teñir una tela. Apagado por defecto. |
-| `herramientas/prueba_vecinos.gd` | 31 comprobaciones sin ventana. |
+| `herramientas/prueba_vecinos.gd` | 36 comprobaciones sin ventana. |
 | `herramientas/captura_vecinos.gd` | Las dos láminas de arriba y `fichas.txt` (necesita ventana). |
 
 Decisiones y su porqué:
@@ -109,9 +113,10 @@ Decisiones y su porqué:
 
 ## Qué se ha comprobado y qué no
 
-- `prueba_vecinos`: 31 de 31. Entre ellas: en 300 vecinos por oficio nadie lleva una pieza o un color que su receta no admita, ni una
+- `prueba_vecinos`: 36 de 36. Entre ellas: en 300 vecinos por oficio nadie lleva una pieza o un color que su receta no admita, ni una
   pieza sin modelo, ni un tocado bajo una capucha; la misma semilla da la misma ficha; el personaje montado lleva las prendas de su
-  ficha y solo esas, teñidas las que tocan; la jugadora no lleva tinte; un nombre mal escrito en el json se detecta.
+  ficha y solo esas, teñidas las que tocan; la jugadora no lleva tinte; un nombre mal escrito en el json se detecta; con una prenda por cuerpo,
+  cada uno lleva la suya (probado prestando prendas en memoria: aún no hay ropa encajada al varón).
 - **La jugadora se ve igual que antes**: con la pose fija, su lámina es idéntica píxel a píxel con el shader de antes y con el nuevo.
 - **Las combinaciones de torso y abrigo** se miraron una a una (4 × 6, de frente y de espalda, andando). Se quedó fuera la caperuza de
   prueba (`capucha_int`), que no encaja con nada.

@@ -8,6 +8,7 @@ extends SceneTree
 ## (4) montar: el personaje lleva puestas las prendas de la ficha y solo esas, teñidas las que tocan y no las demás; la jugadora no lleva tinte.
 ## (5) los vecinos con nombre: lo fijado a mano manda sobre el sorteo.
 ## (6) los errores: un nombre mal escrito en el json se detecta.
+## (7) una prenda por cuerpo: la misma pieza se pone con un modelo en ella y otro en él, y quien no tiene el suyo no la lleva.
 
 const N: int = 300
 
@@ -150,7 +151,7 @@ func _probar() -> void:
 	var esperadas: Array = []
 	for r in Vecinos.ranuras():
 		if (f4["piezas"] as Dictionary).has(r):
-			esperadas.append(String(Vecinos.pieza(String(f4["piezas"][r]))["prenda"]))
+			esperadas.append(Vecinos.prenda_de(String(f4["piezas"][r]), "mujer"))
 	_ok("4 lleva puestas las prendas de su ficha y solo esas", Array(pj.ropa_puesta()) == esperadas, "%s / %s" % [pj.ropa_puesta(), esperadas])
 	_ok("4 es un habitante (no la jugadora) y recuerda su ficha", pj.personaje == "habitante_mujer" and pj.rol_visual == "npc" and pj.get_meta("ficha", {}) == f4)
 	var tenidas: Array = []
@@ -159,7 +160,7 @@ func _probar() -> void:
 		if id == "":
 			continue
 		var quiere: bool = not Vecinos.telas_de(id, f4["colores"]).is_empty()
-		var t: Vector2i = _tenidos(pj, String(Vecinos.pieza(id)["prenda"]))
+		var t: Vector2i = _tenidos(pj, Vecinos.prenda_de(id, "mujer"))
 		tenidas.append("%s %d/%d" % [id, t.y, t.x])
 		_ok("4 %s: %s" % [id, "teñida en todas sus superficies" if quiere else "sin teñir"], t.x > 0 and t.y == (t.x if quiere else 0), "%d de %d" % [t.y, t.x])
 	_ok("4 el conjunto se tiñe solo en el pantalón (una ventana), no en la camisa", Vecinos.telas_de("conjunto", f4["colores"]).size() == 1, str(tenidas))
@@ -198,3 +199,39 @@ func _probar() -> void:
 	_ok("6 una pieza mal escrita, un color que no existe y una pieza en otra ranura se detectan (3 errores)", errs.size() == 3, str(errs))
 	Vecinos.recargar()
 	_ok("6 y al recargar el json vuelve a estar bien", Vecinos.errores().is_empty())
+
+	# 7 · una prenda por cuerpo
+	# Aún no hay ropa encajada al varón: se prueba prestando en memoria otras prendas que existen como si fueran «la de él».
+	var d7: Dictionary = Vecinos.datos()
+	d7["piezas"]["tunica_corta"]["prenda"] = {"mujer": "tunica_verde_int", "varon": "chaleco_rojo_int"}
+	d7["piezas"]["tunica_campana"]["prenda"] = {"mujer": "tunica_campana_int"}
+	_ok("7 con prendas por cuerpo el json sigue sin errores", Vecinos.errores().is_empty(), str(Vecinos.errores()))
+	_ok("7 cada cuerpo tiene la suya; el que no la tiene, ninguna", Vecinos.prenda_de("tunica_corta", "mujer") == "tunica_verde_int"
+		and Vecinos.prenda_de("tunica_corta", "varon") == "chaleco_rojo_int" and Vecinos.prenda_de("tunica_campana", "varon") == ""
+		and Vecinos.prenda_de("capelina", "varon") == "capelina_campana_int" and Vecinos.disponible("tunica_campana"))
+	var ella_campana: int = 0
+	var el_campana: int = 0
+	var el_corta: int = 0
+	for i in 80:
+		if String(Vecinos.ficha("hilandera", i, "mujer")["piezas"].get("torso", "")) == "tunica_campana":
+			ella_campana += 1
+		var fv: Dictionary = Vecinos.ficha("hilandera", i, "varon")
+		if String(fv["piezas"].get("torso", "")) == "tunica_campana":
+			el_campana += 1
+		if String(fv["piezas"].get("torso", "")) == "tunica_corta":
+			el_corta += 1
+	_ok("7 la pieza que solo tiene modelo para ella no le sale nunca a él (80 hilanderas y 80 hilanderos)", ella_campana > 0 and el_campana == 0 and el_corta > 0,
+		"a ella %d veces, a él %d; la que sí tiene, a él %d" % [ella_campana, el_campana, el_corta])
+	var f7: Dictionary = {}
+	for i in 80:
+		f7 = Vecinos.ficha("hilandera", i, "varon")
+		if String(f7["piezas"].get("torso", "")) == "tunica_corta":
+			break
+	var pj7: Pj3D = Vecinos.montar(f7)
+	_ok("7 y al montarlo lleva la prenda de su cuerpo, no la de ella", pj7 != null and pj7.ropa_puesta().has("chaleco_rojo_int") and not pj7.ropa_puesta().has("tunica_verde_int"),
+		str(pj7.ropa_puesta() if pj7 != null else []))
+	if pj7 != null:
+		pj7.free()
+	d7["piezas"]["tunica_corta"]["prenda"] = {"mujer": "tunica_verde_int", "ogro": "chaleco_rojo_int", "varon": "no_existe_int"}
+	_ok("7 un cuerpo o una prenda mal escritos en esa tabla se detectan (2 errores)", Vecinos.errores().size() == 2, str(Vecinos.errores()))
+	Vecinos.recargar()

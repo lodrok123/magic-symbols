@@ -69,10 +69,27 @@ static func pieza(id: String) -> Dictionary:
 	return piezas().get(id, {})
 
 
-## ¿Se puede poner ya esta pieza? (existe, no está pendiente y su prenda está en ropa.json)
+## La prenda de Ropa3D con la que se pone la pieza en ese cuerpo; «» si para ese cuerpo no la hay.
+## 1/1/2027 (Pablo: un modelo de varón y el de la jugadora, cada uno con su ropa): una prenda está ENCAJADA a un cuerpo, así que la misma pieza
+## («chaleco bordado») puede ser un .glb para ella y otro para él. En el json, `prenda` es un id (vale para todos los cuerpos) o {cuerpo: id}.
+## Sin esto habría que duplicar la pieza por cuerpo y escribir cada receta de oficio dos veces.
+static func prenda_de(id: String, cuerpo: String) -> String:
+	var v: Variant = pieza(id).get("prenda", "")
+	if v is Dictionary:
+		return String((v as Dictionary).get(cuerpo, ""))
+	return String(v)
+
+
+## ¿Se puede poner ya esta pieza? (existe, no está pendiente y tiene prenda en ropa.json, al menos para un cuerpo)
 static func disponible(id: String) -> bool:
 	var p: Dictionary = pieza(id)
-	return not p.is_empty() and not bool(p.get("pendiente", false)) and Ropa3D.existe(String(p.get("prenda", "")))
+	if p.is_empty() or bool(p.get("pendiente", false)):
+		return false
+	var v: Variant = p.get("prenda", "")
+	for prenda in ((v as Dictionary).values() if v is Dictionary else [v]):
+		if Ropa3D.existe(String(prenda)):
+			return true
+	return false
 
 
 ## Las piezas pedidas que aún no tienen modelo: la lista de arte por hacer.
@@ -146,7 +163,7 @@ static func ficha_de(id_vecino: String) -> Dictionary:
 		var p: String = String(v["piezas"][r])
 		if p == "":
 			f["piezas"].erase(r)
-		elif disponible(p):
+		elif disponible(p) and _admite(p, String(f["cuerpo"])):
 			f["piezas"][r] = p
 		cambia_pieza = true
 	if cambia_pieza:
@@ -184,8 +201,8 @@ static func vestir(pj: Pj3D, f: Dictionary) -> Array:
 		var id: String = String((f.get("piezas", {}) as Dictionary).get(r, ""))
 		if id == "" or not disponible(id):
 			continue
-		var prenda: String = String(pieza(id)["prenda"])
-		if not pj.poner_ropa(prenda):
+		var prenda: String = prenda_de(id, String(f.get("cuerpo", "")))
+		if prenda == "" or not pj.poner_ropa(prenda):
 			continue
 		puestas.append(prenda)
 		pj.tenir_prenda(prenda, telas_de(id, f.get("colores", {})))
@@ -274,10 +291,16 @@ static func errores() -> Array:
 				res.append("pieza %s: tapa una ranura desconocida «%s»" % [id, t])
 		if bool(p.get("pendiente", false)):
 			continue
-		if not Ropa3D.existe(String(p.get("prenda", ""))):
-			res.append("pieza %s: su prenda «%s» no está en ropa.json" % [id, p.get("prenda", "")])
-		elif not ResourceLoader.exists(Ropa3D.CARPETA_MODELOS + String(Ropa3D.datos_de(String(p["prenda"])).get("glb", "")) + ".glb"):
-			res.append("pieza %s: falta el .glb de «%s»" % [id, p["prenda"]])
+		var v: Variant = p.get("prenda", "")
+		if v is Dictionary:
+			for cuerpo in (v as Dictionary):
+				if not Complexion.CUERPOS.has(cuerpo):
+					res.append("pieza %s: prenda para un cuerpo desconocido «%s»" % [id, cuerpo])
+		for prenda in ((v as Dictionary).values() if v is Dictionary else [v]):
+			if not Ropa3D.existe(String(prenda)):
+				res.append("pieza %s: su prenda «%s» no está en ropa.json" % [id, prenda])
+			elif not ResourceLoader.exists(Ropa3D.CARPETA_MODELOS + String(Ropa3D.datos_de(String(prenda)).get("glb", "")) + ".glb"):
+				res.append("pieza %s: falta el .glb de «%s»" % [id, prenda])
 		for cuerpo in (p.get("cuerpos", []) as Array):
 			if not Complexion.CUERPOS.has(cuerpo):
 				res.append("pieza %s: cuerpo desconocido «%s»" % [id, cuerpo])
@@ -337,7 +360,7 @@ static func _errores_de_clave(quien: String, clave: String, colores: Array, tabl
 
 static func _admite(id: String, cuerpo: String) -> bool:
 	var cuerpos: Array = pieza(id).get("cuerpos", [])
-	return cuerpos.is_empty() or cuerpos.has(cuerpo)
+	return (cuerpos.is_empty() or cuerpos.has(cuerpo)) and Ropa3D.existe(prenda_de(id, cuerpo))
 
 
 static func _colores_de(receta: Dictionary, id: String, tela: String) -> Dictionary:
