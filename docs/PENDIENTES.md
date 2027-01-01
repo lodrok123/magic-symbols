@@ -280,3 +280,15 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 - [ ] **Es un fantasma.** Su material es translúcido; la ropa puesta tendría que llevar el mismo tratamiento o se vería un traje sólido sobre un
   espectro. Es del dueño del dibujo del enemigo (`_morir`, el velo): decidir con él antes de tocar.
 - [ ] Procedimiento y herramientas: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md` (encargos C y D).
+
+## Vecinos por oficios (1/1/2027, noche; decisiones de Pablo al ver la lámina del cantero)
+
+- [ ] **Kits por oficio en vez de la ropa de la jugadora intermedia.** Pablo: «no es necesario integrar la ropa de mid, vamos a crear módulos por
+  profesiones de los npcs». Primera lámina: el cantero (túnica, pantalón, botas, brazales, cinturón con correa y martillo, piedra). Revisada, sin
+  generar. Lo que se vio: el cinturón con la correa suelta y el martillo fundido no se puede vestir tal como está dibujado (pedirlo en tres: cinturón
+  en aro, martillo solo, correa puesta o fuera); las prendas llegan a unos 250 px cada una (mejor 1024); el pelo y el adorno de la referencia no
+  están entre las piezas. Implica partir la ranura `base` en piernas y pies y encajar directamente sobre `habitante_varon`.
+  Sin contestar: ¿las piezas se mezclan entre oficios o cada oficio es un traje cerrado?
+- [ ] **Cabezas como pieza.** Pablo: «Integraría distintas caras para dar diversidad». Pedido de arte y plan: `arte/meshy/PROMPTS_CABEZAS_VECINOS.md`.
+  Hacer UNA de prueba antes de pedir las demás (la costura del cuello y el tono de piel están sin probar).
+
