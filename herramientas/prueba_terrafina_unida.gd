@@ -1,17 +1,27 @@
 extends "res://herramientas/escenario_base.gd"
 ## Terra Fina entera (escenas/PrototipoTerraFinaUnida.tscn): el valle y la Mourindade en un nivel, andando por la bajada. Carga y escala;
-## de la plaza al valle y vuelta con las teclas, sin viaje ni saltos, con las capas y el oscurecimiento en su sitio; los pies sobre la
-## geometría de la bajada; no se sale por ningún lado; qué se ve y con qué luz en cada capa; un mirador; la casa de Mid (y se vuelve aquí);
-## el Túnel de los custodios (abierto, solo con E) y el mapa de letras.
+## de la plaza al valle y vuelta con las teclas, sin viaje ni saltos, con las dos capas y el oscurecimiento en su sitio; los pies sobre la
+## geometría de la bajada; no se sale por ningún lado; qué se ve y con qué luz en cada capa; el corte de la maqueta de la ciudad (la
+## escalera a la vista); un mirador; la casa de Mid (y se vuelve aquí); el Túnel de los custodios (abierto, solo con E) y el mapa de letras.
 ##   powershell -NoProfile -ExecutionPolicy Bypass -File tools\gd_claude.ps1 prueba_terrafina_unida -Segundos 900
 ## Para comprobar que la prueba se entera cuando algo se rompe (tiene que FALLAR):
-##   ... tools\gd_claude.ps1 prueba_terrafina_unida -Extra "--romper=bajada"      (o barrera, capa, oscuro, tunel)
+##   ... tools\gd_claude.ps1 prueba_terrafina_unida -Extra "--romper=bajada"      (o barrera, capa, oscuro, tunel, corte)
 ## No escribe en la partida de Pablo: la carpeta de guardado se desvía.
 
 const ESCENA := "res://escenas/PrototipoTerraFinaUnida.tscn"
 const Rayo := preload("res://herramientas/rayo_maqueta.gd")
 const Comun := preload("res://escenas/terra_fina_comun.gd")
 const TutorialPlaza := preload("res://escenas/tutorial_terrafina_plaza.gd")
+const Bajada := preload("res://escenas/terra_fina_bajada.gd")
+const UMBRAL := -24.6
+## Las regiones del corte (mm), escritas aquí aparte del nivel: x, z y la altura más baja desde la que se corta.
+const REGIONES: Array = [[3.80, 8.10, -13.6, -10.85, 4.70], [1.20, 7.56, -18.6, -13.0, 4.40], [4.44, 7.56, -21.3, -18.6, 8.10],
+	[4.44, 7.56, -27.8, -21.3, 8.70]]
+## Puntos (mm) que el corte se lleva y puntos que no.
+const SE_CORTA: Array[Vector3] = [Vector3(6.0, 9.0, -16.0), Vector3(6.0, 6.0, -12.0), Vector3(2.0, 9.0, -16.0), Vector3(6.0, 12.0, -20.4),
+	Vector3(6.0, 10.5, -22.5)]
+const NO_SE_CORTA: Array[Vector3] = [Vector3(6.0, 4.68, -9.0), Vector3(6.0, 4.5, -12.0), Vector3(3.4, 6.0, -11.5), Vector3(0.0, 10.5, -21.0),
+	Vector3(9.5, 6.0, -11.5), Vector3(2.0, 9.0, -20.0), Vector3(6.0, 15.0, -24.0)]
 const ESCALA := 1.0 / 2.2
 const PISO_BASE := -0.05
 const PISO_PLAZA := 4.68
@@ -28,7 +38,7 @@ const PIES: Array[Vector2] = [
 
 var _romper := ""
 var _capas_vistas: Array[int] = []
-var _alfa_max := {-23.85: 0.0, -11.9: 0.0}
+var _alfa_max := {UMBRAL: 0.0}
 var _alfa_mal: Array[String] = []
 var _salto_max := 0.0
 var _hubo_viaje := false
@@ -48,6 +58,8 @@ func _escenario() -> void:
 	Flags.i().poner("terrafina.valle.presentacion")      # se prueba con el valle suelto
 	if _romper == "tunel":
 		Engine.set_meta("tfu_dejar_escalera", true)      # se lee al montar el nivel
+	if _romper == "corte":
+		Engine.set_meta("tfu_sin_corte", true)           # igual
 	var t := Time.get_ticks_msec()
 	await cargar(ESCENA)
 	if jugador == null:
@@ -66,6 +78,7 @@ func _escenario() -> void:
 	await _umbrales()
 	await _bordes()
 	await _capas(ambiente)
+	await _corte()
 	await _mirador()
 	await _casa()
 	await _tunel()
@@ -95,7 +108,7 @@ func _carga() -> void:
 		var e := nodo.global_transform.basis.get_scale()
 		_ok("1 %s va a 1/2,2 y sin deformar" % nodo.name, absf(e.x - ESCALA) < 0.001 and absf(e.x - e.y) < 0.0001 and absf(e.x - e.z) < 0.0001, str(e))
 	_ok("1 la jugadora empieza delante de la casa de Mid", _en_mm().distance_to(INICIO) < 0.3, str(_en_mm()))
-	_ok("1 empieza en la capa de la ciudad, con el valle y la bajada ocultos", int(maqueta.get("capa")) == 2 and not raiz.visible and ciudad.visible and not bajada.visible)
+	_ok("1 empieza en la capa de la ciudad, con el valle oculto y la escalera a la vista", int(maqueta.get("capa")) == 1 and not raiz.visible and ciudad.visible and bajada.is_visible_in_tree())
 	_ok("1 no hay subida al valle con carga", maqueta.find_child("a_valle", true, false) == null and maqueta.find_child("PuertaValle", true, false) == null)
 
 
@@ -117,7 +130,7 @@ func _romper_algo() -> void:
 		"barrera":
 			Comun.quitar_barreras(func(p: Vector2) -> bool:
 				var m := _mm_de(Vector3(p.x, 0.0, p.y))
-				return m.y < -11.0 and m.y > -29.3 and absf(m.x - 6.0) > 1.25 and absf(m.x - 6.0) < 1.75)
+				return m.y < -11.0 and m.y > -29.3 and absf(m.x - 6.0) > 1.25 and absf(m.x - 6.0) < 2.35)
 		"capa":
 			maqueta.set("capas_activas", false)
 		"oscuro":
@@ -144,7 +157,7 @@ func _mapa() -> void:
 	var mal: Array[Vector2] = []
 	var z := -29.7
 	while z <= -11.1:
-		var medio := 0.93 if z > -13.0 else 1.21
+		var medio := 1.85 if z > -13.0 else 1.21
 		for k in 9:
 			var x := 6.0 - medio + medio * k / 4.0
 			if Terreno3D.letra_de(Terreno3D.celda_de(maqueta.call("punto_maqueta", x, z))) != "R" and mal.size() < 20:
@@ -202,26 +215,26 @@ func _andar_arriba_y_abajo() -> void:
 	_ok("2 cruza la puerta del muro sur", _en_mv().y < 23.4 and absf(_en_mv().x - 4.05) < 0.5, str(_en_mv()))
 	await _seguir(_camino(_en_mv(), Vector2(4.0, 6.5)))
 	_ok("2 llega andando a la plaza del árbol", _en_mv().distance_to(Vector2(4.0, 6.5)) < 0.6, str(_en_mv()))
-	_ok("2 la capa pasa ciudad → bajada → valle", _capas_vistas == ([2, 1, 0] as Array[int]), str(_capas_vistas))
-	_ok("2 el oscurecimiento llega en los dos umbrales", _alfa_max[-23.85] > 0.75 and _alfa_max[-11.9] > 0.75, str(_alfa_max))
+	_ok("2 la capa pasa ciudad → valle", _capas_vistas == ([1, 0] as Array[int]), str(_capas_vistas))
+	_ok("2 el oscurecimiento llega en el umbral", _alfa_max[UMBRAL] > 0.75, str(_alfa_max))
 
 	_capas_vistas = [int(maqueta.get("capa"))]
-	_alfa_max = {-23.85: 0.0, -11.9: 0.0}
+	_alfa_max = {UMBRAL: 0.0}
 	await _seguir(_camino(_en_mv(), Vector2(4.05, 23.2)))
 	for punto: Vector2 in [Vector2(6.0, -28.0), Vector2(6.0, -20.4), Vector2(6.0, -14.0), Vector2(6.0, -9.5), Vector2(6.0, -5.0)]:
 		await _andar_mm(punto, 14.0)
 	_ok("2 y vuelve andando a la plaza alta", _en_mm().distance_to(Vector2(6.0, -5.0)) < 0.5 and absf(_altura_mm() - PISO_PLAZA) < 0.4,
 		"%s, altura %.2f" % [_en_mm(), _altura_mm()])
-	_ok("2 la capa pasa valle → bajada → ciudad", _capas_vistas == ([0, 1, 2] as Array[int]), str(_capas_vistas))
-	_ok("2 el oscurecimiento llega también a la vuelta", _alfa_max[-23.85] > 0.75 and _alfa_max[-11.9] > 0.75, str(_alfa_max))
+	_ok("2 la capa pasa valle → ciudad", _capas_vistas == ([0, 1] as Array[int]), str(_capas_vistas))
+	_ok("2 el oscurecimiento llega también a la vuelta", _alfa_max[UMBRAL] > 0.75, str(_alfa_max))
 	_vigilar = false
-	_ok("2 a más de 1,1 m de un umbral no hay oscurecimiento, y cerca va según la distancia", _alfa_mal.is_empty(), "%d: %s" % [_alfa_mal.size(), str(_alfa_mal.slice(0, 5))])
+	_ok("2 a más de 1,1 m del umbral no hay oscurecimiento, y cerca va según la distancia", _alfa_mal.is_empty(), "%d: %s" % [_alfa_mal.size(), str(_alfa_mal.slice(0, 5))])
 	_ok("2 ningún viaje en todo el camino", not _hubo_viaje and Niveles.viajes.size() == viajes)
 	_ok("2 la posición no da saltos", _salto_max <= 0.6, "mayor paso en un fotograma %.2f u" % _salto_max)
 
 
 func _umbrales() -> void:
-	for u: float in [-23.85, -11.9]:
+	for u: float in [UMBRAL]:
 		_poner(6.0, u)
 		await avanzar(5)
 		_ok("2 en el umbral %.2f la pantalla está en negro" % u, _alfa() > 0.97, "%.2f" % _alfa())
@@ -233,9 +246,9 @@ func _umbrales() -> void:
 		_ok("2 y a 1,25 m se ve del todo", lejos < 0.01, "%.2f" % lejos)
 
 
-## Empujando con las teclas: ni por los muros de la bajada, ni junto a la puerta del muro, ni junto al marco, ni por la casa-cantera.
+## Empujando con las teclas: ni por los muros de la bajada, ni junto a la puerta del muro, ni junto al pie, ni por la casa-cantera.
 func _bordes() -> void:
-	for caso: Array in [[-12.0, 0.5, 0.82], [-16.0, 0.8, 1.1], [-24.5, 0.8, 1.1], [-28.0, 0.8, 1.1]]:
+	for caso: Array in [[-12.0, 1.44, 1.74], [-16.0, 0.8, 1.1], [-24.5, 0.8, 1.1], [-28.0, 0.8, 1.1]]:
 		for lado: float in [-1.0, 1.0]:
 			_poner(6.0, caso[0])
 			await avanzar(8)
@@ -254,11 +267,12 @@ func _bordes() -> void:
 		await _empujar([KEY_S], 3.0)
 		var m := _en_mv()
 		_ok("4 empujando en la jamba (x %.1f) no se mete en el muro" % x, m.y <= 24.03 or (m.x > 2.84 and m.x < 5.26), str(m))
-	for x: float in [4.4, 7.6]:
+	# 4,0 y 8,0 dan de frente en los pilonos; 8,6, en la fachada de al lado (al oeste del pilono ya está el río).
+	for x: float in [4.0, 8.0, 8.6]:
 		_poner(x, -9.3)
 		await avanzar(8)
 		await _empujar([KEY_W], 3.0)
-		_ok("4 la fachada norte, al lado del marco, la para (x %.1f)" % x, _en_mm().y >= -10.9, str(_en_mm()))
+		_ok("4 el pilono o la fachada norte, al lado de la escalera, la paran (x %.1f)" % x, _en_mm().y >= -10.9, str(_en_mm()))
 	_poner_mv(19.0, 15.0)
 	await avanzar(8)
 	await _empujar([KEY_W], 5.0)
@@ -272,10 +286,12 @@ func _capas(ambiente: Dictionary) -> void:
 	var faroles := maqueta.find_child("FarolesMourindade", true, false) as Node3D
 	var marca := maqueta.find_child("Marca_1", true, false) as Node3D
 	_ok("5 los faroles de la ciudad van juntos", faroles != null and faroles.get_child_count() >= 4, "%d" % (0 if faroles == null else faroles.get_child_count()))
-	var tapas := bajada.get_node_or_null("Tapas") as Node3D
-	_ok("5 la bajada tiene sus tapas", tapas != null and tapas.find_children("*", "MeshInstance3D", true, false).size() >= 1)
-	if tapas == null:
+	var boca := bajada.get_node_or_null("SoloCiudad") as Node3D
+	var fondo := bajada.get_node_or_null("FondoOscuro") as Node3D
+	_ok("5 la bajada tiene su boca de túnel y su fondo negro", boca != null and fondo != null)
+	if boca == null or fondo == null:
 		return
+	var recorte_bajada: RefCounted = maqueta.get("recorte_bajada")
 
 	_poner_mv(4.0, 10.0)
 	await avanzar(10)
@@ -283,19 +299,118 @@ func _capas(ambiente: Dictionary) -> void:
 	var sol := _sol()
 	_ok("5 en el valle se ve el valle y la bajada, no la ciudad ni sus luces", raiz.visible and bajada.visible and not ciudad.visible and not faroles.visible and marca.visible)
 	_ok("5 en el valle es de día", e.background_mode == Environment.BG_SKY and sol.shadow_enabled and e.fog_enabled)
-	_ok("5 en el valle no se ven las tapas de la bajada", not tapas.is_visible_in_tree())
+	_ok("5 en el valle no se ve la boca del túnel y sí el fondo negro", not boca.is_visible_in_tree() and fondo.is_visible_in_tree())
 
 	_poner(6.0, -18.0)
 	await avanzar(10)
-	_ok("5 en la bajada solo se ve la bajada", bajada.visible and not raiz.visible and not ciudad.visible and not faroles.visible and not marca.visible)
-	_ok("5 en la bajada, luz de cueva", _ambiente() == ambiente, _diferencias(ambiente, _ambiente()))
-	_ok("5 en la bajada se ven las tapas", tapas.is_visible_in_tree())
+	_ok("5 subiendo la escalera se ven la ciudad y la bajada, no el valle", bajada.visible and ciudad.visible and faroles.visible and not raiz.visible and not marca.visible)
+	_ok("5 en la escalera, luz de cueva", _ambiente() == ambiente, _diferencias(ambiente, _ambiente()))
+	_ok("5 en la escalera se ve la boca del túnel y no el fondo negro", boca.is_visible_in_tree() and not fondo.is_visible_in_tree())
+	_ok("5 en la ciudad los muros de la escalera no se abren", int(recorte_bajada.call("cuantos_abiertos")) == 0)
+	_ok("5 subiendo, las paredes de la cámara no chocan", _paredes_solidas() == 0, "%d" % _paredes_solidas())
 
 	_poner(6.0, -5.0)
 	await avanzar(10)
-	_ok("5 en la ciudad se ve la ciudad, no el valle ni la bajada", ciudad.visible and faroles.visible and not raiz.visible and not bajada.visible and not marca.visible)
+	_ok("5 en la plaza se ve la ciudad y la escalera, no el valle", ciudad.visible and faroles.visible and bajada.visible and not raiz.visible and not marca.visible)
 	_ok("5 al volver, fondo, sol y ambiente como al empezar", _ambiente() == ambiente, _diferencias(ambiente, _ambiente()))
-	_ok("5 en la ciudad no se ven las tapas", not tapas.is_visible_in_tree())
+	_ok("5 en la plaza, las paredes de la cámara chocan", _paredes_solidas() == 5, "%d" % _paredes_solidas())
+
+
+func _paredes_solidas() -> int:
+	var n := 0
+	for pared: StaticBody3D in maqueta.get("_paredes"):
+		n += 1 if pared.collision_layer == Terreno3D.CAPA_SOLIDO else 0
+	return n
+
+
+## La maqueta de la ciudad, cortada por encima de la escalera: el material, la regla, que nada sin cortar la tape y la boca del túnel.
+func _corte() -> void:
+	var ciudad := maqueta.find_child("Mourindade", true, false) as Node3D
+	var bajada := maqueta.find_child("Bajada", true, false) as Node3D
+	var origen: Vector3 = maqueta.get("origen")
+	var piezas := 0
+	var superficies := 0
+	var sin: Array[String] = []
+	for mi: MeshInstance3D in ciudad.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.find_parent("Vecino_*") != null:
+			continue
+		var caja := mi.global_transform * mi.get_aabb()
+		caja = AABB((caja.position - origen) / ESCALA, caja.size / ESCALA)
+		var toca := false
+		for r: Array in REGIONES:
+			toca = toca or caja.intersects(AABB(Vector3(r[0], r[4], r[2]), Vector3(r[1] - r[0], 1000.0, r[3] - r[2])))
+		if not toca:
+			continue
+		piezas += 1
+		for s in mi.mesh.get_surface_count():
+			superficies += 1
+			var mat := mi.get_active_material(s) as ShaderMaterial
+			if mat == null or not mat.shader.code.contains("vec3 tfc"):
+				var base_mat := mi.mesh.surface_get_material(s)
+				sin.append("%s/%s" % [mi.name, "?" if base_mat == null else base_mat.resource_name])
+	_ok("10 las %d piezas de la ciudad que tocan el corte (%d superficies) lo llevan en todas" % [piezas, superficies],
+		sin.is_empty() and superficies > 100, "sin él %d: %s" % [sin.size(), str(sin.slice(0, 6))])
+
+	var mal: Array[Vector3] = []
+	for p in SE_CORTA:
+		if not bool(maqueta.call("cortado", p)):
+			mal.append(p)
+	_ok("10 se corta la casa del arco, la roca sobre la escalera, la de la garganta y la de dentro del túnel", mal.is_empty(), str(mal))
+	mal = []
+	for p in NO_SE_CORTA:
+		if bool(maqueta.call("cortado", p)):
+			mal.append(p)
+	_ok("10 no se cortan el suelo, el pilar del río, el puente, la casa vecina ni la roca del túnel", mal.is_empty(), str(mal))
+
+	_poner(6.0, -5.0)
+	await avanzar(5)
+	_nada_tapa(ciudad, origen)
+
+	var boca := bajada.get_node_or_null("SoloCiudad")
+	var pared := boca.get_node_or_null("Boca_tf_000") as MeshInstance3D if boca != null else null
+	var luz := boca.get_node_or_null("LuzDeDia") as OmniLight3D if boca != null else null
+	_ok("10 la boca del túnel tiene su pared y su luz de día, y cuelgan de SoloCiudad", pared != null and pared.mesh.get_faces().size() > 0 and luz != null)
+	_ok("10 hay dos faroles de pie con luz", bajada.find_children("FarolDePie_*", "Node3D", false, false).size() == 2
+		and bajada.find_children("LuzDePie_*", "OmniLight3D", false, false).size() == 2)
+
+
+## Rayos verticales desde y = 60 hasta 30 cm sobre la escalera: todo lo que corten de la maqueta de la ciudad tiene que estar cortado. Son
+## los triángulos de `rayo_maqueta.gd`, recorridos una sola vez para todos los rayos (con `primero` uno a uno tardaba minutos).
+func _nada_tapa(ciudad: Node3D, origen: Vector3) -> void:
+	var rayo: RefCounted = Rayo.new(ciudad)
+	var rayos: Array[Vector2] = []
+	for x: float in [5.2, 6.0, 6.8]:
+		for i in 16:
+			rayos.append(Vector2(x, -13.5 - 0.5 * i))
+	var volumen := AABB(origen + Vector3(5.2, 4.68, -21.0) * ESCALA, Vector3(1.6, 60.0 - 4.68, 7.5) * ESCALA)
+	var choques := 0
+	var mal: Array[String] = []
+	for pieza: Dictionary in rayo.call("piezas_donde", func(caja: AABB) -> bool: return caja.intersects(volumen)):
+		var a_mm: Transform3D = Transform3D(Basis.from_scale(Vector3.ONE / ESCALA), -origen / ESCALA) * (pieza["t"] as Transform3D)
+		for s: Array in rayo.call("superficies", pieza["malla"]):
+			var v: PackedVector3Array = a_mm * (s[0] as PackedVector3Array)
+			var idx: PackedInt32Array = s[1]
+			for i in range(0, idx.size(), 3):
+				var a := v[idx[i]]
+				var b := v[idx[i + 1]]
+				var c := v[idx[i + 2]]
+				var x0 := minf(a.x, minf(b.x, c.x))
+				var x1 := maxf(a.x, maxf(b.x, c.x))
+				var z0 := minf(a.z, minf(b.z, c.z))
+				var z1 := maxf(a.z, maxf(b.z, c.z))
+				if x1 < 5.2 or x0 > 6.8 or z1 < -21.0 or z0 > -13.5:
+					continue
+				for r in rayos:
+					if r.x < x0 or r.x > x1 or r.y < z0 or r.y > z1:
+						continue
+					var g: Variant = Geometry3D.segment_intersects_triangle(Vector3(r.x, 60.0, r.y), Vector3(r.x, Bajada.altura(r.y) + 0.3, r.y), a, b, c)
+					if g == null:
+						continue
+					choques += 1
+					if not bool(maqueta.call("cortado", g)) and mal.size() < 20:
+						mal.append("%s en %s" % [(pieza["nodo"] as Node).name, g])
+	_ok("10 desde arriba nada sin cortar tapa la escalera (%d rayos, %d choques)" % [rayos.size(), choques], mal.is_empty() and choques > rayos.size() / 2,
+		str(mal.slice(0, 6)))
 
 
 func _mirador() -> void:
@@ -340,7 +455,7 @@ func _casa() -> void:
 	_ok("7 al salir se vuelve a Terra Fina entera", fuera and maqueta.scene_file_path == ESCENA, _nivel() + " " + (maqueta.scene_file_path if fuera else ""))
 	if not fuera:
 		return
-	_ok("7 delante de la casa de Mid, en la capa de la ciudad", _en_mm().distance_to(Vector2(-11.45, -9.3)) < 0.3 and int(maqueta.get("capa")) == 2, str(_en_mm()))
+	_ok("7 delante de la casa de Mid, en la capa de la ciudad", _en_mm().distance_to(Vector2(-11.45, -9.3)) < 0.3 and int(maqueta.get("capa")) == 1, str(_en_mm()))
 	await avanzar_s(1.0)
 	_ok("7 no rebota dentro", _nivel() == "TerraFinaUnida" and not Niveles.en_curso)
 

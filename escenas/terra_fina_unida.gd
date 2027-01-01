@@ -6,8 +6,10 @@ extends "res://escenas/terra_fina_plaza.gd"
 ##   · la ciudad es la de siempre (este guion hereda de terra_fina_plaza.gd), con su (0, 0) desplazado (`origen`);
 ##   · el valle es el bloque de escenas/terra_fina_bloque_valle.gd, arriba y al norte, con una puerta abierta en su muro sur;
 ##   · la bajada es escenas/terra_fina_bajada.gd y sale por el marco «Subida a Terra Fina» de la fachada norte de la ciudad;
-##   · como la cámara mira desde arriba, solo se dibuja una CAPA cada vez (valle + bajada, solo bajada, solo ciudad), y el cambio se tapa
-##     con un oscurecimiento que depende de dónde está Mid, no del tiempo.
+##   · como la cámara mira desde arriba, solo se dibuja una CAPA cada vez (valle o ciudad, las dos con la bajada), y el cambio se tapa
+##     con un oscurecimiento que depende de dónde está Mid, no del tiempo;
+##   · la bajada se ve desde la plaza porque en este nivel la maqueta de la ciudad se CORTA (`CORTES`): su sombreador descarta lo que queda
+##     por encima de la escalera. El suelto de la plaza no cambia.
 ##
 ## Todo lo que va en «mm» son metros de la maqueta de la Mourindade; en «mv», de la del valle. mm = mv + DESPLAZA_VALLE.
 
@@ -23,10 +25,21 @@ const DESPLAZA_MAPA := Vector2i(2, 9)
 const DESPLAZA_VALLE := Vector3(1.95, 13.08, -53.45)
 
 ## Capas: lo que se dibuja según la z (mm) de Mid.
-enum Capa { VALLE, BAJADA, MOURINDADE }
-const UMBRAL_VALLE := -23.85
-const UMBRAL_CIUDAD := -11.9
+enum Capa { VALLE, MOURINDADE }
+## Al sur, la ciudad; al norte, el valle. Va dentro del túnel y tan al norte que, al salir del negro (z -25,7), el césped del valle ya no tapa
+## a Mid en el foso: desde la cámara A el borde del hueco (z -22,45) la esconde hasta z -25.
+const UMBRAL := -24.6
 const ANCHO_OSCURO := 1.1
+## Lo que se corta de la maqueta de la ciudad (mm): [x0, x1, z0, z1, y, tope]. Se descarta lo que queda entre `y` y `tope`; con y = -1,
+## desde la escalera menos `CORTE_BAJO_PELDANO`.
+const CORTES: Array = [
+	[3.80, 8.10, -13.6, -10.85, 4.70, 1000.0],   # la casa del arco
+	[1.20, 7.56, -18.6, -13.0, -1.0, 1000.0],    # el tramo, abierto a la garganta
+	[4.44, 7.56, -21.3, -18.6, -1.0, 1000.0],    # lo alto del tramo y el rellano
+	# Dentro del túnel, hasta el dintel: lo que se ve por el hueco de la boca. La roca de encima se queda.
+	[4.44, 7.56, -27.8, -21.3, -1.0, Bajada.H_MEDIO + Bajada.BOCA_DINTEL],
+]
+const CORTE_BAJO_PELDANO := 0.28
 const CAPA_NEGRO := 5               ## por debajo de la interfaz
 const EMPALME := 0.6                ## mm: en cuánto pasa el relieve del suelo del valle al umbral de la bajada
 
@@ -130,15 +143,19 @@ func actualizar_capa() -> void:
 	if quien == null:
 		return
 	var z := (quien.position.z - origen.z) / ESCALA
-	var nueva := Capa.MOURINDADE
-	if z < UMBRAL_VALLE:
-		nueva = Capa.VALLE
-	elif z < UMBRAL_CIUDAD:
-		nueva = Capa.BAJADA
+	var nueva := Capa.MOURINDADE if z > UMBRAL else Capa.VALLE
 	if capas_activas and nueva != capa:
 		_poner_capa(nueva)
-	var cerca := minf(absf(z - UMBRAL_VALLE), absf(z - UMBRAL_CIUDAD))
-	negro.modulate.a = maxf(0.0, 1.0 - cerca / ANCHO_OSCURO)
+	negro.modulate.a = maxf(0.0, 1.0 - absf(z - UMBRAL) / ANCHO_OSCURO)
+	_solidez_paredes()
+
+
+## Las cajas de las paredes solo sirven al rayo antimuro de la cámara: chocan en la ciudad y con Mid en la plaza, no subiendo la escalera.
+func _solidez_paredes() -> void:
+	var quien := bloque_valle.jugadora()
+	var en_la_plaza := quien == null or (quien.position.z - origen.z) / ESCALA > Bajada.Z_MARCO
+	for pared in _paredes:
+		pared.collision_layer = Terreno3D.CAPA_SOLIDO if capa == Capa.MOURINDADE and en_la_plaza else 0
 
 
 ## Para las capturas con cámara libre: deja puesta esa capa, sin oscurecimiento, esté Mid donde esté.
@@ -155,14 +172,12 @@ func _poner_capa(cual: int) -> void:
 			(marca as Node3D).visible = cual == Capa.VALLE
 	_raiz_tf.visible = cual == Capa.MOURINDADE
 	_faroles.visible = cual == Capa.MOURINDADE
-	bajada.visible = cual != Capa.MOURINDADE
+	bajada.visible = true
 	bajada.fondo.visible = cual == Capa.VALLE
-	bajada.tapas.visible = cual == Capa.BAJADA
-	for pared in _paredes:
-		pared.collision_layer = Terreno3D.CAPA_SOLIDO if cual == Capa.MOURINDADE else 0
-	if cual != Capa.VALLE:
-		recorte.cerrar()
+	bajada.solo_ciudad.visible = cual == Capa.MOURINDADE
+	_solidez_paredes()
 	if cual == Capa.MOURINDADE:
+		recorte.cerrar()
 		recorte_bajada.cerrar()
 	_montar_ambiente()
 
@@ -175,11 +190,6 @@ func _abrir_recortes() -> void:
 		return
 	var camara := get_viewport().get_camera_3d()
 	var pecho: Vector3 = _jugador.position + Vector3(0.0, 0.8, 0.0)
-	# En la capa de la bajada sus muros no se abren: la cámara mira por el hueco desde arriba y nada le tapa; abiertos, enseñaban las
-	# caras de fuera de los sillares por debajo de las tapas.
-	if capa != Capa.VALLE:
-		recorte_bajada.cerrar()
-		return
 	recorte_bajada.abrir(camara, pecho)
 	# Bajando por debajo del suelo del valle no se abre nada del valle: lo que quedaría «delante» es el propio suelo, y dejaría ver el cielo.
 	if (_jugador.position.z - origen.z) / ESCALA < Bajada.Z_ARRIBA:
@@ -188,7 +198,7 @@ func _abrir_recortes() -> void:
 		recorte.cerrar()
 
 
-## De día en el valle; de cueva en la bajada y en la ciudad, tal como la dejó la ciudad.
+## De día en el valle; de cueva en la ciudad, tal como la dejó la ciudad.
 func _montar_ambiente() -> void:
 	if bloque_valle != null and capa == Capa.VALLE:
 		if _de_cueva.is_empty():
@@ -220,6 +230,70 @@ func _reponer_ambiente() -> void:
 
 
 ## ---- La ciudad, con lo que cambia aquí ----
+
+## ---- El corte de la maqueta ----
+
+## ¿Se descarta este punto (mm) de la maqueta de la ciudad? La misma regla que lleva su sombreador (`_bloque_extra`).
+func cortado(p_mm: Vector3) -> bool:
+	for c: Array in CORTES:
+		var desde: float = c[4] if c[4] >= 0.0 else Bajada.altura(p_mm.z) - CORTE_BAJO_PELDANO
+		if p_mm.x > c[0] and p_mm.x < c[1] and p_mm.z > c[2] and p_mm.z < c[3] and p_mm.y > desde and p_mm.y < c[5]:
+			return true
+	return false
+
+
+## La prueba lo apaga (`--romper=corte`) para ver que se entera.
+func _hay_corte() -> bool:
+	return not Engine.has_meta("tfu_sin_corte")
+
+
+func _lleva_corte(caja_mundo: AABB) -> bool:
+	if not _hay_corte():
+		return false
+	var caja := AABB((caja_mundo.position - origen) / ESCALA, caja_mundo.size / ESCALA)
+	for c: Array in CORTES:
+		# La altura más baja de la región es la de su extremo sur.
+		var desde: float = c[4] if c[4] >= 0.0 else Bajada.altura(c[3]) - CORTE_BAJO_PELDANO
+		if caja.intersects(AABB(Vector3(c[0], desde, c[2]), Vector3(c[1] - c[0], c[5] - desde, c[3] - c[2]))):
+			return true
+	return false
+
+
+func _funciones_extra() -> String:
+	if not _hay_corte():
+		return ""
+	# `tf_alt` es `Bajada.altura`, con sus mismos números.
+	return """
+float tf_alt(float z) {
+	if (z <= %f) return %f;
+	if (z <= %f) return mix(%f, %f, (%f - z) / %f);
+	if (z <= %f) return %f;
+	if (z <= %f) return mix(%f, %f, (%f - z) / %f);
+	return %f;
+}
+""" % [Bajada.Z_ARRIBA, Bajada.H_ARRIBA,
+		Bajada.Z_MEDIO_NORTE, Bajada.H_MEDIO, Bajada.H_ARRIBA, Bajada.Z_MEDIO_NORTE, Bajada.Z_MEDIO_NORTE - Bajada.Z_ARRIBA,
+		Bajada.Z_MEDIO_SUR, Bajada.H_MEDIO,
+		Bajada.Z_ESTRECHO, Bajada.H_ABAJO, Bajada.H_MEDIO, Bajada.Z_ESTRECHO, Bajada.Z_ESTRECHO - Bajada.Z_MEDIO_SUR,
+		Bajada.H_ABAJO]
+
+
+func _bloque_extra() -> String:
+	if not _hay_corte():
+		return ""
+	var regiones: Array[String] = []
+	for c: Array in CORTES:
+		var desde := "%f" % c[4] if c[4] >= 0.0 else "tf_alt(tfc.z) - %f" % CORTE_BAJO_PELDANO
+		regiones.append("(tfc.x > %f && tfc.x < %f && tfc.z > %f && tfc.z < %f && tfc.y > %s && tfc.y < %f)" % [c[0], c[1], c[2], c[3], desde, c[5]])
+	return """
+	{
+		vec3 tfc = ((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - vec3(%f, %f, %f)) * %f;
+		if (%s) {
+			discard;
+		}
+	}
+""" % [origen.x, origen.y, origen.z, 1.0 / ESCALA, " || ".join(regiones)]
+
 
 ## En la ciudad no hay hechizos: sin lámina de estados.
 func _montar_estados() -> void:
@@ -259,7 +333,7 @@ func _ajustar_puertas() -> void:
 	if casa != null:
 		casa.dentro = func(p: Vector3) -> bool:
 			var m := Vector2((p.x - origen.x) / ESCALA, (p.z - origen.z) / ESCALA)
-			return absf(m.x - PUERTA_MID.x) < 0.75 and m.y < PUERTA_MID.y and m.y > UMBRAL_CIUDAD
+			return absf(m.x - PUERTA_MID.x) < 0.75 and m.y < PUERTA_MID.y and m.y > UMBRAL
 
 
 ## ---- El valle, la bajada y el túnel ----
@@ -355,7 +429,7 @@ func _montar_bajada() -> void:
 	bajada.montar(materiales, farol_malla, farol_escala)
 	recorte_bajada = Recorte.new(Bloque.REGLA_SUELO)
 	recorte_bajada.anadir(bajada)
-	bajada.montar_tapas(COLOR_FONDO)      # después del recorte: las tapas no se abren
+	bajada.montar_boca()                  # después del recorte: la boca del túnel no se abre
 
 
 ## Las del valle, la puerta del muro abierta, la fachada norte abierta en el marco, la casa-cantera cerrada y las de la bajada.
@@ -364,7 +438,7 @@ func _montar_barreras() -> void:
 	Comun.quitar_barreras(func(p: Vector2) -> bool:
 		return PASO_MURO.has_point(bloque_valle.en_maqueta(Vector3(p.x, 0.0, p.y))))
 	# En la fachada se quita además lo que, desde fuera del hueco, frenaría dentro de él (METE): lo cierran los muros de la bajada.
-	var hueco := Bajada.MEDIO_MARCO + Bajada.METE - 0.01
+	var hueco := Bajada.MEDIO_PIE + Bajada.METE - 0.01
 	Comun.quitar_barreras(func(p: Vector2) -> bool:
 		var m := (p - Vector2(origen.x, origen.z)) / ESCALA
 		return absf(m.x - Bajada.EJE_X) < hueco and m.y > -11.6 and m.y < -10.2)

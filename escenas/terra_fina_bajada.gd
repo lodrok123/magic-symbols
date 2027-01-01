@@ -4,23 +4,25 @@ extends Node3D
 ## Todo va en METROS DE LA MAQUETA DE LA MOURINDADE («mm»): el nodo se coloca donde cae el (0, 0, 0) de la ciudad y se escala 1/2,2, igual
 ## que los bloques. Sube hacia el norte (z decreciente) por el eje x = 6:
 ##
-##   umbral y rellano de abajo   z −11,1 … −13,0    4,68 (la plaza alta)     ancho libre 1,86 (el hueco del marco)
+##   pie: rellano de abajo       z −11,1 … −13,0    4,68 (la plaza alta)     ancho libre 3,70, con un pilono y su farol a cada lado
 ##   tramo B (25 peldaños)       z −13,0 … −19,5    de 4,68 a 8,98           ancho libre 2,42 de aquí al norte
-##   rellano medio               z −19,5 … −21,3    8,98
+##   rellano medio               z −19,5 … −21,3    8,98; al norte, la boca del túnel (solo se dibuja en la capa de la ciudad)
 ##   tramo A (25 peldaños)       z −21,3 … −27,8    de 8,98 a 13,28
 ##   rellano de arriba           z −27,8 … −29,7    13,28 (el umbral del muro del valle; la losa empieza en −29,55)
 ##
 ## Lo que se pisa es la recta que pasa por el centro de cada huella (`altura`), no los escalones: se separa ±3,9 cm de juego de la piedra.
 ## Los materiales son los de la maqueta (sombreadores procedurales en espacio del modelo) y el farol es el de la aldea del valle: los pasa el
-## nivel en `montar`. Cada farol va de pie sobre una ménsula de piedra.
-## `montar_tapas` pone las losas del color del fondo que, mirando desde arriba, esconden las caras de fuera de los muros (capa bajada).
+## nivel en `montar`. Cada farol va de pie sobre una ménsula de piedra (los del pie, sobre su pilono).
+## El tramo B va A LA VISTA desde la ciudad: muro alto escalonado al este; al oeste, un pretil bajo abierto a la garganta del río, con una
+## repisa de roca que tapa la maqueta cortada (el corte lo hace el nivel), y muro alto arriba, contra el estribo del puente.
+## `montar_boca` pone en `solo_ciudad` la pared que cierra el corte por el norte y la luz de día del túnel.
 
 const ESCALA := 1.0 / 2.2
 const Comun := preload("res://escenas/terra_fina_comun.gd")
 
 const EJE_X := 6.0
 const MEDIO_ANCHO := 1.21           ## ancho libre 2,42
-const MEDIO_MARCO := 0.93           ## ancho libre 1,86 en el marco
+const MEDIO_PIE := 1.85             ## ancho libre 3,70 en el pie
 const GRUESO := 0.35
 const Z_MARCO := -11.1              ## aquí empalma con la plaza
 const Z_ESTRECHO := -13.0
@@ -42,8 +44,22 @@ const TOPE_FOSO := 13.73            ## el bordillo: 0,45 sobre el umbral
 ## Del hueco al sur, los muros del foso van tapados por el suelo del valle. Lo más bajo del terreno del valle (`tfv_013`) en x 4 … 8,
 ## z -23 … -21 está medido en 12,58: el tope va 0,15 por debajo.
 const TOPE_BAJO_TIERRA := 12.43
-const TOPE_MEDIO := 11.98           ## 3,0 sobre el rellano medio
-const ALTO_JAMBA := 3.0
+const ALTO_JAMBA := 3.0             ## el de los pilonos del pie
+## El tramo B: paños escalonados de cinco peldaños, cada uno con su tope sobre la altura de su extremo sur.
+const PANO := 1.3
+const MURO_SOBRE := 3.2
+const PRETIL_SOBRE := 1.1
+const Z_PRETIL_NORTE := -18.6       ## de aquí al norte el lado oeste vuelve a ser muro alto
+const REPISA_X := 3.0               ## hasta dónde sale la repisa por el oeste (hasta el pretil)
+const REPISA_BAJO := 0.25
+## La boca del túnel, en `Z_MEDIO_NORTE`: pared de roca del dintel a `BOCA_TOPE`, y dentro la luz fría de día.
+const BOCA_DINTEL := 3.0            ## sobre el rellano medio
+const BOCA_TOPE := 14.2             ## justo por encima del bordillo del foso (13,73): más alta era una columna oscura sobre el túnel
+const BOCA_GRUESO := 0.35
+const LUZ_DIA_EN := Vector3(6.0, 11.6, -22.6)
+const LUZ_DIA_COLOR := Color(0.78, 0.88, 1.0)
+const LUZ_DIA_ENERGIA := 1.6
+const LUZ_DIA_ALCANCE := 5.0        ## mm
 const SILLAR_LARGO := 1.2
 const SILLAR_ALTO := 0.6
 const JUNTA := 0.005                ## se recorta de cada lado de cada sillar (1 cm entre dos)
@@ -52,11 +68,9 @@ const MENSULA_LARGO := 0.4
 const MENSULA_GRUESO := 0.14
 const MENSULA_SOBRE_PELDANO := 1.75 ## la cara de arriba, sobre lo que se pisa
 const LUZ_SOBRE_MENSULA := 0.3      ## por la escala del farol: a media altura de su modelo
-const TAPA_ANCHO := 40.0            ## cuánto salen las tapas desde la cara de fuera de cada muro
-const TAPA_FALDON := 30.0           ## cuánto baja el plano que cierra el extremo sur
 const COLOR_FAROL := Color(1.0, 0.66, 0.32)
-## [z, lado] de cada farol: dos por tramo, alternando.
-const FAROLES: Array[Vector2] = [Vector2(-14.6, 1.0), Vector2(-17.9, -1.0), Vector2(-22.4, 1.0), Vector2(-24.8, -1.0)]
+## [z, lado] de cada farol: dos por tramo. En el tramo B, los dos al este: al oeste quedarían flotando sobre el pretil.
+const FAROLES: Array[Vector2] = [Vector2(-14.6, 1.0), Vector2(-17.9, 1.0), Vector2(-22.4, 1.0), Vector2(-24.8, -1.0)]
 ## Los materiales que hacen falta (`resource_name` en las mallas de la maqueta).
 const MATERIALES: Array[String] = ["tfv_077", "tfv_078", "tfv_079", "tfv_080", "tf_023", "tf_000"]
 ## A cuánto llega el centro de Mid de una cara que se ve (u), y lo que la línea de la barrera va por fuera de ella (mm): como en la plaza.
@@ -68,7 +82,7 @@ const Z_BARRERA_NORTE := -29.05
 ## Lo negro del fondo del hueco, mirando desde el valle hacia el sur: sin él se vería el cielo por debajo del suelo. Solo tiene cara al
 ## norte, y el nivel solo lo enciende en la capa del valle.
 var fondo: MeshInstance3D
-var tapas: Node3D                   ## las losas que esconden los muros por fuera: el nivel solo las enciende en la capa de la bajada
+var solo_ciudad: Node3D             ## la boca del túnel y su luz: en el valle asomaría por encima del césped
 var _sts: Dictionary = {}           ## nombre del material -> SurfaceTool
 var _materiales: Dictionary = {}
 
@@ -109,59 +123,43 @@ func montar(materiales: Dictionary, farol: Mesh = null, farol_escala := 1.0) -> 
 	_peldanos()
 	_muros()
 	_mensulas()
-	for nombre: String in _sts:
-		var malla := MeshInstance3D.new()
-		malla.name = "Bajada_" + nombre
-		var st: SurfaceTool = _sts[nombre]
-		malla.mesh = st.commit()
-		if _materiales.has(nombre):
-			malla.mesh.surface_set_material(0, _materiales[nombre])
-		add_child(malla)
-	_sts.clear()
+	_volcar(self, "Bajada_")
 	_faroles(farol, farol_escala)
 	_fondo_oscuro()
 
 
-## Losas sin luz del color del fondo, a ras del tope de cada paño de muro y desde su cara de fuera hacia fuera, y donde la altura salta
-## entre dos paños, el plano que cierra el escalón mirando al sur. Se llama aparte, después de preparar el recorte: no se recortan.
-func montar_tapas(color: Color) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var marco := MEDIO_MARCO + GRUESO
-	var muro := MEDIO_ANCHO + GRUESO
-	var tope_marco := H_ABAJO + ALTO_JAMBA
-	for lado: float in [-1.0, 1.0]:
-		# [z norte, z sur, cara de fuera, tope]
-		for p: Array in [[Z_MURO_NORTE, Z_HUECO_SUR, muro, TOPE_FOSO], [Z_HUECO_SUR, Z_MEDIO_NORTE, muro, TOPE_BAJO_TIERRA],
-				[Z_MEDIO_NORTE, Z_ESTRECHO, muro, TOPE_MEDIO], [Z_ESTRECHO, Z_MARCO, marco, tope_marco]]:
-			var a := EJE_X + lado * float(p[2])
-			var b := a + lado * TAPA_ANCHO
-			_cara(st, Vector3(a, p[3], p[0]), Vector3(b, p[3], p[0]), Vector3(b, p[3], p[1]), Vector3(a, p[3], p[1]), Vector3.UP)
-		# [z, desde qué altura, hasta cuál, desde qué x]
-		for s: Array in [[Z_HUECO_SUR, TOPE_BAJO_TIERRA, TOPE_FOSO, muro], [Z_MEDIO_NORTE, TOPE_MEDIO, TOPE_BAJO_TIERRA, muro],
-				[Z_ESTRECHO, tope_marco, TOPE_MEDIO, muro], [Z_MARCO, tope_marco - TAPA_FALDON, tope_marco, marco]]:
-			var a := EJE_X + lado * float(s[3])
-			var b := a + lado * TAPA_ANCHO
-			_cara(st, Vector3(a, s[1], s[0]), Vector3(b, s[1], s[0]), Vector3(b, s[2], s[0]), Vector3(a, s[2], s[0]), Vector3.BACK)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = color
-	m.disable_fog = true
-	tapas = Node3D.new()
-	tapas.name = "Tapas"
-	add_child(tapas)
-	var malla := MeshInstance3D.new()
-	malla.name = "Tapa"
-	malla.mesh = st.commit()
-	malla.material_override = m
-	malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	tapas.add_child(malla)
+## Pasa lo apuntado con `_caja` a una malla por material, colgada de `padre`.
+func _volcar(padre: Node3D, prefijo: String) -> void:
+	for nombre: String in _sts:
+		var malla := MeshInstance3D.new()
+		malla.name = prefijo + nombre
+		var st: SurfaceTool = _sts[nombre]
+		malla.mesh = st.commit()
+		if _materiales.has(nombre):
+			malla.mesh.surface_set_material(0, _materiales[nombre])
+		padre.add_child(malla)
+	_sts.clear()
 
 
-## Un cuadrilátero que mira hacia `n`.
-func _cara(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
-	for tri: Array in [[a, b, c], [a, c, d]]:
-		_triangulo(st, tri[0], tri[1], tri[2], n)
+## La pared de roca que cierra por el norte el corte de la maqueta, sobre el hueco de paso, y la luz de día que se ve al fondo. Se llama
+## aparte, después de preparar el recorte: no se recorta. Cuelga de `solo_ciudad`, que enciende y apaga el nivel.
+func montar_boca() -> void:
+	solo_ciudad = Node3D.new()
+	solo_ciudad.name = "SoloCiudad"
+	add_child(solo_ciudad)
+	var medio := MEDIO_ANCHO + GRUESO
+	var roca: Array[String] = ["tf_000"]
+	_sillares(roca, EJE_X - medio, EJE_X + medio, Z_MEDIO_NORTE - BOCA_GRUESO, Z_MEDIO_NORTE, H_MEDIO + BOCA_DINTEL, BOCA_TOPE)
+	_volcar(solo_ciudad, "Boca_")
+	var luz := OmniLight3D.new()
+	luz.name = "LuzDeDia"
+	luz.position = LUZ_DIA_EN
+	luz.light_color = LUZ_DIA_COLOR
+	luz.light_energy = LUZ_DIA_ENERGIA
+	luz.light_specular = 0.1
+	# El alcance de una luz no se escala con la raíz.
+	luz.omni_range = LUZ_DIA_ALCANCE * ESCALA
+	solo_ciudad.add_child(luz)
 
 
 ## En Godot la cara de fuera es la que se recorre en el sentido del reloj.
@@ -193,14 +191,14 @@ func _fondo_oscuro() -> void:
 	add_child(fondo)
 
 
-## Barreras (solo frenan a Mid) a lo largo de los dos muros.
+## Barreras (solo frenan a Mid) a lo largo de los dos muros, el pretil y los pilonos.
 func cerrar() -> void:
 	for lado: float in [-1.0, 1.0]:
 		var ancho := EJE_X + lado * (MEDIO_ANCHO + METE)
-		var estrecho := EJE_X + lado * (MEDIO_MARCO + METE)
+		var pie := EJE_X + lado * (MEDIO_PIE + METE)
 		_barrera(Vector2(ancho, Z_BARRERA_NORTE), Vector2(ancho, Z_ESTRECHO))
-		_barrera(Vector2(ancho, Z_ESTRECHO), Vector2(estrecho, Z_ESTRECHO))
-		_barrera(Vector2(estrecho, Z_ESTRECHO), Vector2(estrecho, Z_MARCO))
+		_barrera(Vector2(ancho, Z_ESTRECHO), Vector2(pie, Z_ESTRECHO))
+		_barrera(Vector2(pie, Z_ESTRECHO), Vector2(pie, Z_MARCO))
 
 
 func _barrera(a: Vector2, b: Vector2) -> void:
@@ -214,8 +212,8 @@ func _mundo(p: Vector2) -> Vector3:
 func _peldanos() -> void:
 	var x0 := EJE_X - MEDIO_ANCHO
 	var x1 := EJE_X + MEDIO_ANCHO
-	# El rellano de abajo llega hasta debajo de las jambas.
-	_caja("tf_023", Vector3(EJE_X - MEDIO_MARCO - GRUESO, H_ABAJO - 0.3, Z_ESTRECHO), Vector3(EJE_X + MEDIO_MARCO + GRUESO, H_ABAJO, Z_MARCO))
+	# El rellano de abajo llega hasta debajo de los pilonos.
+	_caja("tf_023", Vector3(EJE_X - MEDIO_PIE - GRUESO, H_ABAJO - 0.3, Z_ESTRECHO), Vector3(EJE_X + MEDIO_PIE + GRUESO, H_ABAJO, Z_MARCO))
 	for i in PELDANOS:
 		var sur := Z_ESTRECHO - HUELLA * i
 		_caja("tf_023", Vector3(x0, H_ABAJO - 0.3, sur - HUELLA), Vector3(x1, H_ABAJO + CONTRAHUELLA * (i + 0.5), sur))
@@ -236,10 +234,19 @@ func _muros() -> void:
 		# El foso: hasta el bordillo donde se ve desde el valle; tapado del hueco al sur.
 		_sillares(FOSO, x0, x1, Z_MURO_NORTE, Z_HUECO_SUR, H_MEDIO - 0.3, TOPE_FOSO)
 		_sillares(FOSO, x0, x1, Z_HUECO_SUR, Z_MEDIO_NORTE, H_MEDIO - 0.3, TOPE_BAJO_TIERRA)
-		# Rellano medio y tramo B.
-		_sillares(ROCA, x0, x1, Z_MEDIO_NORTE, Z_ESTRECHO, H_ABAJO - 0.3, TOPE_MEDIO)
-		# Las dos jambas del marco.
-		var j := EJE_X + lado * MEDIO_MARCO
+		# Tramo B y rellano medio, escalonados: al este, muro alto entero; al oeste, pretil abierto a la garganta y muro arriba.
+		var bajo: Array[Vector2] = _panos(Z_ESTRECHO, Z_MEDIO_SUR if lado > 0.0 else Z_PRETIL_NORTE)
+		var sobre := MURO_SOBRE if lado > 0.0 else PRETIL_SOBRE
+		for p in bajo:
+			_sillares(ROCA, x0, x1, p.x, p.y, H_ABAJO - 0.3, altura(p.y) + sobre)
+		if lado < 0.0:
+			_sillares(ROCA, x0, x1, Z_MEDIO_SUR, Z_PRETIL_NORTE, H_ABAJO - 0.3, altura(Z_PRETIL_NORTE) + MURO_SOBRE)
+			# La repisa de roca que tapa por arriba la maqueta cortada, entre la garganta y el pretil.
+			for p in bajo:
+				_caja("tf_000", Vector3(REPISA_X, H_ABAJO - 0.3, p.x), Vector3(x0, altura(p.y) - REPISA_BAJO, p.y))
+		_sillares(ROCA, x0, x1, Z_MEDIO_NORTE, Z_MEDIO_SUR, H_ABAJO - 0.3, altura(Z_MEDIO_SUR) + MURO_SOBRE)
+		# Los dos pilonos del pie.
+		var j := EJE_X + lado * MEDIO_PIE
 		var k := j + lado * GRUESO
 		_sillares(ROCA, minf(j, k), maxf(j, k), Z_ESTRECHO, Z_MARCO, H_ABAJO - 0.3, H_ABAJO + ALTO_JAMBA)
 	# El bordillo del sur del hueco: pasa por encima de la escalera y tapa el corte del suelo.
@@ -249,6 +256,14 @@ func _muros() -> void:
 	for i in n:
 		var a := EJE_X - ancho + largo * i / n
 		_caja(FOSO[(i + 1) % 4], Vector3(a + JUNTA, 13.0, Z_HUECO_SUR - GRUESO), Vector3(a + largo / n - JUNTA, TOPE_FOSO, Z_HUECO_SUR))
+
+
+## Los paños de `PANO` de largo entre `sur` y `norte`, cada uno como (z norte, z sur), desde el sur; el último, lo que quede.
+func _panos(sur: float, norte: float) -> Array[Vector2]:
+	var res: Array[Vector2] = []
+	for i in ceili((sur - norte) / PANO - 0.001):
+		res.append(Vector2(maxf(norte, sur - PANO * (i + 1)), sur - PANO * i))
+	return res
 
 
 ## Un paño de muro por sillares a tresbolillo, de `z0` (norte) a `z1` (sur) y de `y0` a `y1`, con la junta rehundida.
@@ -320,5 +335,24 @@ func _faroles(modelo: Mesh, escala: float) -> void:
 		luz.light_energy = 0.55
 		luz.light_specular = 0.1
 		# El alcance de una luz no se escala con la raíz.
+		luz.omni_range = 4.29 * ESCALA
+		add_child(luz)
+	# Los de los pilonos del pie: otro nombre, que no son los de las ménsulas.
+	for i in 2:
+		var lado := -1.0 if i == 0 else 1.0
+		var en := Vector3(EJE_X + lado * (MEDIO_PIE + GRUESO * 0.5), H_ABAJO + ALTO_JAMBA, (Z_ESTRECHO + Z_MARCO) * 0.5)
+		var farol: Node3D = Node3D.new() if modelo == null else MeshInstance3D.new()
+		farol.name = "FarolDePie_%d" % (i + 1)
+		if modelo != null:
+			(farol as MeshInstance3D).mesh = modelo
+			farol.scale = Vector3.ONE * escala
+		farol.position = en
+		add_child(farol)
+		var luz := OmniLight3D.new()
+		luz.name = "LuzDePie_%d" % (i + 1)
+		luz.position = en + Vector3(0.0, LUZ_SOBRE_MENSULA * escala, 0.0)
+		luz.light_color = COLOR_FAROL
+		luz.light_energy = 0.55
+		luz.light_specular = 0.1
 		luz.omni_range = 4.29 * ESCALA
 		add_child(luz)

@@ -67,6 +67,8 @@ var _perfil_escalera := PackedVector2Array()
 var _suelo_bajo := 0.0
 var _fundidos: Dictionary = {}       ## material de la maqueta -> su versión que se abre alrededor de la jugadora
 var _abribles: Array[Dictionary] = []  ## cada trozo de la maqueta con su caja y sus materiales que se abren
+var _cerrados: Dictionary = {}       ## material -> su versión con solo el bloque extra (los trozos de `_lleva_corte`)
+var _sombreadores_cerrados: Dictionary = {}  ## código -> Shader, para no compilar uno por material
 var _mat_estados: ShaderMaterial
 var _llega_de_la_casa := false
 var _llega_del_valle := false
@@ -177,7 +179,38 @@ func _hacer_fundible(nodo: Node) -> void:
 			if mat != null and not _fundidos.has(mat):
 				_fundidos[mat] = _fundible(mat)
 			abiertos.append(_fundidos.get(mat))
-		_abribles.append({"mi": mi, "caja": mi.global_transform * mi.get_aabb(), "abiertos": abiertos, "abierto": false})
+		var trozo := {"mi": mi, "caja": mi.global_transform * mi.get_aabb(), "abiertos": abiertos, "abierto": false}
+		if _lleva_corte(trozo["caja"]):
+			trozo["cerrados"] = _poner_cerrados(mi)
+		_abribles.append(trozo)
+
+
+## Ganchos para el nivel que hereda (Terra Fina entera corta la maqueta por encima de su escalera): qué trozos llevan el bloque extra
+## también cuando están cerrados, las funciones GLSL que usa y el bloque que va al principio de `fragment`. Aquí, nada.
+func _lleva_corte(_caja_mundo: AABB) -> bool:
+	return false
+
+
+func _funciones_extra() -> String:
+	return ""
+
+
+func _bloque_extra() -> String:
+	return ""
+
+
+## Pone en cada superficie de `mi` su material con el bloque extra y los devuelve.
+func _poner_cerrados(mi: MeshInstance3D) -> Array[Material]:
+	var cerrados: Array[Material] = []
+	for s in mi.mesh.get_surface_count():
+		var mat := mi.mesh.surface_get_material(s)
+		if mat != null and not _cerrados.has(mat):
+			_cerrados[mat] = _fundible(mat, true)
+			if _cerrados[mat] == mat:
+				push_warning("Terra Fina: el material «%s» de %s no admite el bloque extra" % [mat.resource_name, mi.name])
+		cerrados.append(_cerrados.get(mat))
+		mi.set_surface_override_material(s, cerrados[s])
+	return cerrados
 
 
 ## El material que se abre descarta píxeles, y eso cuesta gráfica en toda la pantalla: solo lo llevan los trozos que pueden quedar entre
@@ -196,14 +229,17 @@ func _abrir_lo_que_tapa() -> void:
 		trozo["abierto"] = tapa
 		var mi: MeshInstance3D = trozo["mi"]
 		var abiertos: Array[Material] = trozo["abiertos"]
+		var cerrados: Array = trozo.get("cerrados", [])
 		for s in abiertos.size():
-			mi.set_surface_override_material(s, abiertos[s] if tapa else null)
+			var cerrado: Material = null if cerrados.is_empty() else cerrados[s]
+			mi.set_surface_override_material(s, abiertos[s] if tapa else cerrado)
 
 
 ## El material de la maqueta con un recorte en trama añadido: alrededor de la jugadora, lo que está delante de ella y por encima de sus
 ## rodillas; y lo pegado a la cámara. Los suelos (caras hacia arriba a la altura de la plaza o por debajo) no se recortan nunca. Los
 ## materiales normales pasan por el común del juego (`Ocluso3D.convertir`) pero sin su luz ni su recorte, para que se vean como antes.
-func _fundible(mat: Material) -> Material:
+## Con `solo_extra` no se añade la trama: solo el bloque del nivel (`_bloque_extra`).
+func _fundible(mat: Material, solo_extra := false) -> Material:
 	var base_mat := mat
 	if mat is BaseMaterial3D:
 		base_mat = Ocluso3D.convertir(mat)
@@ -245,8 +281,17 @@ func _fundible(mat: Material) -> Material:
 """ % [origen.y + PISO_MAQUETA * ESCALA + 0.12, punto_maqueta(0.0, -1.5).z, punto_maqueta(0.0, 5.8).z,
 		punto_maqueta(-5.46, 0.0).x, 1.6 * ESCALA, punto_maqueta(5.46, 0.0).x, 1.6 * ESCALA]
 	var declara := "" if del_comun else "global uniform vec4 oc_jugador;\n"
-	var shader := Shader.new()
-	shader.code = codigo.substr(0, cabeza.get_start()) + declara + cabeza.get_string() + recorte + codigo.substr(cabeza.get_end())
+	if solo_extra:
+		declara = ""
+		recorte = ""
+	var entero := codigo.substr(0, cabeza.get_start()) + declara + _funciones_extra() + cabeza.get_string() + _bloque_extra() + recorte \
+		+ codigo.substr(cabeza.get_end())
+	var shader: Shader = _sombreadores_cerrados.get(entero) if solo_extra else null
+	if shader == null:
+		shader = Shader.new()
+		shader.code = entero
+		if solo_extra:
+			_sombreadores_cerrados[entero] = shader
 	var nuevo := base_mat.duplicate() as ShaderMaterial
 	nuevo.shader = shader
 	return nuevo
