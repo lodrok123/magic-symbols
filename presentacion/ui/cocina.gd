@@ -1,12 +1,12 @@
 extends Control
-## Capa del zurrón. Trabaja en las mismas coordenadas que la ficha del morral.
+## Capa del zurrón. Trabaja en las mismas coordenadas que la ficha del morral. Solo la abre una olla encendida (`MenuPestanas.abrir_cocina`).
 signal al_cambiar
+signal al_salir
 const Cocina = preload("res://jugador/cocina.gd")
 const ORO := Color("efd4a0")
 const LUZ := Color("ffefd1")
 const VERDE := Color("a6db9f")
 const SUAVE := Color("bfd0b9")
-const ABRIR := Rect2(24,-76,164,34)
 const GUARDAR := Rect2(519,310,186,48)
 const COMER := Rect2(718,310,264,48)
 var activa := false
@@ -25,24 +25,27 @@ func _fila(i: int) -> Rect2:
 	return Rect2(30, 95+61*i, 418, 54)
 
 
+func activar(j: Jugador3D) -> void:
+	activa = true
+	jugadora = j
+	recetas = Sintesis.conocidas("cocina")
+	indice = 0
+	aviso = ""
+	al_cambiar.emit()
+	queue_redraw()
+
+
 func entrada(ev: InputEvent, j: Jugador3D) -> bool:
+	if not activa:
+		return false
 	var tecla := ev as InputEventKey
 	var k := tecla.keycode if tecla and tecla.pressed and not tecla.echo else KEY_NONE
 	var clic := ev as InputEventMouseButton
 	var pulsa := clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT
 	var p := get_global_transform_with_canvas().affine_inverse() * clic.position if pulsa else Vector2.INF
-	if k == KEY_K or ABRIR.has_point(p) or (activa and k in [KEY_ESCAPE, KEY_BACKSPACE]):
-		activa = not activa
-		jugadora = j
-		recetas = Sintesis.conocidas("cocina")
-		indice = 0
-		aviso = ""
-		Sfx.clic_menu("ui_cambiar")
-		al_cambiar.emit()
-		queue_redraw()
+	if k in [KEY_ESCAPE, KEY_BACKSPACE]:
+		al_salir.emit()
 		return true
-	if not activa:
-		return false
 	if tecla and tecla.is_action("mochila"):
 		return false
 	if k in [KEY_UP,KEY_DOWN]:
@@ -78,13 +81,11 @@ func texto(s: String, x: int, y: int, tam: int, color: Color, ancho: int, centro
 
 
 func _draw() -> void:
-	caja(ABRIR,"385743",ORO)
-	texto("K   ·   Volver" if activa else "K   ·   Cocina",24,-53,18,LUZ,164,true)
 	if not activa or recetas.is_empty():
 		return
 	caja(Rect2(-33,-29,1120,527),"142d25",Color("ac945f"))
 	caja(Rect2(489,0,526,465),"203c31",Color("657e63"))
-	texto("Cocina de viaje",32,41,31,ORO,416)
+	texto("Olla caliente",32,41,31,ORO,416)
 	texto("RECETAS",32,76,15,SUAVE,235)
 	texto("PREPARADOS",314,76,15,SUAVE,140,true)
 	for i in recetas.size():

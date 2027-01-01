@@ -344,6 +344,7 @@ func _construir_inventario() -> void:
 	_detalle.add_child(ficha)
 	_pag_inv.add_child(cocina)
 	cocina.al_cambiar.connect(_actualizar_cocina)
+	cocina.al_salir.connect(cerrar)
 
 
 func _actualizar_cocina() -> void:
@@ -723,7 +724,7 @@ static func color_tipo(cal: String) -> Color:
 
 func pista() -> String:
 	if cocina.activa:
-		return TemaInterfaz.pie([["↑↓","Receta"],["Enter","Cocinar"],["E","Cocinar y comer"],["Esc","Volver"]])
+		return TemaInterfaz.pie([["↑↓","Receta"],["Enter","Cocinar"],["E","Cocinar y comer"],["Esc","Cerrar"]])
 	match pestana:
 		INDICE_INVENTARIO:
 			if ficha.nivel == 1:
@@ -896,6 +897,16 @@ func abrir(p_pestana: int = INDICE_INVENTARIO) -> void:
 	var h: BolsaUI.Hueco = hueco(_sel) if pestana == INDICE_INVENTARIO else null
 	if h != null and h.id != "":
 		h.pop()                                     # M1: el hueco elegido entra con un pop
+
+
+## La olla encendida (objetos/olla_cocina_3d.gd): abre la Bolsa con la cocina puesta. false si la Bolsa no se ha podido abrir (otra pantalla pausa, el libro).
+func abrir_cocina() -> bool:
+	abrir(INDICE_INVENTARIO)
+	if not abierta or pestana != INDICE_INVENTARIO:
+		return false
+	ficha.nivel = 0                                  # con las recetas de un objeto a la vista, la cocina no recibiría las teclas
+	cocina.activar(_jugadora_cocina())
+	return true
 
 
 func cerrar() -> void:

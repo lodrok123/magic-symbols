@@ -722,9 +722,26 @@ func _crear_brasero(pz: Pieza, cont: Node) -> void:
 		BraseroPack.vestir(br, String(pz.p["modelo"]), mundo as Object, pz.celda)
 	elif String(pz.p.get("modelo", "")) == "juego" and br.has_meta("modelo_pack"):
 		_avisar_pieza(pz, "modelo=juego todavía no deshace el brasero del pack en un nivel de ruinas")
+	elif String(pz.p.get("modelo", "")) == "olla":
+		_vestir_olla(br)
 	if bool(pz.p.get("encendido", false)):
 		br.call_deferred("encender_llama")          # 26/11: nace ardiendo (la luz de una sala de puzle que no es de fuego: la balanza)
 	pz.nodo = br
+
+## 1/1/2027: el brasero `modelo=olla` es un cazo de campamento con la lumbre al pie; solo junto a uno encendido se cocina (objetos/olla_cocina_3d.gd).
+func _vestir_olla(br: Reactivo3D) -> void:
+	var raiz: Node3D = (load("res://arte/piezas/campamento_cazo.tscn") as PackedScene).instantiate() as Node3D
+	var modelo: Node3D = raiz.get_node("modelo") as Node3D      # sin el «cuerpo» de la escena: la casilla ya es sólida por el brasero
+	raiz.remove_child(modelo)
+	raiz.free()
+	br.mult_emision = 0.2                                        # como los del pack: que el cazo entero no salga naranja al arder
+	# La llama nace sobre las piedras de la base y lame el culo del cazo, que cuelga del trípode. Sin las lenguas de suelo, que a esa altura quedarían en el aire.
+	br.llama.connect(BraseroPack._al_cambiar_llama.bind(br))
+	br.cambiar_visual(modelo, [0.38, 0.55, 0.18, 1.35])
+	var olla: Node = preload("res://objetos/olla_cocina_3d.gd").new()
+	olla.name = "OllaCocina"
+	olla.call("preparar", br)
+	br.add_child(olla)
 
 func _crear_seto(pz: Pieza, cont: Node) -> void:
 	var se: Reactivo3D = _reactivo("seto", pz.celda)

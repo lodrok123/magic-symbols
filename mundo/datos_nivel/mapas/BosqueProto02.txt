@@ -23,7 +23,7 @@
 #######.##gg.###,gg.,#######################..######################.......ggg##################
 ###.T.....g.####,.gg.,#######################.##.##....#############.......gg.##################
 ##........g.#####,.g.,#######################.##.##....###########,...T...Tgg..#################
-##.....v.gg.######,gg.######################..#...#....###########,........gg.##################
+##T....v.gg.######,gg.######################..#...#....###########,........gg.##################
 #......v.g.v######,.g.######################..#...####.#.ggggg.,,,,.....T..gg.##################
 #......ggg.v.#######g..#####################..#........#.....ggggg..........g.##################
 #ggSgggggggggggggg##gg..####################..#........#,vv,,..............gg.##################
@@ -245,9 +245,12 @@
 ; zona 84,51..90,56 fuego mezcla=1 id=campamento_1 titulo=El_campamento_rateiro botin=campamento
 ; pieza jefe1_cofre cofre 84 36 modelo=epico aparece_si=flag.bosqueproto02.jefe1.limpio+flag.fraga.caza.acorazado abierto=bosqueproto02.jefe1.cofre da=fragmento_savia:1+oro:80
 ; pieza jefe1_vigia vigia 79 31 de=79,31..89,43 flag=bosqueproto02.jefe1.limpio
-; pieza jarron_1 jarron 7 22 botin=patata
-; pieza jarron_2 jarron 12 27 botin=zanahoria
-; pieza jarron_3 jarron 1 26 botin=patata
+; pieza jarron_1 jarron 7 22 botin=zona
+; pieza jarron_2 jarron 12 27 botin=zona
+; pieza jarron_3 jarron 1 26 botin=zona
+; 1/1/2027 (cocina): una olla que hay que encender y el cofre de donde salen los ingredientes, en el claro de la entrada.
+; pieza cocina_olla brasero 2 25 modelo=olla
+; pieza cocina_cofre cofre 4 27 abierto=bosqueproto02.cocina.cofre da=patata:2+zanahoria:2+carne_jabali:2+seta:2
 ; pieza jarron_4 jarron 86 10 botin=zona
 ; pieza jarron_5 jarron 79 10 botin=zona
 ; pieza jarron_6 jarron 78 1 botin=zona

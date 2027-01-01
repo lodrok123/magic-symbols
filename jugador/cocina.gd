@@ -1,5 +1,5 @@
 extends RefCounted
-## Cocina portátil. Los platos se guardan en la bolsa normal, sin ocupar hebillas.
+## Cocina: solo junto a una olla encendida (objetos/olla_cocina_3d.gd). Los platos se guardan en la bolsa normal, sin ocupar hebillas, y se comen en cualquier sitio fuera de combate.
 
 static func se_come(id: String) -> bool:
 	return id == "baya" or BD.objeto(id).get("uso") == "comer"
@@ -21,6 +21,13 @@ static func bloqueo(j: Jugador3D, comer: bool) -> String:
 	return ""
 
 
+static func olla_al_alcance(j: Jugador3D) -> bool:
+	for olla in j.get_tree().get_nodes_in_group("olla_cocina"):
+		if olla.has_method("al_alcance") and olla.call("al_alcance", j):
+			return true
+	return false
+
+
 static func comer(j: Jugador3D, id: String) -> String:
 	var aviso := bloqueo(j, true)
 	if aviso != "":
@@ -35,6 +42,8 @@ static func preparar(j: Jugador3D, id: String, consumir: bool) -> String:
 	var aviso := bloqueo(j, consumir)
 	if aviso != "":
 		return aviso
+	if not olla_al_alcance(j):
+		return "Necesitas una olla caliente."
 	if not Sintesis.conocidas("cocina").has(id):
 		return "Receta desconocida."
 	var ingredientes := Sintesis.sugerir(id)

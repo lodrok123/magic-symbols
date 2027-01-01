@@ -45,10 +45,7 @@ static func texto(id: String, n: int = 1) -> String:
 static func mostrar(lanz: Node, id: String, n: int = 1) -> Color:
 	var cal: String = Objetos.calidad(id)
 	var color: Color = Objetos.color_calidad(id)
-	var mensaje := texto(id, n)
-	if id == "carne_jabali":
-		mensaje += "  ·  I → K  Cocina"
-	mostrar_texto(lanz, mensaje, cal, id)
+	mostrar_texto(lanz, texto(id, n), cal, id)
 	if lanz != null and lanz.has_method("avisar"):
 		Sfx.play_ui("recoger")      # clic aprobado también para objetos raros, épicos y legendarios
 	if cal ==Objetos.CALIDAD_EPICO and lanz != null and lanz.has_method("avisar"):

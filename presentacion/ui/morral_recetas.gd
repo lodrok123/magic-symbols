@@ -45,7 +45,7 @@ static func progreso(rid: String) -> Dictionary:
 		filas.append(["oro",mini(Estado.i().oro,oro),oro])
 	var estado := "Lista para preparar" if "hoguera" in BD.receta(rid).donde else "Lista con el alquimista"
 	if "cocina" in BD.receta(rid).donde:
-		estado = "Lista en la cocina"
+		estado = "Lista para la olla"
 	match p.motivo:
 		"ancla": estado = "Falta " + Objetos.nombre(base).to_lower()
 		"oro": estado = "Falta oro · %d" % p.oro_falta
@@ -282,7 +282,7 @@ func _requisitos() -> void:
 		texto(nombre,y+6,18,TINTA,182,174,true)
 		texto("%d / %d" % [fila[1],fila[2]],y+6,18,VERDE if fila[1]>=fila[2] else FALTA,313,90)
 	var lugar := "Hoguera o alquimista" if "hoguera" in BD.receta(rid).donde else "Solo con el alquimista"
-	texto("Bolsa · Cocina (K)" if "cocina" in BD.receta(rid).donde else lugar,376,16)
+	texto("En una olla caliente" if "cocina" in BD.receta(rid).donde else lugar,376,16)
 	BolsaUI._caja(VERDE,Color("ad8552"),2,9).draw(get_canvas_item(),Rect2(64,397,276,43))
 	texto("Dejar de seguir" if Estado.i().receta_fijada==rid else "Fijar objetivo",425,19,Color("fff0d4"),202,260,true)
 
