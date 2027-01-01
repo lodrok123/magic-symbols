@@ -396,6 +396,7 @@ func _ready() -> void:
 		add_to_group("explosionable")        # 26/10: la geoda explosiva (GeodaPulso3D) también la tumba
 	else:
 		add_to_group(GRUPO_MURO)
+		add_to_group(HechizoVivo.GRUPO_TOCABLE)      # MS-1154: el toque, el muro y sus zonas golpean por casillas; sin esto la peña contaba como pared
 	if not por_pulso and not termica:
 		add_to_group("explosionable")             # la roca térmica NO: ni una explosión la rompe (solo el choque de calor y frío)
 	if por_pulso and flag != "" and Flags.i().tiene(flag):
@@ -413,6 +414,7 @@ func _ready() -> void:
 			if recibidos >= golpes:
 				roto_ya=true; collision_layer=0
 				remove_from_group("explosionable")
+				_dejar_de_tocarse()
 				Terreno3D.liberar_celda(celda)
 				_cuerpo.visible=false
 				preload("res://presentacion/estados_blender_3d.gd").fragmentos(get_parent(),global_transform,false)
@@ -476,6 +478,11 @@ func _poner_disolver(v: float) -> void:
 
 
 ## --- Contrato con los hechizos ---
+
+## MS-1154: rota, ya no es blanco del toque ni de las zonas (las columnas nunca entran en el grupo).
+func _dejar_de_tocarse() -> void:
+	if is_in_group(HechizoVivo.GRUPO_TOCABLE):
+		remove_from_group(HechizoVivo.GRUPO_TOCABLE)
 
 ## 28/10 · A2 (previsión): qué le haría este hechizo AHORA, sin tocarlo: «rompe» (el golpe que falta), «agrieta» (otro golpe de tierra, pero aún no cae) o «» (no le toca). `on_spell_hit` aplica esto.
 ## 21/12: también «calienta» (al rojo) y el choque térmico («rompe» o «agrieta»), que la previsión no enseñaba ni en la roca térmica.
@@ -605,6 +612,7 @@ func romper(por: Dictionary = {}) -> void:
 		_luz_calor.queue_free()
 		_luz_calor = null
 	remove_from_group("explosionable")
+	_dejar_de_tocarse()
 	Terreno3D.liberar_celda(celda)
 	if modelo_id == "roca_est_1" and not por_pulso:
 		_cuerpo.visible=false

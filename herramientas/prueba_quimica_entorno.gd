@@ -82,6 +82,7 @@ func _escenario() -> void:
 	await _gas()
 	await _explosion()
 	await _muros()
+	await _muros_toque_y_muro()
 	await _tinaja()
 	await _puerta_comun()
 	_jarron()
@@ -308,6 +309,136 @@ func _muros() -> void:
 	h.on_spell_hit(_r("earth"))
 	await avanzar_s(1.2)
 	_ok("5 roto por la tierra estando al rojo: tampoco deja luz", h.roto_ya and (h._luz_calor == null or not h._luz_calor.is_visible_in_tree() or h._luz_calor.light_energy <= 0.01))
+
+
+## 13 (01/01/2027, MS-1154) · LA PEÑA RESPONDE AL TOQUE Y AL MURO: con hechizos de verdad, en una casilla de verdad. Antes solo le llegaban la flecha y el haz.
+func _sitio_muro() -> Vector2i:
+	for c in _celdas_mapa():
+		var bien: bool = true
+		for dx in range(-3, 3):
+			for dy in range(-2, 3):
+				var v: Vector2i = c + Vector2i(dx, dy)
+				if Terreno3D.letra_de(v) == "#" or Terreno3D.es_agua(v) or Terreno3D.es_vacio(v) or Terreno3D.bloqueada(v) or Terreno3D.altura_en(v) != Terreno3D.altura_en(c):
+					bien = false
+		if bien and HechizoVivo.nodos_en(lanzador, "reactivo3d", {c: true}).is_empty():
+			return c
+	return Vector2i(-1, -1)
+
+
+## Peña nueva en `c` (se retira la anterior) y la jugadora a `lejos` casillas a su oeste.
+func _pena(c: Vector2i, golpes: int, termica: bool, lejos: int = 1) -> MuroAgrietado3D:
+	var m := MuroAgrietado3D.new()
+	m.preparar(c, golpes, maqueta)
+	if termica:
+		m.como_termica()
+	maqueta.add_child(m)
+	colocar_jugador(c - Vector2i(lejos, 0))
+	return m
+
+
+func _hechizo(elemento: String, glifos: Array) -> bool:
+	lanzador.tinta.actual = 100.0
+	var salio: bool = lanzar(elemento, glifos, Vector3.RIGHT)
+	await avanzar_s(1.2)
+	return salio
+
+
+## La tierra sin flecha sale EN EL PUNTO señalado (como en el juego), no a los pies: la jugadora a dos casillas y el muro sobre la peña.
+func _muro_de_tierra_en(c: Vector2i) -> void:
+	lanzador.tinta.actual = 100.0
+	lanzador.select_page(0)
+	lanzador.clear_sequence()
+	lanzador.place_element("tierra")
+	lanzador.place_sigil("linea_z")
+	lanzador.cooldown_left[0] = 0.0
+	_ok("13 el muro de tierra sale sobre la peña", lanzador.lanzar_pagina_ya(0, Terreno3D.centro_de(c, jugador.position.y), Vector3.RIGHT))
+	await avanzar_s(1.2)
+
+
+## Retira la peña y deja que se acaben las zonas, el agua y las recargas del caso anterior.
+func _fuera(m: MuroAgrietado3D, c: Vector2i) -> void:
+	Terreno3D.liberar_celda(c)
+	m.queue_free()
+	await avanzar_s(8.0)
+
+
+func _muros_toque_y_muro() -> void:
+	var c: Vector2i = _sitio_muro()
+	_ok("13 hay una casilla libre para la peña", c.x >= 0, str(c))
+	if c.x < 0:
+		return
+	var pj_vida: float = float(jugador.get("vida"))
+	for termica in [true, false]:
+		var n: String = "térmica" if termica else "muro"
+		# toque en frío: nada
+		var m: MuroAgrietado3D = _pena(c, 2, termica)
+		await avanzar(3)
+		await _hechizo("agua", [])
+		_ok("13 %s: toque de agua en frío, nada" % n, not m.roto_ya and not m.caliente and m.recibidos == 0)
+		# toque de fuego solo: al rojo y se enfría sin partirse
+		await _hechizo("fuego", [])
+		_ok("13 %s: el toque de fuego la pone al rojo una vez" % n, m.caliente and m.calentamientos == 1 and not m.roto_ya, "calentamientos %d" % m.calentamientos)
+		await avanzar_s(MuroAgrietado3D.CALOR_DEFECTO + 2.5)
+		_ok("13 %s: y se enfría sin partirse" % n, not m.caliente and not m.roto_ya and m.recibidos == 0 and m.calentamientos == 1, "calentamientos %d" % m.calentamientos)
+		# toque + toque
+		await _hechizo("fuego", [])
+		await _hechizo("agua", [])
+		_ok("13 %s: toque de fuego y toque de agua la parten y libera la casilla" % n, m.roto_ya and not Terreno3D.bloqueada(c) and not m.is_in_group(HechizoVivo.GRUPO_TOCABLE))
+		await _fuera(m, c)
+		# muro + muro (el muro se planta en la casilla de delante: la jugadora, pegada a la peña)
+		m = _pena(c, 2, termica)
+		await avanzar(3)
+		await _hechizo("fuego", ["linea_z"])
+		_ok("13 %s: el muro de fuego la pone al rojo" % n, m.caliente and m.calentamientos == 1 and not m.roto_ya, "caliente %s, calentamientos %d" % [m.caliente, m.calentamientos])
+		await avanzar_s(3.0)
+		_ok("13 %s: el muro mantenido no la vuelve a golpear en cada pulso" % n, m.calentamientos == 1, "calentamientos %d" % m.calentamientos)
+		await _hechizo("agua", ["linea_z"])
+		_ok("13 %s: y el muro de agua la parte" % n, m.roto_ya)
+		await _fuera(m, c)
+		# flecha + muro
+		m = _pena(c, 2, termica, 2)
+		await avanzar(3)
+		await _hechizo("fuego", ["flecha"])
+		_ok("13 %s: la flecha de fuego la calienta" % n, m.caliente and not m.roto_ya)
+		colocar_jugador(c - Vector2i(1, 0))
+		await avanzar(3)
+		await _hechizo("agua", ["linea_z"])
+		_ok("13 %s: flecha de fuego y muro de agua la parten" % n, m.roto_ya)
+		await _fuera(m, c)
+	# Golpes de tierra: cada lanzamiento cuenta UNO, aunque el muro siga en pie.
+	for forma in [["flecha"], ["flecha", "permanencia"], ["linea_z"]]:
+		var t: MuroAgrietado3D = _pena(c, 6, false, 2)
+		await avanzar(3)
+		if forma == ["linea_z"]:
+			await _muro_de_tierra_en(c)
+		else:
+			await _hechizo("tierra", forma)
+		await avanzar_s(4.0)
+		_ok("13 tierra %s: un lanzamiento, un golpe" % "+".join(PackedStringArray(forma)), t.recibidos == 1, "recibidos %d" % t.recibidos)
+		await _fuera(t, c)
+	var tt: MuroAgrietado3D = _pena(c, 2, true, 2)
+	await avanzar(3)
+	await _muro_de_tierra_en(c)
+	_ok("13 térmica: el muro de tierra no le hace nada", not tt.roto_ya and tt.recibidos == 0)
+	await _fuera(tt, c)
+	var tc: MuroAgrietado3D = _pena(c, 2, false)
+	await avanzar(3)
+	await _hechizo("tierra", [])
+	await avanzar_s(8.0)
+	_aviso("13 tierra sola (la piedra escudo, no hay toque de tierra) sobre el muro", "recibidos %d" % tc.recibidos)
+	await _fuera(tc, c)
+	# las columnas siguen sin hacer caso: ni se apuntan como tocables
+	var col := MuroAgrietado3D.new()
+	col.como_columna("s")
+	col.preparar(c, 2, maqueta)
+	maqueta.add_child(col)
+	await avanzar(3)
+	colocar_jugador(c - Vector2i(2, 0))
+	await _hechizo("tierra", ["linea_z"])
+	await _hechizo("fuego", [])
+	_ok("13 la columna del pulso no hace caso", not col.roto_ya and col.recibidos == 0 and not col.caliente and not col.is_in_group(HechizoVivo.GRUPO_TOCABLE))
+	await _fuera(col, c)
+	jugador.set("vida", pj_vida)
 
 
 func _tinaja() -> void:

@@ -20719,3 +20719,12 @@ Pablo: «Primero commit y push».
 - **Qué queda fuera, de la sesión de la lección de agua:** `leccion_agua*`, `hoja_cosida*`, `monte_sumicio_*`, `jabali_manso.gd`, `libro_ceremonia_3d.gd`, `abrevadero_3d.gd` y la peña (`muro_agrietado_3d.gd` y `prueba_quimica_entorno.gd`).
 - **Pruebas:** 0 fallos en prueba_compila, prueba_botin_modelos, prueba_recolectables_azar, prueba_sonido_vagoneta, prueba_pila_rajada, prueba_gotera, prueba_trampas_pared (sale de la cuarentena por sí sola), prueba_aserradero, prueba_talleres_fraga, prueba_rocas_empujables, prueba_registro_muros_palancas, prueba_capacidades, prueba_puesto_leonardo y prueba_cuestas (en tres partes). prueba_capas da 4 dependencias sin excepción que no son de estos archivos.
 - **SIN JUGAR.**
+
+## 01/01/2027 · La peña al rojo también se parte con el toque y el muro (MS-1154)
+
+- **Qué cambia:** `muro_agrietado_3d.gd` entra en `HechizoVivo.GRUPO_TOCABLE` (como el barril, el nido y la colmena) y sale al romperse. Valen toque + toque, muro + muro y flecha + muro, en la peña térmica y en el muro agrietado. El muro de tierra le cuenta un golpe por lanzamiento. Las columnas no cambian.
+- **Causa:** no estaba en ningún grupo que reconozcan el toque y las zonas, así que su casilla pasaba por pared y el toque actuaba a los pies de Mid.
+- **Efecto de paso:** un toque de agua junto a una peña fría ya no moja el suelo de Mid: va a la peña.
+- **Pruebas:** 0 fallos en `prueba_quimica_entorno` (109, sección 13 nueva), `prueba_compila` y otras 12 de muros, toque y química. `prueba_prevision_hechizo` y `prueba_atajos_quimica`, conocidas (MS-1065, MS-1070). De 29 plantillas con ese muro, 26 bien y ningún «nada» roto; `gs_caneria`, `vuelta_al_sello` y `lf_sello_enfria` fallaban ya sin el cambio. Ocho plantillas con muro no traen líneas de prueba y no están comprobadas. Pasadas con los cambios de aspecto del muro que otra sesión tiene sin confirmar.
+- **Queda:** un fuego mantenido no conserva la peña al rojo: la calienta una vez y se enfría a los 8 s aunque siga ardiendo al lado.
+- **SIN JUGAR.**
