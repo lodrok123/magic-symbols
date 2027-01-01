@@ -317,8 +317,12 @@ const MALLA_DE: Dictionary = {
 ## modificada») y desde el 1/1/2027 el varón tiene malla propia (MALLA_DE).
 ## «grueso» = FormaGruesa (jugador/forma_gruesa.gd; 1/1/2027, Pablo: «un modelo de personaje más obeso para la cara gorda», «¿por Blender?»): el
 ## cuerpo del varón y cada prenda suya, engordados al cargar con la misma cuenta. No hay .glb ni armario grueso que mantener.
+## «cabeza_aparte» = CabezaAparte (jugador/cabeza_aparte.gd; 1/1/2027, cabezas de recambio de las vecinas): no cambia la forma; parte la superficie
+## `piel` del cuerpo de ella por el anillo del cuello, para que una cabeza de recambio pueda apagar `piel_cabeza` como en el varón. Solo en las
+## vecinas: la jugadora lleva el mismo .glb sin partir.
 const FORMA_DE: Dictionary = {
 	"habitante_grueso": "grueso",
+	"habitante_mujer": "cabeza_aparte",
 }
 
 var id: String = ""
@@ -625,6 +629,8 @@ func _dar_forma(nodo: Node3D) -> void:
 		FormaVaron.dar_forma(nodo, _esqueleto())
 	elif forma == "grueso":
 		FormaGruesa.dar_forma(nodo, _esqueleto())
+	elif forma == "cabeza_aparte":
+		CabezaAparte.partir(nodo)
 
 
 ## Lo último que pidió `colorear` ([pelo, piel]): una cabeza de recambio que se ponga después sale ya con esos colores. Vacío = los de la textura.

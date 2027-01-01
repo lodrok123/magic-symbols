@@ -6,10 +6,11 @@ Una imagen: «image to 3D». De dos a cuatro (frente, lado, espalda): «multi-im
 `--caras N`: Meshy rehace la malla a unos N triángulos (una prenda: 20000). Sin ello baja la malla densa, que es lo que quiere
 `decimar_por_zonas.py` para un cuerpo. `--pose a-pose` solo para personajes.
 `--inteligente N` (1/1/2027): «Smart Topology», el modelo con el que Pablo sacó las doce cabezas de una lámina en la web de Meshy
-(«por smart topology y 25k»). Es OTRO modelo de generación (`meshy-t2.5`, de 100 a 30 000 caras), no un rehacer de la malla densa: da una
-malla limpia de N triángulos y cuesta 15 créditos con textura en vez de 30. Solo con UNA imagen. Los tres lotes de caras que se fundieron
-en una sola cabeza se pidieron sin esto (modelo «latest»). La petición está comprobada contra la API (la acepta y valida el tope de
-30 000), pero a 1/1/2027 no se ha lanzado ninguna generación real con ella.
+(«por smart topology y 25k»). Es OTRO modelo de generación, no un rehacer de la malla densa: `meshy-t3`, de caras cuadradas, de 100 a
+25 000 (el .glb las trae partidas en triángulos: el doble). Cuesta 20 créditos con textura en vez de 30. Solo con UNA imagen.
+OJO: su hermano barato `meshy-t2.5` (triángulos, 15 créditos) NO vale para una lámina de caras: las separa, pero planas, como un
+relieve de 4 cm (probado el 1/1/2027 con las doce de mujer; 15 créditos tirados). Con `meshy-t3` la petición está comprobada contra
+la API (la acepta y valida el tope), pero a 1/1/2027 no se ha lanzado ninguna generación real.
 
 La clave: en una sesión de la nube la pone el entorno (un «network secret» para api.meshy.ai; el guion no la ve). En un ordenador,
 en la variable MESHY_API_KEY. Cada modelo con textura cuesta 30 créditos de la cuenta (1/1/2027, modelo «latest»).
@@ -90,7 +91,8 @@ def main() -> None:
         if opciones["caras"] > 0:
             cuerpo["target_polycount"] = opciones["caras"]
         if opciones["inteligente"] > 0:
-            cuerpo.update({"ai_model": "meshy-t2.5", "model_type": "smart-topology", "target_polycount": opciones["inteligente"], "should_remesh": False})
+            cuerpo.update({"ai_model": "meshy-t3", "model_type": "smart-topology", "topology": "quad",
+                           "target_polycount": opciones["inteligente"], "should_remesh": False})
         if opciones["pose"]:
             cuerpo["pose_mode"] = opciones["pose"]
         if varias:

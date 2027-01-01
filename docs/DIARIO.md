@@ -18102,3 +18102,18 @@ personaje más obeso para la cara gorda» y «¿Podemos crear la variante gorda 
 - **Comprobado:** `prueba_vecinos` 56/56 (10 nuevas: la sección 9), `habitantes` 41, `vestuario` 24, `jugadora_base` 147, `marimanta` 70,
   `mixamo_clips` 279, `rigging_postura` 52, `arquero_equipo` 23, sin fallos. Las pruebas cazaron que el talón bajaba del suelo; arreglado.
   Mirado en lámina, de pie y andando. Sin mirar: en un nivel, otros clips (correr, sentarse), las capas con muelles sobre el grueso.
+
+## 1/1/2027 (noche, 7) — La lámina de caras de mujer: el cuerpo listo, el modelo no
+
+Pablo: «He preparado otra lámina de caras, esta vez para el modelo femenino».
+
+- **Generación por la API, fallida (15 créditos; quedan 448).** Pedida con `meshy-t2.5`: doce cabezas separadas pero planas, relieve de
+  4 cm. Error mío al elegir modelo: el de Pablo es `meshy-t3` (su .fbx es de caras cuadradas; 25 000 es el tope de t3). La noche anterior
+  escribí que la topología inteligente costaba 15 créditos con `meshy-t2.5`: vale 20 con el bueno. `meshy_generar.py --inteligente` pasa a
+  `meshy-t3`. La repetición (20 créditos) queda sin lanzar, a la espera de Pablo.
+- **El cuerpo de ella admite cabezas de recambio:** `jugador/cabeza_aparte.gd` (nuevo, mío) parte `piel` por el cuello al cargar una vecina.
+  La jugadora y su .glb, sin tocar.
+- Toco `jugador/pj_3d.gd` (de otro dueño): `habitante_mujer` en `FORMA_DE` y la rama «cabeza_aparte» de `_dar_forma`.
+- **Comprobado:** `prueba_vecinos` 61/61 (5 nuevas: la sección 10), `habitantes` 41, `vestuario` 24, `jugadora_base` 147, `marimanta` 70,
+  `mixamo_clips` 279, `rigging_postura` 52, `arquero_equipo` 23, sin fallos. Mirado: la vecina con la cabeza apagada queda con el cuello limpio
+  y, sin apagar, igual que antes. Sin mirar: ninguna cabeza de mujer puesta (no hay modelo).

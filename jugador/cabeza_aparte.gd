@@ -1,0 +1,135 @@
+class_name CabezaAparte
+extends RefCounted
+## LA CABEZA DEL CUERPO, EN SU PROPIA SUPERFICIE (1/1/2027, Pablo: lámina de doce caras «para el modelo femenino»).
+##
+## Una cabeza de recambio es una prenda que APAGA la cabeza del cuerpo y se pone en su sitio (Vecinos, `cabezas`). Para apagarla tiene que ser una
+## superficie con nombre. El varón la trae así de su rig (`piel_cabeza`, tools/autorig_habitante_varon.py). El cuerpo de ella no: su cara va en
+## `piel`, con los brazos y las manos. Ese cuerpo es también el de la JUGADORA, así que no se toca el .glb: al cargar una vecina se le parte
+## `piel` en dos, lo de debajo del anillo del cuello (sigue siendo `piel`) y lo de encima (`piel_cabeza`, superficie nueva, la última). La
+## jugadora no pasa por aquí.
+##
+## Basta la altura: en `piel`, entre el cuello de la camisa (1,255) y el borde de la melena por la nuca (1,28) solo está el cuello, y por
+## encima todo es cabeza (medido sobre el .glb el 1/1/2027). El pelo que sobresale de las capuchas ya va en sus zonas `pelo_fuera_…`.
+##
+## Se hace en `Pj3D._dar_forma` (FORMA_DE = «cabeza_aparte»), antes de preparar los materiales: la superficie nueva recibe los suyos como
+## cualquier otra `piel…`. Una vez por malla y sesión.
+
+const META: String = "cabeza_aparte"
+const ZONA: String = "piel_cabeza"
+const DE: String = "piel"                      ## la superficie que se parte
+const ANILLO_CUELLO: float = 1.27              ## altura del corte en jugadora_intermedia (malla en reposo, metros)
+
+static var _hechas: Dictionary = {}
+
+
+## Parte la malla del cuerpo que cuelgue de `nodo`. Las prendas (que también pasan por `Pj3D._dar_forma`) no tienen superficie `piel` y se
+## quedan como están. Devuelve cuántas mallas cambió.
+static func partir(nodo: Node) -> int:
+	var n: int = 0
+	var mallas: Array[Node] = nodo.find_children("*", "MeshInstance3D", true, false)
+	if nodo is MeshInstance3D:
+		mallas.append(nodo)
+	for x in mallas:
+		var mi := x as MeshInstance3D
+		if mi == null or mi.mesh == null or mi.skin == null or mi.has_meta(META) or mi.has_meta("ropa_id"):
+			continue
+		var nueva: Mesh = malla_de(mi.mesh)
+		if nueva != mi.mesh:
+			mi.mesh = nueva
+			mi.set_meta(META, true)
+			n += 1
+	return n
+
+
+## La malla partida de `origen` (de la caché si ya se hizo), o `origen` tal cual si no hay nada que partir.
+static func malla_de(origen: Mesh, anillo: float = ANILLO_CUELLO) -> Mesh:
+	var clave: String = origen.resource_path
+	if clave != "" and _hechas.has(clave):
+		return _hechas[clave] as Mesh
+	var m: Mesh = malla(origen, anillo)
+	if clave != "":
+		_hechas[clave] = m
+	return m
+
+
+static func _nombre(origen: Mesh, s: int) -> String:
+	var nombre: String = (origen as ArrayMesh).surface_get_name(s) if origen is ArrayMesh else ""
+	var mat: Material = origen.surface_get_material(s)
+	return mat.resource_name if nombre == "" and mat != null else nombre
+
+
+## Una copia de `origen` con `piel` partida por `anillo`: las demás superficies igual y en el mismo orden, y `piel_cabeza` al final, con una
+## copia del material de `piel` que se llama como ella. Devuelve `origen` si no tiene `piel`, si ya tiene `piel_cabeza` o si el corte deja un
+## lado vacío.
+static func malla(origen: Mesh, anillo: float = ANILLO_CUELLO) -> Mesh:
+	var cual: int = -1
+	for s in origen.get_surface_count():
+		var nombre: String = _nombre(origen, s)
+		if nombre == ZONA:
+			return origen
+		if nombre == DE:
+			cual = s
+	if cual < 0:
+		return origen
+	var a: Array = origen.surface_get_arrays(cual)
+	var pos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	if a[Mesh.ARRAY_INDEX] == null:
+		return origen
+	var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var abajo := PackedInt32Array()
+	var arriba := PackedInt32Array()
+	for t in range(0, ind.size() - 2, 3):
+		if (pos[ind[t]].y + pos[ind[t + 1]].y + pos[ind[t + 2]].y) / 3.0 >= anillo:
+			arriba.append_array(ind.slice(t, t + 3))
+		else:
+			abajo.append_array(ind.slice(t, t + 3))
+	if abajo.is_empty() or arriba.is_empty():
+		return origen
+	var res := ArrayMesh.new()
+	for s in origen.get_surface_count():
+		var formato: int = (origen as ArrayMesh).surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if origen is ArrayMesh else 0
+		res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _trozo(a, abajo) if s == cual else origen.surface_get_arrays(s), [], {}, formato)
+		res.surface_set_name(s, _nombre(origen, s))
+		res.surface_set_material(s, origen.surface_get_material(s))
+	var f: int = (origen as ArrayMesh).surface_get_format(cual) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if origen is ArrayMesh else 0
+	res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _trozo(a, arriba), [], {}, f)
+	var ultima: int = res.get_surface_count() - 1
+	res.surface_set_name(ultima, ZONA)
+	var mat: Material = origen.surface_get_material(cual)
+	if mat != null:
+		mat = mat.duplicate()
+		mat.resource_name = ZONA
+	res.surface_set_material(ultima, mat)
+	return res
+
+
+## Las matrices de una superficie con solo los triángulos de `indices` y solo los vértices que usan.
+static func _trozo(a: Array, indices: PackedInt32Array) -> Array:
+	var cuantos: int = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var nuevo := PackedInt32Array()
+	nuevo.resize(cuantos)
+	nuevo.fill(-1)
+	var viejos := PackedInt32Array()
+	var ind := PackedInt32Array()
+	ind.resize(indices.size())
+	for i in indices.size():
+		var v: int = indices[i]
+		if nuevo[v] < 0:
+			nuevo[v] = viejos.size()
+			viejos.append(v)
+		ind[i] = nuevo[v]
+	var res: Array = []
+	res.resize(Mesh.ARRAY_MAX)
+	for k in Mesh.ARRAY_MAX:
+		if a[k] == null or k == Mesh.ARRAY_INDEX:
+			continue
+		var por_v: int = (a[k] as Variant).size() / cuantos      # 1 (posición, normal, UV), 4 (tangente, huesos, pesos) u 8
+		var de: Variant = a[k]
+		var a_: Variant = de.duplicate()
+		a_.resize(viejos.size() * por_v)
+		for i in viejos.size():
+			for j in por_v:
+				a_[i * por_v + j] = de[viejos[i] * por_v + j]
+		res[k] = a_
+	res[Mesh.ARRAY_INDEX] = ind
+	return res

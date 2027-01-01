@@ -377,3 +377,45 @@ func _probar() -> void:
 		pj9.free()
 	if pj9f != null:
 		pj9f.free()
+
+	# 10. LA CABEZA DE ELLA, APARTE (1/1/2027, cabezas de recambio de las vecinas): la vecina lleva el cuerpo de la jugadora con `piel` partida por
+	#     el cuello al cargar (CabezaAparte), para que una cabeza de recambio la pueda apagar. La jugadora, el mismo .glb sin partir.
+	var vecina := Pj3D.new()
+	vecina.cargar("habitante_mujer")
+	var jugadora := Pj3D.new()
+	jugadora.cargar("jugadora_intermedia")
+	var cv: MeshInstance3D = Ropa3D.cuerpo(vecina.get("_modelo"))
+	var cj: MeshInstance3D = Ropa3D.cuerpo(jugadora.get("_modelo"))
+	_ok("10 la vecina y la jugadora cargan con cuerpo", cv != null and cj != null)
+	if cv != null and cj != null:
+		var nv: int = cv.mesh.get_surface_count()
+		var nj: int = cj.mesh.get_surface_count()
+		var nombres_j: Array = []
+		for s10 in nj:
+			nombres_j.append(cj.mesh.surface_get_name(s10))
+		_ok("10 la jugadora no tiene `piel_cabeza`; la vecina sí, la última, y las demás en el mismo orden", not nombres_j.has(CabezaAparte.ZONA)
+			and nv == nj + 1 and cv.mesh.surface_get_name(nv - 1) == CabezaAparte.ZONA and cv.has_meta(CabezaAparte.META) and not cj.has_meta(CabezaAparte.META)
+			and range(nj).all(func(i): return cv.mesh.surface_get_name(i) == nombres_j[i]), "%d y %d superficies" % [nj, nv])
+		var ip: int = nombres_j.find(CabezaAparte.DE)
+		if ip >= 0 and nv == nj + 1:
+			var tri_j: int = (cj.mesh.surface_get_arrays(ip)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+			var abajo10: Array = cv.mesh.surface_get_arrays(ip)
+			var arriba10: Array = cv.mesh.surface_get_arrays(nv - 1)
+			var tri_v: int = (abajo10[Mesh.ARRAY_INDEX] as PackedInt32Array).size() + (arriba10[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+			var y_abajo: float = -INF
+			for v10 in (abajo10[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				y_abajo = maxf(y_abajo, v10.y)
+			var y_arriba: float = INF
+			for v10 in (arriba10[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				y_arriba = minf(y_arriba, v10.y)
+			_ok("10 no se pierde ni un triángulo, y el corte va por el anillo del cuello", tri_v == tri_j and absf(y_abajo - CabezaAparte.ANILLO_CUELLO) < 0.02
+				and absf(y_arriba - CabezaAparte.ANILLO_CUELLO) < 0.02, "%d y %d índices; bajo llega a %.3f, cabeza baja a %.3f" % [tri_j, tri_v, y_abajo, y_arriba])
+			_ok("10 la cabeza conserva huesos, pesos y UV", arriba10[Mesh.ARRAY_BONES] != null and arriba10[Mesh.ARRAY_WEIGHTS] != null and arriba10[Mesh.ARRAY_TEX_UV] != null
+				and (arriba10[Mesh.ARRAY_BONES] as PackedInt32Array).size() == (arriba10[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() * 4)
+		# Los materiales: la superficie nueva lleva el mismo tratamiento de piel que el resto (el de juguete, con el recolor).
+		var n_piel: int = 0
+		for e10 in (vecina.get("_juguete") as Array):
+			n_piel += 1 if (e10[0] as StandardMaterial3D).resource_name == CabezaAparte.ZONA else 0
+		_ok("10 `piel_cabeza` tiene su material de personaje (se tiñe con el cuerpo)", n_piel == 1, str(n_piel))
+	vecina.free()
+	jugadora.free()

@@ -299,9 +299,11 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 - [x] **Cuerpo grueso para las caras gordas.** El varón engordado al cargar (`FormaGruesa`), con todo su armario; lo piden las cabezas 02, 05,
   07 y 10. Falta que Pablo dé por buena la silueta (`docs/capturas/vecinos/grueso.png`; el varón derivado de la mujer lo rechazó) y, si la
   quiere más o menos gorda, tocar las constantes de `jugador/forma_gruesa.gd` y `herramientas/rig/engordar_glb.py`. El peto del mandil se despega.
-- [ ] **Meshy por la API con topología inteligente:** la petición está lista (`meshy_generar.py --inteligente 25000`, 15 créditos) y la API la
-  acepta, pero no se ha lanzado ninguna de verdad. La primera que haga falta (¿cabezas de mujer?) sirve de prueba. Saldo real a 1/1/2027
-  por la noche, leído de Meshy: 463 créditos (mi cuenta decía 508: Pablo generó por la web).
+- [ ] **Cabezas de las vecinas** (lámina de Pablo, `arte/meshy/entrada/cabezas_mujer/`). El cuerpo ya las admite (`CabezaAparte`). Falta el
+  modelo: la primera generación por la API salió plana por pedirla con `meshy-t2.5` (15 créditos perdidos). Hay que repetirla con
+  `meshy-t3` (`meshy_generar.py --inteligente 25000`, 20 créditos; sin probar) o que Pablo la genere en la web. Después: partir, colocar,
+  instalar y dar de alta, como las del varón. Las gruesas (02, 07, 10) no tienen cuerpo grueso: `FormaGruesa` es del varón.
+  Saldo real a 1/1/2027 por la noche, leído de Meshy: 448 créditos.
 - [ ] **De las cabezas queda:** que convivan con sombreros y capuchas (hoy quien lleva uno se queda con la cabeza del cuerpo); cabezas de mujer;
   las canas no cambian con el color de pelo; mechas de color carne en el pelo teñido de oscuro, sobre todo en la 04; la cara, con luz plana,
   depende de sombra pintada; verlas en un nivel y en movimiento (solo se han mirado quietas y andando en la lámina).

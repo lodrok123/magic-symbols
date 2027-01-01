@@ -127,9 +127,10 @@ pone en su sitio. Hechas las doce de su lámina (`arte/meshy/entrada/cabezas_var
    separadas y enteras en un FBX (`arte/meshy/entrada/cabezas_varon/lote_12/`). Se parte con `arte/meshy/partir_rejilla.py <modelo>
    <carpeta> 4 3` (cada trozo suelto va a la celda de la rejilla donde cae: una cabeza viene en varios trozos, los ojos aparte).
    Por la API, mis tres lotes (cuatro caras en cuadro, cuatro en fila sobre una peana, pelo y barbas sueltos) dieron UN objeto fundido cada
-   vez: iban con el modelo denso (`latest`). «Smart Topology» es otro modelo de generación (`meshy-t2.5`), y por la API se pide con
-   `meshy_generar.py <salida.glb> <lámina.png> --inteligente 25000` (15 créditos con textura, no 30; tope 30 000 caras; una sola imagen).
-   La API acepta esa petición; una generación real por esa vía está sin probar. Con 3 000 a 5 800 triángulos y unos 590 px de textura
+   vez: iban con el modelo denso (`latest`). «Smart Topology» es otra familia de modelos. El de la web de Pablo es `meshy-t3` (caras
+   cuadradas, tope 25 000): por la API, `meshy_generar.py <salida.glb> <lámina.png> --inteligente 25000` (20 créditos, una sola imagen).
+   `meshy-t2.5` (15 créditos) NO vale para láminas: separa las caras pero las deja planas, en relieve (probado con las de mujer).
+   Con `meshy-t3` la API acepta la petición; una generación real está sin probar. Con 3 000 a 5 800 triángulos y unos 590 px de textura
    por cabeza basta: en el juego no se distinguen de una densa de 14 000.
 2. **Colocar:** `colocar_kit.py`, modo `cabeza` (`herramientas/rig/kit_cabezas_varon.json`). Corta el busto por donde acaba el cuello, la
    escala según su tamaño en la lámina (`escala`), apoya el corte en el anillo del cuello del cuerpo (1,36 m en el varón) y cierra el cuello
@@ -181,6 +182,14 @@ está modificada»). Este es otro caso (engordar no cambia de sexo ni de esquele
 Lo que salió mal y quedó arreglado: el talón bajaba del suelo (lo que queda más allá del extremo de un hueso solo se aparta del eje, no
 se alarga); los muslos se cruzaban (cada pierna se queda en su lado). Lo que queda a la vista: el peto del mandil se despega del pecho;
 quien lleva sombrero o capucha no lleva cabeza de recambio, así que nunca sale grueso.
+
+## H. Cabezas de recambio sobre el cuerpo de ella (1/1/2027, noche)
+
+El cuerpo de las vecinas es el .glb de la JUGADORA, y su cara va en la superficie `piel` con los brazos: no había nada que apagar.
+`jugador/cabeza_aparte.gd` (`CabezaAparte`, `Pj3D.FORMA_DE` = «cabeza_aparte») parte `piel` por el anillo del cuello (1,27 m) al cargar
+una vecina y deja la cabeza en `piel_cabeza`, la última superficie. El .glb y la jugadora no se tocan. Basta la altura: en `piel`, entre
+el cuello de la camisa y el borde de la melena solo hay cuello. Las cabezas de mujer se instalan como las del varón, sobre
+jugadora_intermedia (`arte/meshy/entrada/cabezas_mujer/LEEME.md`).
 
 ## D. Alta en el sistema de vecinos
 
