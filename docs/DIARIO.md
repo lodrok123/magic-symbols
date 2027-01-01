@@ -20693,3 +20693,10 @@ Pablo: «Vestir toda la cueva / Llevo los muros nuevos a las demás salas de Ter
 - **Coste:** gráfica de −0,7 a +0,5 ms por sala, medido antes del último retoque de color (solo valores del material). Repetida al final, la medida no valió: había otros juegos abiertos y la misma sala daba 12,7 y 17 ms. Vídeo, unos +105 MB. Montaje, 0,7 a 1,15 s más al cargar. La sala de la vagoneta sube de 4,5 a 7,3 millones de triángulos.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_piezas_cueva` (28), `prueba_colision_contorno`, `prueba_colisiones_forma`, `prueba_cueva_terra_fina_escena`, `prueba_cueva_terrafina`, `prueba_materiales_cueva`, `prueba_xiganton_cueva_ruta`, `prueba_pasadizo_terrafina`. Ajenos: `prueba_capas`, 4 dependencias de otros archivos (MS-1100).
 - **SIN JUGAR.** Se ve en `tools\probar_piezas_cueva.cmd` (X compara, N y V cambian de sala). Lo flojo: los muros del lado de la cámara se ven claros y tapan algo de adorno; el hueco que se abre sobre la jugadora puede enseñar una pieza por dentro; en la sala de los cristales queda alguna roca azul.
+
+## 01/01/2027 · Los muros de Meshy se quedan en la Cueva de Terra Fina (MS-1152)
+
+Pablo: «Se quedan / Los dejo puestos en la ruta y cierro la duda de la tarjeta».
+
+- **Qué cambia:** nada en el juego; ya estaban puestos (`aea5d5480`). La decisión queda en DECISIONES_VIGENTES.
+- **SIN JUGAR:** la tarjeta sigue en «Para probar», ya sin esa duda. Queda por ver jugando si los muros del lado de la cámara tapan demasiado.
