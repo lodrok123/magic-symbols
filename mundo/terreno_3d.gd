@@ -1097,8 +1097,26 @@ const MARGEN_HUELLA: float = 0.3
 static var jambas: Dictionary = {}         ## Vector2i -> Array de Vector3(x, z, radio)
 
 
+## 01/01/2027 (tutorial de Terra Fina): jambas con ALTO, para vallas que se saltan. Solo frenan con los pies (`p.y`) por debajo de `tope`.
+## Vector2i -> Array de Vector4(x, z, radio, tope). Vacío en todo lo demás: las jambas de siempre no tienen altura.
+static var jambas_bajas: Dictionary = {}
+
+
+static func _choca_jamba_baja(p: Vector3) -> bool:
+	var lista: Variant = jambas_bajas.get(celda_de(p))
+	if lista == null:
+		return false
+	for h in (lista as Array):
+		var hv: Vector4 = h
+		if p.y < hv.w and Vector2(p.x - hv.x, p.z - hv.y).length() <= hv.z + MARGEN_HUELLA:
+			return true
+	return false
+
+
 ## ¿Toca el punto `p` (centro de la jugadora) una jamba de su casilla?
 static func choca_jamba(p: Vector3) -> bool:
+	if not jambas_bajas.is_empty() and _choca_jamba_baja(p):
+		return true
 	if jambas.is_empty():
 		return false
 	var lista: Variant = jambas.get(celda_de(p))
@@ -1215,6 +1233,7 @@ static func calcular_huellas(p_mundo: Node3D) -> int:
 	huellas.clear()
 	huellas_poli.clear()
 	jambas.clear()
+	jambas_bajas.clear()
 	realces.clear()
 	var lotes: Variant = p_mundo.get("_lotes")
 	if not (lotes is Dictionary) or (lotes as Dictionary).is_empty():

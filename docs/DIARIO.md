@@ -20798,3 +20798,16 @@ Pablo: «En ambos bosques, distribuir la hierba por secciones en vez de repartid
 - **Nombres:** cinco zonas del 02 llevaban el nombre de puzles ya retirados; ahora `pz_poza`, `pz_cornisa`, `pz_corredoira`, `pz_tocones` y `pz_tres_braseros`.
 - **Pruebas:** 0 fallos en `prueba_nivel_ruta` (B1, 53; B2, 75), `prueba_bosques_secciones` (34), `prueba_recolectables_azar` (81), `prueba_reparto_cofres` (54), `prueba_cuestas_bosques` (48) y `prueba_compila`. `prueba_bosque01_prototipo`, 0 fallos y los dos errores ya apuntados de MS-1067. Con 1 fallo de antes: `prueba_camino_transitable` del B1 y `prueba_bosque02_prototipo` (MS-1068).
 - **SIN JUGAR.** Se ve en `tools\probar_bosques_secciones.cmd` (con `2`, el Bosque 02). Capturas de antes y después en `output/bosques_secciones/`. Lo flojo: donde la senda es muy ancha (o posto abandonado) casi todo es tierra y guía menos; los fps, sin medir.
+
+## 01/01/2027 · Tutorial de entrada en Terra Fina (provisional)
+
+Pablo: «Haria una primera introducción en terrafina, no queremos excesivas animaciones pero si la información básica. Tambien iria preparando un tutorial con los propios gatipedros» y «Intenta crea una secuencia coherente y la revisare entera cuando este lista».
+
+- **Secuencia:** casa de Mid (dos frases y dibujar fuego y flecha en la mesa) → un gatipedro roba las bayas → plaza: valla baja que se salta (Espacio), círculo de sueño del que se sale rodando (Ctrl), palanca (E), recoger las bayas, Bolsa (I) y libro (T) → túnel tapiado del mercado, que da a `Cueva_Terrafina:inicio` con la flecha de fuego escrita.
+- **El dibujo va en el libro verde de verdad**, con una guía de puntos por encima (`Calco`, en `escenas/tutorial_terrafina.gd`); lo reconoce y lo escribe el propio libro. La forma sale de `nucleo/trazos_rectos.gd`. El cofre legendario tiene otra guía, sin unir.
+- **Lo compartido que cambia:** `Terreno3D.jambas_bajas` (estorbos con alto, que se saltan); la meta `libro_permitido`, que deja abrir el libro en un nivel `sin_hechizos`; en esos niveles, cerrarlo ya no pasa a apuntar y el pie dice «T o Esc cierra».
+- **El gato no usa la IA del Gatipedro:** sigue una lista de puntos (`RUTA_GATO`), para que la secuencia salga siempre igual.
+- **La entrada a la cueva** se ha leído como el túnel con arco de ladrillo (`ENTRADA_CUEVA`). Podrían ser las pilas de bloques frente a la casa de Mid: por confirmar.
+- **No está en la ruta:** ni `NIVEL_INICIAL` ni `RUTA_DEMO` cambian. El comando guarda en una carpeta aparte.
+- **Pruebas:** 0 fallos en `prueba_tutorial_terrafina` (64), `captura_tutorial_terrafina` (87), `prueba_compila`, ocho de `prueba_libro_*`, `prueba_terrafina_plaza` (95) y `prueba_terrafina_casa_mid` (43). Antes del último retoque, también `prueba_terrafina_valle`, `prueba_jambas_puerta` y `prueba_voltereta_rastro`. `prueba_trazos_rectos` da 1 (149 de 150, sello `posicion`), en algo que aquí no se ha tocado.
+- **SIN JUGAR.** Se ve en `tools\probar_tutorial_terrafina.cmd`. Lo flojo: el fuego se da por bueno con dos tercios del trazo; la reja de cajas se ve de canto; los botones del libro no están bloqueados durante la lección; solo visto a 1280×720.

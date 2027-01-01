@@ -6,7 +6,11 @@ extends "res://presentacion/ui/libro_rojo/libro_rojo_cuaderno.gd"
 @abstract func paginas_en_uso() -> int
 
 func texto_pie() -> String:
-	return "%s cierra y lanza · Esc cierra" % Controles.texto_teclas(accion_abrir).get_slice(" / ", 0)
+	var tecla: String = Controles.texto_teclas(accion_abrir).get_slice(" / ", 0)
+	var lz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
+	if lz != null and lz.has_method("sin_hechizos") and bool(lz.call("sin_hechizos")):
+		return "%s o Esc cierra" % tecla          # 01/01/2027: en una ciudad no se lanza, y el pie no lo promete
+	return "%s cierra y lanza · Esc cierra" % tecla
 
 ## 22/12/2026 (playtest, primeros minutos: «T cierra el libro Y lanza; nada lo dice»): una línea al pie del libro, fuera de él, con la tecla REAL del libro (la primera: en la Fraga la H la
 ## captura el Cuaderno). Solo en un nivel; en el laboratorio el libro se abre con L y no lanza.

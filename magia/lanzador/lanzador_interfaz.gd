@@ -189,6 +189,8 @@ func add_gesture(strokes: Array, sector: Vector2) -> void:
 ## el hechizo se apunta DESPUÉS, en el modo lanzar.
 func cast_current() -> void:
 	_fin_libro_lento()
+	if sin_hechizos():
+		return              # 01/01/2027: en la ciudad el libro del tutorial se cierra con la T sin pasar a apuntar
 	cast_page(page)
 
 ## La regla, pura (para probarla sin escena): ¿impide el combate abrir el libro, dados los enemigos que hay en combate?
@@ -207,10 +209,11 @@ func sin_hechizos() -> bool:
 	return mundo != null and is_instance_valid(mundo) and mundo.get("sin_hechizos") == true
 
 ## La pregunta que hace el libro antes de abrirse: si el combate lo impide, avisa (rechazo + texto en pantalla) y devuelve true.
-## En un nivel `sin_hechizos` tampoco se abre, y sin aviso ninguno.
+## En un nivel `sin_hechizos` tampoco se abre, y sin aviso ninguno. Excepción (01/01/2027, tutorial de Terra Fina): con la meta `libro_permitido`
+## en el nivel el libro se abre para mirarlo y escribir; lanzar sigue sin poderse.
 func libro_bloqueado_por_combate() -> bool:
 	if sin_hechizos():
-		return true
+		return not bool(mundo.get_meta("libro_permitido", false))
 	if not hay_combate_que_impide_libro():
 		return false
 	_rechazar_libro_en_combate()
