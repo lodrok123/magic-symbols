@@ -580,6 +580,8 @@ func _morir() -> void:
 	_temblar(TEMBLOR_CHOQUE * 1.5)
 	PlayLog.event("verraco_derrotado", {})
 	Combate3D.soltar_recogibles_jefe(self)               # 6/12: tinta grande y, según la curva, savia (no es un Combate3D y antes no soltaba nada)
+	if _mundo != null and fase == Fase.MUERTO:
+		Botin.soltar(_mundo, position, Botin.tirar("verraco"), jugadora() as Jugador3D)      # 1/1/2027 (Pablo): la carne para la olla, además de la de los cofres
 	derrotado.emit()
 	_apagar_quemado()
 	if _ap != null:

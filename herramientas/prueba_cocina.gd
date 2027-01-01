@@ -70,7 +70,7 @@ func _escenario() -> void:
 	_ok("1 tampoco si el componente se monta antes que el brasero", not suelto.is_in_group(Reactivo3D.GRUPO_BRASERO))
 	suelto.free()
 
-	# 2 · Ni jarrones ni vakamulo dan ya ingredientes.
+	# 2 · Los jarrones ya no dan ingredientes; el vakamulo sí suelta carne.
 	var antes_botin := botines()
 	for nombre in ["jarron_1", "jarron_2", "jarron_3"]:
 		var jarra := p.nodo(nombre) as Rompible3D
@@ -84,7 +84,16 @@ func _escenario() -> void:
 	v._golpe_debilidad(v.golpes_que_aguanta())
 	v.recibir(v.vida)
 	await avanzar_s(1.0)
-	_ok("2 el vakamulo muere y no suelta carne", v.fase == Verraco3D.Fase.MUERTO and not botines().has("carne_jabali") and e.cuenta("carne_jabali") == 0, str(botines()))
+	# 1/1/2027 (Pablo): el vakamulo vuelve a soltar carne. Puede estar en el suelo o ya imantada a la bolsa.
+	var carne_suelta: int = botines().count("carne_jabali") + e.cuenta("carne_jabali")
+	_ok("2 el vakamulo muere y suelta una o dos carnes", v.fase == Verraco3D.Fase.MUERTO and carne_suelta >= 1 and carne_suelta <= 2, "%d · %s" % [carne_suelta, str(botines())])
+	# Se retira para que las cuentas del cofre y de las recetas de abajo partan de cero.
+	for n in maqueta.find_children("*", "", true, false):
+		if n is BotinObjeto3D and n.objeto == "carne_jabali":
+			n.queue_free()
+	await avanzar(2)
+	while e.cuenta("carne_jabali") > 0:
+		e.quitar("carne_jabali")
 
 	# 1 · El cofre.
 	colocar_jugador(Vector2i(3, 27))

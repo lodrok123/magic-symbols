@@ -20901,3 +20901,11 @@ Pablo: «Vamos a implementar algo como cocina. […] Permitiría cocinar solo en
 - **Reparto de cofres:** el cofre nuevo sube la ruta a 66 cofres y 27 comunes; `prueba_reparto_cofres` puesta al día con esas cifras. Es un cofre fuera del cupo que aprobó Pablo el 27/12: queda dicho en la tarjeta.
 - **Pruebas:** 0 fallos en `prueba_cocina` (52, reescrita para la olla), `prueba_reparto_cofres` (54), `prueba_bd` (55), `prueba_sintesis` (136) y `prueba_compila`, con el código final. Antes del ajuste de la llama y de mover el cofre, también `prueba_morral`, `prueba_botin`, `prueba_botin_zona`, `prueba_papeles`, `prueba_reacciones`, `prueba_peso_ventana_bosque02`, `prueba_mapa_natural` y `prueba_lugar_entrada_salida`. Ajenos: `prueba_capas` da 5 (dependencias de laboratorios en archivos no tocados; el punto del núcleo sale bien). `prueba_sin_salida` se paró a los 600 s sin llegar al Bosque 02.
 - **SIN JUGAR.** Se ve en `tools\probar_cocina_bosque02.cmd`. Lo flojo: la llama bajo el cazo se ve pequeña desde la cámara; en el Bosque 02 no se tiene agua, así que allí la olla no se puede apagar; los ingredientes son finitos (un cofre) y después solo queda la sopa con setas recogidas.
+
+### Cocina · El vakamulo vuelve a soltar carne (MS-1146)
+
+A la pregunta «¿El vakamulo se queda sin soltar carne?», Pablo: «Que vuelva a soltarla».
+
+- **Qué cambia:** vuelven la tabla `verraco` (una carne segura y un 35 % de una segunda) y las dos líneas de `Verraco3D._morir` que la sueltan. La carne sale ahora del vakamulo y del cofre de provisiones; patata y zanahoria, solo del cofre. Los jarrones siguen en `botin=zona`.
+- **Pruebas:** 0 fallos en `prueba_cocina` (52; ahora pide que el vakamulo suelte una o dos carnes y las retira antes de contar el cofre), `prueba_botin` (81), `prueba_bd` (55) y `prueba_compila`.
+- **SIN JUGAR.** La carne suelta se ve como la esfera de color de los objetos sin pieza: no tiene modelo 3D.
