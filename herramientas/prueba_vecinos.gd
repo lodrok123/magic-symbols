@@ -301,13 +301,17 @@ func _probar() -> void:
 		_ok("8 lleva la cabeza puesta, y la del cuerpo apagada", pj8.ropa_puesta().has(prenda8) and Ropa3D.zonas_tapadas(pj8.get("_modelo")).has("piel_cabeza"),
 			str(pj8.ropa_puesta()))
 		var suyos: Array = (pj8.get("_juguete_de_prenda") as Dictionary).get(prenda8, [])
-		var c8: Dictionary = f8["complexion"]
-		var bien8: bool = not suyos.is_empty()
-		for m in suyos:
-			var sm := m as ShaderMaterial
-			bien8 = bien8 and float(sm.get_shader_parameter("recolor")) > 0.0 and (sm.get_shader_parameter("color_pelo") as Color).is_equal_approx(c8["pelo_color"] as Color) \
-					and float(sm.get_shader_parameter("plano")) == (1.0 if pj8.modo_luz == 0 else 0.0)
-		_ok("8 la cabeza nueva lleva el pelo y la piel del vecino y la misma luz que su cuerpo", bien8, "%d materiales" % suyos.size())
+		# Lo mismo que lleva la piel del cuerpo (su material `piel`): recolor, color de pelo, tinte de piel y luz.
+		var del_cuerpo: ShaderMaterial = null
+		for e in (pj8.get("_juguete") as Array):
+			if (e[0] as StandardMaterial3D).resource_name == "piel":
+				del_cuerpo = e[1]
+		var bien8: bool = not suyos.is_empty() and del_cuerpo != null
+		if bien8:
+			for m in suyos:
+				for par in ["recolor", "color_pelo", "tinte_piel", "plano"]:
+					bien8 = bien8 and (m as ShaderMaterial).get_shader_parameter(par) == del_cuerpo.get_shader_parameter(par)
+		_ok("8 la cabeza nueva lleva el pelo, la piel y la luz de su cuerpo", bien8, "%d materiales; %s" % [suyos.size(), Vecinos.texto(f8)])
 		# Volver a vestirlo sin cabeza: se quita y vuelve la del cuerpo.
 		var sin: Dictionary = f8.duplicate(true)
 		sin["cabeza"] = ""

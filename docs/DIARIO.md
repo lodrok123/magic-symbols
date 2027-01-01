@@ -18049,3 +18049,13 @@ Pablo pasó una lámina de doce caras de varón: «generar caras para multiplica
 **Sin comprobar:** en un nivel y en movimiento continuo; girando la cabeza (mirar a un lado); otra cara que no sea la 03.
 **Defectos a la vista:** motas naranjas en el pelo cuando se tiñe de oscuro; la nariz y la boca se leen poco de lejos; una mancha oscura pequeña junto a un ojo.
 **Aviso:** las prendas que se ponen DESPUÉS de cargar el personaje se dibujan con luz por píxel aunque el cuerpo vaya en luz plana (ya era así; en la ropa no lo he tocado).
+
+### 2027-01-01 (noche, 3) · Claude · Segunda cabeza; el lote de caras no funciona
+
+Pablo: «Genera el resto» y, al ver que iba a lanzar once generaciones, «No hagas 11 individualmente» (no se lanzó ninguna).
+
+- **Segundo lote, 30 créditos (quedan 538):** las caras 04, 07, 08 y 12 en fila sobre una peana. Meshy volvió a dar UNA cabeza, mezcla de varias. Instalada como `cabeza_bigote_var` y dada de alta (`cabeza_bigote`).
+- `colocar_kit.py`: `alto_cabeza` y `corte_en` para una cabeza sin lámina con que medirla; lo mucho más oscuro que la piel (pupila, pestañas) ya no se repinta como piel.
+- `arte/modelos/ropa.json` (1 entrada) y `nucleo/datos/vecinos.json` (1 cabeza).
+
+**Comprobado:** `prueba_vecinos` 46/46; la cabeza mirada por cuatro lados, de pie y andando, en su color y morena. **Defectos:** casi no se le ve el blanco de los ojos; la piel de la cara sale algo granulada.

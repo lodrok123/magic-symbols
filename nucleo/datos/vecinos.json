@@ -5,7 +5,8 @@
 
 	"cabeza_base": 1,
 	"cabezas": {
-		"cabeza_03": {"nombre": "Cara afilada, pelo ondulado", "cuerpo": "varon", "prenda": "cabeza_03_var", "peso": 1}
+		"cabeza_03": {"nombre": "Cara afilada, pelo ondulado", "cuerpo": "varon", "prenda": "cabeza_03_var", "peso": 1},
+		"cabeza_bigote": {"nombre": "Cara ancha con bigote", "cuerpo": "varon", "prenda": "cabeza_bigote_var", "peso": 1}
 	},
 
 	"colores": {

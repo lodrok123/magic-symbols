@@ -123,8 +123,9 @@ programa (pierde su formato de una línea por receta).
 Pablo: «generar caras para multiplicar las posibilidades junto al color del pelo». Una cabeza es una pieza más: apaga la del cuerpo y se
 pone en su sitio. Hecha una, la 03 de su lámina de doce (`arte/meshy/entrada/cabezas_varon/`).
 
-1. **Generar: una cabeza por imagen.** El lote NO vale aquí: cuatro caras en una imagen dieron UNA cabeza (Meshy las toma por vistas del
-   mismo personaje). Busto corto con el cuello a la vista, sin `--caras`.
+1. **Generar: una cabeza por imagen.** El lote NO vale aquí, probado dos veces: cuatro caras en una imagen (en cuadro, y en fila sobre
+   una peana común) dieron UNA cabeza cada vez, la segunda mezcla de varias. Meshy las toma por vistas del mismo personaje. Busto corto
+   con el cuello a la vista, sin `--caras`.
 2. **Colocar:** `colocar_kit.py`, modo `cabeza` (`herramientas/rig/kit_cabezas_varon.json`). Corta el busto por donde acaba el cuello, la
    escala según su tamaño en la lámina (`escala`), apoya el corte en el anillo del cuello del cuerpo (1,36 m en el varón) y cierra el cuello
    hasta él. Y lleva la textura a los colores de partida del cuerpo (pelo naranja, su tono de piel), con la sombra de la cara pintada.
@@ -143,7 +144,8 @@ Por qué cada cosa (todo salió mal una vez):
 - **Corte del cuello.** Una cara afilada es tan estrecha bajo la barbilla como el cuello: se corta donde empiezan los hombros, no en el mínimo.
 
 Límites de hoy: nadie con sombrero o capucha lleva cabeza de recambio (están encajados sobre la cabeza del cuerpo; `Vecinos.cubre_cabeza`);
-solo varón; las canas (pelo sin color) no cambian con el color de pelo del vecino; sin probar una cara gruesa, con barba o de piel oscura.
+solo varón; las canas (pelo sin color) no cambian con el color de pelo del vecino; sin probar una barba ni una cabeza cana. Una cabeza
+sin lámina con que medirla lleva `alto_cabeza` (m del corte a la coronilla) en vez de `escala`, y `corte_en` si el cuello no tiene hombros.
 
 ## D. Alta en el sistema de vecinos
 

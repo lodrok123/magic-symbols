@@ -115,6 +115,8 @@ def colores_de_partida(px, guia=None):
         res[pelo, :3] = np.array(PELO_BASE)[None, :] * k[:, None]
         nota += ", pelo %d %%" % round(100.0 * pelo.sum() / max(1, lleno.sum()))
     if piel.any():
+        # Lo mucho más oscuro que la piel (pupila, pestañas, la línea de la boca) no es piel: se queda como está.
+        piel &= mx > 0.5 * float(np.median(mx[piel]))
         med = float(np.median(mx[piel]))
         # El color de cada texel respecto al de su piel (labios más rosas, mejillas, pecas) se conserva sobre el tono base.
         media = np.median(rgb[piel], axis=0)
@@ -438,6 +440,9 @@ def cortar_cuello(o, c: dict) -> None:
     while i - 1 in anchos and anchos[i - 1] <= mejor * 1.12:
         i -= 1
     z_corte = z0 + alto * (i + 0.5) / 100.0 + alto * float(c.get("corte", 0.0))
+    if "corte_en" in c:
+        # A mano (fracción de la altura del modelo): un cuello que acaba en redondo, sin hombros, es más estrecho en la punta que en el cuello.
+        z_corte = z0 + alto * float(c["corte_en"])
     bm = bmesh.new()
     bm.from_mesh(o.data)
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=Vector((0.0, 0.0, z_corte)), plane_no=Vector((0.0, 0.0, 1.0)),
@@ -454,9 +459,10 @@ def modo_cabeza(o, c: dict, art: dict, cuerpo_pts) -> None:
     f = cuerpo_pts[np.abs(cuerpo_pts[:, 2] - z_anillo) < 0.008]
     ax, ay = (f[:, 0].min() + f[:, 0].max()) * 0.5, (f[:, 1].min() + f[:, 1].max()) * 0.5
     wb, db = f[:, 0].max() - f[:, 0].min(), f[:, 1].max() - f[:, 1].min()
-    e = float(c["escala"])
     z_c = float(o["corte_z"])
     m = np.array([[v.co.x, v.co.y, v.co.z] for v in o.data.vertices])
+    # "escala" (m por unidad, de la lámina) o "alto_cabeza" (m del corte del cuello a la coronilla, para una cabeza sin lámina con que medirla).
+    e = float(c["escala"]) if "escala" in c else float(c["alto_cabeza"]) / (m[:, 2].max() - z_c)
     alto = m[:, 2].max() - z_c
     borde = m[m[:, 2] < z_c + alto * 0.025]
     cx, cy = (borde[:, 0].min() + borde[:, 0].max()) * 0.5, (borde[:, 1].min() + borde[:, 1].max()) * 0.5

@@ -495,5 +495,29 @@
 			"pelo_fuera_capucha_verde"
 		],
 		"cuerpo": "habitante_varon"
+	},
+	"cabeza_bigote_var": {
+		"nombre": "Cabeza ancha con bigote (habitante_varon)",
+		"glb": "ropa_var_cabeza_bigote",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
 	}
 }
