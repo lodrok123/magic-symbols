@@ -212,6 +212,20 @@ func _puertas(args: PackedStringArray) -> void:
 			await avanzar(8)
 			cerca.append(await _foto())
 		_rejilla(cerca, 3, "puertas_cerca_%s" % nombre)
+		# La misma mirada de frente a medio abrir y abierta.
+		for d in muros.jambas_puertas:
+			if d.celda != c:
+				continue
+			var tiras: Array = []
+			cam.global_position = de - ve * 4.6 + Vector3(0, 3.0, 0)
+			cam.look_at(de + Vector3(0, 0.9, 0))
+			d.puerta.poner(true)
+			for espera in [12, 70]:
+				await avanzar(espera)
+				tiras.append(await _foto())
+			d.puerta.poner(false)
+			await avanzar(70)
+			_rejilla(tiras, 2, "puertas_cerca_abriendo_abierta_%s" % nombre)
 	juego.current = true
 	await avanzar(5)
 	for d in muros.jambas_puertas:
@@ -222,6 +236,8 @@ func _puertas(args: PackedStringArray) -> void:
 		var e := Vector2i(1, 0) if absf((d.eje as Vector3).x) > 0.5 else Vector2i(0, 1)
 		# [casilla de la jugadora, giro de frente]: en un paso de este a oeste, se mira a lo largo de él.
 		var lados: Array = [[c - e, 270.0], [c + e, 90.0]] if e.x == 1 else [[c + e, 0.0], [c - e, 180.0]]
+		if nombre == "jefe1_puerta":
+			lados = [[c + e, 0.0]]                # al otro lado está la salida al bosque: solo desde la arena
 		for estado in ["cerrada", "abriendo", "abierta"]:
 			if estado == "abriendo":
 				d.puerta.poner(true)
@@ -238,6 +254,13 @@ func _puertas(args: PackedStringArray) -> void:
 					await avanzar(45)
 					fotos.append(await _foto())
 			_rejilla(fotos, 3, "puertas_%s_%s" % [nombre, estado])
+		if nombre == "jefe1_puerta":
+			# En pleno combate: la jugadora dentro de la arena, pasada la presentación, y el jefe peleando.
+			d.puerta.poner(false)
+			_girar(0.0)
+			_poner_jugadora(Vector2i(76, 6))
+			await avanzar(30 * 22)
+			_rejilla([await _foto()], 1, "puertas_jefe1_puerta_combate")
 	_girar(0.0)
 
 
@@ -270,6 +293,8 @@ func _pct_relleno(prefijos: Array) -> float:
 	for i in range(0, a.size(), 3):
 		if absi(a[i] - b[i]) + absi(a[i + 1] - b[i + 1]) + absi(a[i + 2] - b[i + 2]) > 150:
 			n += 1
+	if n * 1000 > a.size() / 3:                  # por encima del 0,1 %: se guarda la foto, con el relleno en magenta, para ver dónde
+		fotos[0].save_jpg(DIR + "relleno_%d.jpg" % Time.get_ticks_msec(), 0.9)
 	return 100.0 * n / (a.size() / 3)
 
 
@@ -279,6 +304,8 @@ func _relleno() -> void:
 		var c: Vector2i = d.celda
 		var e := Vector2i(1, 0) if absf((d.eje as Vector3).x) > 0.5 else Vector2i(0, 1)
 		var lados: Array = [[c - e, 270.0], [c + e, 90.0]] if e.x == 1 else [[c + e, 0.0], [c - e, 180.0]]
+		if c == Vector2i(76, 2):
+			lados = [[c + e, 0.0]]                    # al otro lado está la salida al bosque
 		for estado in ["cerrada", "abierta"]:
 			d.puerta.poner(estado == "abierta")
 			await avanzar(90)
@@ -319,7 +346,7 @@ func _relleno() -> void:
 				l += " %.3f" % v
 			print("RELLENO %s %s: peor %.3f %% ·%s" % [r[0], estado, peor, l])
 	_girar(0.0)
-	_ok("medido el relleno", muros.jambas_puertas.size() == 3)
+	_ok("medido el relleno", muros.jambas_puertas.size() == 4)
 
 
 ## Recorridos de la opción `andar`: [nombre, desde (casilla), hasta (casilla)].

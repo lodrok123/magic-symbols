@@ -20951,3 +20951,19 @@ Pablo: «Ok borra las 16». Respondía a la lista de MS-1171: las siete atadas a
 - **Por qué así:** se buscó cada nombre en todo el repo antes de borrar. Solo quedaban menciones en documentos fechados (se dejan: son historia) y en cuatro sitios vivos, que se han puesto al día: la cuarentena, la lista a mano de `tools/catalogo_pruebas.py`, la cabecera de `base_nivel_andado.gd` y el LEEME del lab de revisión de animaciones.
 - **Pruebas:** `prueba_compila`, 0 fallos. `prueba_cueva_terra_fina_escena` (vecina de una borrada), 24 bien. `prueba_canouro_v2` sigue dando sus 4 fallos conocidos (MS-1067).
 - **SIN JUGAR** (son pruebas). Para recuperar alguna: está en el historial de git, en el commit anterior a este.
+
+## 02/01/2027 · Cueva de Terra Fina: roca en la puerta del jefe, y revisión de huecos y animaciones de todas las puertas (MS-1152)
+
+Pablo: «Investiga todas las puertas a ver si hay huecos parecidos.» y «cierra también la puerta del jefe revisa las snimaciones de las puertas».
+
+- **Qué cambia en el juego:** solo la puerta del jefe (`jefe1_puerta`, 76,2). Lleva roca a los dos lados, hasta su arco, como las otras dos puertas y la reja, y la roca y el arco frenan a la jugadora (antes se atravesaba el poste). Su modelo no se toca.
+- **En qué se aparta de las otras dos:** conserva el arco de piedra (`puerta_1` y `puerta_3` lo llevan escondido por `pasadizo_natural.gd`). Entre sus basas se ven 0,68 u y andando se pasa por 0,88 u (`PUERTA_PASO_MIN`), así que la capa roza las basas. No lleva el relleno oscuro de dentro (`tajo`): asomaba tras la roca que la cámara desvanece. La prueba le pide 0,65 u de paso a la vista en vez de 0,98.
+- **Herramientas nuevas:** `medir_huecos_puertas.gd` (huecos a los lados de cada puerta de un nivel y si se rodea andando; fotos en `output/huecos_puertas/`) y `captura_animacion_puertas.gd` (ocho fotos de cada puerta al abrir y al cerrar, recorrido de la hoja y sonidos; `output/animacion_puertas/`). Las órdenes, en su cabecera.
+- **Huecos, medido en los niveles de la ruta; sin tocar:**
+  - Se rodean andando con la puerta cerrada: Bosque 01, `cerrojo_7` (18,44) y (22,35), `cerrojo_13` (16,17) y (25,9), `cats9_puerta` (23,21) y `cats11_puerta` (5,10); GondLadera, `cats4_rj` (8,33). `cats21_mu` (33,35) del Bosque 01, por confirmar. La causa en el Bosque 01 es que las casillas `#` de al lado son setos y árboles que no frenan en todo su ancho.
+  - Se ve el hueco y no se pasa: BosqueProto02 `cat6_rj`, `cat13_verja` y `fr_celosia`; muros que se rompen de GondTorre `cat2_muro`, GondLadera `cats4_mu` y GondPrision `cat2_tabique`.
+  - Casi no se nota: `cat1_porton` del Bosque 02 y las tres rejas del Puesto. El resto no se ve.
+  - Sin medir: cabañas del Puesto, portón del sello de Ruinas 01 y puertas de celda de adorno.
+- **Animaciones (`PuertaPuzle.poner` y `CerrojoPuzle`); sin tocar:** todas bajan 2,1 u en 0,8 s, también las de madera con aldabón; las rejas con cuerda y polea bajan aunque la cuerda tire desde arriba; las rejas suenan a `puerta_abre` y no a `reja_hierro`; sin polvo ni golpe al final; el Bosque 01 toca `puerta_abre` cinco veces al cargar; la casilla se libera en el primer instante, con la hoja arriba. No se ha conseguido ver en el juego si la jugadora atraviesa la hoja: en la captura no llega a cruzar a tiempo.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_piezas_cueva` (86), `prueba_xiganton_cueva_ruta` (102), `prueba_cueva_terra_fina_escena` (24), `prueba_cueva_terrafina` (24), `prueba_jambas_puerta` (12), `prueba_guardado_cierre` (58) y `prueba_colision_contorno`. Las puertas que se rodean, en MS-1172.
+- **SIN JUGAR.** El cruce de la puerta del jefe se ha andado por script hasta justo antes de la salida; el cambio de nivel, no. Se ve en `tools\probar_piezas_cueva.cmd`.

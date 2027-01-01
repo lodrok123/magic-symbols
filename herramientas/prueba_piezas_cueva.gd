@@ -730,7 +730,7 @@ func _comprobar_puertas(muros: Node, romper: bool) -> void:
 	await avanzar(3)
 	var celdas: Array = muros.jambas_puertas.map(func(d): return d.celda)
 	celdas.sort()
-	_ok("llevan roca las dos puertas y la reja, y la de la arena no", celdas == [Vector2i(19, 41), Vector2i(40, 20), Vector2i(49, 25)], str(celdas))
+	_ok("llevan roca las dos puertas, la reja y la del jefe", celdas == [Vector2i(19, 41), Vector2i(40, 20), Vector2i(49, 25), Vector2i(76, 2)], str(celdas))
 	var con: int = _circulos()
 	muros.poner(false)
 	await avanzar(2)
@@ -751,6 +751,9 @@ func _comprobar_puertas(muros: Node, romper: bool) -> void:
 		var c: Vector2i = d.celda
 		var lado: Vector3 = d.lado
 		var eje: Vector3 = d.eje
+		var jefe: bool = c == Vector2i(76, 2)
+		if jefe:                                      # la salida al bosque está al norte: se llega y se tira desde la arena, al sur
+			eje = -eje
 		var centro := Vector3((c.x + 0.5) * S, Terreno3D.alto_suelo, (c.y + 0.5) * S)
 		var reja: bool = d.con_marco
 		if romper:                                    # la roca de un lado, apartada: tiene que verse a través
@@ -760,7 +763,7 @@ func _comprobar_puertas(muros: Node, romper: bool) -> void:
 		var mallas: Array = _mallas_cerca(partes, centro)
 		var pasan: Array = []
 		var tirados: int = 0
-		var desde: float = 0.72 if reja else 0.45          # solo los lados: ni los barrotes de la reja ni la rendija que trae la tabla de la hoja (a 0,39 u)
+		var desde: float = 0.72 if reja and not jefe else 0.45          # solo los lados: ni los barrotes de la reja ni la rendija que trae la tabla de la hoja (a 0,39 u)
 		for y in [0.2, 0.6, 1.0, 1.4, float(d.tope) - 0.08]:
 			var s: float = -S * 0.55
 			while s <= S * 0.55:
@@ -805,6 +808,8 @@ func _comprobar_puertas(muros: Node, romper: bool) -> void:
 		# 1,2 u o lo que den la hoja o los postes del marco (la reja: 1 u entre sus basas), con su cápsula (0,5) y 0,15 u por lado como mínimo.
 		var hoja_ancha: float = 1.13 if not reja else 1.1
 		var pide: float = maxf(0.8, minf(1.2, hoja_ancha - 0.15))
+		if jefe:
+			pide = 0.65                               # conserva su arco de piedra (las otras dos hojas lo tienen escondido): entre sus basas hay 0,68 u
 		print("PASO %s: mallas %.2f u, cuerpos %.2f u (centro %.2f .. %.2f)" % [nombre, libre_mallas, libre_cuerpos, minimo, maximo])
 		_ok(nombre + " abierta: queda el paso que da la hoja (o 1,2 u)", libre_mallas >= pide and libre_cuerpos >= pide, "mallas %.2f, cuerpos %.2f, se pide %.2f" % [libre_mallas, libre_cuerpos, pide])
 		_ok(nombre + " sus cuerpos van con lo que se ve", absf(libre_cuerpos - libre_mallas) <= 0.25, "mallas %.2f, cuerpos %.2f" % [libre_mallas, libre_cuerpos])
@@ -812,6 +817,13 @@ func _comprobar_puertas(muros: Node, romper: bool) -> void:
 		# La jugadora cruza andando, por el centro y pegada a cada lado, en los dos sentidos.
 		var atascos: Array = []
 		var hechos: int = 0
+		if jefe:                                      # asomarse a la arena dispara la presentación del jefe, que quita el mando un rato
+			jugador.position = centro - eje * S * 0.75
+			maqueta._jugador.position = jugador.position
+			await avanzar_s(20.0)
+			for n in get_nodes_in_group("combate3d"):
+				n.quieto = true                        # aquí se mira la puerta, no la pelea
+			await avanzar_s(3.0)
 		for sentido in [1.0, -1.0]:
 			for pegada in [0.0, minimo + 0.02, maximo - 0.02]:
 				var r: Array = await _cruzar(centro, lado, eje, float(sentido), float(pegada))
@@ -886,7 +898,11 @@ func _cruzar(centro: Vector3, lado: Vector3, eje: Vector3, sentido: float, desvi
 	var dir: Vector3 = eje * sentido
 	var giro: float = (270.0 if dir.x > 0.0 else 90.0) if absf(dir.x) > 0.5 else (0.0 if dir.z < 0.0 else 180.0)
 	maqueta._giro_cam = giro
-	var de: Vector3 = centro - dir * S * 0.75 + lado * desvio
+	# En la del jefe, (76, 1) es la salida al bosque: por ese lado no se pasa de media casilla desde el centro de la puerta.
+	var jefe: bool = Terreno3D.celda_de(centro) == Vector2i(76, 2)
+	var atras: float = 0.4 if jefe and dir.z > 0.0 else 0.75
+	var delante: float = 0.38 if jefe and dir.z < 0.0 else 0.6
+	var de: Vector3 = centro - dir * S * atras + lado * desvio
 	de.y = jugador.position.y
 	jugador.position = de
 	maqueta._jugador.position = de
@@ -903,7 +919,7 @@ func _cruzar(centro: Vector3, lado: Vector3, eje: Vector3, sentido: float, desvi
 	var llega: bool = false
 	while reloj.t - t0 < 8.0 and not llega:
 		await process_frame
-		llega = (jugador.position - centro).dot(dir) > S * 0.6
+		llega = (jugador.position - centro).dot(dir) > S * delante
 	_tecla(KEY_W, false)
 	Jugador3D.MARCHA_GIRO_PARADO = giro_parado
 	Jugador3D.MARCHA_VUELTA_CURVA = vuelta_curva

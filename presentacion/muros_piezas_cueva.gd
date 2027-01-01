@@ -187,7 +187,7 @@ const MURO_COLOR := 0.08                      ## cuánto del color pardo de su t
 var rompibles: Array[Vector2i] = []             ## casillas con muro que se rompe
 var muros_vestidos: Array = []                  ## [muro, alto a la vista, escala]
 # Las puertas y la reja (01/01): roca a los lados, desde la pared hasta el canto del marco (o de la hoja si no tiene marco), y sólida para la
-# jugadora. Su modelo no se toca. Las de la arena quedan como están (la arena tiene su propia pared).
+# jugadora. Su modelo no se toca. La del norte de la arena (jefe1) también: de la arena, solo las casillas a los lados de su puerta.
 const PUERTA_METE := 0.045                     ## u que la jamba se mete detrás del canto
 const PUERTA_CIERRE_HONDO := 0.1               ## u de grueso de la roca que cierra por dentro (cabe en el grueso de la hoja)
 const PUERTA_CIERRE_RETIRA := 0.15             ## u que ese relleno queda retirado del canto del paso
@@ -196,6 +196,7 @@ const PUERTA_CARA := 0.14                      ## u desde el centro hasta la car
 const PUERTA_CORRE := 0.5                       ## u que se corre hacia la puerta el recorte de roca de las esquinas del arco
 const PUERTA_RELIEVE := 0.07                   ## u desde el centro del grueso hasta lo que más asoma ese recorte
 const PUERTA_SOMBRA := 0.2                    ## claridad de la roca del fondo de sus rendijas
+const PUERTA_PASO_MIN := 0.9                   ## u: las basas de un arco de piedra (la del jefe) no estrechan el paso andando más que esto
 const PUERTA_BOLA := 0.1                       ## radio de los círculos de su cuerpo (`Terreno3D.jambas`)
 
 var puertas: Array[Vector2i] = []              ## casillas con una pieza `puerta` del mapa
@@ -1453,7 +1454,7 @@ func _vestir_puertas(lugar: Node) -> void:
 	jambas_puertas.clear()
 	var S: float = Terreno3D.casilla
 	for n in lugar.find_children("*", "Node3D", true, false):
-		if not (n.has_method("_poner_madera") and puertas.has(n.celda)) or ARENA.grow(1).has_point(n.celda) or n._losa == null:
+		if not (n.has_method("_poner_madera") and puertas.has(n.celda)) or n._losa == null:
 			continue
 		var c: Vector2i = n.celda
 		var a := Vector2i(1, 0) if es_muro(c + Vector2i(1, 0)) or es_muro(c + Vector2i(-1, 0)) else Vector2i(0, 1)
@@ -1531,15 +1532,20 @@ func _jamba_de_puerta(d: Dictionary, centro: Vector3, sgn: int) -> void:
 	var paredes: Array = _doble_pared(centro, fuera, eje, borde - PUERTA_METE, d.alto, d.tope, PUERTA_CARA if d.con_marco else INF)
 	(d.nodos as Array).append_array(paredes)
 	d.caras[sgn] = paredes
-	var tajo := BoxMesh.new()
-	var desde: float = borde + PUERTA_CIERRE_RETIRA
-	var largo: float = S * 0.6 - desde
-	tajo.size = Vector3(largo if fuera.x != 0.0 else PUERTA_CIERRE_HONDO, float(d.tope) - PUERTA_CIERRE_BAJA, largo if fuera.z != 0.0 else PUERTA_CIERRE_HONDO)
-	var mi := _roca_de_relleno(tajo, "CierrePuerta_%d_%d_%d" % [d.celda.x, d.celda.y, sgn + 1])
-	mi.position = centro + fuera * (desde + largo * 0.5) + Vector3(0, tajo.size.y * 0.5 - 0.02, 0)
-	(d.nodos as Array).append(mi)	# El cuerpo: por cada franja a lo hondo del paso, desde la primera piedra que se ve a la altura del cuerpo hasta la pared. El marco de piedra
+	var de_la_jamba: Array = []
+	# El tajo no va en un arco de piedra ancho (la del jefe): allí la roca se monta sobre el arco y el tajo quedaba tan afuera que asomaba tras la
+	# roca que la cámara desvanece.
+	if not (d.con_marco and borde > 0.7):
+		var tajo := BoxMesh.new()
+		var desde: float = borde + PUERTA_CIERRE_RETIRA
+		var largo: float = S * 0.6 - desde
+		tajo.size = Vector3(largo if fuera.x != 0.0 else PUERTA_CIERRE_HONDO, float(d.tope) - PUERTA_CIERRE_BAJA, largo if fuera.z != 0.0 else PUERTA_CIERRE_HONDO)
+		var mi := _roca_de_relleno(tajo, "CierrePuerta_%d_%d_%d" % [d.celda.x, d.celda.y, sgn + 1])
+		mi.position = centro + fuera * (desde + largo * 0.5) + Vector3(0, tajo.size.y * 0.5 - 0.02, 0)
+		(d.nodos as Array).append(mi)
+		de_la_jamba = _mallas_de_una(mi, Transform3D(Basis(), centro))
+	# El cuerpo: por cada franja a lo hondo del paso, desde la primera piedra que se ve a la altura del cuerpo hasta la pared. El marco de piedra
 	# (la reja) cuenta: si no, entre la roca y el hueco quedaría un poste que se atraviesa.
-	var de_la_jamba: Array = _mallas_de_una(mi, Transform3D(Basis(), centro))
 	for nodo in paredes:
 		de_la_jamba.append_array(_mallas_de(nodo, Transform3D(Basis(), centro)))
 	if d.con_marco:
@@ -1554,7 +1560,7 @@ func _jamba_de_puerta(d: Dictionary, centro: Vector3, sgn: int) -> void:
 			if not toca.is_empty():
 				cara = minf(cara, (toca.position as Vector3).dot(fuera))
 		if cara < S * 0.5:
-			var s: float = cara + PUERTA_BOLA
+			var s: float = maxf(cara, PUERTA_PASO_MIN * 0.5) + PUERTA_BOLA
 			while s < S * 0.5 + PUERTA_BOLA:
 				var q: Vector3 = centro + eje * hondo + fuera * s
 				(d.circulos as Array).append(Vector3(q.x, q.z, PUERTA_BOLA))
