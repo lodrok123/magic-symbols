@@ -5,12 +5,17 @@ extends RefCounted
 const PLAZA := "TerraFinaPlaza"
 const CASA := "TerraFinaCasaMid"
 const VALLE := "TerraFinaValle"
+## Terra Fina entera, andando del valle a la Mourindade (escenas/terra_fina_unida.gd). Al darse de alta se pone también como `PLAZA`.
+const UNIDA := "TerraFinaUnida"
 const PARTIDAS := "user://partidas_prototipo_terrafina/"
 
 
-## Alta de los tres niveles para poder viajar entre ellos sin tocar `Niveles.ESCENAS`. Los prototipos no escriben en la partida de verdad.
+## Alta de los niveles para poder viajar entre ellos sin tocar `Niveles.ESCENAS`. Los prototipos no escriben en la partida de verdad.
+## La de `PLAZA` no se pisa si ya la hay: así, al salir de la casa de Mid, se vuelve al nivel que la dio de alta (la plaza suelta o la unida).
 static func dar_de_alta() -> void:
-	Niveles.registrar(PLAZA, "res://escenas/PrototipoTerraFinaPlaza.tscn")
+	if not Niveles.registro_extra.has(PLAZA):
+		Niveles.registrar(PLAZA, "res://escenas/PrototipoTerraFinaPlaza.tscn")
+	Niveles.registrar(UNIDA, "res://escenas/PrototipoTerraFinaUnida.tscn")
 	Niveles.registrar(CASA, "res://escenas/PrototipoTerraFinaCasaMid.tscn")
 	Niveles.registrar(VALLE, "res://escenas/PrototipoTerraFinaValle.tscn")
 	if Partida.carpeta == Partida.CARPETA_DEFECTO:
@@ -41,6 +46,19 @@ static func barrera(pa: Vector3, pb: Vector3, r: float) -> void:
 				if not Terreno3D.jambas.has(c):
 					Terreno3D.jambas[c] = []
 				(Terreno3D.jambas[c] as Array).append(circulo)
+
+
+## Borra de `Terreno3D.jambas` los círculos cuyo centro (x, z del mundo) cumpla `dentro(Vector2) -> bool`. Abre un paso en una barrera.
+static func quitar_barreras(dentro: Callable) -> int:
+	var quitados := 0
+	for c in Terreno3D.jambas:
+		var lista: Array = Terreno3D.jambas[c]
+		for i in range(lista.size() - 1, -1, -1):
+			var h: Vector3 = lista[i]
+			if bool(dentro.call(Vector2(h.x, h.y))):
+				lista.remove_at(i)
+				quitados += 1
+	return quitados
 
 
 ## Lámina transparente sobre el suelo de la maqueta (solo en las casillas R y S) que enseña el estado oficial de cada casilla.

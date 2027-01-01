@@ -57,6 +57,8 @@ const COLOR_FAROL := Color(1.0, 0.66, 0.32)
 var pide_brazal := true
 ## En la ciudad no se lanzan hechizos (`Lanzador3D.sin_hechizos`): ni teclas, ni libro de hechizos, ni sus huecos en pantalla.
 var sin_hechizos := true
+## Dónde cae el (0, 0) de la maqueta en ESTE nivel: `ORIGEN` en la plaza suelta; Terra Fina entera (terra_fina_unida.gd) la desplaza.
+var origen: Vector3 = ORIGEN
 
 var _raiz_tf: Node3D
 var _perfil := PackedVector2Array()
@@ -115,7 +117,7 @@ func _process(delta: float) -> void:
 
 ## Coordenadas de la maqueta (x, z) → punto del mundo del juego, a ras de la plaza.
 func punto_maqueta(x: float, z: float) -> Vector3:
-	return Vector3(ORIGEN.x + x * ESCALA, ALTO, ORIGEN.z + z * ESCALA)
+	return Vector3(origen.x + x * ESCALA, ALTO, origen.z + z * ESCALA)
 
 
 ## La maqueta del juego dibuja suelo, muros, adornos y el borde de lo que no se pisa (paredes de precipicio a lo largo del «barranco») a
@@ -136,7 +138,7 @@ func _ocultar_si_es_del_juego(hijo: Node) -> void:
 func _montar_maqueta() -> void:
 	_raiz_tf = Node3D.new()
 	_raiz_tf.name = "Mourindade"
-	_raiz_tf.position = ORIGEN
+	_raiz_tf.position = origen
 	_raiz_tf.scale = Vector3.ONE * ESCALA
 	add_child(_raiz_tf)
 	var plaza := (load(CARPETA + "mourindade_plaza.scn") as PackedScene).instantiate() as Node3D
@@ -202,12 +204,12 @@ func _abrir_lo_que_tapa() -> void:
 ## rodillas; y lo pegado a la cámara. Los suelos (caras hacia arriba a la altura de la plaza o por debajo) no se recortan nunca. Los
 ## materiales normales pasan por el común del juego (`Ocluso3D.convertir`) pero sin su luz ni su recorte, para que se vean como antes.
 func _fundible(mat: Material) -> Material:
-	var origen := mat
+	var base_mat := mat
 	if mat is BaseMaterial3D:
-		origen = Ocluso3D.convertir(mat)
-	if not (origen is ShaderMaterial):
+		base_mat = Ocluso3D.convertir(mat)
+	if not (base_mat is ShaderMaterial):
 		return mat
-	var codigo := (origen as ShaderMaterial).shader.code
+	var codigo := (base_mat as ShaderMaterial).shader.code
 	var del_comun := codigo.contains("uniform vec4 oc_jugador;")
 	if del_comun:
 		codigo = codigo.replace("if (oc_jugador.w > 0.0 && !IN_SHADOW_PASS) {", "if (false) {")
@@ -240,20 +242,20 @@ func _fundible(mat: Material) -> Material:
 			}
 		}
 	}
-""" % [ORIGEN.y + PISO_MAQUETA * ESCALA + 0.12, punto_maqueta(0.0, -1.5).z, punto_maqueta(0.0, 5.8).z,
+""" % [origen.y + PISO_MAQUETA * ESCALA + 0.12, punto_maqueta(0.0, -1.5).z, punto_maqueta(0.0, 5.8).z,
 		punto_maqueta(-5.46, 0.0).x, 1.6 * ESCALA, punto_maqueta(5.46, 0.0).x, 1.6 * ESCALA]
 	var declara := "" if del_comun else "global uniform vec4 oc_jugador;\n"
 	var shader := Shader.new()
 	shader.code = codigo.substr(0, cabeza.get_start()) + declara + cabeza.get_string() + recorte + codigo.substr(cabeza.get_end())
-	var nuevo := origen.duplicate() as ShaderMaterial
+	var nuevo := base_mat.duplicate() as ShaderMaterial
 	nuevo.shader = shader
 	return nuevo
 
 
 ## Altura que pisa la jugadora respecto a la plaza, en unidades del juego: puente alto, escaleras, terraza baja y puente bajo.
 func _relieve(p: Vector3) -> float:
-	var x := (p.x - ORIGEN.x) / ESCALA
-	var z := (p.z - ORIGEN.z) / ESCALA
+	var x := (p.x - origen.x) / ESCALA
+	var z := (p.z - origen.z) / ESCALA
 	var y := PISO_MAQUETA
 	if z <= BORDE_SUR_Z:
 		if z > -7.2 and z < -2.8:
@@ -371,7 +373,7 @@ func _montar_puerta() -> void:
 	puerta.nivel_raiz = self
 	puerta.salida = "a_casa"
 	puerta.dentro = func(p: Vector3) -> bool:
-		var m := Vector2((p.x - ORIGEN.x) / ESCALA, (p.z - ORIGEN.z) / ESCALA)
+		var m := Vector2((p.x - origen.x) / ESCALA, (p.z - origen.z) / ESCALA)
 		return absf(m.x - PUERTA_MID.x) < 0.75 and m.y < PUERTA_MID.y
 	add_child(puerta)
 	var subida := Comun.Puerta.new()
@@ -379,7 +381,7 @@ func _montar_puerta() -> void:
 	subida.nivel_raiz = self
 	subida.salida = "a_valle"
 	subida.dentro = func(p: Vector3) -> bool:
-		var m := Vector2((p.x - ORIGEN.x) / ESCALA, (p.z - ORIGEN.z) / ESCALA)
+		var m := Vector2((p.x - origen.x) / ESCALA, (p.z - origen.z) / ESCALA)
 		return absf(m.x - PUERTA_VALLE.x) < 0.7 and m.y < PUERTA_VALLE.y
 	add_child(subida)
 
@@ -408,7 +410,7 @@ func _montar_luces() -> void:
 		faroles.append_array(barrio.get_meta("faroles", PackedVector3Array()))
 	for f in faroles:
 		var luz := OmniLight3D.new()
-		luz.position = ORIGEN + f * ESCALA
+		luz.position = origen + f * ESCALA
 		luz.light_color = COLOR_FAROL
 		luz.light_energy = 0.55
 		luz.light_specular = 0.1

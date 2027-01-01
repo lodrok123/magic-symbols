@@ -24,6 +24,7 @@ La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre e
 - Hay vueltas atrás: de cada bosque al anterior, de Sumicio a Bosque 02 y de Gondemunde a Sumicio (`a_sumicio`).
 - El nivel `TerraFina` (el tutorial del 11/12) está fuera de la ruta. La cueva no tiene salida hacia él.
 - **Tutorial de entrada en Terra Fina** (01/01/2027, MS-1144): casa de Mid y plaza (`escenas/TutorialTerraFinaCasa.tscn` y `TutorialTerraFinaPlaza.tscn`), que acaban en `Cueva_Terrafina:inicio`. **Fuera de la ruta**: «Nueva partida» sigue empezando en la cueva hasta que Pablo lo revise. Se abre con `tools\probar_tutorial_terrafina.cmd`.
+- **Terra Fina entera** (01/01/2027): `escenas/PrototipoTerraFinaUnida.tscn`, el valle y la Mourindade en un solo nivel andable, con el Túnel de los custodios hacia `Cueva_Terrafina:inicio` (solo de ida). **Fuera de la ruta** y sin enlazar con el tutorial, que sigue sobre la plaza suelta. Se abre con `tools\probar_terrafina_unida.cmd`.
 - El Bosque 02 es el proto generado hasta que exista el oficial. Para cambiar un bosque: las filas de `RUTA_DEMO`, la salida del nivel anterior, `Cartografia.NIVEL_ENCARGO` y `DESTINO_FRAGA` en `escenas/monte_sumicio_maqueta.gd`.
 - En Gondemunde, tres obras (molino, pozo, antorchas) abren la puerta de la Torre de Hedra; en la cima se gana la **tierra**, y la tierra sobre la placa del patio abre el umbral. La lógica está en `escenas/gondemunde_obras.gd`; las salas las escribe `herramientas/montar_gondemunde.py` (ver `docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md`).
 

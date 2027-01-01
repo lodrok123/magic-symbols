@@ -1,0 +1,33 @@
+; Terra Fina entera: el valle de Giamonios y la Mourindade en un solo nivel, unidos por la bajada. Escena: escenas/PrototipoTerraFinaUnida.tscn.
+; Solo dice lo PISABLE: R = suelo, S = la jugadora, # = fuera, espacio = barranco del río (no se pisa). 19 × 23.
+; La Mourindade es la de TerraFinaPlaza.txt dos columnas al este y nueve filas al sur; encima van el valle (filas 0 a 10) y la bajada
+; (columna 9). Las casillas sobran a propósito: dónde se para Mid lo dicen las barreras (escenas/terra_fina_unida.gd y sus bloques).
+; material 0,0..18,22 roca
+; La puerta de la Casa de Mid (el disparo fino lo hace escenas/terra_fina_plaza.gd; con E también vale).
+; pieza casa_mid entrada 6 13 mira=s
+; pieza a_casa salida 6 13 a=TerraFinaCasaMid:inicio modo=usar celdas=6,13 marca=no alcance=1.6
+; El Túnel de los custodios, en el barrio bajo: solo con E.
+; pieza a_cueva salida 12 17 a=Cueva_Terrafina:inicio modo=usar celdas=12,17 marca=no alcance=1.6
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+RRRRRRRRRRRRRRRRR##
+########RRR########
+########RRR########
+####RRSR RRRR######
+####RRRRRRRRR######
+####RRRR RRRR######
+####RRRR RRRR######
+####RRRRRRRRR######
+####RRRR RRRR######
+####RRRR RRRR######
+######## ##########
+###################
+###################

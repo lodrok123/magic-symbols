@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://escenas/terra_fina_unida.gd" id="1_plaza"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[node name="PrototipoTerraFinaUnida" type="Node3D"]
+script = ExtResource("1_plaza")
+nivel = "TerraFinaUnida"
+estilo = "cueva"
+zona_luz = "cueva"
+kit = "pruebas"
+usar_escena = false
+fuego_nuevo = true
+precalentar_al_inicio = false
+decorado_bioma = false
+modo_inicial = 1
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
