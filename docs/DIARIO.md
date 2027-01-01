@@ -18084,3 +18084,21 @@ Pablo: «por smart topology y 25k me permite hacer los 12, revísalos para ver s
 - Toco `arte/modelos/ropa.json` y `nucleo/datos/vecinos.json` (de otros dueños): las altas y la baja de arriba.
 - **Queda a la vista:** mechas de color carne en el pelo de la 04 teñido de oscuro; las canas no cambian de color; un borde gris algo
   recto en la nuca de la 09. Sin gastar créditos: siguen 508 por mi cuenta.
+
+## 1/1/2027 (noche, 6) — Meshy por la API como lo hace Pablo, y el cuerpo grueso
+
+Pablo: «Investiga si sería posible hacerlo como yo lo he hecho para ver si pudieras hacerlo desde la API», «Crea también un modelo de
+personaje más obeso para la cara gorda» y «¿Podemos crear la variante gorda por Blender?».
+
+- **API:** «Smart Topology» es otro modelo de generación (`meshy-t2.5`, 100 a 30 000 caras), no un ajuste. Mis lotes fundidos fueron con
+  `latest` (visto en el historial de tareas). `herramientas/rig/meshy_generar.py` (mío) gana `--inteligente N`. La API acepta la petición y
+  valida el tope (comprobado con imagen vacía: ni genera ni cobra). 15 créditos con textura. Sin lanzar ninguna de verdad.
+  Fuentes: la documentación de Meshy (`docs.meshy.ai`, que Pablo permitió en el entorno) y su CLI oficial. Saldo real: 463.
+- **Cuerpo grueso, sin Meshy:** `jugador/forma_gruesa.gd` (nuevo, mío) engorda al cargar el cuerpo del varón y cada prenda suya.
+  `herramientas/rig/engordar_glb.py` (nuevo, mío) hace lo mismo sobre un .glb para verlo en Blender.
+- Toco `jugador/pj_3d.gd` (de otro dueño): `habitante_grueso` en `CUERPO_DE`, `MALLA_DE`, `FORMA_DE`, `ROPA_POR_DEFECTO` y la rama «grueso» de `_dar_forma`.
+- `jugador/vecinos.gd`: `_cuerpo_de_la_cabeza` (una cabeza puede pedir personaje), `texto` lo marca, `errores` lo valida.
+  `nucleo/datos/vecinos.json`: las cabezas 02, 05, 07 y 10 piden `habitante_grueso`.
+- **Comprobado:** `prueba_vecinos` 56/56 (10 nuevas: la sección 9), `habitantes` 41, `vestuario` 24, `jugadora_base` 147, `marimanta` 70,
+  `mixamo_clips` 279, `rigging_postura` 52, `arquero_equipo` 23, sin fallos. Las pruebas cazaron que el talón bajaba del suelo; arreglado.
+  Mirado en lámina, de pie y andando. Sin mirar: en un nivel, otros clips (correr, sentarse), las capas con muelles sobre el grueso.

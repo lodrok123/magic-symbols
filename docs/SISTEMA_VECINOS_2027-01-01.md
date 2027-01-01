@@ -148,6 +148,13 @@ con el vecino, y cuatro canas, que no. Todas pesan lo mismo que la del cuerpo, a
 Cómo se hacen: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo F. Lámina: `docs/capturas/vecinos/cabezas.png` (las doce en el juego,
 de frente y de tres cuartos, en su color de partida).
 
+## El cuerpo grueso (1/1/2027, noche)
+
+Las cabezas 02, 05, 07 y 10 (las caras gruesas) llevan `"personaje": "habitante_grueso"`: el vecino al que le tocan se monta con el
+cuerpo grueso, que es el del varón engordado al cargar (`jugador/forma_gruesa.gd`), con su misma ropa. En la ficha sigue siendo
+`varon`; `Vecinos.texto` lo marca como `varon (grueso)`. Lámina: `docs/capturas/vecinos/grueso.png` (varón y grueso sin ropa; cantero
+flaco y grueso; calderero y hombre de mandil gruesos; de pie y andando). Cómo está hecho: guía, encargo G.
+
 ## Qué se ha comprobado y qué no
 
 - (1/1/2027, tarde: `prueba_vecinos` 37 de 37 y `prueba_habitantes` 41 de 41, ya con el varón de malla propia y las seis prendas nuevas.)

@@ -299,6 +299,7 @@ const MODELO_DE: Dictionary = {
 const CUERPO_DE: Dictionary = {
 	"habitante_mujer": "jugadora_intermedia",
 	"habitante_varon": "jugadora_intermedia",
+	"habitante_grueso": "jugadora_intermedia",      # 1/1/2027: el varón grueso (FORMA_DE); lleva la malla y el armario de habitante_varon
 }
 ## MALLA PROPIA (1/1/2027, Pablo: «te quiero dar un modelo varón»): un personaje que lleva el cuerpo de otro en TODO (CUERPO_DE: sus tablas de animación,
 ## postura y manos, que son del esqueleto y los dos lo comparten hueso a hueso) menos en la malla: carga su propio .glb. El habitante varón es el cuerpo de
@@ -309,11 +310,15 @@ const CUERPO_DE: Dictionary = {
 ##  · ya no se le da forma por código (FORMA_DE).
 const MALLA_DE: Dictionary = {
 	"habitante_varon": "habitante_varon",
+	"habitante_grueso": "habitante_varon",
 }
 ## La FORMA que se le da a la malla del cuerpo y de cada prenda al cargarla (personaje -> forma). «varon» = FormaVaron (jugador/forma_varon.gd): la misma
 ## deformación del espacio para la piel y para la ropa. Fue el varón provisional, derivado del cuerpo de ella; Pablo rechazó su silueta («se nota que está
-## modificada») y desde el 1/1/2027 el varón tiene malla propia (MALLA_DE). Vacío: queda el mecanismo por si otro cuerpo se deriva así.
+## modificada») y desde el 1/1/2027 el varón tiene malla propia (MALLA_DE).
+## «grueso» = FormaGruesa (jugador/forma_gruesa.gd; 1/1/2027, Pablo: «un modelo de personaje más obeso para la cara gorda», «¿por Blender?»): el
+## cuerpo del varón y cada prenda suya, engordados al cargar con la misma cuenta. No hay .glb ni armario grueso que mantener.
 const FORMA_DE: Dictionary = {
+	"habitante_grueso": "grueso",
 }
 
 var id: String = ""
@@ -388,6 +393,7 @@ const ROPA_POR_DEFECTO: Dictionary = {
 	# (su oficio) puede quitársela.
 	"habitante_mujer": ["conjunto_int"],
 	"habitante_varon": ["conjunto_var"],
+	"habitante_grueso": ["conjunto_var"],
 }
 ## Ropa FIJA (3/12): prendas que el personaje lleva SIEMPRE debajo de todo y que no cuentan como ropa puesta: ni se quitan (`quitar_ropa`), ni salen en
 ## `ropa_puesta` (no se guardan en la partida ni las toca el Vestuario). La jugadora nueva es un cuerpo descalzo en ropa interior: su camisa, pantalón y botas.
@@ -614,8 +620,11 @@ func _preparar_prenda(nodo: Node3D) -> void:
 ## Da a las mallas con piel de `nodo` (el modelo recién cargado, o una prenda) la forma del cuerpo de este personaje. Antes de `_preparar_materiales`:
 ## la malla nueva trae los materiales de la original y las superficies en el mismo orden.
 func _dar_forma(nodo: Node3D) -> void:
-	if String(FORMA_DE.get(personaje, "")) == "varon":
+	var forma: String = String(FORMA_DE.get(personaje, ""))
+	if forma == "varon":
 		FormaVaron.dar_forma(nodo, _esqueleto())
+	elif forma == "grueso":
+		FormaGruesa.dar_forma(nodo, _esqueleto())
 
 
 ## Lo último que pidió `colorear` ([pelo, piel]): una cabeza de recambio que se ponga después sale ya con esos colores. Vacío = los de la textura.

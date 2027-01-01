@@ -296,6 +296,12 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 - [x] **Las doce cabezas del varón.** Pablo las generó de una vez en la web de Meshy (topología inteligente, 25 000 caras) y están
   instaladas y en el sorteo (`cabeza_01` a `cabeza_12`). Mis tres lotes por la API (90 créditos; quedan 508) se fundieron en un objeto cada
   uno; la 03 densa y la del bigote que salieron de ellos se quitaron del juego.
+- [x] **Cuerpo grueso para las caras gordas.** El varón engordado al cargar (`FormaGruesa`), con todo su armario; lo piden las cabezas 02, 05,
+  07 y 10. Falta que Pablo dé por buena la silueta (`docs/capturas/vecinos/grueso.png`; el varón derivado de la mujer lo rechazó) y, si la
+  quiere más o menos gorda, tocar las constantes de `jugador/forma_gruesa.gd` y `herramientas/rig/engordar_glb.py`. El peto del mandil se despega.
+- [ ] **Meshy por la API con topología inteligente:** la petición está lista (`meshy_generar.py --inteligente 25000`, 15 créditos) y la API la
+  acepta, pero no se ha lanzado ninguna de verdad. La primera que haga falta (¿cabezas de mujer?) sirve de prueba. Saldo real a 1/1/2027
+  por la noche, leído de Meshy: 463 créditos (mi cuenta decía 508: Pablo generó por la web).
 - [ ] **De las cabezas queda:** que convivan con sombreros y capuchas (hoy quien lleva uno se queda con la cabeza del cuerpo); cabezas de mujer;
   las canas no cambian con el color de pelo; mechas de color carne en el pelo teñido de oscuro, sobre todo en la 04; la cara, con luz plana,
   depende de sombra pintada; verlas en un nivel y en movimiento (solo se han mirado quietas y andando en la lámina).

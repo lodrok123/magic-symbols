@@ -318,3 +318,62 @@ func _probar() -> void:
 		Vecinos.vestir(pj8, sin)
 		_ok("8 al vestirlo sin ella se quita y vuelve la cabeza del cuerpo", not pj8.ropa_puesta().has(prenda8) and not Ropa3D.zonas_tapadas(pj8.get("_modelo")).has("piel_cabeza"))
 		pj8.free()
+
+	# 9. EL CUERPO GRUESO (1/1/2027, Pablo: «un modelo de personaje más obeso para la cara gorda»): el varón engordado al cargar (FormaGruesa),
+	#    que le toca a quien lleva una cabeza gruesa.
+	var gruesas: Array = []
+	for c9 in Vecinos.cabezas():
+		if String(Vecinos.cabezas()[c9].get("personaje", "")) == "habitante_grueso":
+			gruesas.append(String(c9))
+	_ok("9 hay cabezas que piden el cuerpo grueso", not gruesas.is_empty(), str(gruesas))
+	var casan: bool = true
+	var f_gruesa: Dictionary = {}
+	var f_flaca: Dictionary = {}
+	for i in 200:
+		var f9: Dictionary = Vecinos.ficha("cantero", i)
+		var es_gruesa: bool = gruesas.has(String(f9.get("cabeza", "")))
+		casan = casan and (String(f9["complexion"]["personaje"]) == "habitante_grueso") == es_gruesa
+		if es_gruesa and f_gruesa.is_empty():
+			f_gruesa = f9
+		elif not es_gruesa and String(f9.get("cabeza", "")) != "" and f_flaca.is_empty():
+			f_flaca = f9
+	_ok("9 en 200 canteros, cuerpo grueso si y solo si la cabeza es gruesa", casan and not f_gruesa.is_empty() and not f_flaca.is_empty())
+	_ok("9 y su ropa es la del varón, pieza a pieza", String(f_gruesa.get("cuerpo", "")) == "varon" and Vecinos.texto(f_gruesa).contains("(grueso)"), Vecinos.texto(f_gruesa))
+	# La cuenta: en el anillo del cuello, la cabeza, las manos y los pies no se mueve nada; la barriga sale hacia delante.
+	var cuello := Vector3(0.05, FormaGruesa.ANILLO_CUELLO, 0.04)
+	var barriga := Vector3(0.0, FormaGruesa.BARRIGA, 0.10)
+	_ok("9 el tronco no se mueve en el anillo del cuello y la barriga sale más del doble", FormaGruesa.como_tronco(cuello).is_equal_approx(cuello)
+		and FormaGruesa.como_tronco(barriga).z > barriga.z * 2.0 and is_equal_approx(FormaGruesa.como_tronco(barriga).x, 0.0))
+	var pj9: Pj3D = Vecinos.montar(f_gruesa)
+	var pj9f: Pj3D = Vecinos.montar(f_flaca)
+	_ok("9 un cantero grueso y uno flaco se montan", pj9 != null and pj9f != null)
+	if pj9 != null and pj9f != null:
+		var c9g: MeshInstance3D = Ropa3D.cuerpo(pj9.get("_modelo"))
+		var c9f: MeshInstance3D = Ropa3D.cuerpo(pj9f.get("_modelo"))
+		_ok("9 el grueso carga la malla del varón con la forma puesta; el flaco, sin ella", pj9.personaje == "habitante_grueso" and pj9.malla == "habitante_varon"
+			and c9g != null and c9g.has_meta(FormaGruesa.META_FORMA) and c9f != null and not c9f.has_meta(FormaGruesa.META_FORMA))
+		var con_forma: int = 0
+		var prendas9: int = 0
+		for mi in pj9.get("_modelo").find_children("*", "MeshInstance3D", true, false):
+			if (mi as MeshInstance3D).has_meta("ropa_id"):
+				prendas9 += 1
+				con_forma += 1 if (mi as MeshInstance3D).has_meta(FormaGruesa.META_FORMA) else 0
+		_ok("9 todas sus prendas llevan la misma forma", prendas9 >= 4 and con_forma == prendas9, "%d de %d" % [con_forma, prendas9])
+		if c9g != null and c9f != null:
+			var caja_g: AABB = c9g.mesh.get_aabb()
+			var caja_f: AABB = c9f.mesh.get_aabb()
+			# Por delante, la caja del flaco la marca la punta del pie (0,17); la del grueso, la barriga.
+			_ok("9 el cuerpo grueso es más hondo, igual de alto y con las mismas superficies", caja_g.end.z > caja_f.end.z + 0.05
+				and absf(caja_g.end.y - caja_f.end.y) < 0.001 and absf(caja_g.position.y - caja_f.position.y) < 0.001
+				and c9g.mesh.get_surface_count() == c9f.mesh.get_surface_count(),
+				"fondo %.3f frente a %.3f; suelo %.4f frente a %.4f" % [caja_g.end.z, caja_f.end.z, caja_g.position.y, caja_f.position.y])
+			var iguales9: bool = true
+			for s9 in c9g.mesh.get_surface_count():
+				iguales9 = iguales9 and (c9g.mesh as ArrayMesh).surface_get_name(s9) == (c9f.mesh as ArrayMesh).surface_get_name(s9) \
+					and c9g.mesh.surface_get_array_len(s9) == c9f.mesh.surface_get_array_len(s9)
+			_ok("9 superficie a superficie: mismo nombre y mismos vértices (las zonas se apagan igual)", iguales9)
+		_ok("9 la misma prenda se comparte: la malla gruesa sale de la caché", FormaGruesa.malla_de(c9f.mesh, c9f.skin, null) == c9g.mesh)
+	if pj9 != null:
+		pj9.free()
+	if pj9f != null:
+		pj9f.free()

@@ -21,8 +21,11 @@
 lámina. `doce_cabezas_meshy.fbx` (53 224 triángulos, 68 trozos) y su textura de 2048 px, común a las doce. La imagen que mandó no consta.
 
 **Mi conclusión de antes era falsa.** Escribí que Meshy funde en una sola cabeza todo lo que lee como caras. Eso pasó en mis tres intentos
-por la API (malla densa, ajustes por defecto), no en el suyo. No sé cuál de las diferencias lo decide (la imagen, la topología inteligente
-o la web frente a la API): no se ha probado por separado.
+por la API, no en el suyo. La diferencia está en el MODELO (investigado el 1/1/2027, sin gastar): «Smart Topology» no es un ajuste de la
+malla sino otro modelo de generación (`meshy-t2.5`, de 100 a 30 000 caras; la documentación dice de su hermano `meshy-t2` que «mantiene
+separadas las partes del modelo»). Mis tres lotes fueron con el modelo denso (`latest`, comprobado en el historial de tareas). Por la API se
+pide igual que en la web: `herramientas/rig/meshy_generar.py <salida.glb> <lámina.png> --inteligente 25000`, 15 créditos con textura.
+La API acepta la petición (comprobado con una imagen vacía, que no genera ni cobra); una generación real por esa vía está SIN PROBAR.
 
 Las doce están instaladas (`cabeza_01_var` a `cabeza_12_var`) y repartidas por el sorteo. De 3 000 a 5 800 triángulos cada una y unos
 590 px de textura; en el juego, con su luz plana, no se distinguen en calidad de la 03 densa de 14 000 triángulos que había de prueba.

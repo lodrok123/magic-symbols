@@ -185,7 +185,21 @@ static func ficha(id_oficio: String, semilla: int, cuerpo: String = "") -> Dicti
 	_sortear_colores(f, receta, dado)
 	f["cabeza"] = _sortear_cabeza(id_oficio, semilla, cuerpo, f["piezas"].values())
 	f["complexion"] = Complexion.de(cuerpo, hash("vecino:%s:%d" % [id_oficio, semilla]) & 0x7fffffff)
+	_cuerpo_de_la_cabeza(f)
 	return f
+
+
+## EL CUERPO QUE PIDE LA CABEZA (1/1/2027, Pablo: «un modelo de personaje más obeso para la cara gorda»). Una cabeza puede decir en el json con qué
+## personaje va (`"personaje": "habitante_grueso"`): el vecino que la lleva se carga con ese cuerpo en vez del de serie. Tiene que ser un personaje
+## con la MISMA ropa que el de serie (Pj3D.cuerpo_de_ropa): el grueso es el varón engordado al cargar (FormaGruesa), con su armario. Así una cara
+## gorda no acaba sobre un cuerpo flaco ni al revés, y ni el sorteo de cuerpos ni la ropa ni los colores de nadie cambian por haber gruesos.
+static func _cuerpo_de_la_cabeza(f: Dictionary) -> void:
+	var c: Dictionary = f.get("complexion", {})
+	if c.is_empty():
+		return
+	var de_serie: String = String((Complexion.CUERPOS.get(String(f.get("cuerpo", "")), {}) as Dictionary).get("personaje", ""))
+	var pedido: String = String((cabezas().get(String(f.get("cabeza", "")), {}) as Dictionary).get("personaje", ""))
+	c["personaje"] = pedido if pedido != "" and Pj3D.cuerpo_de_ropa(pedido) == Pj3D.cuerpo_de_ropa(de_serie) else de_serie
 
 
 ## La ficha de un vecino con nombre: la de su oficio y semilla, con lo que tenga fijado a mano encima. {} si no existe.
@@ -221,6 +235,7 @@ static func ficha_de(id_vecino: String) -> Dictionary:
 			f["cabeza"] = pedida
 	elif cubre_cabeza(f["piezas"].values()):
 		f["cabeza"] = ""
+	_cuerpo_de_la_cabeza(f)
 	return f
 
 
@@ -279,6 +294,9 @@ static func texto(f: Dictionary) -> String:
 	if f.is_empty():
 		return ""
 	var partes: Array = ["%s %d" % [String(f.get("nombre", f["oficio"])), int(f["semilla"])], String(f["cuerpo"])]
+	var personaje: String = String((f.get("complexion", {}) as Dictionary).get("personaje", ""))
+	if personaje != "" and personaje != String((Complexion.CUERPOS.get(String(f["cuerpo"]), {}) as Dictionary).get("personaje", "")):
+		partes[1] = "%s (%s)" % [partes[1], personaje.trim_prefix("habitante_")]
 	for r in ranuras():
 		var id: String = String((f["piezas"] as Dictionary).get(r, ""))
 		if id == "":
@@ -367,6 +385,9 @@ static func errores() -> Array:
 			res.append("cabeza %s: su prenda «%s» no está en ropa.json o le falta el .glb" % [id, cab.get("prenda", "")])
 		elif String(Ropa3D.datos_de(String(cab["prenda"])).get("cuerpo", "")) != Pj3D.cuerpo_de_ropa(String((Complexion.CUERPOS.get(String(cab.get("cuerpo", "")), {}) as Dictionary).get("personaje", ""))):
 			res.append("cabeza %s: su prenda «%s» es de otro cuerpo" % [id, cab["prenda"]])
+		if cab.has("personaje") and (not Pj3D.CUERPO_DE.has(String(cab["personaje"]))
+				or Pj3D.cuerpo_de_ropa(String(cab["personaje"])) != Pj3D.cuerpo_de_ropa(String((Complexion.CUERPOS.get(String(cab.get("cuerpo", "")), {}) as Dictionary).get("personaje", "")))):
+			res.append("cabeza %s: el personaje «%s» no existe o no lleva la ropa de su cuerpo" % [id, cab["personaje"]])
 	for id in oficios():
 		var receta: Dictionary = oficio(id)
 		var algun_cuerpo: bool = false

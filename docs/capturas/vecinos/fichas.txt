@@ -19,12 +19,12 @@ FILA 2
 FILA 3
   1  calderero 1 · varon · base: conjunto (gris) · torso: chaleco_cuero (granate) · cabeza: cabeza_08 · pelo castano_oscuro, piel morena
   2  calderero 2 · varon · base: conjunto (morado) · torso: chaleco_cuero (granate) · cabeza: cabeza_12 · pelo negro, piel morena
-  3  calderero 3 · varon · base: conjunto (morado) · torso: chaleco_cuero (granate) · cabeza: cabeza_07 · pelo castano, piel clara
+  3  calderero 3 · varon (grueso) · base: conjunto (morado) · torso: chaleco_cuero (granate) · cabeza: cabeza_07 · pelo castano, piel clara
   4  calderero 4 · varon · base: conjunto (gris, ocre) · torso: chaleco_cuero (granate) · cabeza: cabeza_11 · pelo castano_oscuro, piel rosada
-  5  calderero 5 · varon · base: conjunto (gris) · torso: chaleco_cuero (granate) · cabeza: cabeza_10 · pelo negro, piel morena
-  6  calderero 6 · varon · base: conjunto (morado) · torso: chaleco_cuero · cabeza: cabeza_07 · pelo rubio, piel rosada
+  5  calderero 5 · varon (grueso) · base: conjunto (gris) · torso: chaleco_cuero (granate) · cabeza: cabeza_10 · pelo negro, piel morena
+  6  calderero 6 · varon (grueso) · base: conjunto (morado) · torso: chaleco_cuero · cabeza: cabeza_07 · pelo rubio, piel rosada
   7  calderero 7 · varon · base: conjunto (gris) · torso: chaleco_cuero (granate) · cabeza: cabeza_12 · pelo negro, piel morena
-  8  calderero 8 · varon · base: conjunto (morado) · torso: chaleco_cuero (granate) · cabeza: cabeza_02 · pelo negro, piel clara
+  8  calderero 8 · varon (grueso) · base: conjunto (morado) · torso: chaleco_cuero (granate) · cabeza: cabeza_02 · pelo negro, piel clara
 FILA 4
   1  estudiante 1 · varon · base: conjunto · torso: tunica_campana · abrigo: capucha (azul) · pelo pelirrojo, piel clara
   2  estudiante 2 · varon · base: conjunto · torso: tunica_campana · abrigo: capelina · pelo castano, piel triguena
@@ -44,9 +44,9 @@ FILA 5
   7  viajera 7 · mujer · base: conjunto (azul) · torso: chaleco_cuero · abrigo: capucha (gris) · pelo castano, piel rosada
   8  viajera 8 · varon · base: conjunto (gris) · abrigo: capa_campana (pardo) · pelo castano_oscuro, piel clara
 FILA 6
-  1  cantero 1 · varon · torso: tunica_cantero (verde) · piernas: bombacho_cantero (oliva) · pies: botas_cantero · brazos: brazales_cantero · cabeza: cabeza_05 · pelo pelirrojo, piel clara
+  1  cantero 1 · varon (grueso) · torso: tunica_cantero (verde) · piernas: bombacho_cantero (oliva) · pies: botas_cantero · brazos: brazales_cantero · cabeza: cabeza_05 · pelo pelirrojo, piel clara
   2  cantero 2 · varon · torso: tunica_cantero · piernas: bombacho_cantero · pies: botas_cantero · cabeza: cabeza_06 · pelo negro, piel oscura
-  3  cantero 3 · varon · torso: tunica_cantero · piernas: bombacho_cantero · pies: botas_cantero · brazos: brazales_cantero · cinto: cinturon_cantero · cabeza: cabeza_05 · pelo castano, piel triguena
+  3  cantero 3 · varon (grueso) · torso: tunica_cantero · piernas: bombacho_cantero · pies: botas_cantero · brazos: brazales_cantero · cinto: cinturon_cantero · cabeza: cabeza_05 · pelo castano, piel triguena
   4  cantero 4 · varon · torso: tunica_cantero (oliva) · piernas: bombacho_cantero (oliva) · pies: botas_cantero · brazos: brazales_cantero · cabeza: cabeza_04 · pelo rubio, piel rosada
   5  cantero 5 · varon · torso: tunica_cantero (oliva) · piernas: bombacho_cantero · pies: botas_cantero · brazos: brazales_cantero · cinto: cinturon_cantero · cabeza: cabeza_12 · pelo negro, piel clara
   6  cantero 6 · varon · torso: tunica_cantero (azul) · piernas: bombacho_cantero (oliva) · pies: botas_cantero · brazos: brazales_cantero · cabeza: cabeza_01 · pelo castano, piel clara

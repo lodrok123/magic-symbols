@@ -126,9 +126,11 @@ pone en su sitio. Hechas las doce de su lámina (`arte/meshy/entrada/cabezas_var
 1. **Generar: las doce en un modelo, desde la web de Meshy.** Pablo lo hizo con topología inteligente a 25 000 caras: doce cabezas
    separadas y enteras en un FBX (`arte/meshy/entrada/cabezas_varon/lote_12/`). Se parte con `arte/meshy/partir_rejilla.py <modelo>
    <carpeta> 4 3` (cada trozo suelto va a la celda de la rejilla donde cae: una cabeza viene en varios trozos, los ojos aparte).
-   Por la API, en cambio, mis tres lotes (cuatro caras en cuadro, cuatro en fila sobre una peana, pelo y barbas sueltos; malla densa,
-   ajustes por defecto) dieron UN objeto fundido cada vez. No se sabe cuál de las diferencias lo decide. Con 3 000 a 5 800 triángulos y
-   unos 590 px de textura por cabeza basta: en el juego no se distinguen de una densa de 14 000.
+   Por la API, mis tres lotes (cuatro caras en cuadro, cuatro en fila sobre una peana, pelo y barbas sueltos) dieron UN objeto fundido cada
+   vez: iban con el modelo denso (`latest`). «Smart Topology» es otro modelo de generación (`meshy-t2.5`), y por la API se pide con
+   `meshy_generar.py <salida.glb> <lámina.png> --inteligente 25000` (15 créditos con textura, no 30; tope 30 000 caras; una sola imagen).
+   La API acepta esa petición; una generación real por esa vía está sin probar. Con 3 000 a 5 800 triángulos y unos 590 px de textura
+   por cabeza basta: en el juego no se distinguen de una densa de 14 000.
 2. **Colocar:** `colocar_kit.py`, modo `cabeza` (`herramientas/rig/kit_cabezas_varon.json`). Corta el busto por donde acaba el cuello, la
    escala según su tamaño en la lámina (`escala`), apoya el corte en el anillo del cuello del cuerpo (1,36 m en el varón) y cierra el cuello
    hasta él. Y lleva la textura a los colores de partida del cuerpo (pelo naranja, su tono de piel), con la sombra de la cara pintada.
@@ -156,6 +158,29 @@ Límites de hoy: nadie con sombrero o capucha lleva cabeza de recambio (están e
 solo varón; las canas (pelo sin color) no cambian con el color de pelo del vecino; en la 04 (la más morena) quedan mechas de color
 carne al teñirla de oscuro. Todas las de un lote llevan la misma `escala`, para que guarden su tamaño relativo. Una cabeza
 sin lámina con que medirla lleva `alto_cabeza` (m del corte a la coronilla) en vez de `escala`, y `corte_en` si el cuello no tiene hombros.
+
+## G. Un cuerpo derivado por código: el grueso (1/1/2027, noche)
+
+Pablo: «Crea también un modelo de personaje más obeso para la cara gorda» y, antes de gastar en Meshy, «¿Podemos crear la variante gorda
+por Blender?». Sí: el grueso es el varón ENGORDADO AL CARGAR, con la misma cuenta para la piel y para cada prenda.
+
+- `jugador/forma_gruesa.gd` (`FormaGruesa`): el tronco crece desde el eje del cuerpo (sobre todo la barriga, hacia delante) y se desvanece
+  a nada en el anillo del cuello; muslos, pantorrillas, brazos y antebrazos se hinchan alrededor de su hueso; manos, pies y cabeza no
+  cambian. Cada vértice hace la media, con sus pesos, de lo que le pide cada hueso. Una vez por malla y sesión.
+- `Pj3D`: `habitante_grueso` en `CUERPO_DE`, `MALLA_DE` (= la del varón), `FORMA_DE` (= «grueso») y `ROPA_POR_DEFECTO`.
+- No hay .glb ni armario grueso: le vale TODA la ropa del varón, y la que venga, sin encajar nada. Las cabezas casan igual (el cuello no se mueve).
+- `Vecinos`: una cabeza puede pedir cuerpo (`"personaje": "habitante_grueso"` en `cabezas`); quien la lleva se monta con él. El sorteo
+  de cuerpos, la ropa y los colores de nadie cambian. Hoy lo piden las cuatro caras gruesas (02, 05, 07 y 10).
+- `herramientas/rig/engordar_glb.py <entrada.glb> <salida.glb> [fuerza]`: la misma cuenta sobre un .glb, fuera del juego, para abrir el
+  cuerpo grueso (o una prenda) en Blender. Las constantes de los dos archivos tienen que ser las mismas.
+
+Por qué así y no un cuerpo nuevo de Meshy: un cuerpo nuevo hay que riggearlo y encajarle otra vez todo el armario, y cada prenda futura
+dos veces. OJO con el precedente: el varón derivado de la mujer por este mismo mecanismo (`FormaVaron`) Pablo lo rechazó («se nota que
+está modificada»). Este es otro caso (engordar no cambia de sexo ni de esqueleto), pero la silueta la juzga él: `docs/capturas/vecinos/grueso.png`.
+
+Lo que salió mal y quedó arreglado: el talón bajaba del suelo (lo que queda más allá del extremo de un hueso solo se aparta del eje, no
+se alarga); los muslos se cruzaban (cada pierna se queda en su lado). Lo que queda a la vista: el peto del mandil se despega del pecho;
+quien lleva sombrero o capucha no lleva cabeza de recambio, así que nunca sale grueso.
 
 ## D. Alta en el sistema de vecinos
 

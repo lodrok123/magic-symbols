@@ -1,10 +1,15 @@
 """GENERA un modelo 3D en Meshy a partir de una o varias imágenes, por su API, y baja el .glb.
 
-    python3 herramientas/rig/meshy_generar.py <salida.glb> <imagen> [<imagen> ...] [--caras N] [--pose a-pose] [--sin-textura]
+    python3 herramientas/rig/meshy_generar.py <salida.glb> <imagen> [<imagen> ...] [--caras N] [--inteligente N] [--pose a-pose] [--sin-textura]
 
 Una imagen: «image to 3D». De dos a cuatro (frente, lado, espalda): «multi-image to 3D», todas del mismo objeto.
 `--caras N`: Meshy rehace la malla a unos N triángulos (una prenda: 20000). Sin ello baja la malla densa, que es lo que quiere
 `decimar_por_zonas.py` para un cuerpo. `--pose a-pose` solo para personajes.
+`--inteligente N` (1/1/2027): «Smart Topology», el modelo con el que Pablo sacó las doce cabezas de una lámina en la web de Meshy
+(«por smart topology y 25k»). Es OTRO modelo de generación (`meshy-t2.5`, de 100 a 30 000 caras), no un rehacer de la malla densa: da una
+malla limpia de N triángulos y cuesta 15 créditos con textura en vez de 30. Solo con UNA imagen. Los tres lotes de caras que se fundieron
+en una sola cabeza se pidieron sin esto (modelo «latest»). La petición está comprobada contra la API (la acepta y valida el tope de
+30 000), pero a 1/1/2027 no se ha lanzado ninguna generación real con ella.
 
 La clave: en una sesión de la nube la pone el entorno (un «network secret» para api.meshy.ai; el guion no la ve). En un ordenador,
 en la variable MESHY_API_KEY. Cada modelo con textura cuesta 30 créditos de la cuenta (1/1/2027, modelo «latest»).
@@ -53,12 +58,14 @@ def como_dato(ruta: str) -> str:
 
 def main() -> None:
     a = sys.argv[1:]
-    opciones = {"caras": 0, "pose": "", "textura": True, "seguir": "", "varias": False}
+    opciones = {"caras": 0, "inteligente": 0, "pose": "", "textura": True, "seguir": "", "varias": False}
     resto = []
     i = 0
     while i < len(a):
         if a[i] == "--caras":
             opciones["caras"] = int(a[i + 1]); i += 2
+        elif a[i] == "--inteligente":
+            opciones["inteligente"] = int(a[i + 1]); i += 2
         elif a[i] == "--pose":
             opciones["pose"] = a[i + 1]; i += 2
         elif a[i] == "--seguir":
@@ -74,12 +81,16 @@ def main() -> None:
     salida, imagenes = resto[0], resto[1:]
     varias = len(imagenes) > 1 or opciones["varias"]
     extremo = "multi-image-to-3d" if varias else "image-to-3d"
+    if opciones["inteligente"] > 0 and (varias or opciones["caras"] > 0):
+        sys.exit("--inteligente es para UNA imagen y no va con --caras (no rehace una malla densa: la genera ya a esas caras).")
     tarea = opciones["seguir"]
     if not tarea:
         cuerpo = {"ai_model": "latest", "should_texture": opciones["textura"], "enable_pbr": True, "topology": "triangle",
                   "should_remesh": opciones["caras"] > 0}
         if opciones["caras"] > 0:
             cuerpo["target_polycount"] = opciones["caras"]
+        if opciones["inteligente"] > 0:
+            cuerpo.update({"ai_model": "meshy-t2.5", "model_type": "smart-topology", "target_polycount": opciones["inteligente"], "should_remesh": False})
         if opciones["pose"]:
             cuerpo["pose_mode"] = opciones["pose"]
         if varias:
