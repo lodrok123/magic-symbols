@@ -12,7 +12,13 @@
   una peana común, para que Meshy las leyera como un solo objeto con cuatro bustos. **Otra vez una sola cabeza**, y mezcla de varias (la
   piel de la 04, el bigote de la 07): `cabezas_lote_a_vistas.png`. Está instalada como `cabeza_bigote_var`.
 
-**Conclusión: un lote de caras da una cabeza, y no se elige cuál.** Cuesta lo mismo que generarla sola (30 créditos), sin control.
+- `piezas/` (tercer intento, 30 créditos, 1,68 M de triángulos): ocho piezas sueltas recortadas de la lámina con
+  `arte/meshy/recortar_pelo_lamina.py` (cuatro peinados, dos barbas, dos bigotes; `lote_piezas_1.png`). **Otra vez un solo objeto:** una
+  cabeza gris sin cara con un pelo, unas cejas y un bigote (`piezas_lote_1_vistas.png`). Sin usar.
+
+**Conclusión: todo lo que Meshy lee como partes de una cara lo funde en UNA cabeza,** sean caras enteras o pelo y barbas sueltos, y no se
+elige cuál. Un lote así cuesta lo mismo que una cabeza sola (30 créditos), sin control. El lote solo funciona con objetos que no son cara
+(la ropa del cantero).
 
 La 03 está instalada como prueba del sistema (`cabeza_03_var`, `arte/modelos/ropa_var_cabeza_03.glb`):
 

@@ -293,8 +293,9 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
   nuevas (`piernas`, `pies`, `brazos`, `cinto`); los oficios de antes siguen con el conjunto base.
 - [x] **Cabezas como pieza: el sistema.** Hecho con una cabeza de prueba, la 03 de la lámina de doce de Pablo (`arte/meshy/entrada/cabezas_varon/`):
   se cose al cuello sin costura, cambia de pelo y piel y el sorteo la reparte. `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo F.
-- [ ] **Las demás cabezas.** Dos lotes de cuatro caras dieron UNA cabeza cada uno (60 créditos; quedan 538): la 03 y una ancha con bigote, mezcla
-  de varias. Pablo no quiere generarlas de una en una («No hagas 11 individualmente»). Sin decidir cómo seguir: el lote de caras no funciona en Meshy.
+- [ ] **Las demás cabezas.** Tres lotes (dos de cuatro caras, uno de pelo y barbas sueltos) dieron UN objeto cada uno (90 créditos; quedan 508):
+  la 03, una ancha con bigote mezcla de varias, y una cabeza sin cara que no se usa. Pablo no quiere generarlas de una en una («No hagas 11
+  individualmente»). Sin decidir cómo seguir: en Meshy, un lote de caras o de partes de cara no funciona.
 - [ ] **De las cabezas queda:** que convivan con sombreros y capuchas (hoy quien lleva uno se queda con la cabeza del cuerpo); cabezas de mujer;
   las canas no cambian con el color de pelo; motas de su color original en el pelo teñido de oscuro; la cara, con luz plana, depende de sombra pintada.
 - [ ] **«Vestir al mouro»** (la nota de más arriba): puede que Pablo se refiriera al varón base del pueblo (los mouros son los elfos) y no al espectro

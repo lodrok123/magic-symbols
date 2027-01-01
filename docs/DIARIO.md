@@ -18059,3 +18059,11 @@ Pablo: «Genera el resto» y, al ver que iba a lanzar once generaciones, «No ha
 - `arte/modelos/ropa.json` (1 entrada) y `nucleo/datos/vecinos.json` (1 cabeza).
 
 **Comprobado:** `prueba_vecinos` 46/46; la cabeza mirada por cuatro lados, de pie y andando, en su color y morena. **Defectos:** casi no se le ve el blanco de los ojos; la piel de la cara sale algo granulada.
+
+### 2027-01-01 (noche, 4) · Claude · Lote de pelo y barbas sueltos: tampoco
+
+Pablo: «genéralos por lote. Si funciona bien integra el resto en otra peana común y genéralos todos por 30».
+
+- `arte/meshy/recortar_pelo_lamina.py` (nuevo): recorta por color el pelo, la barba y el bigote de cada cara de la lámina y compone un lote.
+- **Tercer lote, 30 créditos (quedan 508):** ocho piezas sueltas. Meshy devolvió un solo objeto, una cabeza gris sin cara con pelo, cejas y bigote. No funcionó, así que no se lanzó el segundo lote. `arte/meshy/entrada/cabezas_varon/piezas/`.
+- Nada cambia en el juego: siguen las dos cabezas de recambio de antes.

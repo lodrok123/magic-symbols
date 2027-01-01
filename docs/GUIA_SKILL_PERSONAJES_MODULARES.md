@@ -124,8 +124,9 @@ Pablo: «generar caras para multiplicar las posibilidades junto al color del pel
 pone en su sitio. Hecha una, la 03 de su lámina de doce (`arte/meshy/entrada/cabezas_varon/`).
 
 1. **Generar: una cabeza por imagen.** El lote NO vale aquí, probado dos veces: cuatro caras en una imagen (en cuadro, y en fila sobre
-   una peana común) dieron UNA cabeza cada vez, la segunda mezcla de varias. Meshy las toma por vistas del mismo personaje. Busto corto
-   con el cuello a la vista, sin `--caras`.
+   una peana común) dieron UNA cabeza cada vez, la segunda mezcla de varias. Meshy las toma por vistas del mismo personaje. Tampoco vale un
+   lote de pelo, barbas y bigotes sueltos: devolvió una cabeza sin cara con un pelo y un bigote. Busto corto con el cuello a la vista,
+   sin `--caras`.
 2. **Colocar:** `colocar_kit.py`, modo `cabeza` (`herramientas/rig/kit_cabezas_varon.json`). Corta el busto por donde acaba el cuello, la
    escala según su tamaño en la lámina (`escala`), apoya el corte en el anillo del cuello del cuerpo (1,36 m en el varón) y cierra el cuello
    hasta él. Y lleva la textura a los colores de partida del cuerpo (pelo naranja, su tono de piel), con la sombra de la cara pintada.
