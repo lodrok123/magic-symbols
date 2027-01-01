@@ -99,5 +99,5 @@ func _initialize() -> void:
 
 
 func _fin() -> void:
-	print("\n%d fallo(s)" % _fallos)
+	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)

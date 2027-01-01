@@ -154,6 +154,10 @@ const GONDEMUNDE_HASTA := 12
 const GONDEMUNDE_FILAS := 5          ## y hasta cuántas filas al sur de la cancela (fuera del anillo)
 const ALCANCE_BUSQUEDA := 20000      ## casillas máximas de la inundación desde InicioFraga
 var celda_gondemunde := Vector2i(-1, -1)
+## 01/01/2027 · Lección de agua (solo con `LeccionAgua.activa`): el camino se va más al este, detrás de una línea de rocas con una peña en su único hueco.
+const LeccionAgua = preload("res://nucleo/leccion_agua.gd")
+const CELDA_PENA := Vector2i(15, 23)
+const CELDA_GONDEMUNDE_LECCION := Vector2i(17, 23)
 var salida_gondemunde: SalidaNivel3D = null
 
 
@@ -178,6 +182,8 @@ func _camino_gondemunde() -> void:
 			en.name = HiloDemo.ENTRADA_DESDE_GONDEMUNDE
 			en.preparar(llegada, HiloDemo.ENTRADA_DESDE_GONDEMUNDE, "o")
 			get_parent().add_child(en)
+			if LeccionAgua.activa:
+				celda_gondemunde = CELDA_GONDEMUNDE_LECCION      # la llegada se queda donde estaba, al oeste de la línea
 			return
 	push_warning("MonteSumicio: no hay sitio para el camino de Gondemunde al este de la cancela")
 
@@ -218,7 +224,8 @@ func cerca_del_camino(p: Vector3) -> bool:
 	if celda_gondemunde.x < 0:
 		return false
 	var c := Terreno3D.celda_de(p)
-	return absi(c.x - celda_gondemunde.x) <= 1 and absi(c.y - celda_gondemunde.y) <= 1
+	var ante := CELDA_PENA if LeccionAgua.activa else celda_gondemunde
+	return absi(c.x - ante.x) <= 1 and absi(c.y - ante.y) <= 1
 
 
 ## Hierba alta, rocas y matas al pie de la valla, de las casas y del empedrado (escenas/monte_sumicio_vegetacion.gd).
@@ -231,6 +238,9 @@ func _sembrar_vegetacion() -> void:
 		evitar.append(punto(celda_guardabosques))       # 11/12: que no crezca nada encima de la salida al Guardabosques
 	if celda_gondemunde.x >= 0:
 		evitar.append(punto(celda_gondemunde))          # 22/12: ni encima del camino de Gondemunde
+	if LeccionAgua.activa:
+		for fila in range(21, 31):
+			evitar.append(punto(Vector2i(CELDA_PENA.x, fila)))
 	Vegetacion.sembrar(self, get_parent(), _anillo, casas(), torre, evitar)
 	# 25/11: atrezo del pack «SH assets» (barriles, cajas, leña, cerámica, flores) junto a las casas y la valla (escenas/monte_sumicio_atrezo.gd).
 	Atrezo.sembrar(self, get_parent(), _anillo, casas(), torre, obrador, evitar)

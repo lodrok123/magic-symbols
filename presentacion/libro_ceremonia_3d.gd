@@ -313,3 +313,142 @@ func borrar_escritura() -> void:
 		_malla.clear_surfaces()
 	if _punta != null:
 		_punta.visible = false
+
+
+## --- La hoja cosida (01/01/2027, MS-1145: `escenas/hoja_cosida_marimanta.gd`) ---
+## Una hoja suelta que entra volando, se asienta sobre la página derecha y se cose al lomo con unas puntadas de hilo. Su origen es el canto del lomo: gira y cae sobre él.
+const HOJA_TAM := Vector2(0.37, 0.58)        ## ancho (del lomo afuera) y alto
+const HOJA_MARGEN := 0.034                   ## del lomo al canto de la hoja
+const PUNTADAS := 6
+const HILO := Color(0.62, 0.11, 0.07)
+const HILO_RADIO := 0.0050
+var _suelta: Node3D = null
+var _suelta_sitio := Vector3.ZERO
+var _hilos: Array[MeshInstance3D] = []
+var _aguja: MeshInstance3D = null
+
+
+func _liso(col: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = col
+	return m
+
+
+func _papel(padre: Node3D, tam: Vector2, en: Vector3, col: Color) -> void:
+	var m := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = tam
+	m.mesh = q
+	m.material_override = _liso(col)
+	padre.add_child(m)
+	m.position = en
+
+
+## `dibujo` viene en una caja de 1 × 1 centrada, en su plano XY (y hacia arriba); se acuesta sobre la hoja a escala uniforme.
+func hoja_nueva(dibujo: Node3D, papel: Color, canto: Color) -> void:
+	if pagina == null or _suelta != null:
+		return
+	_suelta = Node3D.new()
+	_suelta.name = "HojaNueva"
+	pagina.add_child(_suelta)
+	_suelta_sitio = Vector3(-pagina.position.x + HOJA_MARGEN, 0.012, 0.0)
+	var medio := Vector3(HOJA_TAM.x * 0.5, 0.0, 0.0)
+	_papel(_suelta, HOJA_TAM + Vector2(0.012, 0.012), medio, canto.lerp(papel, 0.25))
+	_papel(_suelta, HOJA_TAM, medio + Vector3(0, 0.0015, 0), papel)
+	_suelta.add_child(dibujo)
+	dibujo.position = medio + Vector3(0.012, 0.004, 0.0)
+	dibujo.rotation.x = -PI / 2.0
+	dibujo.scale = Vector3.ONE * minf(HOJA_TAM.x / 0.66, HOJA_TAM.y / 0.94)
+	poner_hoja(0.0)
+	_suelta.visible = false
+
+
+## 0 = aún fuera del libro (no se ve) … 1 = asentada en su sitio.
+func poner_hoja(k: float) -> void:
+	if _suelta == null:
+		return
+	_suelta.visible = k > 0.0
+	var falta: float = 1.0 - clampf(k, 0.0, 1.0)
+	_suelta.position = _suelta_sitio + Vector3(0.34, 0.14, -0.06) * falta + Vector3.UP * sin(falta * PI) * 0.05
+	_suelta.rotation = Vector3(0.0, -0.35 * falta, 0.30 * falta)
+
+
+func _tramo(m: MeshInstance3D, a: Vector3, b: Vector3) -> void:
+	var largo: float = a.distance_to(b)
+	m.visible = largo > 0.001
+	if not m.visible:
+		return
+	(m.mesh as CylinderMesh).height = largo
+	var y: Vector3 = (b - a) / largo
+	var x: Vector3 = y.cross(Vector3.UP if absf(y.y) < 0.9 else Vector3.RIGHT).normalized()
+	m.transform = Transform3D(Basis(x, y, x.cross(y)), (a + b) * 0.5)
+
+
+func _cilindro(radio: float, col: Color) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = radio
+	c.bottom_radius = radio
+	c.radial_segments = 10
+	m.mesh = c
+	m.material_override = _liso(col)
+	pagina.add_child(m)
+	return m
+
+
+## `f` de 0 a 1: las puntadas en aspa, una tras otra de arriba abajo, con el hilo que pasa de una a la siguiente; la aguja va con la que se está dando y al final
+## queda posada, con la hebra suelta.
+func coser(f: float) -> void:
+	if _suelta == null or f <= 0.0 and _hilos.is_empty():
+		return
+	var lomo: float = -pagina.position.x
+	if _hilos.is_empty():
+		for i in PUNTADAS * 3 + 1:                     # por puntada: dos brazos del aspa y el paso a la siguiente; y la hebra suelta del final
+			_hilos.append(_cilindro(HILO_RADIO if i % 3 != 2 else HILO_RADIO * 0.6, HILO))
+		_aguja = _cilindro(0.0042, Color(0.80, 0.83, 0.90))
+	var punta := Vector3.ZERO
+	var cosiendo := false
+	for i in PUNTADAS:
+		var z: float = lerpf(-0.232, 0.232, float(i) / float(PUNTADAS - 1))
+		var izq: float = lomo - 0.022
+		var der: float = lomo + HOJA_MARGEN + 0.038
+		var tramos: Array = [[Vector3(izq, 0.022, z - 0.019), Vector3(der, 0.022, z + 0.019)], [Vector3(der, 0.025, z - 0.019), Vector3(izq, 0.025, z + 0.019)],
+			[Vector3(izq, 0.022, z + 0.019), Vector3(izq, 0.022, z + 0.0928 - 0.019)]]
+		var k: float = clampf(f * PUNTADAS - i, 0.0, 1.0)
+		for j in 3:
+			var kj: float = clampf(k * 2.4 - j, 0.0, 1.0) if j < 2 or i < PUNTADAS - 1 else 0.0
+			var a: Vector3 = tramos[j][0]
+			var b: Vector3 = tramos[j][1]
+			_tramo(_hilos[i * 3 + j], a, a.lerp(b, kj))
+			if j < 2 and kj > 0.0 and kj < 1.0:
+				cosiendo = true
+				punta = a.lerp(b, kj)
+		if k > 0.0 and _suelta.get_node_or_null("agujero%d" % i) == null:
+			for p: Vector3 in [tramos[0][0], tramos[0][1], tramos[1][0], tramos[1][1]]:
+				var ojo: MeshInstance3D = _cilindro(0.0062, Color(0.20, 0.11, 0.06))
+				(ojo.mesh as CylinderMesh).height = 0.003
+				ojo.position = Vector3(p.x, 0.0185, p.z)
+			var marca := Node.new()
+			marca.name = "agujero%d" % i
+			_suelta.add_child(marca)
+	# La hebra que sobra, con la aguja posada sobre la hoja.
+	var suelto: bool = f >= 1.0
+	var cabo := Vector3(lomo - 0.022, 0.024, 0.251)
+	var posada := Vector3(lomo + 0.115, 0.024, 0.305)
+	_tramo(_hilos[PUNTADAS * 3], cabo, posada if suelto else cabo)
+	_aguja.visible = cosiendo or suelto
+	if cosiendo:
+		_tramo(_aguja, punta, punta + Vector3(0.080, 0.055, -0.020))
+	elif suelto:
+		_tramo(_aguja, posada, posada + Vector3(0.095, 0.004, -0.028))
+
+
+## Cuántas puntadas se ven ya (las pruebas).
+func puntadas() -> int:
+	var n := 0
+	for i in (PUNTADAS if not _hilos.is_empty() else 0):
+		if _hilos[i * 3].visible and _hilos[i * 3 + 1].visible:
+			n += 1
+	return n

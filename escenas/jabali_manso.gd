@@ -24,6 +24,8 @@ var _destino := Vector3.ZERO
 var _vel := 0.0
 var _espera := 0.0
 var _clip := ""
+var _bebiendo := false             ## 01/01/2027 (lección de agua): va al abrevadero y se queda; ahí no huye de Mid
+var _mira := Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
 
 
@@ -62,8 +64,37 @@ func _ready() -> void:
 	_parar()
 
 
+## Con el abrevadero lleno: va a punto y bebe mirando a mira. Con ya aparece allí (partida cargada).
+func ir_a_beber(punto: Vector3, mira: Vector3, ya: bool = false) -> void:
+	_bebiendo = true
+	_mira = mira
+	_destino = punto
+	if _ap == null or ya:
+		global_position = punto
+	_vel = VEL_ANDAR
+	if _ap != null:
+		_poner("Walk", VEL_ANDAR / CLIP_ANDAR_VEL)
+
+
+func _beber(delta: float) -> void:
+	var yo := global_position
+	var a := Vector2(_destino.x - yo.x, _destino.z - yo.z)
+	if a.length() < 0.15:
+		_vel = 0.0
+		rotation.y = rotate_toward(rotation.y, atan2(_mira.x - yo.x, _mira.z - yo.z), GIRO * delta)
+		_poner("Eating", 1.0)
+		return
+	rotation.y = rotate_toward(rotation.y, atan2(a.x, a.y), GIRO * 1.6 * delta)
+	var p := yo + Vector3(a.x, 0.0, a.y).normalized() * minf(VEL_ANDAR * delta, a.length())
+	p.y = Terreno3D.y_pies(Terreno3D.celda_de(p)) + Terreno3D.realce_en(p)
+	global_position = p
+
+
 func _process(delta: float) -> void:
 	if _ap == null:
+		return
+	if _bebiendo:
+		_beber(delta)
 		return
 	var yo := global_position
 	var ella = _jugadora()

@@ -32,6 +32,7 @@ const UNIFORME := "atuendo_sumicio"
 const TIENDA := "sumicio"
 ## 19/12: la vuelta a la Fraga es la salida que se pisa al bajar el camino (Maqueta._salida_fraga); va al Bosque 02 del que se vino (Maqueta.destino_fraga).
 const SintesisUI = preload("res://presentacion/ui/sintesis_ui.gd")
+const LeccionAgua = preload("res://nucleo/leccion_agua.gd")       ## 01/01/2027 (MS-1145): una sola declaración para todo el archivo
 const FragaArte = preload("res://escenas/fraga_arte.gd")
 const SUMICIU := preload("res://arte/piezas/sumicio/sumiciu.tscn")
 const VisualSumiciu := preload("res://presentacion/sumiciu_3d.gd")
@@ -94,6 +95,15 @@ func _ready() -> void:
 	set_physics_process(false)
 	set_process_unhandled_input(false)
 	_montar.call_deferred()
+
+
+const LeccionExterior = preload("res://escenas/leccion_agua_marimanta.gd")
+var _leccion: LeccionExterior = null
+
+
+## Con Marimanta fuera, la del despacho no está: ni pista ni E.
+func _marimanta_fuera() -> bool:
+	return _leccion != null and _leccion.fuera()
 
 
 func _montar() -> void:
@@ -174,6 +184,12 @@ func _montar() -> void:
 			else:
 				_entrar(casa, false)
 			break
+	# 01/01/2027 (MS-1145): las tres paradas exteriores de la lección de agua.
+	if LeccionAgua.activa:
+		_leccion = LeccionExterior.new()
+		_leccion.name = "LeccionAguaExterior"
+		mundo.add_child(_leccion)
+		_leccion.montar(self, mundo, _mid, marimanta, ENCARGO)
 	set_physics_process(true)
 	set_process_unhandled_input(true)
 
@@ -244,7 +260,7 @@ func _physics_process(delta: float) -> void:
 			objetivo = _objetivo_libre()
 			if _cerca(_maqueta.caco):
 				pista = "[E] Hablar con el caco"
-			if _en_planta_de("marimanta") and _cerca(_maqueta.marimanta):
+			if _en_planta_de("marimanta") and _cerca(_maqueta.marimanta) and not _marimanta_fuera():
 				pista = "[E] Hablar con Marimanta"
 	# 12/12 (revisión del interior, A1 y A5): la Maestre del aula y lo que se usa en cada planta.
 	if pista == "" and _maestre_en_aula_cerca():
@@ -288,6 +304,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 
 func _interactuar() -> bool:
+	if _leccion != null and _leccion.interactuar():
+		return true
 	if _interior != null and not _interior.torre:
 		return _interactuar_dentro()
 	if _interior != null and _puesto(_interior.salida):
@@ -330,7 +348,7 @@ func _interactuar() -> bool:
 				_hablar_con_marimanta()
 				return true
 		Fase.LIBRE, Fase.REGRESO:
-			if _en_planta_de("marimanta") and _cerca(_maqueta.marimanta):
+			if _en_planta_de("marimanta") and _cerca(_maqueta.marimanta) and not _marimanta_fuera():
 				_marimanta_despues()
 				return true
 			if _cerca(_maqueta.caco):
@@ -340,6 +358,8 @@ func _interactuar() -> bool:
 
 
 func _objetivo_libre() -> String:
+	if _leccion != null and _leccion.objetivo() != "":
+		return _leccion.objetivo()
 	# 12/12 (revisión del interior, A4): dentro de la torre no se dice «en la Torre Verde», sino a qué planta subir.
 	var subir := "Sube al despacho, arriba del todo, y " if _en_torre() and not _en_planta_de("marimanta") else ""
 	# 22/12/2026 (Pablo: el agua se gana aquí): tras el uniforme, lo que falta es el cofre legendario; con el agua, el camino de Gondemunde. El trabajo de campo es opcional y va entre paréntesis.
@@ -873,6 +893,8 @@ func _marimanta_despues() -> void:
 			Flags.i().poner(EncargoMarimanta.RECIBIDO)
 			EncargoMarimanta.sincronizar()
 			Partida.autoguardar(get_tree(), "monte_sumicio_encargo")
+	elif EncargoMarimanta.listo_para_entregar() and LeccionAgua.activa:
+		_entregar_con_hoja()
 	elif EncargoMarimanta.listo_para_entregar():
 		_decir_parte(ENTREGA)
 		_parlamento += 1
@@ -888,7 +910,57 @@ func _marimanta_despues() -> void:
 		else:
 			_dialogo.text = "Marimanta · Las otras asignaturas te esperan en la Fraga. Y no te fíes de los del gorro verde."
 	else:
-		_dialogo.text = RECORDATORIO
+		_dialogo.text = _hueco_en_blanco() if LeccionAgua.activa else RECORDATORIO
+
+
+## --- La hoja cosida (01/01/2027, MS-1145): solo con `LeccionAgua.activa` ---
+const HojaCosida = preload("res://escenas/hoja_cosida_marimanta.gd")
+var _hoja: HojaCosida = null
+var _premios_hoja := ""                        ## lo que devolvieron el tintero y la página: se lee con la segunda frase
+
+
+## Como en `_abrir_cofre_agua`: primero se dan el tintero y la página y se guarda; después se ve la escena, así cortarla no la deja a medias.
+func _entregar_con_hoja() -> void:
+	if _en_ceremonia() or not EncargoMarimanta.listo_para_entregar():
+		return
+	_parlamento = 0
+	Flags.i().poner(EncargoMarimanta.ENTREGADO)
+	EncargoMarimanta.sincronizar()
+	_premios_hoja = _dar_tintero() + _dar_pagina()
+	Partida.autoguardar(get_tree(), "monte_sumicio_encargo_entregado")
+	_dialogo.tecla = ""
+	_dialogo.text = String(ENTREGA[0])
+	_pista.text = ""
+	var h := HojaCosida.new()
+	h.name = "HojaCosida"
+	get_parent().add_child(h)            # la última del nivel: así su Esc llega antes que el del menú de pausa
+	if h.iniciar(_mid, _sala_torre):
+		_hoja = h
+		h.apuntes_guardados.connect(func() -> void: _dialogo.text = "")
+		h.terminada.connect(_tras_la_hoja, CONNECT_ONE_SHOT)
+	else:
+		h.queue_free()
+		_tras_la_hoja()
+
+
+func _tras_la_hoja() -> void:
+	_hoja = null
+	_posicion_en_torre = _mid.position
+	_dialogo.text = String(ENTREGA[1]) + _premios_hoja
+	_premios_hoja = ""
+
+
+## El recordatorio dice qué hueco del cuaderno sigue en blanco.
+func _hueco_en_blanco() -> String:
+	var faltan: Array = []
+	for i in EncargoMarimanta.PASOS.size():
+		if not Flags.i().tiene(String(EncargoMarimanta.PASOS[i])):
+			faltan.append(["el mapa", "la planta", "la criatura"][i])
+	if faltan.is_empty():
+		return RECORDATORIO
+	var ultimo: String = faltan.pop_back()
+	var lista: String = ultimo if faltan.is_empty() else ", ".join(faltan) + " y " + ultimo
+	return "Marimanta · Este hueco sigue en blanco: %s." % lista
 
 
 func _montar_cofre_agua() -> void:
@@ -923,7 +995,7 @@ func _ante_cofre_agua() -> bool:
 
 
 func _en_ceremonia() -> bool:
-	return is_instance_valid(_ceremonia) and _ceremonia.activa
+	return (is_instance_valid(_ceremonia) and _ceremonia.activa) or (is_instance_valid(_hoja) and _hoja.activa)
 
 
 func _abrir_cofre_agua() -> void:
@@ -949,7 +1021,7 @@ func _abrir_cofre_agua() -> void:
 	c.sello = "agua"
 	c.calidad = "legendario"
 	c.camara_explicita = get_viewport().get_camera_3d()
-	add_child(c)
+	get_parent().add_child(c)           # la última del nivel: así su Esc llega antes que el del menú de pausa
 	if c.iniciar(_nodo_cofre_agua, _cofre_agua, get_parent(), ""):
 		_ceremonia = c
 		_rotulos_ocultos = _sala_torre.find_children("*", "Label3D", true, false).filter(func(l: Node) -> bool: return (l as Label3D).visible)
@@ -975,6 +1047,8 @@ func _tras_el_agua() -> void:
 	_rotulos_ocultos = []
 	# El motivo de ir a Gondemunde va aquí y no solo en el encargo, que es opcional: quien no lo pida también tiene que saber adónde va y por qué (es la frase de `HiloDemo.CAMINO_TEXTO`).
 	_dialogo.text = "Marimanta · El sello del agua. Ya está en tu libro: dibújalo como dibujas el fuego. Y la Historia se aprende donde ocurrió: ve a Gondemunde, por el camino al este de la cancela."
+	if LeccionAgua.activa:
+		_dialogo.text = "Marimanta · El sello del agua. Ya está en tu libro. Ven, fuera te enseño para qué sirve."
 
 
 func _al_lanzar(elemento: String, _forma: String, _n: int) -> void:

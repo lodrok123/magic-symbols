@@ -1,6 +1,7 @@
 extends "res://herramientas/prueba_sumicio_agua.gd"
 ## 31/12/2026: LA CEREMONIA DEL AGUA Y LA CUARTA PÁGINA.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_agua_ceremonia.gd
+## Por partes, a la vez: -- solo=entera|cortada|llenas|escape|pagina
 ## A. El cofre de Marimanta: sello y flag ANTES del espectáculo; lo dibuja ella (ratón) en la primera página libre, con su letra; la frase de Marimanta al acabar; no se repite.
 ##    Cortada a medias (guardar y cargar) no deja el cofre abierto sin agua. Con las páginas llenas no pisa ninguna.
 ## B. La cuarta página: solo con el encargo entregado (en el acto, al volver a otro nivel, al cargar y en partidas de antes); sin él, 3 en Gondemunde.
@@ -8,10 +9,21 @@ extends "res://herramientas/prueba_sumicio_agua.gd"
 func _correr() -> void:
 	Partida.carpeta = "user://partidas_prueba_agua_ceremonia/"
 	Partida.AUTOGUARDADO = false
-	await _a_entera()
-	await _a_cortada()
-	await _a_llenas()
-	await _b_pagina()
+	var solo := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("solo="):
+			solo = a.trim_prefix("solo=")
+			Partida.carpeta = "user://partidas_prueba_agua_ceremonia_%s/" % solo
+	var partes := {"entera": _a_entera, "cortada": _a_cortada, "llenas": _a_llenas, "escape": _a_escape, "pagina": _b_pagina}
+	if solo != "" and not partes.has(solo):
+		_ok("la parte «%s» existe" % solo, false)
+	for p in partes:
+		if solo == "" or solo == p:
+			await (partes[p] as Callable).call()
+	# El juego carga por adelantado los niveles vecinos: cerrar a mitad de esa carga saca errores de script que no son de la prueba.
+	for ruta: String in Niveles.ESCENAS.values():
+		while ResourceLoader.load_threaded_get_status(ruta) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await process_frame
 	Partida.borrar(Partida.RANURA_AUTO)
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
@@ -131,6 +143,25 @@ func _a_llenas() -> void:
 	_ok("A13b y sigue la pista de dibujarlo", String(v._pista.text).contains(v.TXT_PROBAR_AGUA), v._pista.text)
 	_ok("A13c con agua igualmente", Repertoire.element_active("agua") and c != null)
 
+
+## Ya vista una ceremonia, Esc la salta: llega a ella y no al menú de pausa.
+func _a_escape() -> void:
+	var v: Node = await _ante_el_cofre()
+	Flags.i().poner(CeremoniaCofre3D.FLAG_VISTA)
+	v._interactuar()
+	var c: CeremoniaCofre3D = v._ceremonia
+	for i in 20:
+		await process_frame
+	_ok("A14 (a media ceremonia, y se puede saltar)", v._en_ceremonia() and c.saltable and not c.esperando_input)
+	var k := InputEventKey.new()
+	k.keycode = KEY_ESCAPE
+	k.physical_keycode = KEY_ESCAPE
+	k.pressed = true
+	get_root().push_input(k)
+	await process_frame
+	_ok("A14b Esc salta la ceremonia y no abre la pausa", not v._en_ceremonia() and not bool(_lanz().pausa.abierta) and not paused, "pausa %s" % _lanz().pausa.abierta)
+	paused = false
+	await _terminar_ceremonia()
 
 func _b_pagina() -> void:
 	# Sin encargo: 3 páginas en Gondemunde.

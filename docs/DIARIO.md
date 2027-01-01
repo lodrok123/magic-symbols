@@ -20774,3 +20774,15 @@ Pablo: «Revisar que todas las mediciones del nivel estan actualizadas especialm
 - **Daño medido:** la tabla del 27/12 (flecha de fuego 139) ya no vale: hoy 38,9 a un guerrero de 50. `medir_dano_vivos.gd` daba 0 con el Haz porque lo lanzaba desde el alcance largo; arreglado. El Haz corto no llega al arquero.
 - **Corregido en documentos:** RUTA_DEMO (Bosque 01 con 12 cofres, 65 en total; el Pulso lo da la campana), REPARTO_ENEMIGOS (jabalí en el camposanto) y DANO_Y_TINTA (agua ×1,10).
 - **Pruebas:** 0 fallos en prueba_compila, las de registro y métricas, haz, limo, gólem, jabalí, balance, daño y tinta. De las 25 rápidas fallan dos ya apuntadas en MS-1100. En rojo desde antes: «viaje asentado» en prueba_canouro_ruta (MS-1089).
+
+## 01/01/2027 · La lección de agua de Marimanta, montada y apagada en la ruta (MS-1145)
+
+Pablo, sobre las cuatro láminas: «si aceptado vamos a preparar la prueba». No guardó `revision.json`; se toma su frase como aceptación de las cuatro, y así se le dijo.
+
+- **Interruptor:** `nucleo/leccion_agua.gd`, `activa := false`. Apagada, Monte Sumicio queda como estaba. Se enciende en la ruta cuando Pablo la juegue y lo diga.
+- **Fuera** (`escenas/leccion_agua_marimanta.gd`): Marimanta sale con Mid y espera si se queda atrás. Tres lumbres junto a la torre; el abrevadero del corral (`objetos/abrevadero_3d.gd`), que sube un cuarto por hechizo o se llena con el haz mantenido; la peña en el único hueco de una línea de rocas que cierra el camino de Gondemunde. Cada pieza guarda su paso, así que valen en cualquier orden y sin ella delante.
+- **La hoja cosida** (`escenas/hoja_cosida_marimanta.gd`): al entregar el trabajo de campo salen del cuaderno el mapa, la planta y la criatura, y la hoja se cose al libro. 12 s; primero se dan los premios y se guarda, luego se ve. Esc la salta si ya se ha visto una ceremonia.
+- **Hallazgo:** en el exterior de Monte Sumicio los hechizos que vuelan mueren al nacer, porque el terreno alto cuenta como pared. Con la lección se apunta como terraza (`Terreno3D.terrazas_suelo`). **En la ruta de hoy sigue pasando.**
+- **Arreglado para todos:** en la ceremonia del agua, Esc abría la pausa en vez de saltarla. Ahora cuelga del nivel y le llega antes.
+- **Pruebas, 0 fallos:** `prueba_leccion_agua` (84), `prueba_hoja_cosida` (65), `prueba_agua_ceremonia` (40), `prueba_sumicio_agua` (70), `prueba_encargo_marimanta`, `prueba_sumicio_guardias`, `prueba_recorrido_sumicio`, `prueba_corrales_sumicio` y `prueba_compila`. Las tres primeras admiten `-- solo=<parte>` para correr por partes a la vez.
+- **SIN JUGAR ni oír.** Se ve en `tools\probar_leccion_agua.cmd [torre|corral|camino|hoja]`; F6 reinicia, F7 pasa a la siguiente. Flojo: el cerdo se desliza hasta el agua sin que se haya visto andar; en la hoja, el diálogo tapa a Marimanta y el nido se sale de su ficha.
