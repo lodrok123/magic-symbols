@@ -165,7 +165,7 @@ Las teclas son acciones del InputMap (`project.godot [input]`), remapeables desd
 | `Shift` · `Espacio` · `Ctrl` · `F` | correr · saltar · voltereta · golpe |
 | `C` / clic derecho (mantener) | guardia; con ella alzada, `1`–`4` son las esencias del Brazal |
 | `T` / `H` | abrir / cerrar el libro (pausa el juego) |
-| `1` `2` `3` | libro cerrado: lanzar esa página; libro abierto: ir a ella |
+| `1` a `4` | libro cerrado: lanzar esa página; libro abierto: ir a ella (la cuarta, si se tiene) |
 | `E` · `Q` · `R` · `G` | interactuar · usar consumible · cambiar consumible · lanzar objeto |
 | `I` · `B` · `J` · `M` | mochila · vestuario y brazal · misiones · mapa |
 | `Esc` · `F1` | pausa / cancelar · paleta de pruebas (`F1` no va en los kits de demo) |
@@ -176,12 +176,13 @@ La cámara no cambia de vista entre salas; en la cámara A, con la que arrancan 
 
 Los kits abren `LibroRojo` (`presentacion/ui/libro_rojo.gd`, estilo «verde»; `spellbook.gd` sigue montado pero entonces no se
 abre). Se elige un hueco, se dibuja a la izquierda y la derecha enseña el conjuro: una página lleva uno o dos sellos y hasta 6
-glifos. Qué hay en cada nivel (páginas, máximo 3; huecos; runas): `PROGRESIONES` (`magia/lanzador/lanzador_datos.gd`),
-`aplicar_progresion` (`lanzador_progresion.gd`) y, en la ruta, `Niveles.hechizos_ruta`.
+glifos. Qué hay en cada nivel (páginas, huecos, runas): `PROGRESIONES` (`magia/lanzador/lanzador_datos.gd`),
+`aplicar_progresion` (`lanzador_progresion.gd`) y, en la ruta, `Niveles.hechizos_ruta`. Los kits dan 3 páginas como máximo; la
+cuarta se gana al entregar el trabajo de campo de Marimanta (`EncargoMarimanta.tiene_pagina`).
 
 | cómo | qué pasa | tiempo |
 |---|---|---|
-| pulsar `1` `2` `3` y soltar | apunta con el ratón sin dejar de andar; sale al soltar | 0,7 |
+| pulsar `1` a `4` y soltar | apunta con el ratón sin dejar de andar; sale al soltar | 0,7 |
 | mantener más de 0,8 s | sobrecarga: potencia ×1,5 por el doble de tinta | 0,7 |
 | repulsar y mantener mientras se ve un haz | haz sostenido, con tinta por segundo y sin moverse | — |
 | cerrar el libro con `T` | apunta la página abierta; sale al soltar el clic izquierdo | 0,3 |
@@ -210,7 +211,9 @@ trazo y `|` levanta la pluma.
 | ᚢ | viento | `U,DR,D` | 0,80 |
 
 Lo demás de cada elemento está en su `.tres` (`nucleo/*_rune.tres`). Dos sellos en una página se resuelven en `CombosSellos.TABLA`
-(`nucleo/combos_sellos.gd`): dan un derivado (hielo, rayo, magma, naturaleza) o se anulan. La runa de tiempo no se dibuja.
+(`nucleo/combos_sellos.gd`), sin que importe el orden: fuego + tierra = magma, agua + tierra = naturaleza, agua + viento = hielo y
+fuego + viento = rayo; fuego + agua y tierra + viento se anulan (no sale nada ni se cobra tinta). Una pareja que no está en la tabla
+lanza el primer sello. La runa de tiempo no se dibuja.
 
 ### Glifos (la forma y las propiedades)
 
@@ -274,7 +277,7 @@ Qué es por dentro lo decide el elemento (el estado de la materia de su `.tres`)
 |---|---|
 | fuego o agua sin glifos | toque en la casilla de delante (`como_toque`) |
 | tierra sin glifos | piedra que levita y te sigue (`es_piedra_tierra`) |
-| haz (ᛁ horizontal) | rayo instantáneo de 4 casillas; más ᛁ no lo alargan, calientan más al sostenerlo |
+| haz (ᛁ horizontal) | rayo instantáneo de 2 casillas (`Hechizo.HAZ_CORTO`, 29/12); más ᛁ no lo alargan, calientan más al sostenerlo |
 | muro (ᛁ vertical) | muro delante; el elemento decide si bloquea (`muro_geo`) |
 | flecha · muro + flecha | proyectil · el muro nace delante y avanza |
 | líquido que crece, quieto y redondo | estalla al acabar (`estalla`) |
@@ -347,7 +350,7 @@ Cadena: trazo → `Grimorio` (página) → `Lanzador3D` (conjurar) → `HechizoV
 
 ### `Lanzador3D`: del libro al disparo
 
-`magia/grimorio.gd` (`Grimorio`, grupo `spellcaster`) guarda las tres páginas y reconoce el trazo. `magia/lanzador_3d.gd` (`Lanzador3D`) hereda de él a través de las capas de `magia/lanzador/`:
+`magia/grimorio.gd` (`Grimorio`, grupo `spellcaster`) guarda las páginas y reconoce el trazo. `magia/lanzador_3d.gd` (`Lanzador3D`) hereda de él a través de las capas de `magia/lanzador/`:
 
 | Capa | Qué hay |
 |---|---|
@@ -503,7 +506,7 @@ Muro y lava se colocan desde los mapas como piezas de puzle (claves en `escenas/
 
 Heredan de `Combate3D`, entre otros, `AnimaCompana`, `Chaman`, `Gatopedro3D` (huye), `Golem3D`, `Limo3D` y `MouroEspectro`. El jefe es clase aparte: `enemigos/elemental_jefe.gd` (`ElementalJefe`, capas en `enemigos/elemental/`; en el juego, Xigantón).
 
-**Escudo** (`enemigos/escudo_3d.gd`, `Escudo3D.equipar`): para lo que llega en un cono frontal de 120°; el fuego lo prende y se consume en 4 s, con el goblin sin atacar. Solo lo lleva quien lo pide (`goblin_escudo`). Es el patrón para componentes: nodo hijo y una consulta.
+**Escudo** (`enemigos/escudo_3d.gd`, `Escudo3D.equipar`): para lo que llega en un cono frontal de 120°; el fuego lo prende y se consume en 4 s, mientras el goblin sigue avanzando tras él. Los guerreros que crea el nivel desde su mapa nacen con él (`GUERREROS_SIEMPRE`, 30/12); el resto, solo si se le equipa. Es el patrón para componentes: nodo hijo y una consulta.
 
 ---
 

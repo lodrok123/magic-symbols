@@ -29,11 +29,52 @@ La maqueta lleva una fase por casilla de hierba (sin entrada = hierba fina).
 - El agua y el hielo apagan en un cuadrado de 5 × 5 (`RADIO_APAGAR` 2) y dejan la hierba mojada 8 s; la mojada no
   prende.
 
+### 1.3 Agua
+
+El agua con volumen la lleva la simulación (`mundo/agua_sim_3d.gd`); lo que le hace cada elemento,
+`mundo/reacciones_agua_3d.gd`.
+
+- **Agua**: un impacto añade 0,24 u³ (`VOL_AGUA_IMPACTO`); con duración es un manantial.
+- **Fuego**: funde el hielo del círculo; si no había, evapora 0,3 u³ (`VOL_EVAPORA`) y suelta vapor.
+- **Hielo**: hiela el agua del círculo (0,6 casillas de radio, `RADIO_HIELO`) durante 20 s. Una casilla cuenta como
+  helada con 5 de sus 9 trocitos.
+- **Nadar está desactivado** (`Jugador3D.nado_permitido = false`): el agua es una pared. Solo se nada si el hielo se
+  derrite bajo los pies.
+
 ### 1.6 Objetos que arden
 
 No son suelo. Arden `COMBUSTIBLES[tipo]` segundos (seto 3,5 · tronco 4 · telaraña 1,6 · puerta goblin 5 · torre
 goblin 7). Qué hace cada uno lo dicen sus **papeles** (`objetos/reactivo/reactivo_papeles.gd`): `se_consume`
 desaparece; sin él se apaga y queda chamuscado; `apaga` deja que el agua o el frío lo apaguen.
+
+El fuego pasa a los objetos vecinos a 1,7 casillas cada 0,8 s (`CONTAGIO`); con viento llega a 3,6, en cono. Como el
+contagio es más rápido que la combustión, un incendio solo se frena quitándole combustible o mojándolo.
+
+## 2. Estados en los personajes
+
+**Enemigos** (`Combate3D.decidir_golpe`, `enemigos/combate/combate_danio.gd`). Las duraciones base salen de los campos del
+`Hechizo`.
+
+| estado | dura | efecto |
+|---|---|---|
+| mojado | 6 s | velocidad ×0,75; el rayo hace ×1,5 y salta a otro a 4,5 u; el hielo hace ×1,5 y congela 2,5 s |
+| quemando | 3 s (elemental 5 s) | daño periódico; prende lo inflamable que toca |
+| congelado | 1,5 s | quieto |
+| lento | según el hechizo, ×2 si está mojado | velocidad ×0,6 |
+| enraizado | 1,5 s, ×2 si está mojado | sujeto al suelo, pero ataca a quien tenga al alcance |
+| cegado | 2 s | agua sobre quien arde |
+| costra | 3 s | fuego sobre quien está ralentizado |
+| sofocado | 0,5 s | tierra sobre quien arde: lo apaga y lo aturde |
+| magma | 2 s | arde y va lento; derrite el hielo sin romperlo |
+
+- **Roto (×2, `Dano.X_ROTO`)**: congelado + tierra, viento, rayo o golpe `F`; con costra, + tierra o golpe `F`. El rayo
+  sobre un congelado suelta además metralla a 2,5 u.
+- **Llamarada**: el viento sobre quien arde prende al vecino que esté a 2,5 u, en un cono de ±45°.
+- El elemental del bosque se cura con agua.
+- Debilidad ×1,5 y resistencia ×0,75 (`nucleo/dano.gd`).
+
+**La jugadora también tiene estados** (`jugador/jugador/`): mojada va a ×0,8 de velocidad, helada a ×0,5 y electrocutada a
+×0,3, aturdida 0,6 s. Quemada pierde 2 de vida cada 0,5 s. El agua apaga la quemadura y lava el veneno.
 
 ## 4. Las transiciones (`EstadosSuelo3D.TRANSICIONES`)
 
@@ -71,6 +112,12 @@ encaja. Lo principal:
   naturaleza 6.
 - `EstadosSuelo3D.MAX_CASILLAS_VIVAS`: mojada 60, helada 40, electrificada 30, escombro 20, vapor 20 (y los de los demás
   estados). Al superarlo se retira antes la que menos reloj le queda; lo que no caduca no se desaloja.
+
+### 4.1 La imagen de estado
+
+`EstadosSuelo3D.textura()` publica un píxel por casilla que leen los shaders: **R** quemada, **G** mojada, **B** helada,
+**A** segada. Una segunda (`textura_extra()`) lleva **R** escombro, **G** costra, **B** electrificada y **A** pegajosa
+(baba). Los estados de laboratorio reutilizan esos canales. Es solo dibujo: ninguna regla lee la imagen.
 
 ### 4.4 Lo que no va en el suelo
 

@@ -6,7 +6,7 @@
 colocados en casillas de 2,3 u como piezas `.tscn`. La dirección vigente la manda `docs/DECISIONES_VIGENTES.md` §6; si algo de aquí choca, manda aquella.
 
 **Cámara.** Lo que se juega arranca en la **cámara A** (perspectiva de persecución elevada, `presentacion/camara_perspectiva_3d.gd`; el ratón gira la
-vista). La maqueta conserva debajo su cámara ortogonal, inclinada 45° (`INCLINACION`, `presentacion/maqueta/maqueta_datos.gd`). No hay giros en pasos de
+vista). La maqueta conserva debajo su cámara ortogonal, inclinada 45° (`INCLINACION`, `presentacion/maqueta/maqueta_datos.gd`; definitivos desde el 31/12, ya no son una prueba). No hay giros en pasos de
 90° ni cambios de vista como mecánica (DECISIONES §1).
 
 **Vigente (DECISIONES §6):**

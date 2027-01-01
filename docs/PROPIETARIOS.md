@@ -35,7 +35,7 @@ Ambos pueden ser usados indistintamente.
 
 | Carpeta | Qué hay |
 |---|---|
-| `nucleo/` | datos puros sin nodo: `runes.gd`, `rune_data.gd`, `sigils.gd`, `hechizo.gd`, `niveles.gd`, `partida.gd`, `estado.gd`, `objetos.gd`, `repertoire.gd`, `playlog.gd`, `playlog_3d.gd`, gestos (`gesture_*`), `*_rune.tres` (**el audio —`sfx.gd`, `sfx_3d.gd`, `sonidos.gd`, `voz_3d.gd`— es del Pipeline**, ver sección 2) |
+| `nucleo/` | datos puros sin nodo: `runes.gd`, `rune_data.gd`, `sigils.gd`, `hechizo.gd`, `dano.gd`, `niveles.gd`, `partida.gd`, `estado.gd`, `objetos.gd`, `repertoire.gd`, `playlog.gd`, `playlog_3d.gd`, gestos (`gesture_*`), `*_rune.tres` (**el audio —`sfx.gd`, `sfx_3d.gd`, `sonidos.gd`, `voz_3d.gd`— es del Pipeline**, ver sección 2) |
 | `magia/` | `lanzador_3d.gd` y `lanzador/` (Lanzador3D en capas; `Receta3D` está en `lanzador/lanzador_clases.gd`), `hechizo_vivo.gd` y `hechizo_vivo/`, `grimorio.gd`, `formas_3d.gd`, `geometria_hechizo.gd` y el resto de la carpeta. El grupo «spellcaster» que usa el juego es un nombre de grupo (lo pone `grimorio.gd`), no un script |
 | `mundo/` | `terreno_3d.gd`, `mundo_3d.gd`, `estados_suelo_3d.gd`, `agua_sim_3d.gd`, `hornear_nivel.gd`, `marcador_3d.gd`, `pieza_3d.gd`, `datos_nivel/datos_test2.gd` |
 | `objetos/` | `objetos_3d.gd` y `reactivo/` (Reactivo3D en capas), `mecanismos/`, `surtidor_3d.gd`, `emisor_rayo_3d.gd`, `puente_reactivo_3d.gd`, `enredadera_3d.gd`, `flotador_3d.gd` y el resto de la carpeta |
@@ -149,7 +149,8 @@ Las firmas **no cambian sin entrada en el diario**.
    `C:\Users\pablo\Documents\magic-symbols` (portátil), con worktrees aparte.
    Si la carpeta conectada es otra, decirlo y no escribir. Si el repo no está
    al día (`git pull`), avisar.
-5. **No commitear ni hacer push.** Lo hace Pablo.
+5. **Un commit por tarea al terminarla**, solo con los archivos propios (por
+   nombre). **Push, solo si Pablo lo pide.**
 6. **Godot cerrado cuando un script mueva o renombre archivos.** El editor
    guarda lo que recuerda de sus pestañas y pisa lo movido (13/10:
    `PruebaJugabilidad3D.tscn` acabó con el contenido de `LabVfx3D`).
@@ -183,6 +184,9 @@ vivos son estos:
 | documento | para qué | dueño |
 |---|---|---|
 | `docs/DECISIONES_VIGENTES.md` | lo decidido hoy | se actualiza al anotar una decisión en el diario |
+| `docs/RUTA_DEMO.md` | la ruta de la demo, nivel a nivel | se actualiza al cambiar la ruta |
+| `README.md`, `docs/GDD.md` | qué juego es y cómo se abre | Pablo |
+| `docs/LEEME.md` | índice de los documentos | quien crea un documento lo enlaza |
 | `ARQUITECTURA.md` | lo que el código hace hoy | Pablo |
 | `docs/ARQUITECTURA_MODULAR.md` | capas y contratos | Juego escribe, Pipeline lee |
 | `docs/DISENO_FUTURO.md` | lo que se quiere, con prioridad P0–P3 | Pablo |

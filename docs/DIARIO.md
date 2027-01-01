@@ -20700,3 +20700,13 @@ Pablo: «Se quedan / Los dejo puestos en la ruta y cierro la duda de la tarjeta�
 
 - **Qué cambia:** nada en el juego; ya estaban puestos (`aea5d5480`). La decisión queda en DECISIONES_VIGENTES.
 - **SIN JUGAR:** la tarjeta sigue en «Para probar», ya sin esa duda. Queda por ver jugando si los muros del lado de la cámara tapan demasiado.
+
+## 01/01/2027 · Las ramas de la nube, unidas en la rama de trabajo
+
+Pablo: «Revisa las ramas y mergea todo el contenido en una unica rama».
+
+- **Ramas:** `main` (igual que `claude/hopeful-pasteur-ku25yt`), `claude/peaceful-knuth-kw6t7k`, `claude/fervent-lovelace-70vek7` y `claude/brave-darwin-rdb9ch`. Casi todo se había portado ya a mano el 30 y el 31/12 (libro en capas, GRAFOS, cueva de la nube, Bosque 01 rehecho). La fusión directa daba entre 27 y 42 choques por rama, así que se trae lo que faltaba con commits normales y la unión se cierra con un commit de fusión cuyo árbol es el de aquí.
+- **Entra ahora:** la revisión de documentos del 31/12, comprobada contra el código de hoy (14 documentos); los esquemas de seis niveles y `ESQUEMAS.cmd`; cuatro escenas de prueba a 45°.
+- **No entra, a propósito:** el Bosque 01 regenerado y su receta (Pablo eligió el de ahora, MS-1141); los números de la ruta de la nube (ruta vieja, con la cabaña); el arreglo del vapor que paraba flechas, que aquí ya estaba desde el 28/12; lo que la nube decía del código de antes de las capas. Sigue en el historial, por los padres de la fusión.
+- **Corregido de paso:** ARQUITECTURA.md decía que el haz mide 4 casillas y que el escudo solo lo lleva quien lo pide; ahora dice lo del 29 y el 30/12.
+- **Pruebas:** 0 fallos en prueba_compila y prueba_esqueleto.

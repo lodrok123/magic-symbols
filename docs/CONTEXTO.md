@@ -19,7 +19,7 @@
 
 ## Qué es
 
-Juego 3D de puzles y aventura hecho en **Godot 4.7 (Forward+)**. Se dibujan símbolos con el ratón para lanzar hechizos: un **sello** (el elemento) en el núcleo del libro y uno o más **glifos** (la forma) en los sectores. **Con el libro abierto el tiempo va al 30 %**, y el hechizo sale de la jugadora. El libro se queda abierto y el gatillo es el dedo.
+Juego 3D de puzles y aventura hecho en **Godot 4.7 (Forward+)**. Se dibujan símbolos con el ratón para lanzar hechizos: un **sello** (el elemento) en el núcleo del libro y uno o más **glifos** (la forma) en los sectores. **Con el libro abierto el juego está en pausa** (`LibroRojo.abrir`); al cerrarlo con `T` se apunta con el tiempo al 30 % y, con las teclas `1`–`4`, al 70 %. El hechizo sale de la jugadora. El libro se queda abierto y el gatillo es el dedo.
 
 Los niveles que se juegan arrancan en la **cámara A** (perspectiva elevada que sigue a la jugadora, `presentacion/camara_perspectiva_3d.gd`; el ratón la orienta). No hay cambios de vista entre salas.
 
@@ -38,6 +38,7 @@ Lo escribe una sola persona que está aprendiendo. **El objetivo no es terminar 
 | **sello** | el ELEMENTO, se dibuja en el núcleo | fuego, agua, tierra |
 | **glifo** | la FORMA, se dibuja en un sector | flecha, haz, muro, suelo, posición, rebote, buscar, carga, crecer, pulso, permanencia, perforar, copias, vuelve |
 | **materia** | cómo se ejecuta un elemento | sólido, líquido, plasma, energía, gas |
+| **página** | un hechizo preparado en el libro: uno o dos sellos y sus glifos | se lanza con `1`–`4` |
 | libro, núcleo, sector, hechizo | como siempre | |
 
 La tabla viva de glifos es `Sigils.GLIFOS` (`nucleo/sigils.gd`). Algunos ids no coinciden con lo que ve el jugador: `linea_x` se ve como «haz», `linea_z` como «muro», `pulso` como «crecer», `raido` como «pulso» y `retardo` como «carga» (`Sigils.nombre_visible`). La barrera y la altura están fuera de la demo (`Repertoire.GLIFOS_FUERA_DE_DEMO`). El código antiguo (`repertoire.gd`, `sigils.gd`, `spellbook.gd`) llama `sigil` a la forma; no se ha renombrado a propósito (cambio grande sin ganancia de juego).
@@ -51,7 +52,7 @@ La tabla viva de glifos es `Sigils.GLIFOS` (`nucleo/sigils.gd`). Algunos ids no 
 - **Todo en español**, código y comentarios incluidos.
 - **Explicar el porqué, no sólo el qué.** Qué se descartó y por qué.
 - **Medir antes de afirmar.** Estimar a ojo produjo errores todas las veces que se intentó.
-- **Verificar antes de escribir en el proyecto.** Cada módulo nuevo nace con su prueba sin ventana en `herramientas/prueba_<modulo>.gd`. Se lanzan con `tools\pruebas.cmd` (todas) o `tools\pruebas.cmd solo <trozo de nombre>` (un subconjunto), y se dan por buenas con `TOTAL DE FALLOS REALES: 0`, sin pruebas en MAL ni SIN RESULTADO. Para ver el aspecto hace falta abrir el juego.
+- **Verificar antes de escribir en el proyecto.** Cada módulo nuevo nace con su prueba sin ventana en `herramientas/prueba_<modulo>.gd`. Se lanzan con `tools\pruebas_rapidas.cmd` (la batería corta, unos 10 minutos), `tools\pruebas.cmd` (todas) o `tools\pruebas.cmd solo <trozo de nombre>` (un subconjunto), y se dan por buenas con `TOTAL DE FALLOS REALES: 0`, sin pruebas en MAL ni SIN RESULTADO. Para ver el aspecto hace falta abrir el juego.
 - **Elegir mirando, no adivinando.** Barrido de opciones renderizado y se decide sobre la imagen.
 - **Cambios mínimos.** No tocar lo que no se ha pedido.
 - **Decir lo que cuesta cada decisión**, no sólo lo que gana.
@@ -60,12 +61,12 @@ La tabla viva de glifos es `Sigils.GLIFOS` (`nucleo/sigils.gd`). Algunos ids no 
 - Siempre decir **dónde** queda cada archivo entregado.
 - Varias conversaciones tocan el proyecto a la vez, a veces en worktrees aparte: **antes de escribir un archivo, comparar con la versión del disco** (no pisar cambios ajenos).
 - **Un dueño por archivo.** El reparto está en `docs/PROPIETARIOS.md`; lo que un contexto necesita del otro se apunta en `docs/DIARIO.md` (leerlo al empezar, escribirlo al terminar). Los cambios son parciales: nunca reescribir un archivo entero desde una copia de la conversación.
-- **Documentos nuevos**: van fechados `docs/NOMBRE_AAAA-MM-DD.md` y se enlazan desde `docs/LEEME.md`.
+- **Documentos nuevos**: van fechados `docs/NOMBRE_AAAA-MM-DD.md` y se enlazan desde `docs/LEEME.md`. Un documento fechado es una fotografía de ese día: puede contradecir lo de hoy.
 - **Una decisión nueva** se anota en `docs/DIARIO.md` y se lleva también a `docs/DECISIONES_VIGENTES.md`.
 
 ## Dónde vive
 
-Repositorio `lodrok123/magic-symbols`. Dos ordenadores: el sobremesa (`E:\magic-symbols`) y el portátil (`C:\Users\pablo\Documents\magic-symbols`). Entre ellos viaja por **git + GitHub**: `BAJAR_DE_GITHUB.cmd` al empezar y `SUBIR_A_GITHUB.cmd` al terminar trabajan siempre sobre `main`; en otra rama se usa `git pull` y `git push`. El tablero no va en git. Antes de tocar nada, comprobar la carpeta conectada, la rama y si la copia está al día.
+Repositorio `lodrok123/magic-symbols`. Dos ordenadores: el sobremesa (`E:\magic-symbols`) y el portátil (`C:\Users\pablo\Documents\magic-symbols`). Entre ellos viaja por **git + GitHub**: `BAJAR_DE_GITHUB.cmd` al empezar y `SUBIR_A_GITHUB.cmd` al terminar trabajan siempre sobre `main`; en otra rama se usa `git pull` y `git push`. El tablero no va en git, y los packs de arte comprados tampoco (se copian aparte; cada carpeta de `arte/` que depende de uno lo dice en su `LEEME.md`). Antes de tocar nada, comprobar la carpeta conectada, la rama y si la copia está al día.
 
 ## Cómo está escrito el código
 

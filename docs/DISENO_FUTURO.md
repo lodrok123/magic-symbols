@@ -11,29 +11,23 @@ Prioridades: P0 muy alta · P1 alta · P2 media · P3 baja.
 > abre jugadas nuevas no entra, aunque sea bonito. Si los elementos y los glifos están bien elegidos, **los puzles se
 > hacen solos**: salen de combinar lo que ya hay, no de escribir una regla para cada sala.
 
+> **Los números no se han corrido.** Los apartados que faltan (§0, §0b, §2, §3, §5, §6, §8) están hechos, descartados o
+> recogidos en DECISIONES_VIGENTES. Algunos comentarios del código los siguen citando; el texto está en el historial de git.
+
 ---
 
-## 1. Elementos combinables en el núcleo (P2)
+## 1. Elementos combinables (P2): lo que queda
 
-**Qué.** A partir de cierto punto de la progresión, dibujar un **segundo elemento en el núcleo**, y que la pareja dé un
-elemento derivado.
+Las parejas ya funcionan (`nucleo/combos_sellos.gd`): fuego + tierra = magma, agua + tierra = naturaleza, agua + viento =
+hielo, fuego + viento = rayo; fuego + agua y tierra + viento se anulan. Magma, naturaleza, viento, hielo y rayo no entran
+en la demo.
 
-| pareja | derivado |
-|---|---|
-| fuego + tierra | magma |
-| fuego + viento | por pensar |
-| fuego + agua | vapor |
-| agua + viento | hielo |
-| agua + tierra | naturaleza |
-| viento + tierra | arena / polvo |
-| rayo + tierra | por pensar |
-| rayo + viento | tormenta (nubes de tormenta estáticas, por probar) |
+**Qué falta decidir.**
 
-**Por qué.** El núcleo también sería un lenguaje, no un menú, y daría una curva de progresión (se empieza con los
-elementos base y la mezcla se desbloquea).
-
-**Qué decidir antes de empezar.** Cada derivado necesita **algo que solo él haga**. Para dos elementos iguales, la
-propuesta es que no produzcan nada en la primera versión. Magma, naturaleza, viento, hielo y rayo no entran en la demo.
+- **Dos sellos iguales** no reaccionan: se lanza el primero. ¿Deben amplificar?
+- **Rayo o hielo con otro sello** tampoco reaccionan. ¿Hace falta una segunda capa de combinaciones? (Idea apuntada: rayo +
+  viento = tormenta, con nubes de tormenta estáticas, por probar.)
+- **Trabajo exclusivo de magma y naturaleza**: cada derivado tiene que hacer algo que solo él haga.
 
 ## 4. Enemigos: el elemento adecuado te apoya (P1)
 

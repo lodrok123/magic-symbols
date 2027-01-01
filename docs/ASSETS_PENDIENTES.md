@@ -43,6 +43,13 @@ exista (por nombre, ver `Pj3D.SINONIMOS`; un personaje puede declarar otro nombr
 | goblin (`goblin_*`) | idle, walk, attack, hit, death → `Idle`, `Walking`, `LeftSlash`, `SlapReaction`, `Die` | todos menos death |
 | arquero (`goblin_archer*`) | los del goblin + walk_back (hoy `Walk002`, que en el 2D es `Walk_Backward_with_Bow`) | todos menos death |
 | NPC (librera, alquimista...) | idle, walk, talk → `Idle`, `Walking`, `StandTalkingAngry` | todos |
+| elemental | idle, walk, run, attack, cast, hit, death | |
+| gólem | idle, walk, attack, hit, death, expuesto, resbalar, levantarse | |
+| chamán | idle, walk, hit, death, trazar, clavar, lanzar | |
+| bestia | idle, walk, run, attack, hit, death | |
+
+Las cuatro últimas filas se añadieron después y salen de `Pj3D.MINIMOS`, que hoy está en `jugador/pj/pj_datos.gd`.
+
 Estado a 6/10 con los GLB actuales: **héroe, goblin guerrero/espadachín y librera, sin avisos**. Decisiones que salieron de medir
 los clips (desplazamiento de cadera en alturas de cadera): el `HitReaction` del goblin arrastra 1,25 y su `Die` 1,5 (la
 muerte sí puede), así que el goblin usa `SlapReaction` (0,15) para `hit`; la elfa no tiene `hit_reaction` y usa

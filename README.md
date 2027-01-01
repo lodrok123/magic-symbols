@@ -20,13 +20,14 @@ Las teclas se pueden reasignar desde el menú de pausa; estas son las de serie (
 | `C` / clic derecho (mantener) | guardia |
 | `E` | interactuar (hablar, recoger, abrir) |
 | `T` / `H` | abrir y cerrar el libro de hechizos |
-| `1` `2` `3` | con el libro cerrado, lanzar esa página; con el libro abierto, ir a ella |
+| `1` a `4` | con el libro cerrado, lanzar esa página; con el libro abierto, ir a ella |
 | `Q` · `R` · `G` | usar consumible · cambiar consumible · lanzar objeto |
 | `I` · `B` · `J` · `M` | mochila · vestuario y brazal · misiones · mapa |
 | `Esc` | pausa / cancelar |
 
 - **Abrir el libro pausa el juego.** En la página se dibuja el **sello** (fuego, agua, tierra…) y, en los huecos, los **glifos**. Los glifos se combinan sin que nadie haya programado cada pareja: cada uno aporta lo suyo al hechizo.
-- **Lanzar:** con el libro cerrado, se mantiene `1`, `2` o `3` (y `4` desde Monte Sumicio, donde llega la cuarta página), se apunta con el ratón y el hechizo sale al soltar. Las páginas no se gastan: se recargan, y cada lanzamiento cuesta tinta.
+- **Lanzar:** con el libro cerrado, se mantiene `1`, `2` o `3` (y `4` desde Monte Sumicio, donde llega la cuarta página), se apunta con el ratón y el hechizo sale al soltar. Las páginas no se gastan: se recargan, y cada lanzamiento cuesta tinta (se empieza con 100 y el tope es 300).
+- **Sobrecarga:** mantener la tecla más de 0,8 s antes de soltar da un hechizo más potente (×1,5) por el doble de tinta. El haz no se sobrecarga: mientras se mantiene la tecla, el chorro sigue saliendo.
 - **Cámara:** sigue a la jugadora y el ratón la orienta; no hay cambios de vista entre salas.
 
 Qué runas hay, cómo se dibujan y qué hace cada una: `ARQUITECTURA.md`, apartado *Vocabulario de runas* (la tabla viva es `Sigils.GLIFOS`, en `nucleo/sigils.gd`).
@@ -48,9 +49,10 @@ La idea que sostiene el proyecto es que **el comportamiento son datos, no códig
 Documentos:
 
 - **`docs/DECISIONES_VIGENTES.md`**: lo decidido hoy y lo que ya no vale. Es lo que manda.
+- **`docs/RUTA_DEMO.md`**: los niveles de la demo, en orden, y qué hechizos hay en cada uno.
 - **`ARQUITECTURA.md`**: cómo está hecho el código hoy.
 - **`docs/LEEME.md`**: índice de todos los documentos, por tema.
-- **`docs/GDD.md`**: qué juego es.
+- **`docs/GDD.md`** y **`docs/DISENO_FUTURO.md`**: qué juego es y qué ideas siguen abiertas.
 - **`docs/CONTEXTO.md`** y **`docs/PROPIETARIOS.md`**: cómo se trabaja y quién toca qué.
 - **`docs/DIARIO.md`**: qué se hizo cada día y por qué.
 
@@ -59,9 +61,10 @@ Documentos:
 ## Seguir en otro ordenador
 
 1. Instala **Godot 4.7** y clona este repositorio (`BAJAR_DE_GITHUB.cmd` y `SUBIR_A_GITHUB.cmd` hacen la bajada y la subida sobre `main`).
-2. Abre la carpeta desde el gestor de proyectos de Godot.
-3. La primera apertura tarda: Godot reconstruye `.godot/` reimportando las texturas. Es normal y solo pasa una vez.
-4. La escena de arranque es `escenas/Arranque.tscn`, que abre el menú principal; «Nueva partida» entra en el primer nivel de la ruta (`Niveles.NIVEL_INICIAL`, en `nucleo/niveles.gd`). Un nivel suelto se prueba con F6 sobre su escena.
+2. Copia aparte los packs de arte comprados: no van en git y sin ellos faltan modelos. Las carpetas de `arte/` que dependen de uno lo explican en su `LEEME.md` (`fantasy_env`, `lostcave`, `pure_nature`, `rocas_lelu`, `sh_assets`, `stylescape`, `stylescape_hd`, `vfx_curso`).
+3. Abre la carpeta desde el gestor de proyectos de Godot.
+4. La primera apertura tarda: Godot reconstruye `.godot/` reimportando las texturas. Es normal y solo pasa una vez.
+5. La escena de arranque es `escenas/Arranque.tscn`, que abre el menú principal; «Nueva partida» entra en el primer nivel de la ruta (`Niveles.NIVEL_INICIAL`, en `nucleo/niveles.gd`). Un nivel suelto se prueba con F6 sobre su escena.
 
 ### Lanzar las pruebas
 
@@ -78,9 +81,25 @@ Sin ventana, desde la raíz del repo (Godot se busca en `tools\godot_local.txt`)
 
 Qué vigila cada prueba, por áreas: [`docs/pruebas/CATALOGO.md`](docs/pruebas/CATALOGO.md). Las rojas conocidas están en `tools\pruebas_cuarentena.txt`, ordenadas por causa y cada una con su motivo. Un módulo nuevo nace con su `herramientas/prueba_<modulo>.gd`, que hereda de `herramientas/base_prueba.gd` (el molde está en su cabecera).
 
+### Otras herramientas de `tools/`
+
+| archivo | para qué |
+|---|---|
+| `probar_ruta_demo.cmd` y los demás `probar_*.cmd` | abrir un nivel o una sala para jugarlo |
+| `exportar_demo.cmd` | la build de la demo (`docs/PROCESO_DEMO.md`) |
+| `medir_rendimiento_demo.cmd` | medir el rendimiento de la demo |
+| `grabar_laboratorio.bat` | grabar un laboratorio |
+| `generar_creditos.py` | rehacer `docs/CREDITOS.md` |
+| `podar_gestos.py`, `grafo.py` | podar las muestras de gestos; grafo del proyecto |
+| `autorig_*.py`, `separar_*.py`, `preparar_*.py`, `ue_*.py` | preparar modelos y packs de arte |
+
+En la raíz, los `LAB_*.cmd` abren laboratorios y los `REVISAR_*.cmd`, herramientas de revisión.
+
 ---
 
 ## Créditos de recursos
+
+La lista completa está en `docs/CREDITOS.md` y se rehace con `python tools/generar_creditos.py`. En resumen:
 
 - **Kenney** (CC0): interfaz, runas y partículas.
 - **Personajes, enemigos y piezas del juego**: modelos 3D de Meshy (`arte/modelos/`, `arte/meshy/`).

@@ -26,7 +26,7 @@ extends "res://presentacion/maqueta/maqueta_bosque_agua.gd"
 ## (bosque.glb, objetos.glb, magia.glb), partículas (fuego, humo, brasas, esporas, destellos, pétalos) y los
 ## personajes chibi del pipeline. Es solo visual: se pasea con la chibi; no hay hechizos ni pruebas.
 ##
-## Teclas: WASD mover · Shift correr · + / - zoom (la inclinación está fija, ver INCLINACION; 27/11/2026 PRUEBA de Pablo: 45º, antes 60º, bloqueada desde el 6/10; para volver, poner 60) · H sombras · P partículas
+## Teclas: WASD mover · Shift correr · + / - zoom (la inclinación está fija a 45º, decisión de Pablo del 31/12/2026) · H sombras · P partículas
 ##         K decorado on/off · G hierba 3D on/off · L luz plana/suave de personajes · [ / ] tamaño de la chibi
 ##
 ## Rendimiento: el decorado va por LOTES (un MultiMesh por pieza y malla, no un

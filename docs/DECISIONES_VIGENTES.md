@@ -28,7 +28,7 @@
 - **Arco de los tres bosques** (19/12): Bosque 01 = usar los glifos; Bosque 02 = combinarlos; Bosque 03 y Canouro = transformación elemental del escenario y dominio del fuego (cada puzle deja el escenario cambiado y el cambio persiste).
 - **Elementos de la demo** (20/12): fuego desde la cueva; **agua en Monte Sumicio, después del Canouro** (22/12; antes, en la cárcel de Gondemunde) y **tierra al acabar Ruinas 01** (en la cima de la Torre da Hedra). Hasta el Canouro se juega solo con fuego. Desde el 20/12 la ruta arranca solo con fuego (`Niveles.HECHIZOS_RUTA`) y con esa agua se entra ya en Gondemunde, que tiene puzles de agua desde el principio. Dónde de Sumicio exactamente y qué pasa con el tintero no lo ha dicho Pablo: propuesta, en un paso obligatorio tras la audiencia, y el tintero por el trabajo de campo. Viento, hielo, rayo, magma y naturaleza no entran (18/11).
 - **Fuera de la demo**: barrera y altura (28/11; la barrera se retira del juego, 8/12). El pantano (solo entra el tránsito hacia él, 20/12). Gruta Batida aparcada (8/12). Los glifos Copias y Vuelve (20/12; Copias irá al Pantano_01) y Crecer, reservado (19/12).
-- **Cámara**: fija, sin giros (4/11). Lo que Pablo juega arranca en cámara A (16/12). En ruinas la cámara sigue a la jugadora (3/12). La cámara por salas suelta el foco a 3,15 u/s (20/12, proporcional al andar).
+- **Cámara**: fija, sin giros (4/11). La inclinación de 45° es la definitiva, ya no una prueba (31/12, dicho en una sesión en la nube). Lo que Pablo juega arranca en cámara A (16/12). En ruinas la cámara sigue a la jugadora (3/12). La cámara por salas suelta el foco a 3,15 u/s (20/12, proporcional al andar).
 
 ## 2. Hechizos
 

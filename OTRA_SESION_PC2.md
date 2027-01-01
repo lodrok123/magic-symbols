@@ -2,6 +2,8 @@
 
 **Entrega Cámaras PC2 · Windows x64 · Godot 4.7.2 incluido**
 
+> Esta guía es la del paquete que se entregó. Los `PROBAR_*.cmd` y `INICIAR.cmd` que cita solo existen en ese paquete, no en el repositorio. Desde el repositorio se usan `tools/probar_fisica_todo.cmd` y los `LAB_*.cmd` de la raíz.
+
 La prioridad es revisar D01–D40 en los procesos 64–66 y recorrer las cinco cámaras. Revisa N01–N36 en los procesos 61–63 y completa las dos rutas del molino. Revisa R01–R32 en los procesos 58–60. Después revisa S01–S40 en los procesos 55–57 y completa el Santuario por impulso y por conducción. Revisa A01–A40 en los procesos 52–54. Revisa las combinaciones, la caducidad de las capas y el comportamiento de enemigos en las ejecuciones 46–48. Revisa F01–F05 y B01–B08 en los registros 07 y 08. Se mantienen los ensayos de viento, química, flotación y mecanismos. El segundo PC ejecuta las simulaciones y la revisión jugable. Esta entrega todavía no tiene resultados del segundo PC.
 
 ## Para empezar la otra sesión
