@@ -20669,3 +20669,16 @@ Pablo (31/12): «integra este combate como el combate del canouro mas actualizad
 - **Análisis:** `docs/ANALISIS_CANOURO_2026-12-31.md`. En las tres partidas del lab, 19 ataques nuevos hicieron 0 de daño y ninguno se cortó con su respuesta; la última llama no llegó a salir. Ocho mejoras propuestas, sin montar.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_canouro_ruta_especiales` (nueva, 89), `prueba_canouro_circular_vfx` (38), `prueba_canouro_pulido` (32), `prueba_haz` (92) y `captura_canouro_ruta_especiales` (35; contesta los ataques con hechizos de verdad y saca fotos). En rojo desde antes de este cambio: `prueba_canouro_ruta`, «viaje asentado» (MS-1089); `prueba_canouro_completo`, «Tres hechizos preparados» (nuevo, sin causa confirmada: la escena solo rellena tres páginas y la prueba las pide todas llenas) y «Reaparecen las motas», la intermitente (MS-1067).
 - **SIN JUGAR en la ruta (MS-1159; mejoras, MS-1160).** Se ve con `tools\probar_ruta_demo.cmd canouro`. Lo flojo: los ataques nuevos no suenan, la sombra casi no se ve y no se ha medido el coste en la gráfica.
+
+## 01/01/2027 · El Canouro acaba con el anillo, responde a lo que haces y premia cortarlo
+
+Pablo: «Monta M1, M3 y M4. Final con el anillo, ataques que responden y más premio; el resto espera» (MS-1160).
+
+- **M1:** en la fase III no baja de 16 de vida (10 %). Ahí ruge, apaga el fuego de ella y corre el anillo de niebla; prenderlo con flecha, haz, muro o suelo ardiendo lo remata. Si no, una carga y otra vez el anillo. El rugido apaga los restos para que no se prenda solo.
+- **M3:** cada ataque tiene su motivo (`_motivos` en `canouro_ruta_especiales.gd`, umbrales arriba): escudo si le llegan dos hechizos, cerco si lo rodea el fuego, salto si el fuego le corta el paso o ella se aleja, robo y vínculos según los braseros, aullido si hay antorcha encendida, aliento si ella se queda quieta, cargas si hay muro o distancia, sombra y manada en otro caso. Sin motivo en la fase I, sigue el zarpazo. El registro apunta `elige` con el motivo.
+- **M4:** cortar un ataque abre 5 s (eran 2,5); en la fase I, además, quieto.
+- **Solo en la ruta:** el lab conserva el combate anterior para comparar; en `canouro_circular_vfx.gd` solo se abrieron ganchos.
+- **Elegido por Claude, a juzgar jugando:** tras 8 s sin atacar puede repetir el último ataque; un haz mantenido cuenta como un solo hechizo.
+- `medir_canouro_formas.gd` apaga los especiales, porque el suelo de vida falsearía la medida.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_canouro_ruta_especiales` (con ventana de 5 s, motivos, suelo de vida, anillo prendido con flecha y con muro de verdad), `prueba_canouro_circular_vfx` (38), `prueba_haz` (92), `prueba_ruta_demo` (161) y `captura_canouro_ruta_especiales` (38, con fotos). La primera a veces sale con -1073741819 tras `FALLOS: 0`, el cierre del motor ya conocido. En rojo desde antes: «viaje asentado» (`prueba_canouro_ruta`, MS-1089) y «Tres hechizos preparados» (`prueba_canouro_completo`, MS-1067).
+- **SIN JUGAR (MS-1159).** Se ve con `tools\probar_ruta_demo.cmd canouro`. Lo flojo: no se sabe si se entiende sin texto que hay que prender el anillo; los ataques siguen sin sonido (M5).

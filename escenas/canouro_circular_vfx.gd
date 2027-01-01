@@ -14,6 +14,8 @@ var ultimo_turno := -1
 var recuperacion := 0.0
 var clips := {}
 var fase_anterior := 1
+## Lo que dura la ventana tras cortar un ataque. La ruta lo alarga (canouro_ruta_especiales.gd).
+var premio := 2.5
 
 func _reintentar():
 	if changing or not is_inside_tree(): return
@@ -220,7 +222,7 @@ func turno(dt:float)->bool:
 		if fase==2 and (g.paso!=P.PATRULLA or g._reloj>(1.6 if forced!="" else 1.3)): return false
 		if fase==3 and (g.paso!=P.DISTANCIA or g._segunda): return false
 		var numero:int=g._turno if fase==2 else g._carga
-		var final_anillo:bool=level==3 and fase==3 and boss.health<=16 and not ring_done
+		var final_anillo:bool=toca_anillo()
 		if forced=="" and not final_anillo:
 			if elapsed<next or (fase!=1 and numero==ultimo_turno): return false
 		var lista:=disponibles()
@@ -228,13 +230,10 @@ func turno(dt:float)->bool:
 		var op:String=forced
 		forced=""
 		if op=="":
-			op="circulo" if final_anillo else lista[ronda%lista.size()]
-			ronda+=1
-			if op=="circulo" and not final_anillo: op="escudo"
-			if fase==1 and int(extra.get("muros",0))>=2:
-				var fuego:Dictionary=_fuego_peligroso(boss)
-				if not fuego.is_empty() and boss._celdas_entre(boss.position,mid.position,fuego):
-					op="salto"
+			op=elegir(lista)
+			if op=="":
+				next=elapsed+0.5
+				return false
 		if op in ["robo","vinculos"] and _braseros(true).size()<(2 if op=="vinculos" else 1):
 			msg("Reaviva los braseros para practicar "+op)
 			next=elapsed+1
@@ -255,6 +254,22 @@ func turno(dt:float)->bool:
 		run(dt,1.0)
 	g.actuacion.advance(dt)
 	return true
+
+## El anillo de la última llama, cuando el jefe está en las últimas.
+func toca_anillo()->bool:
+	return level==3 and fase==3 and boss.health<=16 and not ring_done
+
+## Qué ataque toca: por rondas. "" = ninguno ahora.
+func elegir(lista:Array)->String:
+	var final_anillo:=toca_anillo()
+	var op:String="circulo" if final_anillo else lista[ronda%lista.size()]
+	ronda+=1
+	if op=="circulo" and not final_anillo: op="escudo"
+	if fase==1 and int(extra.get("muros",0))>=2:
+		var fuego:Dictionary=_fuego_peligroso(boss)
+		if not fuego.is_empty() and boss._celdas_entre(boss.position,mid.position,fuego):
+			op="salto"
+	return op
 
 func begin(op:String):
 	super.begin(op)
@@ -278,10 +293,11 @@ func begin(op:String):
 
 func reward(label:String,duration:float):
 	super.reward(label,duration)
+	cv._t_niebla=premio
 	recuperacion=0.82
 	if fase!=1:
-		g._exponer(2.5)
-		g._estado(P.CEGADO if fase==2 else P.ATURDIDO,2.5)
+		g._exponer(premio)
+		g._estado(P.CEGADO if fase==2 else P.ATURDIDO,premio)
 
 func dawn():
 	# Dejar terminar la caída y su iluminación antes de mostrar el grimorio.

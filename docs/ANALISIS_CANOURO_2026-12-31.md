@@ -2,7 +2,9 @@
 
 Pablo (chat, 31/12): «integra este combate como el combate del canouro mas actualizado. Analizalo y dime que mejoras le podriamso aplicar.»
 
-Las mejoras son **propuestas sin montar**. Lo montado es la integración: los once ataques de la versión D de `CanouroCircularVFX.tscn`, tal cual, en `CuevaCanouro.tscn`.
+**01/01/2027: montadas M1, M3 y M4** («Monta M1, M3 y M4. Final con el anillo, ataques que responden y más premio; el resto espera»), sin jugar. M2, M5, M6, M7 y M8 siguen sin montar. Lo que sigue describe el combate de antes de montarlas.
+
+De partida solo se montó la integración: los once ataques de la versión D de `CanouroCircularVFX.tscn`, tal cual, en `CuevaCanouro.tscn`.
 
 ## De dónde salen los datos
 

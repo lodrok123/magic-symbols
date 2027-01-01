@@ -22,6 +22,29 @@ func _escenario() -> void:
 	await _fase_1()
 	await _fase_2()
 	await _fase_3()
+	await _final_del_anillo()
+
+
+## El final: con las brasas del suelo de vida ruge, corre el anillo y, prendido, lo remata.
+func _final_del_anillo() -> void:
+	await _esperar_paso(P.DISTANCIA, 25.0)
+	g._alejar()
+	lab.cd.clear()
+	_golpe_enorme()
+	var ruge: bool = await _hasta(func() -> bool: return lab._remate == Mando.Remate.RUGE, 2.0)
+	_ok("final: al llegar al suelo de vida ruge", ruge and not c.muerto, str([c.health, lab._remate]))
+	await _seguir(0.4)
+	await _foto("3_rugido_suelo")
+	if not await _hasta(func() -> bool: return lab.action == "circulo", 3.0):
+		_ok("final: corre el anillo", false, str([lab._remate, lab.action]))
+		return
+	await _seguir(2.6)
+	_poner(g._pos(g.CENTRO), Vector3(0, 0, 1), 0.1)
+	_fuego(["flecha", "flecha"], _brasa_del_anillo())
+	await _hasta(func() -> bool: return lab._remate >= Mando.Remate.PRENDIDO, 3.0)
+	await _foto("3_anillo_final")
+	var muere: bool = await _hasta(func() -> bool: return c.muerto, 3.0)
+	_ok("final: el anillo ardiendo lo remata", muere, str([c.health, lab._remate]))
 
 
 func _foto(nombre: String) -> void:

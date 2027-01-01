@@ -27,13 +27,17 @@ func _escenario() -> void:
 	Partida.ruta_flags_v1 = Partida.carpeta + "flags.json"
 	Partida.ruta_misiones_v1 = Partida.carpeta + "misiones.json"
 	Partida.AUTOGUARDADO_EN_HEADLESS = true
-	var archivos_antes: PackedStringArray = DirAccess.get_files_at(CARPETA_LAB)
 	await _caso_sin_lab()
 	await _caso_ataques()
 	await _caso_morir()
 	await _caso_vencer()
+	await _caso_ventana()
+	await _caso_motivos()
+	await _caso_final()
 	await _caso_vencido_y_apagado()
-	_ok("a no aparecen archivos nuevos en %s" % CARPETA_LAB, DirAccess.get_files_at(CARPETA_LAB) == archivos_antes)
+	# Solo los de ESTE proceso (el lab pone el número de proceso en el nombre): otra prueba a la vez puede estar escribiendo los suyos.
+	var propios: Array = Array(DirAccess.get_files_at(CARPETA_LAB)).filter(func(n: String) -> bool: return n.contains("_%d_" % OS.get_process_id()))
+	_ok("a no escribe archivos en %s" % CARPETA_LAB, propios.is_empty(), str(propios))
 	_caso_registro()
 
 
@@ -294,6 +298,398 @@ func _caso_vencer() -> void:
 	_ok("e arranca el desenlace de la ruta", g.get("desenlace") != null)
 	await avanzar_s(4.5)                              # el lab saca su libro a los 4,05 + 1,82 s de la victoria
 	_ok("e no aparece el libro del lab", mando.loot == null and mando.fx.get_child_count() == 0 and maqueta.find_child("MarcaLibro", true, false) == null)
+
+
+# ---------------------------------------------------------------------------------------------------------------- utilidades de h a m
+## La cueva en la fase pedida, con el jefe en el paso desde el que se pelea.
+func _en_fase(fase: int) -> bool:
+	var flags: Dictionary = {HiloDemo.F_VISTO: true}
+	if fase > 1:
+		flags[HiloDemo.F_FASE] = fase
+	await _nueva(flags)
+	if not await _esperar_jefe():
+		return false
+	if fase == 2:
+		return await _esperar_paso(P.PATRULLA, 8.0)
+	if fase == 3:
+		var bien: bool = await _esperar_paso(P.DISTANCIA, 25.0)
+		g._alejar()
+		return bien
+	c.position = g._pos(g.CENTRO)
+	return true
+
+
+func _un_haz() -> Hechizo:
+	return Hechizo.construir(load("res://nucleo/fire_rune.tres"), {"linea_x": 1})
+
+
+func _seguir(segundos: float) -> void:
+	var fin: float = reloj.t + segundos
+	while reloj.t < fin:
+		jugador.set("vida", 9999.0)
+		await avanzar(1)
+
+
+## Avanza hasta que se cumpla (o se acabe el tiempo).
+func _hasta(que: Callable, segundos: float) -> bool:
+	var fin: float = reloj.t + segundos
+	while reloj.t < fin and not bool(que.call()):
+		jugador.set("vida", 9999.0)
+		await avanzar(1)
+	return bool(que.call())
+
+
+func _fuego_de_ella(glifos: Array, desde: Vector3, hacia: Vector3) -> bool:
+	jugador.position = desde
+	lanzador.tinta.actual = lanzador.tinta.maxima
+	var d: Vector3 = hacia - desde
+	d.y = 0.0
+	return lanzar("fuego", glifos, d.normalized())
+
+
+func _zonas_de_fuego() -> Array:
+	return lanzador._zonas_v2.filter(func(z) -> bool: return is_instance_valid(z) and not z.is_queued_for_deletion() and z.elemento == "fuego" and z.vida > 0.0)
+
+
+## Daño enorme en una ventana: lo que la deje el suelo de vida.
+func _golpe_enorme() -> void:
+	g._exponer(6.0)
+	g._estado(P.CAIDO, 6.0)
+	c.receive_damage(9999.0)
+
+
+## Fase 3 con el anillo en marcha y ya con brasas en el suelo.
+func _hasta_el_anillo() -> bool:
+	if not await _en_fase(3):
+		return false
+	_golpe_enorme()
+	if not await _hasta(func() -> bool: return lab.action == "circulo", 4.0):
+		return false
+	return await _hasta(func() -> bool: return lab.rastro.size() >= 3, 4.0)
+
+
+# ---------------------------------------------------------------------------------------------------------------- h
+func _caso_ventana() -> void:
+	for fase in [1, 2, 3]:
+		var listo: bool = await _en_fase(fase)
+		_ok("h fase %d lista" % fase, listo, str([g.fase, g.paso]))
+		if not listo:
+			continue
+		var op: String = ["escudo", "aliento", "cargas"][fase - 1]
+		if fase == 2:
+			g._reloj = 0.0
+		_ok("h fase %d empieza el ataque que se va a cortar" % fase, await _forzar(op), str([g.paso, lab.action]))
+		await avanzar_s(0.3)
+		lab.reward("prueba", 1.6)
+		lab.level = 0                                    # que no empiece otro mientras se mide
+		_ok("h fase %d ventana de 5 s" % fase, lab.action == "" and c._cv2.expuesto() and absf(float(c._cv2._t_niebla) - 5.0) < 0.2, str(c._cv2._t_niebla))
+		if fase == 1:
+			jugador.position = c.position + Vector3(1.0, 0.0, 0.0) * lab.u
+			jugador.set("vida", 9999.0)
+			var sitio: Vector3 = c.position
+			await avanzar_s(4.4)
+			_ok("h fase 1 quieto y sin pegar mientras está aturdido", is_equal_approx(float(jugador.get("vida")), 9999.0) and c.position.distance_to(sitio) < 0.05 and c.stun_timer > 0.0,
+				str([jugador.get("vida"), c.position.distance_to(sitio), c.stun_timer]))
+		else:
+			await _seguir(4.4)
+		_ok("h fase %d a los 4,7 s sigue expuesto" % fase, c._cv2.expuesto(), str(c._cv2._t_niebla))
+		await _seguir(1.2)
+		_ok("h fase %d a los 5,9 s ya se ha cerrado" % fase, not c._cv2.expuesto(), str(c._cv2._t_niebla))
+		lab.level = 3
+
+
+# ---------------------------------------------------------------------------------------------------------------- l
+## Qué elegiría ahora mismo, sin recargas ni «el anterior».
+func _elige() -> String:
+	lab.cd.clear()
+	lab.previous = ""
+	return lab.elegir(lab.disponibles())
+
+
+func _motivo() -> String:
+	var v: Array = eventos("canouro_especial").filter(func(e: Dictionary) -> bool: return e.get("suceso") == "elige")
+	return "" if v.is_empty() else String(v.back()["datos"]["motivo"])
+
+
+func _apagar_braseros() -> void:
+	for r in g.antorchas + g.exteriores:
+		r.apagar_llama()
+	Combate3D.olvidar_fuego()
+
+
+func _elige_por(nombre: String, op: String, motivo: String) -> void:
+	var sale: String = _elige()
+	_ok("l " + nombre, sale == op and _motivo() == motivo, str([sale, _motivo()]))
+
+
+func _caso_motivos() -> void:
+	# Fase 1
+	if not await _en_fase(1):
+		_ok("l fase 1 lista", false)
+		return
+	lab.level = 0
+	await _seguir(0.2)
+	_apagar_braseros()
+	lab.level = 3
+	lab._olvidar_hechizos()
+	c.position = g._pos(g.CENTRO)
+	jugador.position = c.position + Vector3(1.0, 0.0, 0.0) * lab.u
+	_ok("l fase 1 sin motivo no elige nada", _elige() == "", str(lab._motivos()))
+	var alguno: Array = [false]
+	var fin: float = reloj.t + 2.5
+	lab.cd.clear()
+	while reloj.t < fin:
+		c.position = g._pos(g.CENTRO)
+		jugador.position = c.position + Vector3(1.0, 0.0, 0.0) * lab.u
+		jugador.set("vida", 9999.0)
+		lab._olvidar_hechizos()
+		alguno[0] = alguno[0] or lab.action != ""
+		await avanzar(1)
+	_ok("l fase 1 sin motivo no ataca", not alguno[0], lab.action)
+	c.position = g._pos(g.CENTRO)
+	jugador.position = c.position + Vector3(3.0, 0.0, 0.0) * lab.u
+	_elige_por("fase 1 salto si está lejos", "salto", "ella_lejos")
+	jugador.position = c.position + Vector3(1.0, 0.0, 0.0) * lab.u
+	for i in 2:
+		g.antorchas[i].encender_llama()
+	_elige_por("fase 1 vínculos con dos braseros", "vinculos", "braseros")
+	for r in g.antorchas:
+		r.encender_llama()
+	_elige_por("fase 1 robo con tres o más", "robo", "braseros")
+	_apagar_braseros()
+	var h1: Hechizo = Hechizo.new()
+	var h2: Hechizo = Hechizo.new()
+	lab._olvidar_hechizos()
+	lab.impact(c, h1, Vector3.FORWARD)
+	lab.impact(c, h1, Vector3.FORWARD)
+	lab.impact(c, h2, Vector3.FORWARD)
+	_ok("l los tics y copias de un golpe cuentan una vez", lab._recibidos == 1, str(lab._recibidos))
+	# Un haz mantenido golpea con hechizos nuevos cada poco: es uno solo. Al soltarlo y volver a lanzarlo, son dos.
+	lab._olvidar_hechizos()
+	var siguiente: float = lab.next
+	lab.next = lab.elapsed + 60.0                     # que no empiece un ataque a mitad: vaciaría la cuenta
+	for tanda in 2:
+		for i in 8:
+			lab.impact(c, _un_haz(), Vector3.FORWARD)
+			await _seguir(0.15)
+		_ok("l un haz mantenido 1,2 s cuenta como %d" % (tanda + 1), lab._recibidos == tanda + 1, str(lab._recibidos))
+		await _seguir(0.5)
+	lab.next = siguiente
+	lab._olvidar_hechizos()
+	lab.impact(c, h1, Vector3.FORWARD)
+	await _seguir(0.5)
+	_apagar_braseros()
+	c.position = g._pos(g.CENTRO)
+	jugador.position = c.position + Vector3(1.0, 0.0, 0.0) * lab.u
+	lab.impact(c, Hechizo.new(), Vector3.FORWARD)
+	_elige_por("fase 1 escudo si le llueven hechizos", "escudo", "le_llueven_hechizos")
+	lab._olvidar_hechizos()
+	# un hechizo de verdad también se cuenta
+	lab.level = 0
+	c.position = g._pos(g.CENTRO)
+	_fuego_de_ella(["flecha"], c.position + Vector3(3.0, 0.0, 0.0) * lab.u, c.position)
+	await _seguir(0.8)
+	_ok("l una flecha de verdad que le llega se cuenta", lab._recibidos >= 1, str(lab._recibidos))
+	await _seguir(9.0)
+	# salto por fuego en medio: un muro entre los dos
+	_apagar_braseros()
+	c.position = g._pos(g.CENTRO)
+	var lejos: Vector3 = c.position + Vector3(0.0, 0.0, 4.0) * lab.u
+	_fuego_de_ella(["linea_z"], c.position + Vector3(0.0, 0.0, 3.0) * lab.u, c.position)
+	await _seguir(0.5)
+	lab.level = 3
+	lab._olvidar_hechizos()
+	_apagar_braseros()
+	c.position = g._pos(g.CENTRO)
+	jugador.position = lejos
+	_elige_por("fase 1 salto si hay fuego en medio", "salto", "fuego_en_medio")
+	# cerco: tres casillas de fuego pegadas a él
+	lab.level = 0
+	await _seguir(9.0)
+	_apagar_braseros()
+	for lado in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, -1)]:
+		c.position = g._pos(g.CENTRO)
+		_fuego_de_ella(["linea_z"], c.position + lado * 2.0 * lab.u, c.position)
+		await _seguir(0.35)
+	lab.level = 3
+	lab._olvidar_hechizos()
+	_apagar_braseros()
+	c.position = g._pos(g.CENTRO)
+	jugador.position = c.position + Vector3(0.0, 0.0, 1.0) * lab.u
+	lab.cd.clear()
+	lab.previous = ""
+	_ok("l fase 1 cerco con fuego alrededor", lab._motivos().any(func(p: Array) -> bool: return p[0] == "cerco"), str([_zonas_de_fuego().size(), lab._motivos()]))
+	lab._t_ultimo_ataque = lab.elapsed
+	_ok("l no repite el ataque anterior", _despues_de("cerco") != "cerco")
+	lab._t_ultimo_ataque = lab.elapsed - Mando.OLVIDO_ANTERIOR_S - 1.0
+	_ok("l tras un rato sin atacar sí puede repetirlo", _despues_de("cerco") == "cerco")
+
+	# Fase 2
+	if not await _en_fase(2):
+		_ok("l fase 2 lista", false)
+		return
+	lab.level = 0
+	c.position = g._pos(g.CENTRO)
+	jugador.position = c.position + Vector3(0.0, 0.0, 3.0) * lab.u
+	await _seguir(2.4)
+	_ok("l cuenta el rato que lleva quieta", lab._t_quieta >= 2.0, str(lab._t_quieta))
+	lab.level = 3
+	g.exteriores[0].encender_llama()
+	_elige_por("fase 2 aullido con una antorcha encendida", "aullido", "antorcha_encendida")
+	_apagar_braseros()
+	c.position = g._pos(g.CENTRO)
+	_elige_por("fase 2 aliento si lleva quieta y cerca", "aliento", "ella_quieta")
+	lab._t_quieta = 0.0
+	_elige_por("fase 2 manada en otro caso", "manada", "sin_otro_motivo")
+
+	# Fase 3
+	if not await _en_fase(3):
+		_ok("l fase 3 lista", false)
+		return
+	lab.level = 0
+	await _seguir(0.2)
+	lab.level = 3
+	lab._olvidar_hechizos()
+	c.position = g._pos(g.CENTRO)
+	jugador.position = c.position + Vector3(1.0, 0.0, 0.0) * lab.u
+	_elige_por("fase 3 sombra en otro caso", "sombra", "sin_otro_motivo")
+	lab.cd.clear()
+	lab.previous = ""
+	lab.cd["sombra"] = lab.elapsed + 99.0
+	_ok("l fase 3 cargas si la sombra no puede", lab.elegir(lab.disponibles()) == "cargas" and _motivo() == "sombra_no_puede", _motivo())
+	jugador.position = c.position + Vector3(4.0, 0.0, 0.0) * lab.u
+	_elige_por("fase 3 cargas si está lejos", "cargas", "ella_lejos")
+	lab._recibidos = 2
+	_elige_por("fase 3 escudo por hechizos recibidos", "escudo", "le_llueven_hechizos")
+	lab._olvidar_hechizos()
+	lab.level = 0
+	_fuego_de_ella(["linea_z"], c.position + Vector3(3.0, 0.0, 0.0) * lab.u, c.position)
+	await _seguir(0.4)
+	lab.level = 3
+	lab._olvidar_hechizos()
+	c.position = g._pos(g.CENTRO)
+	jugador.position = c.position + Vector3(1.0, 0.0, 0.0) * lab.u
+	_elige_por("fase 3 cargas si tiene un muro vivo", "cargas", "muro_vivo")
+
+
+func _despues_de(anterior: String) -> String:
+	lab.cd.clear()
+	lab.previous = anterior
+	return lab.elegir(lab.disponibles())
+
+
+# ---------------------------------------------------------------------------------------------------------------- i, j, k y m
+func _caso_final() -> void:
+	# i y m · el suelo de vida, el rugido y los restos
+	if not await _en_fase(3):
+		_ok("i fase 3 lista", false)
+		return
+	lab.level = 0
+	var centro: Vector3 = g._pos(g.CENTRO)
+	for lado in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1)]:
+		_fuego_de_ella(["linea_z"], centro + lado * 1.2 * lab.u, centro + lado * 4.0 * lab.u)
+		await _seguir(0.25)
+	lab.level = 3
+	lab.poner_tramo(centro + Vector3(0.0, 0.0, -2.15) * lab.u)
+	lab.prender(lab.rastro.size() - 1)
+	var viejas: int = _zonas_de_fuego().size()
+	_ok("m hay restos de fuego antes del rugido", viejas > 0, str(viejas))
+	g._alejar()
+	_golpe_enorme()
+	_ok("i con daño enorme no baja de 16", not c.muerto and is_equal_approx(c.health, Mando.SUELO_LLAMA), str(c.health))
+	var ruge: bool = await _hasta(func() -> bool: return lab._remate == Mando.Remate.RUGE, 1.0)
+	_ok("i ruge: se cierra la ventana y se le va el aturdimiento", ruge and not c._cv2.expuesto() and c.stun_timer <= 0.0 and g.paso == P.RESUELLO, str([lab._remate, c.stun_timer, g.paso]))
+	_ok("i el rugido apaga el fuego de ella", _zonas_de_fuego().is_empty() and lab.rastro.is_empty(), str([_zonas_de_fuego().size(), lab.rastro.size()]))
+	_ok("i y después corre el anillo", await _hasta(func() -> bool: return lab.action == "circulo", 3.0), str([lab._remate, lab.action]))
+	await _seguir(2.0)
+	var encendidos: int = lab.rastro.filter(func(tr: Dictionary) -> bool: return tr.fuego >= 0).size()
+	_ok("m los restos de antes no prenden el anillo", lab.action == "circulo" and not lab.hits.has("anillo") and encendidos == 0 and lab.rastro.size() >= 3, str([lab.action, encendidos, lab.rastro.size()]))
+
+	# j · sin prenderlo
+	var acaba: bool = await _hasta(func() -> bool: return lab._remate == Mando.Remate.CARGA, 9.0)
+	_ok("j sin prenderlo acaba la vuelta", acaba and not c.muerto, str([lab._remate, lab.action]))
+	var corrio: Array = [false]
+	var otra: bool = await _hasta(func() -> bool:
+		corrio[0] = corrio[0] or g.paso == P.CORRE
+		return lab.action == "circulo", 20.0)
+	_ok("j hace una carga y repite el anillo", otra and corrio[0], str([lab._remate, lab.action, corrio[0], g.paso]))
+	_ok("j el jefe sigue vivo, en el suelo de vida", not c.muerto and c.health > 0.0 and is_equal_approx(c.health, Mando.SUELO_LLAMA), str(c.health))
+	# Si entre medias queda sin velo (muro, mota o estela), no hay ventana vacía: pasa al anillo.
+	await _hasta(func() -> bool: return lab._remate == Mando.Remate.CARGA, 9.0)
+	await _hasta(func() -> bool: return g.paso == P.CORRE, 12.0)
+	await _hasta(func() -> bool: return g.paso == P.DISTANCIA or g.paso == P.APUNTA, 12.0)
+	if lab._remate == Mando.Remate.CARGA:
+		g._exponer(6.0)
+		g._estado(P.ATURDIDO, 6.0)
+	_ok("j expuesto en el suelo de vida pasa al anillo sin esperar", await _hasta(func() -> bool: return lab.action == "circulo", 2.0) and not c._cv2.expuesto(), str([lab._remate, lab.action]))
+
+	# k · con una flecha de verdad
+	if not await _hasta_el_anillo():
+		_ok("k anillo en marcha", false, str([lab._remate, lab.action]))
+		return
+	for i in 4:
+		if lab.hits.has("anillo"):
+			break
+		var p: Vector3 = _brasa_del_anillo()
+		_fuego_de_ella(["flecha", "flecha"], g._pos(g.CENTRO), p)
+		await _seguir(0.7)
+	_ok("k una flecha de verdad prende el anillo", lab.hits.has("anillo") or lab._remate >= Mando.Remate.PRENDIDO, str([lab._remate, lab.action]))
+	await _muere_por_el_anillo("flecha")
+
+	# k · con un muro de fuego de verdad
+	if not await _hasta_el_anillo():
+		_ok("k anillo en marcha (muro)", false, str([lab._remate, lab.action]))
+		return
+	# El muro nace a un paso de ella: si el primero cae al lado de la brasa, se corrige lo que haya fallado, como haría quien juega.
+	var yerro: Vector3 = Vector3.ZERO
+	for i in 4:
+		if lab.hits.has("anillo"):
+			break
+		var p: Vector3 = _brasa_del_anillo()
+		var fuera: Vector3 = p - g._pos(g.CENTRO)
+		fuera.y = 0.0
+		fuera = fuera.normalized()
+		var antes: Array = _zonas_de_fuego()
+		_fuego_de_ella(["linea_z"], p - fuera * lab.u + yerro, p + yerro)
+		await _seguir(0.4)
+		for z in _zonas_de_fuego():
+			if not antes.has(z):
+				var dif: Vector3 = p - z.muro.centro
+				dif.y = 0.0
+				yerro += dif
+	_ok("k un muro de fuego de verdad prende el anillo", lab.hits.has("anillo") or lab._remate >= Mando.Remate.PRENDIDO, str([lab._remate, lab.action]))
+	await _muere_por_el_anillo("muro")
+
+	# Ella muere en el respiro, con el anillo ya prendido: caen los dos y la victoria vale.
+	if not await _hasta_el_anillo():
+		_ok("k anillo en marcha (mueren los dos)", false, str([lab._remate, lab.action]))
+		return
+	_fuego_de_ella(["flecha", "flecha"], g._pos(g.CENTRO), _brasa_del_anillo())
+	_ok("k prende antes de que ella caiga", await _hasta(func() -> bool: return lab._remate == Mando.Remate.PRENDIDO, 4.0), str(lab._remate))
+	_matar_a_ella()
+	await avanzar(6)
+	_ok("k si ella muere en el respiro, él también y la victoria vale", c.muerto and Flags.i().tiene(HiloDemo.F_VENCIDO), str([c.muerto, c.health]))
+
+
+## La brasa más antigua que está sobre la circunferencia (las del camino hasta ella no cuentan para el anillo).
+func _brasa_del_anillo() -> Vector3:
+	for tr in lab.rastro:
+		if absf(lab.dist(tr.p, lab.target) - 2.15 * lab.u) < 0.4 * lab.u:
+			return tr.p
+	return lab.rastro.back().p
+
+
+func _muere_por_el_anillo(como: String) -> void:
+	var mando: Node = lab
+	var prendido: bool = await _hasta(func() -> bool: return mando._remate >= Mando.Remate.PRENDIDO, 4.0)
+	_ok("k %s: prendido entero, respira antes de morir" % como, prendido and (mando._remate == Mando.Remate.HECHO or not c.muerto), str(mando._remate))
+	var muere: bool = await _hasta(func() -> bool: return c.muerto, 3.0)
+	_ok("k %s: muere y la victoria queda escrita" % como, muere and Flags.i().tiene(HiloDemo.F_VENCIDO), str([c.health, mando._remate]))
+	await avanzar(3)
+	_ok("k %s: el anillo sigue ardiendo al morir" % como, mando.ended and mando.rastro.size() > 0 and not Engine.has_meta("can_lab"), str(mando.rastro.size()))
+	_ok("k %s: arranca el desenlace" % como, await _hasta(func() -> bool: return g.get("desenlace") != null, 8.0))
+	await _seguir(4.5)
+	_ok("k %s: un rato después no queda nada del mando" % como, _limpio(mando) and mando.action == "" and mando.loot == null, str([mando.rastro.size(), mando.fx.get_child_count(), mando.visuals.get_child_count()]))
 
 
 # ---------------------------------------------------------------------------------------------------------------- f y g

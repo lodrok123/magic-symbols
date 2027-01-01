@@ -45,6 +45,7 @@ func _escenario() -> void:
 	kit_de_pruebas = false
 	seed(11)
 	var modo: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "A"
+	load("res://escenas/canouro_ruta.gd").ESPECIALES = false      # 01/01/2027: se mide el daño de cada forma; los ataques especiales y su suelo de vida lo falsearían
 	await cargar(ESCENA, false)
 	g = maqueta.get_node("CanouroJefe")
 	Repertoire.activate_all()                    # todos los glifos: la medida es de la mecánica; la ruta real tiene flecha, haz, muro, pulso, rebote y buscar (GLIFOS_RUTA)
