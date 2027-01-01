@@ -1,5 +1,5 @@
 {
- "nota": "Recetas medidas o declaradas en el catálogo a 01/01/2027. «sale» y «entra» son PROPUESTA de Claude, sin decidir por Pablo. Medidos y dejados fuera el 01/01/2027: «La ola que vuelve» (no abre en el motor), «La ronda de los faroles» (la abre el haz barriendo con el ratón) y «Las zarzas bajo la gotera» (una sola solución).",
+ "nota": "Recetas medidas o declaradas en el catálogo a 01/01/2027. «sale» y «entra» son PROPUESTA de Claude, sin decidir por Pablo. Medidos y dejados fuera el 01/01/2027: «La ola que vuelve» (no abre en el motor), «La ronda de los faroles» (la abre el haz barriendo con el ratón) y «Las zarzas bajo la gotera» (una sola solución). Segunda ronda (Pablo: «crea varias alternativas y las mejores se quedna»): entra «La luz del islote»; de reserva, «La amarra tras la esquina»; fuera, el leñero mojado, el leñero en la esquina, la ola de las zarzas, el barril tras la esquina, el farol que llama, las dos velas y la mecha sobre el arroyo.",
  "puzles": [
   {"id": "cats1", "nivel": "Bosque 01", "titulo": "La vereda de las zarzas", "recetas": ["haz"], "recibe": "zarzas", "estorbo": "nada", "gesto": "recorrer"},
   {"id": "cats3", "nivel": "Bosque 01", "titulo": "Las cuatro antorchas", "recetas": ["haz", "flecha+pulso"], "recibe": "braseros", "estorbo": "hueco", "gesto": "a la vez"},
@@ -13,7 +13,6 @@
   {"id": "torcido", "nivel": "Bosque 01", "titulo": "El puente torcido", "recetas": ["flecha"], "recibe": "cuerda", "estorbo": "distancia", "gesto": "en orden"},
   {"id": "cats21", "nivel": "Bosque 01", "titulo": "El vallecito", "recetas": ["toque", "flecha"], "recibe": "barril", "estorbo": "cuesta", "gesto": "contar y empujar"},
   {"id": "postigos", "nivel": "Bosque 01", "titulo": "Los postigos gemelos", "recetas": ["flecha+muro", "flecha"], "recibe": "braseros", "estorbo": "ventana", "gesto": "a la vez", "entra": true},
-
   {"id": "fr_farol", "nivel": "Bosque 02", "titulo": "El paso de ronda", "recetas": ["flecha+buscar"], "recibe": "farol móvil", "estorbo": "ventana", "gesto": "golpe"},
   {"id": "cat14", "nivel": "Bosque 02", "titulo": "La esclusa", "recetas": ["flecha+buscar", "muro", "haz"], "recibe": "farol móvil", "estorbo": "agua", "gesto": "golpe"},
   {"id": "cat6", "nivel": "Bosque 02", "titulo": "El peso tras la ventana", "recetas": ["flecha+rebote", "empujar"], "recibe": "cuerda", "estorbo": "ventana", "gesto": "golpe"},
@@ -27,6 +26,7 @@
   {"id": "cat13", "nivel": "Bosque 02", "titulo": "El claro de los tocones", "recetas": ["empujar"], "recibe": "placa", "estorbo": "nada", "gesto": "contar y empujar", "sale": true},
   {"id": "cat12", "nivel": "Bosque 02", "titulo": "La noria muda", "recetas": ["empujar", "pulso"], "recibe": "placa", "estorbo": "cuesta", "gesto": "contar y empujar", "sale": true},
   {"id": "cat21", "nivel": "Bosque 02", "titulo": "El contrapeso", "recetas": ["empujar", "flecha"], "recibe": "placa", "estorbo": "hueco", "gesto": "en orden"},
-  {"id": "prestada", "nivel": "Bosque 02", "titulo": "La luz prestada", "recetas": ["flecha+rebote+buscar", "flecha+rebote+rebote"], "recibe": "farol móvil", "estorbo": "esquina", "gesto": "en orden", "entra": true}
+  {"id": "prestada", "nivel": "Bosque 02", "titulo": "La luz prestada", "recetas": ["flecha+rebote+buscar", "flecha+rebote+rebote"], "recibe": "farol móvil", "estorbo": "esquina", "gesto": "en orden", "entra": true},
+  {"id": "islote", "nivel": "Bosque 02", "titulo": "La luz del islote", "recetas": ["toque+pulso+pulso", "haz+pulso+pulso", "flecha+pulso+pulso", "flecha+pulso"], "recibe": "brasero", "estorbo": "agua", "gesto": "golpe", "entra": true}
  ]
 }

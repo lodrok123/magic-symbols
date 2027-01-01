@@ -25,28 +25,28 @@
    "huella": "f0cba8efdc36"
   },
   {
-   "id": "zarzas_gotera",
-   "titulo": "3 · Las zarzas bajo la gotera",
-   "nivel": "Bosque 01, sala nueva opcional detrás del Rebote",
+   "id": "luz_islote",
+   "titulo": "3 · La luz del islote",
+   "nivel": "Bosque 02, en una poza (sitio por encajar)",
    "sala": 0,
-   "receta": "Fuego + Haz + Rebote.",
-   "objetivo": "Que el Rebote sirva también para el Haz, no solo para la Flecha.",
-   "antes": "Dos zarzas en un nicho en esquina. Sobre la de dentro cae agua.",
-   "solucion": "Meter el haz por la esquina para que ardan las dos a la vez.",
-   "reutilizacion_y_trabajo_pendiente": "Qué falta: Que se vea por qué vuelve a crecer la primera zarza, y otra manera de resolverlo.",
-   "huella": "ba85a53f3b09"
+   "receta": "Fuego + Pulso ×2 · Fuego + Flecha + Pulso.",
+   "objetivo": "Combinar Pulso con Flecha para llegar a donde ningún glifo llega solo.",
+   "antes": "Una poza ancha, sin muros, y un brasero apagado en un islote al fondo. Todo está a la vista.",
+   "solucion": "Llevar el fuego por el agua: alargando el Pulso, o soltándolo a mitad de camino con una Flecha.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Encontrarle una poza en el Bosque 02. Y que se distinga mejor: apagado, el brasero se pierde sobre los árboles oscuros, y encendido la llama queda cortada por arriba.",
+   "huella": "43f52f039234"
   },
   {
-   "id": "ronda_faroles",
-   "titulo": "4 · La ronda de los faroles",
-   "nivel": "Bosque 02, sala nueva",
+   "id": "amarra_esquina",
+   "titulo": "4 · La amarra tras la esquina",
+   "nivel": "Bosque 01, sala nueva opcional detrás del Rebote",
    "sala": 0,
-   "receta": "Fuego + Haz + Buscar · Fuego + Flecha + Buscar, y después Fuego + Flecha + Buscar · Fuego + Haz.",
-   "objetivo": "Dar a Buscar un uso que no sea con la Flecha.",
-   "antes": "Dos faroles que se juntan y se separan, y una reja.",
-   "solucion": "Encender los dos en un mismo encuentro.",
-   "reutilizacion_y_trabajo_pendiente": "Qué falta: Un premio y los raíles de los faroles a la vista.",
-   "huella": "71d543dec198"
+   "receta": "Fuego + Flecha + Rebote · Fuego + Flecha.",
+   "objetivo": "Elegir entre apuntar bien y usar lo que arde.",
+   "antes": "Un peso sujeto por una cuerda, asomando tras la esquina, con zarzas secas al lado.",
+   "solucion": "Quemar la cuerda: el peso cae y sube la reja.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Otra forma de sala: la de ahora es casi la de «El peso tras la ventana», del Bosque 02.",
+   "huella": "8bb231f65212"
   }
  ]
 }

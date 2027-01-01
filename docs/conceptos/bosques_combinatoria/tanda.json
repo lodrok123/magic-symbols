@@ -1,6 +1,6 @@
 {
  "titulo": "Bosques 01 y 02: puzles que no se repiten",
- "nota": "Cuatro ideas para que ningún puzle se parezca a otro. Recomiendo aceptar la 1 y la 2, cambiar la 3 y rechazar la 4. Medido en simulación, sin montar y sin jugar. Plano de arriba en casillas; esquema, no el aspecto final. «La llama que vuelve» no se toca: es la práctica del Rebote que pediste.",
+ "nota": "Las mejores de catorce alternativas medidas para que ningún puzle se parezca a otro. Recomiendo aceptar la 1, la 2 y la 3; la 4 es de reserva. Ninguna llega a tres soluciones distintas: tienen dos. Medido en simulación, sin montar y sin jugar. Plano de arriba en casillas; esquema, no el aspecto final. «La llama que vuelve» no se toca: es la práctica del Rebote que pediste.",
  "fecha": "2027-01-01",
  "puzles": [
   {
@@ -264,35 +264,33 @@
    }
   },
   {
-   "id": "zarzas_gotera",
-   "titulo": "3 · Las zarzas bajo la gotera",
-   "nivel": "Bosque 01, sala nueva opcional detrás del Rebote",
-   "etapa": "bosque01",
+   "id": "luz_islote",
+   "titulo": "3 · La luz del islote",
+   "nivel": "Bosque 02, en una poza (sitio por encajar)",
+   "etapa": "bosque02",
    "filas": [
     "##########",
-    "#C..##g###",
-    "#..J.zw###",
-    "#...######",
-    "#...######",
+    "#~~~T~~~~#",
+    "#~~~~~~~~#",
+    "#~~~~~~~~#",
+    "#~~~~~~~~#",
+    "#~~~~~~~~#",
+    "#~~~~~~~~#",
+    "#~~~~~~~~#",
+    "#...J....#",
+    "#.......C#",
     ".........."
    ],
    "leyenda": {
-    "w": {
-     "color": "#3f6d5c",
-     "icono": "w",
-     "texto": "zarza siempre mojada",
-     "paso": "no"
-    },
-    "g": {
+    "~": {
      "color": "#4f86b8",
-     "icono": "agua",
-     "texto": "gotera: cae cada 10 s",
+     "texto": "agua honda: no se cruza a pie",
      "paso": "no"
     },
-    "z": {
-     "color": "#5d7a3a",
-     "icono": "zarzas",
-     "texto": "zarza seca: rebrota si arde sola",
+    "T": {
+     "color": "#4f86b8",
+     "icono": "brasero",
+     "texto": "brasero en un islote, a 7 casillas",
      "paso": "no"
     }
    },
@@ -300,108 +298,115 @@
     [
      "Qué enseña",
      [
-      "El Haz atraviesa y seca; la Flecha se para",
-      "en lo primero que toca."
+      "El Pulso corre por el agua, y se puede",
+      "alargar o acercar."
      ]
     ],
     [
      "Lo que no llega",
      [
-      "Tres Flechas, con Rebote o sin él.",
-      "El Haz recto, aunque se mantenga."
+      "Un Pulso solo, o Haz + un Pulso.",
+      "Ni tres Flechas, ni Flecha + Rebote."
      ]
     ],
     [
-     "Solución",
+     "Soluciones",
      [
-      "· Haz + Rebote contra la esquina"
+      "· Dos Pulsos desde la orilla",
+      "· Flecha + un Pulso: vuela media poza",
+      "  y el fuego corre el resto"
      ]
     ]
    ],
    "flechas": [
     {
      "de": [
-      3,
-      2
+      4,
+      7.6
      ],
      "a": [
-      4.25,
-      2.5
+      4,
+      4.5
      ],
-     "color": "naranja",
-     "que": "Haz + Rebote, contra la esquina"
+     "color": "gris",
+     "que": "Flecha + Pulso: primero vuela"
     },
     {
      "de": [
-      4.25,
-      2.5
+      4,
+      4.5
      ],
      "a": [
-      6,
-      1.8
+      4,
+      1.7
      ],
      "color": "naranja",
-     "que": "cruza la primera y seca la de dentro"
+     "que": "después corre por el agua"
     }
    ],
-   "objetivo": "Que el Rebote sirva también para el Haz, no solo para la Flecha.",
-   "antes": "Dos zarzas en un nicho en esquina. Sobre la de dentro cae agua.",
-   "solucion": "Meter el haz por la esquina para que ardan las dos a la vez.",
-   "fallo": "Arde la primera, la de dentro solo humea y la primera vuelve a crecer.",
+   "objetivo": "Combinar Pulso con Flecha para llegar a donde ningún glifo llega solo.",
+   "antes": "Una poza ancha, sin muros, y un brasero apagado en un islote al fondo. Todo está a la vista.",
+   "solucion": "Llevar el fuego por el agua: alargando el Pulso, o soltándolo a mitad de camino con una Flecha.",
+   "fallo": "El Pulso solo se apaga a media poza y la Flecha cae al agua: se ve cuánto falta en cada caso.",
    "soluciones": [
     {
      "sello": "fuego",
      "glifos": [
-      "haz",
-      "rebote"
+      "pulso",
+      "pulso"
      ],
-     "como": "contra la esquina, medio segundo o más"
+     "como": "desde la orilla, con Toque, Haz o Flecha delante"
+    },
+    {
+     "sello": "fuego",
+     "glifos": [
+      "flecha",
+      "pulso"
+     ],
+     "como": "la flecha acerca el pulso"
     }
    ],
    "analisis": {
-    "existe": "Las zarzas que rebrotan, la gotera y el cofre.",
-    "falta": "Que se vea por qué vuelve a crecer la primera zarza, y otra manera de resolverlo.",
-    "riesgo": "Una sola solución, que es apuntar a la esquina y mantener. Además la gota moja justo a tiempo de estropearlo: medido, sale en 4 de 6 intentos bien hechos, y fallar haciendo lo correcto enseña mal.",
-    "mejora": "Haz + Rebote ya está en «Las antorchas de la esquina». Si te gusta la idea, quitaría la gotera y dejaría la zarza mojada por un charco.",
+    "existe": "Todo: la poza, el brasero, el cofre y el Pulso por el agua. Plantilla escrita y medida, y vista en captura con la cámara del juego.",
+    "falta": "Encontrarle una poza en el Bosque 02. Y que se distinga mejor: apagado, el brasero se pierde sobre los árboles oscuros, y encendido la llama queda cortada por arriba.",
+    "riesgo": "Las dos soluciones llevan Pulso. Quien no abrió su cofre en el Bosque 01 no puede, pero es opcional.",
+    "mejora": "Es el único de los dos bosques donde el fuego viaja por el agua. Probé dos versiones con muros y las descarté: el brasero no se veía.",
     "coste": "medio",
-    "recomendacion": "cambiar"
+    "recomendacion": "aceptar"
    }
   },
   {
-   "id": "ronda_faroles",
-   "titulo": "4 · La ronda de los faroles",
-   "nivel": "Bosque 02, sala nueva",
-   "etapa": "bosque02",
+   "id": "amarra_esquina",
+   "titulo": "4 · La amarra tras la esquina",
+   "nivel": "Bosque 01, sala nueva opcional detrás del Rebote",
+   "etapa": "bosque01",
    "filas": [
     "##########",
-    "#.......H#",
-    "#.S.AB.S.#",
-    "#...J....#",
+    "##C##.A..#",
+    "##H##..zz#",
+    "#...#....#",
+    "#...####m#",
     "#........#",
+    "#.......J#",
     ".........."
    ],
    "leyenda": {
     "A": {
-     "color": "#c08a3e",
-     "icono": "T",
-     "texto": "farol que va hacia el oeste y vuelve",
+     "color": "#8a6f4a",
+     "icono": "A",
+     "texto": "peso colgado de una cuerda que arde",
      "paso": "no"
     },
-    "B": {
-     "color": "#c08a3e",
-     "icono": "T",
-     "texto": "farol que va hacia el este y vuelve",
+    "m": {
+     "color": "#8d8778",
+     "icono": "m",
+     "texto": "muro bajo: el fuego pasa por encima",
      "paso": "no"
-    },
-    "S": {
-     "color": "#6f675a",
-     "icono": "",
-     "texto": "hasta aquí llega cada farol"
     },
     "H": {
      "color": "#66626e",
      "icono": "reja",
-     "texto": "reja: abre con los dos fuegos a la vez",
+     "texto": "reja: sube cuando cae el peso",
      "paso": "abrible"
     }
    },
@@ -409,88 +414,80 @@
     [
      "Qué enseña",
      [
-      "Buscar con el Haz salta de un farol al otro",
-      "mientras se mantiene."
+      "Quemar la cuerda a la que no se apunta:",
+      "contra la pared, o por las zarzas."
      ]
     ],
     [
      "Lo que no llega",
      [
-      "El Haz quieto en el centro.",
-      "Una sola Flecha con Buscar."
+      "Flecha recta a la cuerda.",
+      "El Haz mantenido: se queda corto."
      ]
     ],
     [
      "Soluciones",
      [
-      "· Haz + Buscar, mantenido",
-      "· Dos veces Flecha + Buscar",
-      "· Haz moviendo el ratón de uno a otro"
+      "· Flecha + Rebote contra la pared",
+      "· Flecha a la zarza: el fuego pasa de",
+      "  una a otra y llega a la cuerda"
      ]
     ]
    ],
    "flechas": [
     {
      "de": [
-      4,
-      3
+      8,
+      5.6
      ],
      "a": [
-      4,
-      2.3
+      8.45,
+      1.5
      ],
      "color": "naranja",
-     "que": "Haz + Buscar: uno y luego el otro"
+     "que": "Flecha + Rebote"
+    },
+    {
+     "de": [
+      8.45,
+      1.5
+     ],
+     "a": [
+      6.4,
+      1.2
+     ],
+     "color": "naranja",
+     "que": "dobla hacia la cuerda"
     }
    ],
-   "objetivo": "Dar a Buscar un uso que no sea con la Flecha.",
-   "antes": "Dos faroles que se juntan y se separan, y una reja.",
-   "solucion": "Encender los dos en un mismo encuentro.",
-   "fallo": "Se enciende uno y se apaga antes de que vuelva el otro.",
+   "objetivo": "Elegir entre apuntar bien y usar lo que arde.",
+   "antes": "Un peso sujeto por una cuerda, asomando tras la esquina, con zarzas secas al lado.",
+   "solucion": "Quemar la cuerda: el peso cae y sube la reja.",
+   "fallo": "La Flecha recta da en la pared. Se ve que hace falta otro camino.",
    "soluciones": [
     {
      "sello": "fuego",
      "glifos": [
-      "haz",
-      "buscar"
+      "flecha",
+      "rebote"
      ],
-     "como": "mantenido cuando se juntan"
-    },
-    {
-     "pasos": [
-      {
-       "sello": "fuego",
-       "glifos": [
-        "flecha",
-        "buscar"
-       ],
-       "como": "a uno"
-      },
-      {
-       "sello": "fuego",
-       "glifos": [
-        "flecha",
-        "buscar"
-       ],
-       "como": "al otro"
-      }
-     ]
+     "como": "contra la pared de la derecha"
     },
     {
      "sello": "fuego",
      "glifos": [
-      "haz"
+      "flecha"
      ],
-     "como": "barriendo con el ratón"
+     "como": "a la zarza, que lleva el fuego a la cuerda"
     }
    ],
    "analisis": {
-    "existe": "Los faroles que se mueven y la reja.",
-    "falta": "Un premio y los raíles de los faroles a la vista.",
-    "riesgo": "El Haz sin Buscar, moviendo el ratón, los enciende igual: medido con los faroles quietos. Buscar no hace falta, y era lo único que enseñaba.",
-    "mejora": "Buscar con el Haz solo alcanza 2 casillas, lo mismo que el Haz. Mientras sea así, no da para un puzle propio.",
+    "existe": "Todo: el peso, la cuerda, las zarzas, la reja y el cofre. Plantilla escrita y medida.",
+    "falta": "Otra forma de sala: la de ahora es casi la de «El peso tras la ventana», del Bosque 02.",
+    "riesgo": "Con las zarzas, el Rebote deja de hacer falta. Y el Bosque 01 ya tiene tres puzles de Rebote.",
+    "mejora": "Lo bueno es la segunda manera: ver correr el fuego hasta la cuerda. Si te gusta, le cambio la sala.",
     "coste": "medio",
-    "recomendacion": "rechazar"
+    "recomendacion": "cambiar"
    }
   }
  ]

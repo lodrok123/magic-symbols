@@ -20811,3 +20811,16 @@ Pablo: «Haria una primera introducción en terrafina, no queremos excesivas ani
 - **No está en la ruta:** ni `NIVEL_INICIAL` ni `RUTA_DEMO` cambian. El comando guarda en una carpeta aparte.
 - **Pruebas:** 0 fallos en `prueba_tutorial_terrafina` (64), `captura_tutorial_terrafina` (87), `prueba_compila`, ocho de `prueba_libro_*`, `prueba_terrafina_plaza` (95) y `prueba_terrafina_casa_mid` (43). Antes del último retoque, también `prueba_terrafina_valle`, `prueba_jambas_puerta` y `prueba_voltereta_rastro`. `prueba_trazos_rectos` da 1 (149 de 150, sello `posicion`), en algo que aquí no se ha tocado.
 - **SIN JUGAR.** Se ve en `tools\probar_tutorial_terrafina.cmd`. Lo flojo: el fuego se da por bueno con dos tercios del trazo; la reja de cajas se ve de canto; los botones del libro no están bloqueados durante la lección; solo visto a 1280×720.
+
+## 01/01/2027 · Puzles de los bosques: más alternativas y las mejores, en láminas
+
+Pablo: «Con respecto a los puzzles crea varias alternativas y las mejores se quedna».
+
+- **Medidas catorce en total**, contando las cinco de la primera ronda. La tanda `bosques_combinatoria` se rehace con cuatro: «Los postigos gemelos» (B1), «La luz prestada» (B2), «La luz del islote» (B2) y, de reserva, «La amarra tras la esquina» (B1). Recomendado aceptar las tres primeras. Nada montado.
+- **Ninguna tiene tres soluciones distintas: tienen dos.** Está dicho en la nota de la tanda.
+- **La luz del islote:** las dos primeras versiones escondían el brasero tras un muro para impedir el tiro recto, y desde donde se lanza no se veía. La buena es al revés: todo a la vista y a 7 casillas. Un Pulso llega a 4 y tres flechas a 6; valen dos Pulsos, o Flecha + Pulso. Falta encontrarle poza en el mapa y que el brasero no quede cortado por arriba.
+- **Fuera:** leñero mojado (la gota apaga el haz según el momento), leñero en la esquina (el rebote no llega), ola de las zarzas (una solución, igual que los postigos), barril tras la esquina (ningún rebote lo alcanza), farol que llama y dos velas (Buscar no aporta o estorba), mecha sobre el arroyo (una sola receta).
+- **Ficha corregida** (`.claude/skills/puzles/references/fichas.md`): decía que la flecha de fuego se apaga sobre el agua. Solo la apaga el agua que deja un hechizo.
+- **Parecidos:** con las entradas y salidas propuestas quedan 5 parejas de 0,6 o más, ninguna con un puzle nuevo. Hoy son 13. Las cinco son de puzles ya montados.
+- **Pruebas:** `comprobar_puzles_agua` con las dos plantillas nuevas, 141 comprobaciones y 0 fallos; `comprobar_plantillas`, sin errores en ellas.
+- **SIN JUGAR.** Se revisa en `tools\revisar_conceptos_bosques_combinatoria.cmd`.

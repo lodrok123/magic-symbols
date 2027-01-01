@@ -11,7 +11,7 @@ Casilla = 2,3 u. Cifras de los glifos en `nucleo/sigils.gd`; el haz, en `nucleo/
 | Forma | Hasta dónde | Repetirla | Qué la para o cruza | Para el puzle |
 |---|---|---|---|---|
 | **Toque** (sello solo) | la casilla de delante, en cruz | no se repite | no viaja | Un golpe. Tierra sola no toca: es una piedra que escuda |
-| **Flecha** | 4 casillas | +1 por flecha, tope 8 | La paran pared, seto, bloque, puerta, barril y el primer objeto o enemigo. Cruza murete bajo, agua y vapor. La de **fuego se apaga sobre el agua** | Un golpe. No gira |
+| **Flecha** | 4 casillas | +1 por flecha, tope 8 | La paran pared, seto, bloque, puerta, barril y el primer objeto o enemigo. Cruza murete bajo, agua y vapor. La de fuego cruza el agua del mapa y **solo se apaga en el agua que ha dejado un hechizo** (medido el 01/01/2027; `CRUCES` en `hechizo_vivo_datos.gd`) | Un golpe. No gira |
 | **Haz** (`linea_x`) | 2 casillas, fijas (29/12; antes 4) | más fuerte (×1 · ×1,5 · ×2), no más largo | Pared y primer objeto que reaccione. El de fuego cruza matas, setos y enemigos | Un golpe al salir. **Mantenido** (repetir la tecla, hasta 3 s) acumula calor o agua y hiere a quien siga dentro: casi lo único que «dura». Lo que esté a más de 2 casillas de donde cabe la jugadora pide otra forma, o Haz + Rebote |
 | **Muro** (`linea_z`) | nace una casilla delante | una casilla más de ancho por raya; con dos o cuatro, la de más sale hacia el lado más cercano, o hacia el libre si ahí hay pared (28/12) | El de agua y el de tierra paran proyectiles; el de fuego no | Fuego 9 s, agua 6, tierra 14, pero da **un solo golpe** a cada objeto: no acumula. Con Flecha, viaja |
 | **Pulso** (`raido`) | 4 casillas por glifo, tope 12 | más lejos | Solo viaja por algo que conduzca (agua, vetas) | Sin conductor, solo las casillas vecinas. El de fuego enciende braseros |
@@ -53,6 +53,8 @@ Ojo con los nombres: en el código `pulso` es **Crecer** y `raido` es **Pulso**.
 ## 4. Aprobado y sin montar
 
 De las reglas del 22/12 (`DECISIONES_VIGENTES.md`, apartado 2), solo está el peso de caja y jarrón. Faltan **la cera con cualquier fuego que dure** y **que una llama prenda lo que toca**. Un puzle que las necesite lo dice en `falta`; hasta entonces, la cera obliga a usar el haz.
+
+**Medido el 01/01/2027, al idear puzles de los bosques:** Flecha + Buscar gira tan deprisa que casi va recta: no sirve para dar un rodeo. Haz + Rebote + Buscar estropea lo que Haz + Rebote ya resuelve. Dos lanzamientos de Pulso no suman alcance. Un contrapeso quemado se mira con `cp.tira`, no con `cp.rota`. Una gotera sobre la leña apaga el haz según el momento: no vale para leña «siempre mojada».
 
 ## 5. Sin confirmar
 

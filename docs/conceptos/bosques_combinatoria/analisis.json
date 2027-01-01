@@ -4,7 +4,7 @@
  "titulo": "Bosques 01 y 02: puzles que no se repiten",
  "juego": false,
  "etiqueta_recomendacion": "Claude recomienda",
- "nota": "Cuatro ideas para que ningún puzle se parezca a otro. Recomiendo aceptar la 1 y la 2, cambiar la 3 y rechazar la 4. Medido en simulación, sin montar y sin jugar. Plano de arriba en casillas; esquema, no el aspecto final. «La llama que vuelve» no se toca: es la práctica del Rebote que pediste.",
+ "nota": "Las mejores de catorce alternativas medidas para que ningún puzle se parezca a otro. Recomiendo aceptar la 1, la 2 y la 3; la 4 es de reserva. Ninguna llega a tres soluciones distintas: tienen dos. Medido en simulación, sin montar y sin jugar. Plano de arriba en casillas; esquema, no el aspecto final. «La llama que vuelve» no se toca: es la práctica del Rebote que pediste.",
  "puzles": {
   "postigos_gemelos": {
    "existe": "Todo: copas, muro bajo, reja y cofre. La plantilla ya está escrita y pasa sus medidas.",
@@ -22,21 +22,21 @@
    "coste": "bajo",
    "recomendacion": "aceptar"
   },
-  "zarzas_gotera": {
-   "existe": "Las zarzas que rebrotan, la gotera y el cofre.",
-   "falta": "Que se vea por qué vuelve a crecer la primera zarza, y otra manera de resolverlo.",
-   "riesgo": "Una sola solución, que es apuntar a la esquina y mantener. Además la gota moja justo a tiempo de estropearlo: medido, sale en 4 de 6 intentos bien hechos, y fallar haciendo lo correcto enseña mal.",
-   "mejora": "Haz + Rebote ya está en «Las antorchas de la esquina». Si te gusta la idea, quitaría la gotera y dejaría la zarza mojada por un charco.",
+  "luz_islote": {
+   "existe": "Todo: la poza, el brasero, el cofre y el Pulso por el agua. Plantilla escrita y medida, y vista en captura con la cámara del juego.",
+   "falta": "Encontrarle una poza en el Bosque 02. Y que se distinga mejor: apagado, el brasero se pierde sobre los árboles oscuros, y encendido la llama queda cortada por arriba.",
+   "riesgo": "Las dos soluciones llevan Pulso. Quien no abrió su cofre en el Bosque 01 no puede, pero es opcional.",
+   "mejora": "Es el único de los dos bosques donde el fuego viaja por el agua. Probé dos versiones con muros y las descarté: el brasero no se veía.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "amarra_esquina": {
+   "existe": "Todo: el peso, la cuerda, las zarzas, la reja y el cofre. Plantilla escrita y medida.",
+   "falta": "Otra forma de sala: la de ahora es casi la de «El peso tras la ventana», del Bosque 02.",
+   "riesgo": "Con las zarzas, el Rebote deja de hacer falta. Y el Bosque 01 ya tiene tres puzles de Rebote.",
+   "mejora": "Lo bueno es la segunda manera: ver correr el fuego hasta la cuerda. Si te gusta, le cambio la sala.",
    "coste": "medio",
    "recomendacion": "cambiar"
-  },
-  "ronda_faroles": {
-   "existe": "Los faroles que se mueven y la reja.",
-   "falta": "Un premio y los raíles de los faroles a la vista.",
-   "riesgo": "El Haz sin Buscar, moviendo el ratón, los enciende igual: medido con los faroles quietos. Buscar no hace falta, y era lo único que enseñaba.",
-   "mejora": "Buscar con el Haz solo alcanza 2 casillas, lo mismo que el Haz. Mientras sea así, no da para un puzle propio.",
-   "coste": "medio",
-   "recomendacion": "rechazar"
   }
  }
 }
