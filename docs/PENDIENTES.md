@@ -267,3 +267,16 @@ Hecho: los `.tres` ya traían temperatura/humedad/conductividad/densidad; `Mater
 - [ ] **Uniforme de Sumicio, prueba_ropa_capa con 15 fallos (diario 476):** antebrazos 1–3,5 cm dentro del bajo al correr y lanzar, bajo delantero 1–2 cm bajo el codo. Decidir si merece más pasadas de `ropa_sumicio_capa.json` o si a tamaño de juego no se ve.
 - [ ] **Vestuario (diario 480):** iconos propios de las prendas sueltas (`arte/iconos/<prenda>.png`); decidir precios reales de los atuendos en la librera (120 / 150 son de prueba de concepto).
 - [ ] **Scripts de enemigos que no compilan:** `enemigos/anima_compana_3d.gd`, `mouro_espectro_3d.gd`, `santa_compana_3d.gd`, `escenas/puzle.gd` y `herramientas/captura_mouro_compana.gd` referencian `Mamoa3D`, `MouroEspectro3D` y `SantaCompana3D`, que no existen en el repo: cada prueba escupe sus errores.
+
+## Encargo aparte (1/1/2027, Pablo): vestir al mouro
+
+Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro encargo para vestir al mouro». Sin empezar. Lo que se sabe:
+
+- [ ] **Qué mouro y con qué.** El enemigo es `enemigos/mouro_espectro_3d.gd` (modelo `fantasma_elfo_rig`, un fantasma de elfo que se desliza);
+  también está `arte/modelos/moura_viajera.glb`. Falta que Pablo diga cuál (o los dos) y qué ropa: ¿el armario de los vecinos, o prendas propias?
+- [ ] **Se puede con lo que hay.** `fantasma_elfo_rig` lleva los 65 huesos de Mixamo, con el prefijo `mixamorig:` (dos puntos) en vez de
+  `mixamorig_`. `herramientas/pasar_ropa_a_cuerpo.gd` pasa una prenda de `jugadora_intermedia` a cualquier cuerpo con esos huesos; hay que
+  enseñarle esa equivalencia de nombres y darle al mouro zonas con nombre en el cuerpo (hoy es una sola superficie: la ropa no le apagaría nada).
+- [ ] **Es un fantasma.** Su material es translúcido; la ropa puesta tendría que llevar el mismo tratamiento o se vería un traje sólido sobre un
+  espectro. Es del dueño del dibujo del enemigo (`_morir`, el velo): decidir con él antes de tocar.
+- [ ] Procedimiento y herramientas: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md` (encargos C y D).

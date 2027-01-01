@@ -17988,3 +17988,26 @@ Pablo: «vamos a preparar algunas ropas para poner. Básate en los oficios ya es
 - **`arte/meshy/PROMPTS_ROPA_OFICIOS.md`:** las ocho piezas pendientes con su imagen puesta, su imagen sola y el texto de Meshy, como la ropa de la jugadora (`jugadora_intermedia_vestuario_v1/prompts.txt`). Seis sobre ella (`corpino`, `falda_larga`, `manton`, `panuelo`, `mandil`, `sombrero_paja`) y dos sobre el varón (`turbante`, `chaleco_bordado`), que esperan a su imagen base. Los GLB, a `arte/meshy/entrada/vecinos_ropa/`.
 - **La falda tiene ranura propia** (`falda`, entre `base` y `torso`) en `nucleo/datos/vecinos.json`: estaba en `base`, y ahí habría sustituido a la camisa y las botas. Va sobre el pantalón y se combina con cualquier torso. Al haber una ranura más, a los vecinos de muestra les salen otras prendas y colores (son las mismas personas); láminas de `docs/capturas/vecinos/` rehechas. No había ninguno colocado en un nivel.
 
+
+### 2027-01-01 (tarde) · Claude · El varón de Meshy y la ropa de los oficios, de la lámina al reparto
+
+Pablo pasó dos láminas (un varón en tres vistas y seis prendas) y pidió: «Mejor genéralos en Meshy», «anota para otro encargo para vestir al mouro» y «si todo sale bien crea una guía para crear una skill de todo el proceso».
+
+- **Meshy por API** (`herramientas/rig/meshy_generar.py`): el cuerpo del varón (multi-imagen, pose A) y seis prendas. 210 créditos; quedan 628. La clave es un secreto de red del entorno «magic-symbols» (no está en el repo ni en variables).
+- **Seis prendas para ella** (`falda_larga_int`, `corpino_int`, `mandil_int`, `manton_int`, `panuelo_int`, `sombrero_paja_int`): config `herramientas/rig/ropa_intermedia_<pieza>.json`, `.glb` en `arte/modelos/ropa_int_<pieza>.glb`. `herramientas/rig/instalar_prenda.sh` encaja y monta de una vez (con él el chaleco rojo sale idéntico al instalado).
+- **El varón** (`arte/modelos/habitante_varon.glb`): `herramientas/rig/medir_articulaciones.py` (nuevo) saca sus articulaciones de las de ella; `tools/autorig_habitante_varon.py` (nuevo) lo riggea con los mismos 65 huesos y parte el cuerpo en zonas, incluido el pelo que sobresale de cada capucha (`arte/modelos/habitante_varon_zonas.json`).
+- **Su armario** (`arte/modelos/ropa_var_<pieza>.glb`, diez prendas): `herramientas/pasar_ropa_a_cuerpo.gd` y `herramientas/rig/pasar_armario.sh` (nuevos) pasan una prenda encajada a ella al cuerpo de él por el esqueleto, a la misma distancia de la piel. Ninguna se encajó a mano.
+- **Vecinos**: las seis piezas dejan de estar pendientes, con su tela teñible y sus colores por oficio; cada pieza dice qué prenda es para cada cuerpo; `no_con` (mandil y falda larga no salen juntos); `CUERPOS_EN_ESPERA` vacío: el sorteo ya da varones.
+
+**Archivos de otros dueños que he tocado (avisar si molesta):**
+- `jugador/pj_3d.gd`: `MALLA_DE` (personaje con malla propia y las tablas de otro), `malla`, `malla_de`, `cuerpo_de_ropa` (una prenda solo se pone al cuerpo para el que está encajada: antes «intermedia o no», ahora por id de malla), `FORMA_DE` vacío, `ROPA_POR_DEFECTO` del varón.
+- `jugador/clips_familia.gd`: `variante`, un apellido en las claves de las cachés para que dos mallas con los mismos huesos y otras medidas no compartan clips traducidos. Vacío para todos los demás: sus claves no cambian.
+- `jugador/complexion.gd`: las medidas de partida del varón vuelven a 1,0 (ya no hay que fingir los hombros).
+- `arte/modelos/ropa.json`: 16 entradas nuevas (6 `_int`, 10 `_var`). Reescrito con el mismo formato.
+- `herramientas/rig/zonas_intermedia_conjunto.json` y `arte/modelos/ropa_int_conjunto.glb`: el conjunto gana dos zonas (`pantalon_muslo`, `pierna_baja`) para que una falda o un mandil apaguen el pantalón que tapan. Mismos triángulos. La jugadora se ve igual (2 píxeles de diferencia en su lámina de pose fija).
+- `herramientas/prueba_habitantes.gd`: las secciones 3 y 4 comprobaban el varón derivado (FormaVaron); ahora comprueban el de malla propia. `jugador/forma_varon.gd` se queda sin usar.
+
+**Comprobado:** `prueba_vecinos` 37/37, `prueba_habitantes` 41/41; `vestuario`, `jugadora_base`, `marimanta`, `mixamo_clips`, `rigging_postura` y `arquero_equipo` sin fallos. Láminas miradas: las seis prendas en ella, el rig del varón en poses de prueba, él desnudo de pie y andando, sus diez prendas, y el reparto (`docs/capturas/vecinos/reparto.png`).
+**Sin comprobar:** nada de esto dentro de un nivel ni en movimiento continuo (solo poses fijas); correr, rodar o lanzar con el varón; qué cuesta tener muchos en pantalla.
+**Defectos a la vista:** el mandil de él deja asomar pantalón en una esquina del bajo; el cuello de su camisa sube hacia la barbilla; algo de camisa en el hombro del chaleco; el pañuelo de ella deja fuera el pelo de la nuca.
+**Pendiente:** el encargo del mouro (`docs/PENDIENTES.md`, al final); `chaleco_bordado` y `turbante` (sin imagen); convertir `docs/GUIA_SKILL_PERSONAJES_MODULARES.md` en skill.

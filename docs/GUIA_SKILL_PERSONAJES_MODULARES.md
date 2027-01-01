@@ -1,0 +1,142 @@
+# Guía para hacer una skill: personajes modulares, de la lámina al juego
+
+1/1/2027. Pablo: «si todo sale bien crea una guía para crear una skill de todo el proceso». Salió: en una sesión se pasó de una
+lámina de un varón y otra de seis prendas a dos cuerpos, seis prendas nuevas para ella, diez pasadas a él y un reparto de vecinos sorteados con los dos
+(`docs/capturas/vecinos/reparto.png`). Esta guía recoge el proceso tal como se hizo, con lo que falló por el camino, para
+convertirlo en una skill de Claude Code (`.claude/skills/personajes-modulares/SKILL.md`). **No es la skill**: es de dónde sale.
+
+El sistema que alimenta está en `docs/SISTEMA_VECINOS_2027-01-01.md`. Los pedidos de arte, en `arte/meshy/PROMPTS_*.md`.
+
+## Qué tiene que saber hacer la skill
+
+Cuatro encargos, que son los cuatro que llegaron en esta sesión. Cada uno es un procedimiento cerrado con su comprobación.
+
+| Encargo | Entra | Sale |
+|---|---|---|
+| **A. Un cuerpo nuevo** | lámina de frente, perfil y espalda (pose A, ropa interior lisa) | `arte/modelos/<cuerpo>.glb` riggeado, con las animaciones de la familia |
+| **B. Una prenda nueva** | imagen de la prenda SOLA sobre fondo liso | `arte/modelos/ropa_int_<pieza>.glb` + entrada en `ropa.json` |
+| **C. El armario para otro cuerpo** | un cuerpo con el mismo esqueleto | `ropa_var_<pieza>.glb` de todas las prendas, sin encajar ninguna a mano |
+| **D. Alta en el sistema** | prendas instaladas | pieza en `nucleo/datos/vecinos.json` (ranura, tela teñible, colores por oficio) |
+
+Cuándo debe saltar: «crea un personaje / un cuerpo / un habitante», «te paso la ropa», «viste a X», «pásale esta prenda al
+varón», «añade esta pieza a los oficios», o una imagen de lámina de personaje o de prendas con intención de meterla en el juego.
+
+## Lo que hace falta antes (entorno)
+
+- **Godot 4** (`GODOT=<ejecutable>`), con `--headless --import --path .` después de cada `.glb` nuevo.
+- **Blender**: en la nube no hay; `herramientas/rig/blender_nube.sh` instala `bpy` por pip y se usa igual que `blender -b -P`.
+  Variable `BLENDER_NUBE` = carpeta donde dejarlo instalado.
+- **Meshy por API** (`herramientas/rig/meshy_generar.py`): la clave NO va en el chat, ni en una variable, ni en el repo. En la
+  nube es un secreto de red del entorno para `api.meshy.ai` (lo pide la herramienta de credenciales; el proxy lo añade a cada
+  petición) y hay que permitir además `assets.meshy.ai`, de donde se descargan los modelos. En local, `MESHY_API_KEY` en el
+  entorno. 30 créditos por modelo con textura.
+- Para mirar: `xvfb-run` + Godot con `--rendering-driver vulkan` (las láminas de `herramientas/captura_vecinos.gd`).
+
+## A. Un cuerpo nuevo
+
+1. **Preparar las vistas.** De la lámina, una imagen por vista (frente, perfil, espalda), cuadrada, fondo blanco, sin rótulos ni
+   líneas de guía (las líneas de cota que cruzan la figura hay que borrarlas: Meshy las modela). Comprobar el tamaño REAL de la
+   imagen antes de recortar: una captura de móvil no mide lo que parece.
+2. **Generar.** `python3 herramientas/rig/meshy_generar.py <salida.glb> frente.png perfil.png espalda.png --pose a-pose`
+   (varias imágenes = multi-imagen). Sin `--caras`: el cuerpo se pide entero (600 000 triángulos) y se reduce aquí, por zonas.
+3. **Reducir por zonas.** `blender -b -P herramientas/rig/decimar_por_zonas.py -- <meshy.glb> <carpeta> <nombre>` → ~30 000
+   triángulos con la cara y las manos cuidadas.
+4. **Medir las articulaciones.** `blender -b -P herramientas/rig/medir_articulaciones.py -- <decimada.glb> "" <lámina.png>`.
+   Las saca de las de `jugadora_intermedia` (afinadas a mano) y de los puntos de referencia de las dos mallas, e imprime las
+   tablas `TRONCO`, `EXTREMIDADES`, `MANO_A_CORAZON` y el umbral de la cabeza listas para pegar. **Mirar la lámina**: los puntos
+   tienen que caer dentro del cuerpo y en las articulaciones. En el varón solo hubo que mover a mano el hueso de la cabeza.
+5. **Riggear.** Copiar `tools/autorig_habitante_varon.py` a `tools/autorig_<cuerpo>.py`, pegar las tablas y lanzarlo con una
+   carpeta de capturas como tercer argumento: deja el cuerpo en reposo, brazos arriba, codo y rodilla a 90°, puño y cabeza girada.
+   Lo que hay que mirar y lo que se tocó en el varón:
+   - costado y axila al levantar el brazo (la frontera tronco/brazo se mide en SU malla: `AXILA`, el centro del hueco);
+   - la clavícula y la nuca al girar la cabeza (nada por debajo del cuello sigue a la cabeza);
+   - la rodilla (muslo y espinilla se reparten en una banda centrada en el hueso).
+6. **Instalar.** Sin carpeta de capturas escribe `arte/modelos/<cuerpo>.glb` (a 1,7 de alto) y `<cuerpo>_encaje.glb`.
+7. **Darlo de alta en el juego** (`jugador/pj_3d.gd`): `CUERPO_DE` (de quién toma las tablas de animación y postura), `MALLA_DE`
+   (su `.glb` propio), `ROPA_POR_DEFECTO`; y en `jugador/complexion.gd`, su fila de `CUERPOS`.
+8. **Comprobar:** de pie y andando, desnudo, en una lámina del juego. Si anda bien sin ropa, el rig está; lo demás es ropa.
+
+## B. Una prenda nueva (sobre `jugadora_intermedia`)
+
+1. **Imagen de la prenda sola** (no puesta en un personaje: Meshy modelaría el personaje). De una lámina con varias, un recorte
+   cuadrado por prenda.
+2. **Generar:** `python3 herramientas/rig/meshy_generar.py <pieza>_meshy.glb <pieza>.png --caras 20000`.
+3. **Config de encaje** `herramientas/rig/ropa_intermedia_<pieza>.json`: el `perfil` son nudos `[alto en la prenda, alto en el
+   cuerpo, [ancho, fondo delante, fondo detrás], desplazamiento]`. Alturas útiles del cuerpo (1,7): hombros 1,27 · cintura
+   1,05–1,10 · cadera 0,85 · coronilla 1,70. Las seis de los oficios sirven de plantilla (falda, corpiño, mandil, mantón,
+   pañuelo, sombrero).
+4. **Encajar e instalar de una vez:** `herramientas/rig/instalar_prenda.sh <pieza> <pieza>_meshy.glb [rigido=mixamorig_Head]
+   [doble_cara] [zonas=<reglas.json>]`. `rigido=` para lo que va en la cabeza (sombrero, pañuelo): si no, el ala coge peso de
+   los hombros y se dobla.
+5. **Entrada en `arte/modelos/ropa.json`:** `glb`, `capa` (`medio` o `exterior`), `cuerpo` y **`oculta`**: las zonas con nombre
+   del cuerpo y del conjunto que la prenda tapa. Sin `oculta`, la ropa de debajo asoma; con ella no hace falta que la prenda
+   envuelva nada. Si la prenda tapa algo que aún no es zona (pasó con el pantalón bajo la falda), se añade la regla a
+   `herramientas/rig/zonas_intermedia_conjunto.json` y se vuelve a montar el conjunto; la jugadora tiene que verse igual.
+6. **Mirar** la prenda sola y combinada, de frente, tres cuartos, lado y espalda, quieta y andando. Dos o tres pasadas de
+   perfil son lo normal: primero la altura, luego el ancho, luego lo que asoma.
+
+## C. El armario para otro cuerpo con el mismo esqueleto
+
+`herramientas/rig/pasar_armario.sh [<pieza>...]` lanza `herramientas/pasar_ropa_a_cuerpo.gd` por cada prenda y la apunta en
+`ropa.json` como `<pieza>_var`. Después, **volver a lanzar el autorig del cuerpo**: calcula qué pelo sobresale de cada capucha y
+lo apunta en `oculta`. Lo que hace la herramienta y por qué (cada punto fue un fallo visible antes de ser una regla):
+
+- lleva cada vértice del hueso de ella al de él (posición, dirección, largo): la manga sigue a SU brazo;
+- lo deja **a la misma distancia de la piel de él** que tenía de la de ella (rayos desde el eje del hueso en los dos cuerpos).
+  Sin esto la prenda conserva la silueta del cuerpo de origen: el primer varón vestido tenía cintura y cadera de mujer;
+- **siempre por fuera de la piel**, con un margen por capa (2 mm el conjunto, 14 mm la capa `medio`, 20 mm la `exterior`), para
+  que la prenda de encima no se cruce con la de debajo. En el cuerpo de origen hay prendas que van por dentro sin que se note;
+- la tela suelta (faldón, vuelo de capa) sigue al hueso, no a la piel; en cabeza, cuello y manos no se mide la piel.
+
+Vale para cualquier cuerpo con los 65 huesos de Mixamo. El mouro (`fantasma_elfo_rig`) los tiene, con el prefijo `mixamorig:`
+en vez de `mixamorig_`: habría que enseñarle a la herramienta esa equivalencia (ver `docs/PENDIENTES.md`).
+
+## D. Alta en el sistema de vecinos
+
+En `nucleo/datos/vecinos.json`, la pieza: `ranura` (`base`, `falda`, `torso`, `abrigo`, `tocado`), `prenda` (un id, o
+`{"mujer": "<x>_int", "varon": "<x>_var"}`), `cuerpos` si no es para todos, `tapa` (ranuras que anula, p. ej. una capucha anula
+el tocado), `no_con` (piezas de otra ranura con las que no casa) y **`telas`**: la ventana de color que se tiñe. La ventana se
+MIDE en la textura de la prenda (tono y valor del color dominante), no se estima. Después, en cada oficio, su peso en la receta
+y los colores que admite.
+
+## Las comprobaciones que cierran el trabajo
+
+```
+godot --headless --path . --script res://herramientas/prueba_vecinos.gd       # 37 OK
+godot --headless --path . --script res://herramientas/prueba_habitantes.gd    # 41 OK
+godot --headless --path . --script res://herramientas/prueba_vestuario.gd     # y jugadora_base, marimanta, mixamo_clips…
+xvfb-run -a godot --path . --rendering-driver vulkan --script res://herramientas/captura_vecinos.gd   # reparto.png
+```
+
+Y **mirar la lámina**: las pruebas no ven una falda que asoma, un pañuelo alto o un sombrero que flota. Además, siempre que se
+toque el conjunto base o el shader, comparar la lámina de la jugadora en pose fija con la de antes.
+
+## Reglas de la casa que la skill debe respetar
+
+- Todo en castellano: código, comentarios, documentos y mensajes.
+- Cada archivo tiene dueño (`docs/PROPIETARIOS.md`); lo que se toque de otro se dice en `docs/DIARIO.md`.
+- No `git add -A`: Godot, al importar, deja `.uid` sueltos del generador de mapas y toca un `.blend.import`; se descartan.
+- Los pedidos a Meshy son kits modulares (una prenda, una imagen), no personajes vestidos.
+- Un cuerpo derivado deformando otro no vale: Pablo lo rechazó a la primera («se nota que está modificada»). Un cuerpo nuevo se
+  pide entero.
+- Antes de gastar créditos, decir cuántos. Después, decir cuántos quedan.
+
+## Esqueleto propuesto para `SKILL.md`
+
+```markdown
+---
+name: personajes-modulares
+description: Crea cuerpos y prendas para los habitantes de Terra Fina a partir de láminas (Meshy por API, rig, encaje, paso
+  del armario a otro cuerpo y alta en el sistema de vecinos). Úsala cuando Pablo pase una lámina de personaje o de ropa, o
+  pida un cuerpo, un atuendo o un oficio nuevo.
+---
+1. Decidir cuál de los cuatro encargos es (A cuerpo, B prenda, C armario, D alta). Pueden ir encadenados.
+2. Comprobar el entorno (Godot, Blender, acceso a Meshy y saldo).
+3. Seguir el procedimiento del encargo en docs/GUIA_SKILL_PERSONAJES_MODULARES.md, mirando una lámina después de cada paso.
+4. Pasar las pruebas, regenerar el reparto y enseñárselo a Pablo.
+5. Apuntar en docs/DIARIO.md qué se tocó de otros dueños; commit solo de lo propio.
+```
+
+Para que sea una skill de verdad y no un documento, le faltan dos cosas que conviene hacer al crearla: mover a
+`scripts/` de la skill un lanzador único (`personaje.sh cuerpo|prenda|armario|alta …`) que encadene los pasos de arriba, y tres
+casos de prueba con su lámina esperada (este varón, el mandil y el armario pasado), para saber si un cambio la estropea.

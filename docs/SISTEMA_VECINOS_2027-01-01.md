@@ -79,15 +79,19 @@ el modelo se le quita la marca y **empieza a salir sola** en todos los oficios q
 
 | Oficio | Atuendos distintos hoy | Le falta |
 |---|---|---|
-| Gente del campo | 252 | `falda_larga`, `mandil`, `sombrero_paja`, `panuelo` |
-| Hilandera | 144 | `falda_larga`, `corpino`, `manton`, `panuelo` |
+| Gente del campo | 4 104 | nada |
+| Hilandera | 6 900 | nada |
 | Calderero | 12 | `chaleco_bordado`, `turbante` |
 | Estudiante del templo | 48 | nada |
 | Gente de paso | 384 | nada |
 
 («Atuendos» son piezas × colores, sin contar el cuerpo, el pelo ni la piel.)
 
-El pedido de esas ocho piezas, prenda a prenda: **`arte/meshy/PROMPTS_ROPA_OFICIOS.md`**. Las reglas que hacen que una pieza sea
+**1/1/2027, tarde:** llegaron seis de las ocho (falda larga, corpiño, mandil, mantón, pañuelo y sombrero de paja), generadas en Meshy por su API
+desde la lámina de Pablo, encajadas a `jugadora_intermedia` e instaladas. La gente del campo pasó de 252 atuendos a 4 104 y las hilanderas de 144 a
+6 900. Quedan el chaleco bordado y el turbante del calderero, que no estaban en la lámina. Cómo se hizo: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`.
+
+El pedido de las ocho piezas, prenda a prenda: **`arte/meshy/PROMPTS_ROPA_OFICIOS.md`**. Las reglas que hacen que una pieza sea
 combinable: `arte/meshy/PROMPTS_KIT_VECINOS.md`.
 
 ## Cómo está hecho
@@ -113,8 +117,23 @@ Decisiones y su porqué:
 - **Las ranuras son de los vecinos, no de la jugadora.** Las prendas son las mismas, pero la ranura de una prenda de la jugadora sale de
   `objetos.tsv` (lo que ocupa en su equipo y el efecto que da). Un vecino no tiene equipo.
 
+## El varón (1/1/2027, tarde)
+
+Ya no es el cuerpo de ella deformado. Es un cuerpo de Meshy hecho desde la lámina de Pablo (frente, perfil y espalda), riggeado con los mismos 65
+huesos (`tools/autorig_habitante_varon.py`) y cargado como **malla propia** (`Pj3D.MALLA_DE`): toma de `jugadora_intermedia` todas las tablas de
+animación y postura, y pone su malla, sus clips traducidos a sus medidas y su ropa. Anda, corre y gesticula con los clips de ella.
+
+Su ropa no se encajó a mano: `herramientas/rig/pasar_armario.sh` pasa cada prenda de ella a su cuerpo (`<pieza>_var`) y la deja a la misma
+distancia de su piel. Tiene diez: conjunto, chaleco, túnica de campana, túnica corta, capelina, capucha, las dos capas, mandil y sombrero de paja.
+En `vecinos.json` cada pieza dice qué prenda es para cada cuerpo; la túnica corta, la falda, el corpiño, el mantón y el pañuelo son solo de ella.
+El sorteo ya elige varones (`CUERPOS_EN_ESPERA` está vacío).
+
+**Defectos que se ven y no se han arreglado:** el mandil de él deja asomar un trozo de pantalón en una esquina del bajo; el cuello de la camisa
+le sube un poco hacia la barbilla; en el chaleco asoma algo de camisa en el hombro. Son de la pasada automática, no del cuerpo.
+
 ## Qué se ha comprobado y qué no
 
+- (1/1/2027, tarde: `prueba_vecinos` 37 de 37 y `prueba_habitantes` 41 de 41, ya con el varón de malla propia y las seis prendas nuevas.)
 - `prueba_vecinos`: 36 de 36. Entre ellas: en 300 vecinos por oficio nadie lleva una pieza o un color que su receta no admita, ni una
   pieza sin modelo, ni un tocado bajo una capucha; la misma semilla da la misma ficha; el personaje montado lleva las prendas de su
   ficha y solo esas, teñidas las que tocan; la jugadora no lleva tinte; un nombre mal escrito en el json se detecta; con una prenda por cuerpo,
@@ -130,7 +149,8 @@ Decisiones y su porqué:
 - **No hay ningún vecino colocado en un nivel**, ni manera de colocarlo desde el editor de mapas. Esto es la fábrica, no el pueblo.
 - **No hay cabezas como pieza.** Todos llevan la cabeza y la melena de la jugadora. Es lo que más limita hoy: a 100 px la cabeza es un
   tercio del personaje. Espera a la base de varón, que dirá cómo se cose una cabeza al cuerpo.
-- **Solo salen mujeres.** El cuerpo de varón está en espera (`Vecinos.CUERPOS_EN_ESPERA`) hasta que llegue su modelo.
+- ~~Solo salen mujeres.~~ Hecho el 1/1/2027: ver «El varón».
+- **Todos los varones tienen la misma cara y el mismo corte de pelo** (cambian el color del pelo, la piel y las medidas). Como en ellas.
 - **No hay herramientas en la mano** (martillo, huso, cesta). `Equipo3D` sabe colgar piezas de un hueso, pero cada una lleva su ajuste
   a mano; no está metido en las fichas.
 - **No se ha visto en movimiento ni dentro del juego**: solo en láminas quietas.

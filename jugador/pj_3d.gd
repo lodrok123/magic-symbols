@@ -300,16 +300,25 @@ const CUERPO_DE: Dictionary = {
 	"habitante_mujer": "jugadora_intermedia",
 	"habitante_varon": "jugadora_intermedia",
 }
+## MALLA PROPIA (1/1/2027, Pablo: «te quiero dar un modelo varón»): un personaje que lleva el cuerpo de otro en TODO (CUERPO_DE: sus tablas de animación,
+## postura y manos, que son del esqueleto y los dos lo comparten hueso a hueso) menos en la malla: carga su propio .glb. El habitante varón es el cuerpo de
+## Meshy riggeado por tools/autorig_habitante_varon.py: mismos 65 huesos que jugadora_intermedia, otras proporciones (tronco más largo, piernas más cortas,
+## hombros más anchos, cabeza más pequeña). Consecuencias, las tres en este archivo:
+##  · los clips se traducen a SU esqueleto (otra altura de cadera y otro largo de hueso): ClipsFamilia los guarda aparte (`variante`);
+##  · su ropa es la encajada a su malla (`cuerpo` en ropa.json = el id de la malla; herramientas/pasar_ropa_a_cuerpo.gd la saca de la de ella);
+##  · ya no se le da forma por código (FORMA_DE).
+const MALLA_DE: Dictionary = {
+	"habitante_varon": "habitante_varon",
+}
 ## La FORMA que se le da a la malla del cuerpo y de cada prenda al cargarla (personaje -> forma). «varon» = FormaVaron (jugador/forma_varon.gd): la misma
-## deformación del espacio para la piel y para la ropa, así una prenda encajada para la mujer le vale al varón sin volver a encajarla.
-## PROVISIONAL: Pablo rechazó la silueta del varón derivado («se nota que está modificada»). Cuando llegue su cuerpo de Meshy
-## (arte/meshy/PROMPTS_HABITANTE_VARON.md), `habitante_varon` apunta a su propio GLB en CUERPO_DE y sale de aquí.
+## deformación del espacio para la piel y para la ropa. Fue el varón provisional, derivado del cuerpo de ella; Pablo rechazó su silueta («se nota que está
+## modificada») y desde el 1/1/2027 el varón tiene malla propia (MALLA_DE). Vacío: queda el mecanismo por si otro cuerpo se deriva así.
 const FORMA_DE: Dictionary = {
-	"habitante_varon": "varon",
 }
 
 var id: String = ""
 var personaje: String = ""                         ## el id pedido a `cargar` (ver CUERPO_DE); igual que `id` salvo en los habitantes
+var malla: String = ""                             ## el .glb cargado (sin extensión): el de `id`, o el propio del personaje (MALLA_DE)
 var proporcion: ProporcionChibi = null
 ## 12/11 (Pablo: «déjala con el modo 0, que se ven los colores más vivos» y, con la lámina de enemigos, «me gusta más con luz plana»): TODOS los personajes
 ## cargan en luz plana (0 = sin sombreado ni rim; 1 = luz suave por píxel). La L del juego que alternaba ya no existe (prueba_test2); el laboratorio y las
@@ -378,7 +387,7 @@ const ROPA_POR_DEFECTO: Dictionary = {
 	# 1/1/2027: los habitantes nacen con camisa, pantalón y botas (el cuerpo es un cuerpo en ropa interior). No es ropa FIJA: quien los viste
 	# (su oficio) puede quitársela.
 	"habitante_mujer": ["conjunto_int"],
-	"habitante_varon": ["conjunto_int"],
+	"habitante_varon": ["conjunto_var"],
 }
 ## Ropa FIJA (3/12): prendas que el personaje lleva SIEMPRE debajo de todo y que no cuentan como ropa puesta: ni se quitan (`quitar_ropa`), ni salen en
 ## `ropa_puesta` (no se guardan en la partida ni las toca el Vestuario). La jugadora nueva es un cuerpo descalzo en ropa interior: su camisa, pantalón y botas.
@@ -401,7 +410,8 @@ var _huesos_ahora: Dictionary = {}            ## nombre pedido -> índice de hue
 func cargar(p_id: String) -> bool:
 	personaje = p_id
 	id = String(CUERPO_DE.get(p_id, p_id))
-	var ruta: String = "res://arte/modelos/%s.glb" % glb_de(id)
+	malla = malla_de(p_id)
+	var ruta: String = "res://arte/modelos/%s.glb" % malla
 	if not ResourceLoader.exists(ruta):
 		push_warning("Pj3D: falta %s. Ejecuta poc_25d\\COPIAR_MODELOS.cmd y abre Godot para que lo importe." % ruta)
 		return false
@@ -478,6 +488,7 @@ func _poner_clips_de_familia(glb_id: String) -> AnimationPlayer:
 	var sks: Array[Node] = _modelo.find_children("*", "Skeleton3D", true, false)
 	if sks.is_empty():
 		return null
+	ClipsFamilia.variante = _variante_clips()
 	var clips: Dictionary = {}
 	if glb_id == AnimacionesChaman.GLB:
 		# Chamán goblin: los clips de Marimanta y del goblin guerrero traducidos a su esqueleto (ClipsFamilia) y los dos del ritual, generados por código.
@@ -518,6 +529,7 @@ func _poner_clips_extra(ap: AnimationPlayer) -> void:
 	var sks: Array[Node] = _modelo.find_children("*", "Skeleton3D", true, false)
 	if sks.is_empty():
 		return
+	ClipsFamilia.variante = _variante_clips()
 	var clips: Dictionary = ClipsFamilia.extras_para(glb_de(id), _modelo, sks[0] as Skeleton3D, ap)
 	var lib: AnimationLibrary = ap.get_animation_library("")
 	if lib == null:
@@ -537,10 +549,30 @@ static func instante_clip(nombre: String) -> float:
 	return float(INSTANTE_CLIP.get(nombre, 0.0))
 
 
-## Id del GLB que carga un personaje (el suyo, o el del que comparte modelo).
+## Id del GLB de cuyas TABLAS vive un personaje (el suyo, o el del que comparte modelo). La malla que de verdad se carga es `malla_de`.
 static func glb_de(p_id: String) -> String:
 	var cuerpo: String = String(CUERPO_DE.get(p_id, p_id))
 	return String(MODELO_DE.get(cuerpo, cuerpo))
+
+
+## El .glb (sin extensión) que carga un personaje: su malla propia si la tiene y está instalada (MALLA_DE), y si no el de su cuerpo.
+static func malla_de(p_id: String) -> String:
+	var propia: String = String(MALLA_DE.get(p_id, ""))
+	if propia != "" and ResourceLoader.exists("res://arte/modelos/%s.glb" % propia):
+		return propia
+	return glb_de(p_id)
+
+
+## Para qué cuerpo tiene que estar encajada una prenda para ponérsela a `p_id` (`cuerpo` en ropa.json): el de su malla si las prendas se encajan a ella
+## (jugadora_intermedia y las mallas propias), y si no jugadora_base, que es el de todas las prendas antiguas.
+static func cuerpo_de_ropa(p_id: String) -> String:
+	var m: String = malla_de(p_id)
+	return m if m == "jugadora_intermedia" or MALLA_DE.values().has(m) else "jugadora_base"
+
+
+## Con qué apellido guarda ClipsFamilia los clips traducidos a este esqueleto: vacío, o el de la malla propia (mismos huesos, otras medidas).
+func _variante_clips() -> String:
+	return "" if malla == glb_de(id) else "|" + malla
 
 
 ## Pone la prenda `prenda_id` (arte/modelos/ropa.json, ver Ropa3D) sobre el cuerpo: sigue el esqueleto y por tanto todas las animaciones. true si quedó puesta.
@@ -549,7 +581,8 @@ func poner_ropa(prenda_id: String) -> bool:
 	if _modelo == null:
 		return false
 	# 3/12: cada prenda está encajada para UN cuerpo (ropa.json «cuerpo»; sin él, jugadora_base). La del otro cuerpo no se pone: saldría deformada o invisible.
-	if (String(Ropa3D.datos_de(prenda_id).get("cuerpo", "jugadora_base")) == "jugadora_intermedia") != (glb_de(id) == "jugadora_intermedia"):
+	# 1/1/2027: y ya son tres cuerpos (el habitante varón tiene malla propia): la prenda tiene que ser del cuerpo de ESTE personaje.
+	if String(Ropa3D.datos_de(prenda_id).get("cuerpo", "jugadora_base")) != cuerpo_de_ropa(personaje):
 		return false
 	return Ropa3D.poner(_modelo, prenda_id, _preparar_prenda) != null
 
@@ -2358,6 +2391,7 @@ func _fuente_empuje(ruta: String, nombre: String) -> Animation:
 	if ClipsFamilia.tiene_fuente(glb_de(id)):
 		var sk: Skeleton3D = _esqueleto()
 		# El vuelo se escala con la relación de ALTURAS DE MODELO (no la de cadera: las piernas del asesino son más largas en proporción), para que suba lo mismo en proporción.
+		ClipsFamilia.variante = _variante_clips()
 		return ClipsFamilia.traducir_clip(glb_de(id), ruta, nombre, _modelo, sk, alto_modelo() / ALTO_MODELO_GOBLIN_FUENTE) if sk != null else null
 	return _animacion_fuente(ruta, nombre)
 

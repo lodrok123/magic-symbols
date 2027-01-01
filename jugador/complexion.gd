@@ -3,8 +3,8 @@ extends RefCounted
 
 ## LA COMPLEXIÓN DE UN HABITANTE (1/1/2027, Pablo: «dos cuerpos, reutiliza jugadora_intermedia y añade cierta varianza sutil para dar diversidad»).
 ##
-## Hay DOS cuerpos, los dos con la malla y el esqueleto de `jugadora_intermedia` (Pj3D.CUERPO_DE): «mujer» tal cual y «varon» con la forma de
-## FormaVaron (Pj3D.FORMA_DE) y unas proporciones de partida propias. Sobre el cuerpo, cada habitante lleva una complexión: lo que mide, lo ancho que es
+## Hay DOS cuerpos con el mismo esqueleto y las mismas tablas de animación (Pj3D.CUERPO_DE): «mujer», con la malla de `jugadora_intermedia`, y «varon»,
+## con su malla propia hecha en Meshy (Pj3D.MALLA_DE). Sobre el cuerpo, cada habitante lleva una complexión: lo que mide, lo ancho que es
 ## y el color de pelo y de piel. Todo sale de UNA semilla, así el mismo vecino es el mismo en cada partida sin guardar nada más que su número.
 ##
 ## No hay mallas nuevas por habitante: la estatura es la escala (Pj3D.set_alto), las proporciones las mueve ProporcionChibi en los huesos (la ropa puesta
@@ -14,13 +14,12 @@ extends RefCounted
 ## en pantalla la diferencia entre el más bajo y el más alto es de 9 px. Lo que de verdad distingue a un vecino de otro a esa distancia es el color del pelo
 ## y la ropa; las proporciones evitan el efecto de clones cuando hay dos juntos.
 
-## Cuerpos: el id que se pide a Pj3D y la complexión de partida (1 = como viene la malla). La del varón lleva lo que FormaVaron no puede hacer porque mueve
-## articulaciones: hombros más anchos (clavícula), tronco de arriba algo mayor y pelvis un poco más estrecha.
-## EL VARÓN ES PROVISIONAL (1/1/2027, Pablo al ver la lámina: «no me convence la silueta. Se nota que está modificada»). Se ha pedido a Meshy un cuerpo de
-## varón entero (arte/meshy/PROMPTS_HABITANTE_VARON.md). Cuando llegue, sus medidas de aquí vuelven a 1,0: ya no habrá que fingir los hombros.
+## Cuerpos: el id que se pide a Pj3D y la complexión de partida (1 = como viene la malla). El varón solo es algo más alto: los hombros, el tronco y la
+## cadera ya los trae su malla. (Hasta el 1/1/2027 era el cuerpo de ella deformado por FormaVaron y aquí se fingían los hombros; Pablo lo rechazó:
+## «se nota que está modificada».)
 const CUERPOS: Dictionary = {
 	"mujer": {"personaje": "habitante_mujer", "alto": 1.0, "cabeza": 1.0, "piernas": 1.0, "torso": 1.0, "hombros": 1.0, "pecho": 1.0, "cadera": 1.0},
-	"varon": {"personaje": "habitante_varon", "alto": 1.04, "cabeza": 0.97, "piernas": 1.0, "torso": 1.0, "hombros": 1.22, "pecho": 1.05, "cadera": 0.96},
+	"varon": {"personaje": "habitante_varon", "alto": 1.04, "cabeza": 1.0, "piernas": 1.0, "torso": 1.0, "hombros": 1.0, "pecho": 1.0, "cadera": 1.0},
 }
 
 ## Cuánto puede apartarse cada medida de la de su cuerpo (±, en tanto por uno). Ver «sutil» arriba.

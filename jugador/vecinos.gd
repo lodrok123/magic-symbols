@@ -19,9 +19,10 @@ extends RefCounted
 ## Cuerpo, estatura, proporciones, pelo y piel no son piezas: los pone Complexion con la misma semilla.
 
 const RUTA: String = "res://nucleo/datos/vecinos.json"
-## Cuerpos que el sorteo no elige: el varón derivado no convenció a Pablo («se nota que está modificada») y espera su modelo de Meshy
-## (arte/meshy/PROMPTS_HABITANTE_VARON.md). Pedido a mano (`ficha(oficio, semilla, "varon")`) sí sale. Vaciar cuando llegue.
-const CUERPOS_EN_ESPERA: Array = ["varon"]
+## Cuerpos que el sorteo no elige (pedidos a mano, `ficha(oficio, semilla, cuerpo)`, sí salen). Vacío desde el 1/1/2027: el varón derivado no convenció a
+## Pablo («se nota que está modificada») y estuvo aquí hasta que llegó su cuerpo de Meshy (tools/autorig_habitante_varon.py) con su armario
+## (herramientas/rig/pasar_armario.sh). Queda el mecanismo para el próximo cuerpo que se pida.
+const CUERPOS_EN_ESPERA: Array = []
 
 static var _datos: Dictionary = {}
 static var _leido: bool = false

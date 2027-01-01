@@ -132,56 +132,65 @@ func _probar() -> void:
 	var sk_v: Skeleton3D = varon.get("_modelo").find_children("*", "Skeleton3D", true, false)[0]
 	var cm: MeshInstance3D = _cuerpo(mujer)
 	var cv: MeshInstance3D = _cuerpo(varon)
-	_ok("3 la malla del varón es otra, con los mismos vértices y superficies", cv.mesh != cm.mesh and cv.mesh.get_surface_count() == cm.mesh.get_surface_count()
-		and _vertices(cv.mesh) == _vertices(cm.mesh), "%d/%d superficies, %d/%d vértices" % [cv.mesh.get_surface_count(), cm.mesh.get_surface_count(),
-		_vertices(cv.mesh), _vertices(cm.mesh)])
-	var nombres_ok: bool = true
-	for s in cm.mesh.get_surface_count():
-		if (cv.mesh as ArrayMesh).surface_get_name(s) != (cm.mesh as ArrayMesh).surface_get_name(s):
-			nombres_ok = false
-	_ok("3 las superficies conservan el nombre (Ropa3D apaga zonas por nombre)", nombres_ok)
-	var reposo_ok: bool = sk_v.get_bone_count() == sk_m.get_bone_count()
+	# Desde el 1/1/2027 el varón es un cuerpo de Meshy con malla propia (Pj3D.MALLA_DE), no la malla de ella deformada (FormaVaron).
+	_ok("3 lleva su malla y las tablas del cuerpo que comparte", varon.personaje == "habitante_varon" and varon.id == "jugadora_intermedia" and varon.malla == "habitante_varon"
+		and mujer.malla == "jugadora_intermedia" and cv.mesh != cm.mesh, "%s / %s / %s" % [varon.personaje, varon.id, varon.malla])
+	var zonas_v: Array = []
+	for s in cv.mesh.get_surface_count():
+		zonas_v.append((cv.mesh as ArrayMesh).surface_get_name(s))
+	_ok("3 su cuerpo viene partido en zonas con nombre (piel, piel_cuerpo y el pelo que sobresale de cada capucha)", zonas_v.has("piel") and zonas_v.has("piel_cuerpo")
+		and zonas_v.any(func(z): return String(z).begins_with("pelo_fuera_")), str(zonas_v.slice(0, 4)))
+	var huesos_ok: bool = sk_v.get_bone_count() == sk_m.get_bone_count()
 	for b in sk_m.get_bone_count():
-		if reposo_ok and not sk_v.get_bone_rest(b).is_equal_approx(sk_m.get_bone_rest(b)):
-			reposo_ok = false
-	_ok("3 el esqueleto es el mismo (huesos y reposo): le valen los mismos clips", reposo_ok and cv.skin == cm.skin)
-	var cin_m: float = _semiancho(cm, sk_m, 0.60, 0.66)
-	var cin_v: float = _semiancho(cv, sk_v, 0.60, 0.66)
-	var cad_m: float = _semiancho(cm, sk_m, 0.42, 0.50)
-	var cad_v: float = _semiancho(cv, sk_v, 0.42, 0.50)
-	_ok("3 cintura más ancha (×1,2 o más)", cin_v > cin_m * 1.2, "%.3f -> %.3f" % [cin_m, cin_v])
-	_ok("3 cadera más estrecha (×0,92 o menos)", cad_v < cad_m * 0.92, "%.3f -> %.3f" % [cad_m, cad_v])
-	_ok("3 cadera/cintura: de marcada (> 1,7) a casi recta (< 1,3)", cad_m / cin_m > 1.7 and cad_v / cin_v < 1.3, "%.2f -> %.2f" % [cad_m / cin_m, cad_v / cin_v])
-	var caja_m: AABB = cm.mesh.get_aabb()
+		huesos_ok = huesos_ok and sk_v.find_bone(sk_m.get_bone_name(b)) >= 0
+	var cadera_m: float = sk_m.get_bone_global_rest(sk_m.find_bone("mixamorig_LeftUpLeg")).origin.y
+	var cadera_v: float = sk_v.get_bone_global_rest(sk_v.find_bone("mixamorig_LeftUpLeg")).origin.y
+	_ok("3 los mismos huesos por nombre, con otras medidas (la cadera más baja: piernas más cortas)", huesos_ok and cadera_v < cadera_m - 0.02, "%.3f -> %.3f" % [cadera_m, cadera_v])
+	var ap_m: AnimationPlayer = mujer.get("_ap")
+	var ap_v: AnimationPlayer = varon.get("_ap")
+	# Los clips hechos sobre este esqueleto (Mixamo, Kimodo) valen tal cual para los dos: son giros de hueso. Los que se TRADUCEN de otra familia
+	# (ClipsFamilia) dependen de las medidas del esqueleto y cada malla guarda los suyos (ClipsFamilia.variante).
+	var propios: int = 0
+	if ap_v != null and ap_m != null:
+		for n in ap_v.get_animation_list():
+			if ap_m.has_animation(n) and ap_v.get_animation(n) != ap_m.get_animation(n):
+				propios += 1
+	var faltan: Array = []
+	if ap_v != null and ap_m != null:
+		for n in ap_m.get_animation_list():
+			if not ap_v.has_animation(n):
+				faltan.append(n)
+	# (a ella le pueden sobrar los que se construyen al usarlos por primera vez: esta prueba ya la ha hecho andar y mirar)
+	_ok("3 tiene los clips de ella, traducidos a su esqueleto (no los comparte)", ap_v != null and ap_m != null and varon.pose_fija("walk", 0.3) and varon.pose_fija("idle", 0.0)
+		and propios > 0 and faltan.size() <= 4, "%d clips, %d propios; de los de ella le faltan %s" % [ap_v.get_animation_list().size() if ap_v != null else 0, propios, faltan])
 	var caja_v: AABB = cv.mesh.get_aabb()
-	_ok("3 misma altura, pies en el suelo y brazos donde estaban (la caja no cambia de alto ni de ancho)", absf(caja_v.size.y - caja_m.size.y) < 0.001
-		and absf(caja_v.position.y - caja_m.position.y) < 0.001 and absf(caja_v.size.x - caja_m.size.x) < 0.001,
-		"%s -> %s" % [caja_m.size, caja_v.size])
+	_ok("3 de pie en el suelo y de la estatura del modelo (1,7)", absf(caja_v.position.y) < 0.01 and absf(caja_v.size.y - 1.7) < 0.01, str(caja_v))
+	# FormaVaron (el varón provisional, derivado por código) sigue en el proyecto sin usar: sus cuentas puras se siguen comprobando.
 	_ok("3 por debajo de la rodilla y en la cabeza nada cambia", FormaVaron.deformar(Vector3(0.08, 0.15, 0.01), 0.0, 0.0).is_equal_approx(Vector3(0.08, 0.15, 0.01))
 		and FormaVaron.deformar(Vector3(0.05, 0.85, 0.02), 0.0, 1.0).is_equal_approx(Vector3(0.05, 0.85, 0.02)))
 	_ok("3 un vértice de brazo no se mueve aunque esté a la altura de la cadera", FormaVaron.deformar(Vector3(0.2, 0.5, 0.0), 1.0, 0.0).is_equal_approx(Vector3(0.2, 0.5, 0.0)))
 
 	# 4 · la ropa del varón
 	var rm: MeshInstance3D = Ropa3D.puesta(mujer.get("_modelo") as Node3D, "conjunto_int")
-	var rv: MeshInstance3D = Ropa3D.puesta(varon.get("_modelo") as Node3D, "conjunto_int")
-	_ok("4 el varón nace vestido y su prenda es otra malla que la de la mujer", rv != null and rm != null and rv.mesh != rm.mesh)
-	if rv != null and rm != null:
-		var r_cin_v: float = _semiancho(rv, sk_v, 0.60, 0.66)
-		var r_cin_m: float = _semiancho(rm, sk_m, 0.60, 0.66)
-		_ok("4 la camisa se ensancha con la cintura", r_cin_v > r_cin_m * 1.2, "%.3f -> %.3f" % [r_cin_m, r_cin_v])
-		# La holgura de la ropa sobre la piel no puede perderse: la misma cuenta mueve las dos.
-		_ok("4 la camisa sigue por fuera de la piel en la cintura (misma holgura o más)", r_cin_v - cin_v >= (r_cin_m - cin_m) - 0.0005,
-			"holgura %.4f -> %.4f" % [r_cin_m - cin_m, r_cin_v - cin_v])
+	var rv: MeshInstance3D = Ropa3D.puesta(varon.get("_modelo") as Node3D, "conjunto_var")
+	_ok("4 el varón nace vestido con el conjunto encajado a SU cuerpo", rv != null and rm != null and rv.mesh != rm.mesh
+		and Ropa3D.puesta(varon.get("_modelo") as Node3D, "conjunto_int") == null)
+	_ok("4 cada prenda es de un cuerpo: la de ella no se le puede poner a él ni la de él a ella", not varon.poner_ropa("tunica_campana_int")
+		and not mujer.poner_ropa("tunica_campana_var") and Pj3D.cuerpo_de_ropa("habitante_varon") == "habitante_varon"
+		and Pj3D.cuerpo_de_ropa("habitante_mujer") == "jugadora_intermedia" and Pj3D.cuerpo_de_ropa("jugadora_base") == "jugadora_base")
+	if rv != null:
+		# El conjunto pasado a su cuerpo va por fuera de su piel en el muslo (en ella va por dentro y el primer varón salía con las piernas finas).
+		var muslo_v: float = _semiancho(cv, sk_v, 0.58, 0.64)
+		var pantalon_v: float = _semiancho(rv, sk_v, 0.58, 0.64)
+		_ok("4 el pantalón va por fuera de su muslo", pantalon_v >= muslo_v, "piel %.3f, pantalón %.3f" % [muslo_v, pantalon_v])
 	var varon2: Pj3D = _cargar("habitante_varon")
 	if varon2 != null:
-		var rv2: MeshInstance3D = Ropa3D.puesta(varon2.get("_modelo") as Node3D, "conjunto_int")
-		_ok("4 dos varones comparten la malla del cuerpo y la de la prenda (una cuenta por malla y sesión)", _cuerpo(varon2).mesh == cv.mesh
-			and rv2 != null and rv != null and rv2.mesh == rv.mesh)
+		var rv2: MeshInstance3D = Ropa3D.puesta(varon2.get("_modelo") as Node3D, "conjunto_var")
+		_ok("4 dos varones comparten la malla del cuerpo y la de la prenda", _cuerpo(varon2).mesh == cv.mesh and rv2 != null and rv != null and rv2.mesh == rv.mesh)
 		varon2.queue_free()
-	_ok("4 otra prenda puesta después también toma la forma", varon.poner_ropa("tunica_campana_int")
-		and Ropa3D.puesta(varon.get("_modelo") as Node3D, "tunica_campana_int").has_meta(FormaVaron.META_FORMA))
-	varon.quitar_ropa("tunica_campana_int")
-	_ok("4 a la mujer no se le da forma", not cm.has_meta(FormaVaron.META_FORMA) and not rm.has_meta(FormaVaron.META_FORMA))
+	_ok("4 una capucha suya le apaga el pelo que sobresale", varon.poner_ropa("capucha_verde_var") and Ropa3D.zonas_tapadas(varon.get("_modelo") as Node3D).any(func(z): return String(z).begins_with("pelo_fuera_")))
+	varon.quitar_ropa("capucha_verde_var")
+	_ok("4 a nadie se le da ya forma por código", not cm.has_meta(FormaVaron.META_FORMA) and not cv.has_meta(FormaVaron.META_FORMA))
 
 	# 5 · la complexión
 	var a: Dictionary = Complexion.de("mujer", 7)
@@ -225,8 +234,8 @@ func _probar() -> void:
 			sin_usar.append("%s máx %.4f de %.3f" % [k, float(extremo[k]), float(Complexion.VARIANZA[m])])
 	_ok("5 la media de cada medida se queda en la del cuerpo", sesgo.is_empty(), str(sesgo))
 	_ok("5 el rango se usa (alguien llega al 60 % del extremo)", sin_usar.is_empty(), str(sin_usar))
-	_ok("5 el varón de partida es más alto y más ancho de hombros que la mujer", float(Complexion.CUERPOS["varon"]["alto"]) > float(Complexion.CUERPOS["mujer"]["alto"])
-		and float(Complexion.CUERPOS["varon"]["hombros"]) > float(Complexion.CUERPOS["mujer"]["hombros"]))
+	_ok("5 el varón de partida es algo más alto que la mujer, y lo demás lo trae su malla (medidas a 1,0)", float(Complexion.CUERPOS["varon"]["alto"]) > float(Complexion.CUERPOS["mujer"]["alto"])
+		and is_equal_approx(float(Complexion.CUERPOS["varon"]["hombros"]), 1.0) and is_equal_approx(float(Complexion.CUERPOS["varon"]["cadera"]), 1.0))
 
 	# 6 · aplicar
 	var c6: Dictionary = Complexion.de("varon", 3)
@@ -236,7 +245,8 @@ func _probar() -> void:
 	_ok("6 sus proporciones son las de la complexión", varon.proporcion != null and is_equal_approx(varon.proporcion.hombros, float(c6["hombros"]))
 		and is_equal_approx(varon.proporcion.cadera, float(c6["cadera"])) and is_equal_approx(varon.proporcion.cabeza, float(c6["cabeza"])))
 	var n_color: int = varon.colorear(c6["pelo_color"] as Color, c6["piel_tinte"] as Color)
-	_ok("6 el color llega a las 17 superficies del cuerpo (15 de pelo y 2 de piel) y a ninguna de la ropa", n_color == 17, str(n_color))
+	var n_zonas: int = cv.mesh.get_surface_count()
+	_ok("6 el color llega a todas las superficies del cuerpo (piel y pelo) y a ninguna de la ropa", n_color == n_zonas and n_zonas >= 3, "%d de %d" % [n_color, n_zonas])
 	var con_recolor: int = 0
 	var ropa_con_recolor: int = 0
 	for e in (varon.get("_juguete") as Array):
@@ -246,17 +256,17 @@ func _probar() -> void:
 			con_recolor += 1
 		elif activo:
 			ropa_con_recolor += 1
-	var esperado: int = 17 if ((c6["pelo_color"] as Color).a > 0.0 or not (c6["piel_tinte"] as Color).is_equal_approx(Color.WHITE)) else 0
+	var esperado: int = n_zonas if ((c6["pelo_color"] as Color).a > 0.0 or not (c6["piel_tinte"] as Color).is_equal_approx(Color.WHITE)) else 0
 	_ok("6 el shader del cuerpo queda con el recolor encendido y el de la ropa no", con_recolor == esperado and ropa_con_recolor == 0, "%d cuerpo, %d ropa" % [con_recolor, ropa_con_recolor])
 	_ok("6 la jugadora no lleva recolor (su shader hace lo de siempre)", jug == null or _sin_recolor(jug))
 	# Complexion.crear devuelve al habitante ya coloreado y quien llama lo viste DESPUÉS: el color tiene que sobrevivir a ponerle y quitarle ropa.
 	var castano: Color = Color(0.47, 0.30, 0.19)
 	varon.colorear(castano, Color.WHITE)
-	varon.poner_ropa("tunica_campana_int")
-	varon.poner_ropa("capelina_campana_int")
-	varon.quitar_ropa("capelina_campana_int")
-	_ok("6 el color sigue puesto después de vestirlo y desvestirlo", _con_color(varon, castano) == 17, "%d de 17" % _con_color(varon, castano))
-	varon.quitar_ropa("tunica_campana_int")
+	varon.poner_ropa("tunica_campana_var")
+	varon.poner_ropa("capelina_campana_var")
+	varon.quitar_ropa("capelina_campana_var")
+	_ok("6 el color sigue puesto después de vestirlo y desvestirlo", _con_color(varon, castano) == n_zonas, "%d de %d" % [_con_color(varon, castano), n_zonas])
+	varon.quitar_ropa("tunica_campana_var")
 	var nuevo: Pj3D = Complexion.crear("mujer", 12)
 	_ok("6 Complexion.crear devuelve el personaje cargado, con su complexión apuntada", nuevo != null and nuevo.personaje == "habitante_mujer"
 		and (nuevo.get_meta("complexion", {}) as Dictionary).get("semilla", -1) == 12)

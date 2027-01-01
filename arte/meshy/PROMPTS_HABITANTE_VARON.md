@@ -101,6 +101,9 @@ estatura, hombros, pecho, cadera, largo de pierna y tamaño de cabeza (unos poco
 
 ## 4. Qué pasa después (lo hace Claude cuando llegue el GLB)
 
+> **Hecho el 1/1/2027.** El cuerpo se generó en Meshy por su API desde la lámina de Pablo y está instalado en `arte/modelos/habitante_varon.glb`.
+> Cómo se hizo, paso a paso: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`. Lo que sigue es el plan que se escribió antes.
+
 Blender ya funciona en la sesión de la nube (`herramientas/rig/blender_nube.sh`), así que todo esto se hace sin pasar por el ordenador de
 Pablo. Comprobado rehaciendo el cuerpo de la jugadora y uno de sus chalecos.
 

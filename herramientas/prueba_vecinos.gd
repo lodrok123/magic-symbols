@@ -131,11 +131,13 @@ func _probar() -> void:
 	var f_t: Dictionary = Vecinos.ficha("calderero", 1)
 	_ok("3 y quien no lleva capucha sí lo lleva", String(f_t["piezas"].get("tocado", "")) == "turbante", str(f_t["piezas"]))
 	Vecinos.recargar()
-	# Con un oficio cuyas piezas valen para los dos cuerpos: si una pieza es solo de ella (la falda), a él le sale otra cosa en esa ranura, y así debe ser.
-	var sorteada: Dictionary = Vecinos.ficha("viajera", 5)
+	# El cuerpo se puede pedir a mano: sale ese cuerpo, y todas sus piezas tienen prenda para él (una pieza solo de ella no le cae a él).
 	var pedida: Dictionary = Vecinos.ficha("viajera", 5, "varon")
-	_ok("3 el cuerpo en espera se puede pedir a mano, y pedirlo no cambia las piezas ni los colores", pedida["cuerpo"] == "varon" and sorteada["cuerpo"] == "mujer"
-		and pedida["piezas"] == sorteada["piezas"] and pedida["colores"] == sorteada["colores"], "%s / %s" % [Vecinos.texto(sorteada), Vecinos.texto(pedida)])
+	var todas_suyas: bool = true
+	for r3 in (pedida["piezas"] as Dictionary):
+		todas_suyas = todas_suyas and Vecinos.prenda_de(String(pedida["piezas"][r3]), "varon") != ""
+	_ok("3 el cuerpo se puede pedir a mano, y sale vestido con prendas de ese cuerpo", pedida["cuerpo"] == "varon" and Vecinos.ficha("viajera", 5, "mujer")["cuerpo"] == "mujer"
+		and todas_suyas and not (pedida["piezas"] as Dictionary).is_empty(), Vecinos.texto(pedida))
 	_ok("3 un cuerpo que no existe no da ficha", Vecinos.ficha("labradora", 5, "ogro").is_empty())
 	var juntas: int = 0
 	var con_mandil: int = 0
@@ -151,7 +153,7 @@ func _probar() -> void:
 	# 4 · montar
 	var f4: Dictionary = {}
 	for i in 100:
-		f4 = Vecinos.ficha("hilandera", i)
+		f4 = Vecinos.ficha("hilandera", i, "mujer")
 		if (f4["piezas"] as Dictionary).size() == 3 and String(f4["colores"].get("conjunto.camisa", "x")) == "" and String(f4["colores"].get("conjunto.pantalon", "")) != "":
 			break
 	var pj: Pj3D = Vecinos.montar(f4)
@@ -212,14 +214,16 @@ func _probar() -> void:
 	_ok("6 y al recargar el json vuelve a estar bien", Vecinos.errores().is_empty())
 
 	# 7 · una prenda por cuerpo
-	# Aún no hay ropa encajada al varón: se prueba prestando en memoria otras prendas que existen como si fueran «la de él».
+	# Se prueba en memoria con una tabla a propósito: la túnica corta con una prenda distinta para él y la de campana solo para ella.
 	var d7: Dictionary = Vecinos.datos()
-	d7["piezas"]["tunica_corta"]["prenda"] = {"mujer": "tunica_verde_int", "varon": "chaleco_rojo_int"}
+	d7["piezas"]["tunica_corta"]["prenda"] = {"mujer": "tunica_verde_int", "varon": "chaleco_rojo_var"}
+	d7["piezas"]["tunica_corta"].erase("cuerpos")
 	d7["piezas"]["tunica_campana"]["prenda"] = {"mujer": "tunica_campana_int"}
 	_ok("7 con prendas por cuerpo el json sigue sin errores", Vecinos.errores().is_empty(), str(Vecinos.errores()))
 	_ok("7 cada cuerpo tiene la suya; el que no la tiene, ninguna", Vecinos.prenda_de("tunica_corta", "mujer") == "tunica_verde_int"
-		and Vecinos.prenda_de("tunica_corta", "varon") == "chaleco_rojo_int" and Vecinos.prenda_de("tunica_campana", "varon") == ""
-		and Vecinos.prenda_de("capelina", "varon") == "capelina_campana_int" and Vecinos.disponible("tunica_campana"))
+		and Vecinos.prenda_de("tunica_corta", "varon") == "chaleco_rojo_var" and Vecinos.prenda_de("tunica_campana", "varon") == ""
+		and Vecinos.prenda_de("capelina", "varon") == "capelina_campana_var" and Vecinos.prenda_de("capelina", "mujer") == "capelina_campana_int"
+		and Vecinos.disponible("tunica_campana"))
 	var ella_campana: int = 0
 	var el_campana: int = 0
 	var el_corta: int = 0
@@ -239,10 +243,10 @@ func _probar() -> void:
 		if String(f7["piezas"].get("torso", "")) == "tunica_corta":
 			break
 	var pj7: Pj3D = Vecinos.montar(f7)
-	_ok("7 y al montarlo lleva la prenda de su cuerpo, no la de ella", pj7 != null and pj7.ropa_puesta().has("chaleco_rojo_int") and not pj7.ropa_puesta().has("tunica_verde_int"),
+	_ok("7 y al montarlo lleva la prenda de su cuerpo, no la de ella", pj7 != null and pj7.ropa_puesta().has("chaleco_rojo_var") and pj7.ropa_puesta().has("conjunto_var") and not pj7.ropa_puesta().has("tunica_verde_int"),
 		str(pj7.ropa_puesta() if pj7 != null else []))
 	if pj7 != null:
 		pj7.free()
-	d7["piezas"]["tunica_corta"]["prenda"] = {"mujer": "tunica_verde_int", "ogro": "chaleco_rojo_int", "varon": "no_existe_int"}
+	d7["piezas"]["tunica_corta"]["prenda"] = {"mujer": "tunica_verde_int", "ogro": "chaleco_rojo_var", "varon": "no_existe_int"}
 	_ok("7 un cuerpo o una prenda mal escritos en esa tabla se detectan (2 errores)", Vecinos.errores().size() == 2, str(Vecinos.errores()))
 	Vecinos.recargar()

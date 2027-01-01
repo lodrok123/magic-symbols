@@ -19,7 +19,7 @@
 		"conjunto": {
 			"nombre": "Camisa, pantalón y botas",
 			"ranura": "base",
-			"prenda": "conjunto_int",
+			"prenda": {"mujer": "conjunto_int", "varon": "conjunto_var"},
 			"telas": {
 				"pantalon": {"tono": 0.17, "ancho": 0.05, "valor": [0.0, 0.3]},
 				"camisa": {"tono": 0.08, "ancho": 0.05, "valor": [0.35, 1.0]}
@@ -28,47 +28,48 @@
 		"tunica_campana": {
 			"nombre": "Túnica de mangas de campana",
 			"ranura": "torso",
-			"prenda": "tunica_campana_int",
+			"prenda": {"mujer": "tunica_campana_int", "varon": "tunica_campana_var"},
 			"telas": {"tela": {"tono": 0.19, "ancho": 0.06, "valor": [0.0, 0.12], "luz": 1.8}}
 		},
 		"tunica_corta": {
 			"nombre": "Túnica corta sin mangas",
 			"ranura": "torso",
+			"cuerpos": ["mujer"],
 			"prenda": "tunica_verde_int",
 			"telas": {"tela": {"tono": 0.33, "ancho": 0.07, "valor": [0.0, 0.25]}}
 		},
 		"chaleco_cuero": {
 			"nombre": "Chaleco de cuero con zurrón",
 			"ranura": "torso",
-			"prenda": "chaleco_rojo_int",
+			"prenda": {"mujer": "chaleco_rojo_int", "varon": "chaleco_rojo_var"},
 			"telas": {"tela": {"tono": 0.0, "ancho": 0.04, "valor": [0.0, 1.0]}}
 		},
 		"capelina": {
 			"nombre": "Capelina con capucha",
 			"ranura": "abrigo",
 			"tapa": ["tocado"],
-			"prenda": "capelina_campana_int",
+			"prenda": {"mujer": "capelina_campana_int", "varon": "capelina_campana_var"},
 			"telas": {"tela": {"tono": 0.25, "ancho": 0.06, "valor": [0.0, 0.15], "luz": 1.5}}
 		},
 		"capucha": {
 			"nombre": "Capucha con cuello",
 			"ranura": "abrigo",
 			"tapa": ["tocado"],
-			"prenda": "capucha_verde_int",
+			"prenda": {"mujer": "capucha_verde_int", "varon": "capucha_verde_var"},
 			"telas": {"tela": {"tono": 0.25, "ancho": 0.06, "valor": [0.0, 0.2]}}
 		},
 		"capa_esclavina": {
 			"nombre": "Capa con esclavina y capucha",
 			"ranura": "abrigo",
 			"tapa": ["tocado"],
-			"prenda": "capa_larga_int",
+			"prenda": {"mujer": "capa_larga_int", "varon": "capa_larga_var"},
 			"telas": {"tela": {"tono": 0.0, "ancho": 0.04, "valor": [0.0, 1.0]}}
 		},
 		"capa_campana": {
 			"nombre": "Capa larga de vuelo con capucha",
 			"ranura": "abrigo",
 			"tapa": ["tocado"],
-			"prenda": "capa_roja_v2_int",
+			"prenda": {"mujer": "capa_roja_v2_int", "varon": "capa_roja_v2_var"},
 			"telas": {"tela": {"tono": 0.0, "ancho": 0.04, "valor": [0.0, 1.0]}}
 		},
 
@@ -90,7 +91,7 @@
 			"nombre": "Mandil de trabajo",
 			"ranura": "torso",
 			"no_con": ["falda_larga"],
-			"prenda": "mandil_int",
+			"prenda": {"mujer": "mandil_int", "varon": "mandil_var"},
 			"telas": {"tela": {"tono": 0.1, "ancho": 0.025, "valor": [0.5, 1.0]}}
 		},
 		"manton": {
@@ -110,7 +111,7 @@
 		"sombrero_paja": {
 			"nombre": "Sombrero de paja",
 			"ranura": "tocado",
-			"prenda": "sombrero_paja_int",
+			"prenda": {"mujer": "sombrero_paja_int", "varon": "sombrero_paja_var"},
 			"telas": {"cinta": {"tono": 0.0, "ancho": 0.045, "valor": [0.0, 0.6]}}
 		},
 		"chaleco_bordado": {"nombre": "Chaleco abierto con ribete bordado", "ranura": "torso", "pendiente": true},
