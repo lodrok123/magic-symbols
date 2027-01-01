@@ -84,7 +84,7 @@ _A_MANO = {
     "nucleo": "prueba_fase6 prueba_kit prueba_piezas_mejora",
     "niveles": "prueba_biosbardo prueba_trenza escenario_revision_zona_blender escenario_playtest_eow",
     "enemigos": "prueba_aviso_carga prueba_ataques_avisados prueba_linea_mira prueba_lab_gato_marcha prueba_lab_dummy_estados",
-    "presentacion": "prueba_personaje_juguete prueba_material_personaje prueba_laboratorio_elementos_integrados",
+    "presentacion": "prueba_personaje_juguete prueba_material_personaje",
 }
 A_MANO = {n: a for a, v in _A_MANO.items() for n in v.split()}
 

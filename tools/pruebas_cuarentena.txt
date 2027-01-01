@@ -83,15 +83,11 @@ prueba_niveles_cuevaprueba ; MS-1070 ; recorre a pie 26 claros: unos 17 a 22 min
 prueba_sin_salida ; MS-1070 ; 01/01: anda todos los niveles de la ruta, unos 250 s cada uno: cerca de una hora. A los 1.500 s llevaba 18 comprobaciones bien y ningún fallo
 
 # ====================================================================================================
-# ATADA A NIVELES ANTIGUOS. Qué niveles se quedan lo decide Pablo; mientras, no se toca ni la prueba ni el nivel. (7)
+# ATADA A NIVELES ANTIGUOS. Qué niveles se quedan lo decide Pablo; mientras, no se toca ni la prueba ni el nivel. (2)
+# El 01/01/2027 Pablo mandó borrar las otras cinco de esta sección (MS-1171). Estas dos se quedan porque algo vivo depende de ellas.
 # ====================================================================================================
-escenario_bosque_01_v01 ; MS-1061 ; el Bosque 01 v01 no está en la ruta y su recorrido usa la barrera, retirada el 8/12
-escenario_bosque_02 ; MS-1061 ; recorre el Bosque 02 antiguo (PruebaBosque02), fuera de la ruta
-escenario_gruta_batida ; MS-1061 ; la solución de la gruta usa la barrera de fuego, retirada el 8/12. Pablo aparcó la gruta ese día
-prueba_bosque_02_recorrido ; MS-1061 ; recorre el Bosque 02 antiguo (PruebaBosque02), fuera de la ruta. De ella heredan prueba_canouro_v2 y escenario_bosque_02
-prueba_cueva_gen ; MS-1061 ; compara Gen01 y Gen02, niveles de comparación del 11/12 que no están en la ruta
-prueba_cueva_recorrido ; MS-1061 ; primera pasada del recorrido de la cueva (11/12), sustituida por el prototipo v3
-prueba_ropa_capa ; MS-1061 ; mide la capa sobre jugadora_base. Desde el 3/12 la jugadora es jugadora_intermedia con otra ropa
+prueba_bosque_02_recorrido ; MS-1061 ; recorre el Bosque 02 antiguo (PruebaBosque02), fuera de la ruta. No se puede borrar sin más: de ella hereda prueba_canouro_v2, que mide al Canouro del juego
+prueba_ropa_capa ; MS-1061 ; mide la capa sobre jugadora_base. Desde el 3/12 la jugadora es jugadora_intermedia con otra ropa. La skill rig-de-glb la usa de referencia al encajar ropa
 
 # ====================================================================================================
 # PRUEBA POR PONER AL DÍA. El juego cambió por una decisión y la prueba sigue midiendo lo de antes. (0)

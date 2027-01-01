@@ -69,7 +69,6 @@ prueba_agua_referencia	mundo	pieza	SceneTree	0	no	-
 prueba_agua_referencia_jugable	mundo	escenario	escenario_base	20	no	MS-1070
 prueba_agua_sim	mundo	pieza	base_prueba	68	si	-
 prueba_agua_vapor_completo	mundo	pieza	SceneTree	25	no	-
-prueba_agua_vapor_completo_escena	mundo	pieza	SceneTree	9	no	-
 prueba_agua_vaso_estable	mundo	pieza	base_prueba	20	no	-
 prueba_agua_w0	mundo	pieza	base_prueba	34	no	-
 prueba_atajos_quimica	mundo	escenario	escenario_base	1	no	-
@@ -275,7 +274,6 @@ prueba_jarron_cargado	objetos	escenario	escenario_base	86	no	-
 prueba_lab_fisicas	objetos	pieza	SceneTree	17	no	-
 prueba_lab_troncos	objetos	pieza	SceneTree	0	no	-
 prueba_logica_sala	objetos	escenario	escenario_base	16	no	-
-prueba_mapa_abierto	objetos	escenario	escenario_base	99	no	-
 prueba_materia_reactivos_2	objetos	pieza	base_prueba	46	no	-
 prueba_materia_reactivos_3	objetos	pieza	base_prueba	42	no	-
 prueba_muestrario_ideas2	objetos	escenario	escenario_base	12	no	-
@@ -422,8 +420,6 @@ prueba_marimanta	enemigos	pieza	SceneTree	32	no	-
 prueba_mouro_compana	enemigos	pieza	base_prueba	136	no	-
 prueba_muerte_elemento	enemigos	escenario	prueba_sensacion_2	68	no	-
 prueba_naturaleza_chaman	enemigos	escenario	escenario_base	50	no	-
-prueba_norn_laboratorio	enemigos	pieza	SceneTree	20	no	-
-prueba_norn_poc	enemigos	pieza	SceneTree	29	no	-
 prueba_patrulla_ruta	enemigos	pieza	base_prueba	17	no	-
 prueba_presion_goblin	enemigos	escenario	escenario_base	27	no	MS-1063
 prueba_pt_cebo_patrulla	enemigos	escenario	prueba_pt_cebo	1	no	-
@@ -486,7 +482,6 @@ prueba_paso_apuntado	jugador	pieza	SceneTree	0	no	-
 prueba_piedra_honda	jugador	escenario	escenario_base	26	no	-
 prueba_pulido_animaciones	jugador	escenario	escenario_base	24	no	-
 prueba_recoger_lanzar	jugador	escenario	escenario_base	113	no	-
-prueba_revision_animaciones_lab	jugador	pieza	SceneTree	0	no	-
 prueba_rigging_postura	jugador	pieza	SceneTree	0	no	-
 prueba_ropa_capa	jugador	pieza	SceneTree	15	no	MS-1061
 prueba_salto_anim	jugador	escenario	escenario_base	5	no	-
@@ -595,7 +590,6 @@ prueba_albedos	presentacion	pieza	SceneTree	31	no	-
 prueba_arbusto_agua	presentacion	pieza	SceneTree	0	no	-
 prueba_assets_elementos	presentacion	pieza	SceneTree	59	no	-
 prueba_base_elementos	presentacion	pieza	SceneTree	0	no	-
-prueba_biomas_visuales	presentacion	pieza	SceneTree	0	no	-
 prueba_bisel_estado	presentacion	escenario	escenario_base	37	no	-
 prueba_bloque3_eow	presentacion	pieza	base_prueba	15	no	-
 prueba_calentador_shaders	presentacion	escenario	escenario_base	7	no	-
@@ -612,8 +606,8 @@ prueba_hierba_bloques	presentacion	escenario	escenario_base	31	no	-
 prueba_hierba_matas	presentacion	escenario	escenario_base	16	no	-
 prueba_joints	presentacion	escenario	escenario_base	27	no	MS-1070
 prueba_lab_fuego_modelos	presentacion	pieza	SceneTree	0	no	-
-prueba_laboratorio_elementos_integrados	presentacion	pieza	SceneTree	0	no	-
 prueba_look_diorama	presentacion	pieza	SceneTree	48	no	-
+prueba_mapa_abierto	presentacion	escenario	escenario_base	99	no	-
 prueba_material_personaje	presentacion	pieza	SceneTree	33	no	-
 prueba_mezcla_a	presentacion	pieza	prueba_elemental_jefe	13	no	-
 prueba_oclusion_sfx	presentacion	escenario	escenario_base	26	no	-
@@ -629,7 +623,6 @@ prueba_prevision_reaccion	presentacion	escenario	prueba_prevision_hechizo	34	no	
 prueba_quemado_disolver	presentacion	pieza	base_prueba	21	no	-
 prueba_reacciones	presentacion	pieza	base_prueba	36	si	-
 prueba_realce_borrado	presentacion	pieza	SceneTree	6	no	-
-prueba_relieve_v5	presentacion	escenario	escenario_base	10	no	-
 prueba_resolucion_sala	presentacion	pieza	SceneTree	16	no	-
 prueba_rf10_presentacion	presentacion	pieza	base_prueba	9	no	-
 prueba_sensacion	presentacion	escenario	escenario_base	33	no	-
@@ -662,8 +655,6 @@ prueba_viento_mascara	presentacion	pieza	SceneTree	21	no	-
 prueba_visuales_aprobados	presentacion	pieza	SceneTree	0	no	-
 escenario_bosque_01	niveles	escenario	escenario_base	56	no	-
 escenario_bosque_01_ramas	niveles	escenario	escenario_base	35	no	-
-escenario_bosque_01_v01	niveles	escenario	escenario_base	171	no	MS-1061
-escenario_bosque_02	niveles	escenario	prueba_bosque_02_recorrido	24	no	MS-1061
 escenario_campamento_generado	niveles	escenario	escenario_base	7	no	-
 escenario_cueva_agua	niveles	escenario	escenario_base	15	no	-
 escenario_cueva_completa	niveles	escenario	escenario_base	112	no	MS-1068
@@ -671,7 +662,6 @@ escenario_cueva_geoda	niveles	escenario	escenario_base	28	no	-
 escenario_cueva_pulso	niveles	escenario	escenario_base	105	no	-
 escenario_cueva_resonante	niveles	escenario	escenario_base	70	no	-
 escenario_demo_novedades	niveles	escenario	escenario_base	25	no	-
-escenario_gruta_batida	niveles	escenario	escenario_cueva_resonante	51	no	MS-1061
 escenario_playtest_eow	niveles	escenario	escenario_base	182	no	MS-1069
 escenario_revision_zona_blender	niveles	escenario	escenario_base	23	no	-
 escenario_ruinas_assets_suelo	niveles	escenario	escenario_base	7	no	-
@@ -700,8 +690,6 @@ prueba_cuestas_bosques	niveles	escenario	prueba_cuestas	19	no	-
 prueba_cuestas_ruinas	niveles	escenario	prueba_cuestas	39	no	-
 prueba_cuestas_ruta	niveles	escenario	prueba_cuestas	14	no	MS-1164
 prueba_cueva_concepto	niveles	pieza	prueba_cueva_terrafina	41	no	-
-prueba_cueva_gen	niveles	pieza	prueba_cueva_terrafina	34	no	MS-1061
-prueba_cueva_recorrido	niveles	pieza	prueba_cueva_gen	20	no	MS-1061
 prueba_cueva_terra_fina_escena	niveles	pieza	prueba_cueva_terrafina	0	no	-
 prueba_cueva_terrafina	niveles	pieza	prueba_niveles_cueva_ruinas	1	no	-
 prueba_datos_test2	niveles	pieza	base_prueba	7	no	-
@@ -808,7 +796,6 @@ escenario_hornear	herramientas	escenario	escenario_base	18	no	-
 prueba_capas	herramientas	pieza	SceneTree	6	si	MS-1100
 prueba_compila	herramientas	pieza	SceneTree	0	si	-
 prueba_conexion_blender	herramientas	pieza	SceneTree	0	no	-
-prueba_control_materiales_proyecto	herramientas	pieza	SceneTree	0	no	-
 prueba_editor_salas	herramientas	escenario	escenario_base	98	no	-
 prueba_errores_consola	herramientas	pieza	SceneTree	0	no	-
 prueba_esqueleto	herramientas	pieza	SceneTree	43	no	-
@@ -839,7 +826,6 @@ prueba_piezas_sin_duplicar	herramientas	pieza	SceneTree	0	no	-
 prueba_propuesta_sustituciones_assets	herramientas	pieza	SceneTree	0	no	-
 prueba_reacciones_kimodo	herramientas	pieza	base_prueba	7	no	-
 prueba_receta_glifos	herramientas	pieza	SceneTree	44	no	MS-1060
-prueba_reprocesado_assets	herramientas	pieza	SceneTree	0	no	-
 prueba_rf01_inspector	herramientas	pieza	base_prueba	14	no	MS-1066
 prueba_rig_chaman	herramientas	pieza	SceneTree	49	no	-
 prueba_rig_golem	herramientas	pieza	SceneTree	0	no	-

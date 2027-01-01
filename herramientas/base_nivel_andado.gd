@@ -12,7 +12,7 @@ extends "res://herramientas/escenario_base.gd"
 ##
 ## Heredan (directas): prueba_bosque02_prototipo, prueba_camino_transitable, prueba_laxe_rebote, prueba_niveles_cueva_ruinas, prueba_ruta_lugares.
 ## Indirectas: prueba_camino_bosque_c y prueba_nivel_ruta (por camino_transitable); prueba_desvios_lugares (por laxe_rebote); prueba_cueva_terrafina,
-## prueba_niveles_cuevaprueba y prueba_xiganton_cueva_ruta (por niveles_cueva_ruinas); prueba_cueva_gen y prueba_cueva_terra_fina_escena (por cueva_terrafina).
+## prueba_niveles_cuevaprueba y prueba_xiganton_cueva_ruta (por niveles_cueva_ruinas); prueba_cueva_terra_fina_escena (por cueva_terrafina).
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")

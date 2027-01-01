@@ -26,4 +26,4 @@ Arreglos (6/12, noche): de las 10 «mal», 6 están arregladas y salen las PRIME
 
 Quemándose del arquero (7/12): ManoQuemada quedó descartada («faltaría una animación de quemándose»). En goblin_archer_chibi salen dos propuestas como Pendiente: QuemandoseSacudida (A, ElectrocutionReaction con manotazos al pecho) y QuemandoseFuego (B, hit_fire del elemental). Solo se construyen en el lab (`correcciones_revision_arquero.gd`, `propuestas`); el juego las usará cuando `QUEMANDOSE_CLIP` diga cuál.
 
-Prueba: `herramientas/prueba_revision_animaciones_lab.gd` guarda tus valoraciones al empezar y las devuelve al acabar (antes las pisaba: validaba el primer clip con «Observación de prueba»).
+Prueba (borrada el 01/01/2027 con las de laboratorios sin uso, MS-1171; está en el historial de git): `herramientas/prueba_revision_animaciones_lab.gd` guardaba tus valoraciones al empezar y las devuelve al acabar (antes las pisaba: validaba el primer clip con «Observación de prueba»).
