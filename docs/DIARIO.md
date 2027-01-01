@@ -17982,3 +17982,9 @@ Pablo: «vamos también a crear distintos vestuarios y ropas para probar el sist
 - **`herramientas/rig/blender_nube.sh`:** hace de `blender -b -P guion.py -- …` con el módulo `bpy` de pip (5.3.1), para las sesiones sin Blender instalado. Probado rehaciendo el cuerpo de la jugadora (`decimar_por_zonas` + `autorig_jugadora_intermedia`: 66 huesos y 17 superficies iguales; 25.906 vértices frente a 25.908) y el chaleco (`encajar_ropa` + `montar_ropa_glb`: sus mismos 11.413 vértices). Nada de eso se ha guardado: era para saber que la cadena funciona aquí.
 - **Una prenda por cuerpo:** en `nucleo/datos/vecinos.json`, `prenda` puede ser `{cuerpo: id}`; `Vecinos.prenda_de(pieza, cuerpo)`. A quien no tiene la suya, la pieza no le sale. `prueba_vecinos`: 36 de 36.
 - **Cómo se entrega el varón y qué se hace con él:** `arte/meshy/PROMPTS_HABITANTE_VARON.md` §3 y §4. Sobre qué cuerpo va cada pieza pendiente: `arte/meshy/PROMPTS_KIT_VECINOS.md`.
+
+## 1/1/2027 · Pedido de la ropa de los oficios, prenda a prenda (Pablo, chat)
+Pablo: «vamos a preparar algunas ropas para poner. Básate en los oficios ya establecidos».
+- **`arte/meshy/PROMPTS_ROPA_OFICIOS.md`:** las ocho piezas pendientes con su imagen puesta, su imagen sola y el texto de Meshy, como la ropa de la jugadora (`jugadora_intermedia_vestuario_v1/prompts.txt`). Seis sobre ella (`corpino`, `falda_larga`, `manton`, `panuelo`, `mandil`, `sombrero_paja`) y dos sobre el varón (`turbante`, `chaleco_bordado`), que esperan a su imagen base. Los GLB, a `arte/meshy/entrada/vecinos_ropa/`.
+- **La falda tiene ranura propia** (`falda`, entre `base` y `torso`) en `nucleo/datos/vecinos.json`: estaba en `base`, y ahí habría sustituido a la camisa y las botas. Va sobre el pantalón y se combina con cualquier torso. Al haber una ranura más, a los vecinos de muestra les salen otras prendas y colores (son las mismas personas); láminas de `docs/capturas/vecinos/` rehechas. No había ninguno colocado en un nivel.
+

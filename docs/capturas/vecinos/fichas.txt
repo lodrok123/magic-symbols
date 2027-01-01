@@ -1,48 +1,48 @@
 FILA 1
-  1  labradora 1 · mujer · base: conjunto (pardo, ocre) · torso: tunica_corta (oliva) · pelo castano_oscuro, piel clara
-  2  labradora 2 · mujer · base: conjunto (pardo) · torso: chaleco_cuero (pardo) · pelo rubio, piel rosada
-  3  labradora 3 · mujer · base: conjunto (gris, ocre) · torso: chaleco_cuero · pelo castano, piel clara
-  4  labradora 4 · mujer · base: conjunto (pardo) · pelo negro, piel clara
-  5  labradora 5 · mujer · base: conjunto (gris) · torso: tunica_corta · pelo rubio, piel rosada
-  6  labradora 6 · mujer · base: conjunto (gris, ocre) · torso: tunica_corta (oliva) · pelo rubio, piel triguena
-  7  labradora 7 · mujer · base: conjunto (gris) · pelo castano, piel rosada
-  8  labradora 8 · mujer · base: conjunto (gris, gris) · pelo castano_oscuro, piel clara
+  1  labradora 1 · mujer · base: conjunto (pardo) · torso: chaleco_cuero (pardo) · pelo castano_oscuro, piel clara
+  2  labradora 2 · mujer · base: conjunto (gris, gris) · torso: tunica_corta (pardo) · pelo rubio, piel rosada
+  3  labradora 3 · mujer · base: conjunto (pardo) · torso: chaleco_cuero (pardo) · pelo castano, piel clara
+  4  labradora 4 · mujer · base: conjunto · torso: chaleco_cuero · pelo negro, piel clara
+  5  labradora 5 · mujer · base: conjunto (pardo) · torso: tunica_corta (oliva) · pelo rubio, piel rosada
+  6  labradora 6 · mujer · base: conjunto (pardo) · pelo rubio, piel triguena
+  7  labradora 7 · mujer · base: conjunto (gris) · torso: tunica_corta · pelo castano, piel rosada
+  8  labradora 8 · mujer · base: conjunto (pardo, ocre) · torso: tunica_corta · pelo castano_oscuro, piel clara
 FILA 2
-  1  hilandera 1 · mujer · base: conjunto (gris) · torso: tunica_corta (morado) · abrigo: capelina (pardo) · pelo rubio, piel rosada
-  2  hilandera 2 · mujer · base: conjunto (pardo) · torso: tunica_corta (granate) · pelo castano_oscuro, piel clara
-  3  hilandera 3 · mujer · base: conjunto (pardo) · torso: tunica_corta (granate) · pelo rubio, piel clara
-  4  hilandera 4 · mujer · base: conjunto (morado, gris) · torso: tunica_corta (granate) · pelo negro, piel triguena
-  5  hilandera 5 · mujer · base: conjunto (gris) · torso: tunica_campana (morado) · pelo negro, piel oscura
-  6  hilandera 6 · mujer · base: conjunto (pardo) · torso: tunica_campana (morado) · pelo negro, piel rosada
-  7  hilandera 7 · mujer · base: conjunto (pardo, gris) · torso: tunica_campana (morado) · pelo negro, piel morena
-  8  hilandera 8 · mujer · base: conjunto (pardo) · torso: tunica_campana (morado) · pelo rubio_ceniza, piel clara
+  1  hilandera 1 · mujer · base: conjunto (morado, gris) · torso: tunica_corta (morado) · abrigo: capelina (granate) · pelo rubio, piel rosada
+  2  hilandera 2 · mujer · base: conjunto (morado) · torso: tunica_campana (granate) · abrigo: capelina (pardo) · pelo castano_oscuro, piel clara
+  3  hilandera 3 · mujer · base: conjunto (morado) · torso: tunica_corta (morado) · pelo rubio, piel clara
+  4  hilandera 4 · mujer · base: conjunto (pardo) · torso: tunica_campana (morado) · pelo negro, piel triguena
+  5  hilandera 5 · mujer · base: conjunto (morado) · torso: tunica_campana (pardo) · pelo negro, piel oscura
+  6  hilandera 6 · mujer · base: conjunto (morado) · torso: tunica_corta (granate) · pelo negro, piel rosada
+  7  hilandera 7 · mujer · base: conjunto (pardo) · torso: tunica_campana (morado) · pelo negro, piel morena
+  8  hilandera 8 · mujer · base: conjunto (gris) · torso: tunica_campana (granate) · pelo rubio_ceniza, piel clara
 FILA 3
-  1  calderero 1 · mujer · base: conjunto (gris) · torso: chaleco_cuero · pelo negro, piel triguena
-  2  calderero 2 · mujer · base: conjunto (gris) · torso: chaleco_cuero (granate) · pelo pelirrojo, piel oscura
-  3  calderero 3 · mujer · base: conjunto (gris) · torso: chaleco_cuero · pelo castano, piel triguena
-  4  calderero 4 · mujer · base: conjunto (morado) · torso: chaleco_cuero (granate) · pelo castano, piel rosada
-  5  calderero 5 · mujer · base: conjunto (morado) · torso: chaleco_cuero · pelo caoba, piel rosada
-  6  calderero 6 · mujer · base: conjunto (gris) · torso: chaleco_cuero (granate) · pelo rubio, piel triguena
+  1  calderero 1 · mujer · base: conjunto (morado) · torso: chaleco_cuero (granate) · pelo negro, piel triguena
+  2  calderero 2 · mujer · base: conjunto (morado) · torso: chaleco_cuero · pelo pelirrojo, piel oscura
+  3  calderero 3 · mujer · base: conjunto (morado) · torso: chaleco_cuero (granate) · pelo castano, piel triguena
+  4  calderero 4 · mujer · base: conjunto (gris, ocre) · torso: chaleco_cuero (granate) · pelo castano, piel rosada
+  5  calderero 5 · mujer · base: conjunto (morado) · torso: chaleco_cuero (granate) · pelo caoba, piel rosada
+  6  calderero 6 · mujer · base: conjunto (gris, ocre) · torso: chaleco_cuero · pelo rubio, piel triguena
   7  calderero 7 · mujer · base: conjunto (gris) · torso: chaleco_cuero (granate) · pelo pelirrojo, piel clara
-  8  calderero 8 · mujer · base: conjunto (gris) · torso: chaleco_cuero · pelo pelirrojo, piel clara
+  8  calderero 8 · mujer · base: conjunto (gris) · torso: chaleco_cuero (granate) · pelo pelirrojo, piel clara
 FILA 4
-  1  estudiante 1 · mujer · base: conjunto · torso: tunica_campana · abrigo: capa_esclavina (verde) · pelo pelirrojo, piel rosada
-  2  estudiante 2 · mujer · base: conjunto · torso: tunica_campana (azul) · abrigo: capucha · pelo castano_oscuro, piel triguena
-  3  estudiante 3 · mujer · base: conjunto · torso: tunica_corta · abrigo: capelina (azul) · pelo pelirrojo, piel rosada
-  4  estudiante 4 · mujer · base: conjunto · torso: tunica_corta (azul) · abrigo: capelina (azul) · pelo castano, piel clara
-  5  estudiante 5 · mujer · base: conjunto · torso: tunica_campana · abrigo: capelina · pelo castano_oscuro, piel oscura
-  6  estudiante 6 · mujer · base: conjunto (pardo) · torso: tunica_corta · abrigo: capucha · pelo castano, piel rosada
-  7  estudiante 7 · mujer · base: conjunto · torso: tunica_campana · abrigo: capelina · pelo pelirrojo, piel rosada
-  8  estudiante 8 · mujer · base: conjunto · torso: tunica_corta (azul) · abrigo: capucha · pelo castano, piel rosada
+  1  estudiante 1 · mujer · base: conjunto · torso: tunica_campana · abrigo: capucha · pelo pelirrojo, piel rosada
+  2  estudiante 2 · mujer · base: conjunto (pardo) · torso: tunica_corta · abrigo: capelina · pelo castano_oscuro, piel triguena
+  3  estudiante 3 · mujer · base: conjunto · torso: tunica_corta (azul) · abrigo: capucha · pelo pelirrojo, piel rosada
+  4  estudiante 4 · mujer · base: conjunto (pardo) · torso: tunica_campana (azul) · abrigo: capucha (azul) · pelo castano, piel clara
+  5  estudiante 5 · mujer · base: conjunto (pardo) · torso: tunica_campana · abrigo: capelina · pelo castano_oscuro, piel oscura
+  6  estudiante 6 · mujer · base: conjunto · torso: tunica_corta · abrigo: capelina · pelo castano, piel rosada
+  7  estudiante 7 · mujer · base: conjunto · torso: tunica_campana · abrigo: capa_esclavina (verde) · pelo pelirrojo, piel rosada
+  8  estudiante 8 · mujer · base: conjunto (pardo) · torso: tunica_corta · abrigo: capelina · pelo castano, piel rosada
 FILA 5
-  1  viajera 1 · mujer · base: conjunto (gris) · torso: chaleco_cuero · abrigo: capucha (gris) · pelo caoba, piel triguena
-  2  viajera 2 · mujer · base: conjunto (gris) · torso: chaleco_cuero (verde) · abrigo: capa_esclavina (verde) · pelo negro, piel clara
-  3  viajera 3 · mujer · base: conjunto (pardo) · abrigo: capa_esclavina (azul) · pelo castano_oscuro, piel clara
-  4  viajera 4 · mujer · base: conjunto (gris) · torso: chaleco_cuero · abrigo: capa_esclavina (pardo) · pelo caoba, piel rosada
-  5  viajera 5 · mujer · base: conjunto (gris) · torso: chaleco_cuero (azul) · abrigo: capucha (gris) · pelo castano, piel clara
-  6  viajera 6 · mujer · base: conjunto · torso: chaleco_cuero (verde) · abrigo: capa_campana (gris) · pelo rubio, piel clara
-  7  viajera 7 · mujer · base: conjunto (azul) · torso: chaleco_cuero · abrigo: capa_campana (pardo) · pelo castano, piel rosada
-  8  viajera 8 · mujer · base: conjunto (gris) · torso: chaleco_cuero (azul) · abrigo: capa_campana (pardo) · pelo castano, piel triguena
+  1  viajera 1 · mujer · base: conjunto · torso: tunica_corta (gris) · abrigo: capucha (gris) · pelo caoba, piel triguena
+  2  viajera 2 · mujer · base: conjunto (pardo) · torso: chaleco_cuero (verde) · abrigo: capa_campana (pardo) · pelo negro, piel clara
+  3  viajera 3 · mujer · base: conjunto (azul) · torso: chaleco_cuero (azul) · abrigo: capa_campana (gris) · pelo castano_oscuro, piel clara
+  4  viajera 4 · mujer · base: conjunto · torso: chaleco_cuero (verde) · abrigo: capa_campana (gris) · pelo caoba, piel rosada
+  5  viajera 5 · mujer · base: conjunto (gris) · torso: tunica_corta (azul) · abrigo: capa_esclavina (pardo) · pelo castano, piel clara
+  6  viajera 6 · mujer · base: conjunto (pardo) · torso: chaleco_cuero · abrigo: capa_campana (gris) · pelo rubio, piel clara
+  7  viajera 7 · mujer · base: conjunto (azul) · torso: chaleco_cuero (verde) · abrigo: capucha (azul) · pelo castano, piel rosada
+  8  viajera 8 · mujer · base: conjunto (azul) · abrigo: capa_campana (pardo) · pelo castano, piel triguena
 FILA 6
   1  La estudiante del puente 1 · mujer · base: conjunto · torso: tunica_campana · abrigo: capelina · pelo castano_oscuro, piel rosada
   2  La hilandera del castaño 2 · mujer · base: conjunto (pardo) · torso: tunica_corta (granate) · pelo cano, piel triguena

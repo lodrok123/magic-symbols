@@ -17,7 +17,7 @@ Salen del concepto `arte/conceptos/terra_fina_ciudad/oficios.png`.
 | `corpino` | torso | La aprendiza | Hilanderas, vecinas |
 | `mandil` | torso | Las vecinas de la cesta | Gente del campo, caldereros, taberneros |
 | `manton` | abrigo | La hilandera vieja | Vecinas mayores |
-| `falda_larga` | base | Casi todas las mujeres | — |
+| `falda_larga` | falda | Casi todas las mujeres | — |
 
 Con las ocho que ya existen serán dieciséis. **No hay cabezas en esta tanda**: la del calderero (viejo, barba blanca) espera a la base de
 varón (`PROMPTS_HABITANTE_VARON.md`), porque hasta tenerla no se sabe cómo se cose una cabeza al cuerpo.
@@ -113,6 +113,11 @@ Para comprobar que el kit **se lee** antes de hacerlo en 3D. **Referencias:** la
 4. **Ningún tocado toca el cuello** y ningún torso tapa las mangas.
 
 ---
+
+## Los pedidos prenda a prenda
+
+Están escritos en **`PROMPTS_ROPA_OFICIOS.md`**: imagen puesta, imagen sola y texto de Meshy de cada una de las ocho. Las dos láminas de
+arriba son para decidir el diseño de conjunto; se pueden saltar e ir directamente a las prendas.
 
 ## Después de elegir
 

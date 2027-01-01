@@ -28,7 +28,8 @@ fila son iguales entre sí: les faltan sus dos piezas (ver «Lo que falta»).
 
 Todo está en **`nucleo/datos/vecinos.json`**. En el código (`jugador/vecinos.gd`) no hay nombres de prendas ni de oficios.
 
-**Ranuras**, de dentro afuera, una pieza en cada una: `base` (lo que tapa el cuerpo), `torso`, `abrigo` y `tocado`. Una pieza puede tapar
+**Ranuras**, de dentro afuera, una pieza en cada una: `base` (lo que tapa el cuerpo), `falda` (va sobre el pantalón), `torso`, `abrigo`
+y `tocado`. Una pieza puede tapar
 otra ranura: las capas con capucha tapan el tocado, y quien lleva una no lleva sombrero.
 
 Cuerpo, estatura, proporciones, pelo y piel **no son piezas**: los pone `Complexion` con la misma semilla
@@ -86,7 +87,8 @@ el modelo se le quita la marca y **empieza a salir sola** en todos los oficios q
 
 («Atuendos» son piezas × colores, sin contar el cuerpo, el pelo ni la piel.)
 
-El pedido de esas ocho piezas, con las reglas que hacen que una pieza sea combinable: **`arte/meshy/PROMPTS_KIT_VECINOS.md`**.
+El pedido de esas ocho piezas, prenda a prenda: **`arte/meshy/PROMPTS_ROPA_OFICIOS.md`**. Las reglas que hacen que una pieza sea
+combinable: `arte/meshy/PROMPTS_KIT_VECINOS.md`.
 
 ## Cómo está hecho
 

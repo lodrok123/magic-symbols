@@ -2,7 +2,7 @@
 
 - **[La ruta de la demo, vigente (16/12/2026)](RUTA_DEMO.md)**: cueva de Terra Fina → Bosque 01 → Bosque 02 → Monte Sumicio → Guardabosques y cabaña → Cueva del Canouro. Incluye los hechizos de cada nivel, el final, el encargo de Marimanta y la exportación. Los documentos de rutas y kits anteriores llevan el aviso «Superado».
 
-- [Vecinos por piezas (1/1/2027)](SISTEMA_VECINOS_2027-01-01.md): piezas, colores, oficios y vecinos en `nucleo/datos/vecinos.json`; `Vecinos.ficha(oficio, semilla)` sortea y `Vecinos.montar` devuelve el personaje. Cinco oficios y 42 vecinos de muestra con las ocho prendas de la jugadora, teñidas. Ocho piezas pendientes: [`arte/meshy/PROMPTS_KIT_VECINOS.md`](../arte/meshy/PROMPTS_KIT_VECINOS.md).
+- [Vecinos por piezas (1/1/2027)](SISTEMA_VECINOS_2027-01-01.md): piezas, colores, oficios y vecinos en `nucleo/datos/vecinos.json`; `Vecinos.ficha(oficio, semilla)` sortea y `Vecinos.montar` devuelve el personaje. Cinco oficios y 42 vecinos de muestra con las ocho prendas de la jugadora, teñidas. Ocho piezas pendientes, pedidas prenda a prenda en [`arte/meshy/PROMPTS_ROPA_OFICIOS.md`](../arte/meshy/PROMPTS_ROPA_OFICIOS.md).
 
 - [Los cuerpos de los habitantes de Terra Fina (1/1/2027)](CUERPOS_HABITANTES_2027-01-01.md): el de mujer es `jugadora_intermedia`; el de varón derivado de ella no convence (Pablo: «se nota que está modificada») y queda provisional: se pide entero a Meshy (`arte/meshy/PROMPTS_HABITANTE_VARON.md`). Se quedan la varianza por semilla y el color de pelo y piel en el shader.
 

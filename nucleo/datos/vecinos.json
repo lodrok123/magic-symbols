@@ -1,7 +1,7 @@
 {
 	"_leeme": "Piezas, oficios y vecinos de Terra Fina. Lo lee jugador/vecinos.gd; se explica en docs/SISTEMA_VECINOS_2027-01-01.md. Lo comprueba herramientas/prueba_vecinos.gd.",
 
-	"ranuras": ["base", "torso", "abrigo", "tocado"],
+	"ranuras": ["base", "falda", "torso", "abrigo", "tocado"],
 
 	"colores": {
 		"rojo": [0.0, 1.0, 1.0],
@@ -72,7 +72,7 @@
 			"telas": {"tela": {"tono": 0.0, "ancho": 0.04, "valor": [0.0, 1.0]}}
 		},
 
-		"falda_larga": {"nombre": "Falda larga con enagua", "ranura": "base", "pendiente": true},
+		"falda_larga": {"nombre": "Falda larga con enagua", "ranura": "falda", "cuerpos": ["mujer"], "pendiente": true},
 		"chaleco_bordado": {"nombre": "Chaleco abierto con ribete bordado", "ranura": "torso", "pendiente": true},
 		"corpino": {"nombre": "Corpiño sin mangas", "ranura": "torso", "pendiente": true},
 		"mandil": {"nombre": "Mandil de trabajo", "ranura": "torso", "pendiente": true},
@@ -87,7 +87,8 @@
 			"nombre": "Gente del campo",
 			"cuerpos": {"mujer": 1, "varon": 1},
 			"piezas": {
-				"base": {"conjunto": 1, "falda_larga": 2},
+				"base": {"conjunto": 1},
+				"falda": {"": 1, "falda_larga": 2},
 				"torso": {"": 2, "tunica_corta": 3, "chaleco_cuero": 1, "mandil": 3},
 				"abrigo": {"": 6, "capucha": 1},
 				"tocado": {"": 1, "sombrero_paja": 3, "panuelo": 2}
@@ -104,7 +105,8 @@
 			"nombre": "Hilandera",
 			"cuerpos": {"mujer": 5, "varon": 1},
 			"piezas": {
-				"base": {"conjunto": 1, "falda_larga": 4},
+				"base": {"conjunto": 1},
+				"falda": {"": 1, "falda_larga": 4},
 				"torso": {"tunica_corta": 3, "tunica_campana": 2, "corpino": 4},
 				"abrigo": {"": 2, "capelina": 1, "manton": 4},
 				"tocado": {"": 3, "panuelo": 2}
