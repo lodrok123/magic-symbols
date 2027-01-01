@@ -293,10 +293,11 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
   nuevas (`piernas`, `pies`, `brazos`, `cinto`); los oficios de antes siguen con el conjunto base.
 - [x] **Cabezas como pieza: el sistema.** Hecho con una cabeza de prueba, la 03 de la lámina de doce de Pablo (`arte/meshy/entrada/cabezas_varon/`):
   se cose al cuello sin costura, cambia de pelo y piel y el sorteo la reparte. `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo F.
-- [ ] **Las demás cabezas.** Tres lotes (dos de cuatro caras, uno de pelo y barbas sueltos) dieron UN objeto cada uno (90 créditos; quedan 508):
-  la 03, una ancha con bigote mezcla de varias, y una cabeza sin cara que no se usa. Pablo no quiere generarlas de una en una («No hagas 11
-  individualmente»). Sin decidir cómo seguir: en Meshy, un lote de caras o de partes de cara no funciona.
+- [x] **Las doce cabezas del varón.** Pablo las generó de una vez en la web de Meshy (topología inteligente, 25 000 caras) y están
+  instaladas y en el sorteo (`cabeza_01` a `cabeza_12`). Mis tres lotes por la API (90 créditos; quedan 508) se fundieron en un objeto cada
+  uno; la 03 densa y la del bigote que salieron de ellos se quitaron del juego.
 - [ ] **De las cabezas queda:** que convivan con sombreros y capuchas (hoy quien lleva uno se queda con la cabeza del cuerpo); cabezas de mujer;
-  las canas no cambian con el color de pelo; motas de su color original en el pelo teñido de oscuro; la cara, con luz plana, depende de sombra pintada.
+  las canas no cambian con el color de pelo; mechas de color carne en el pelo teñido de oscuro, sobre todo en la 04; la cara, con luz plana,
+  depende de sombra pintada; verlas en un nivel y en movimiento (solo se han mirado quietas y andando en la lámina).
 - [ ] **«Vestir al mouro»** (la nota de más arriba): puede que Pablo se refiriera al varón base del pueblo (los mouros son los elfos) y no al espectro
   enemigo. Preguntado, sin respuesta.

@@ -62,7 +62,26 @@ PELO_BASE = (1.0, 0.32, 0.145)        # el naranja del pelo de los cuerpos base 
 PIEL_BASE = (0.973, 0.509, 0.347)     # su tono de piel (lineal)
 
 
-def colores_de_partida(px, guia=None):
+def rodeado_de_pelo(pos, es_pelo, validos, n: int = 40, radio: int = 1):
+    """Por texel: qué parte de lo que tiene alrededor EN LA CABEZA (no en la textura, que está en mil islas) es pelo. `pos`: la posición de
+    cada texel en la caja de la pieza (0..1). Se cuenta en una rejilla de n³ celdas, cada una con sus vecinas a `radio`."""
+    idx = np.clip((pos * n).astype(int), 0, n - 1)
+    lin = (idx[:, :, 0] * n + idx[:, :, 1]) * n + idx[:, :, 2]
+    m = n + 2 * radio
+
+    def rejilla(pesos):
+        g = np.bincount(lin[validos], weights=pesos[validos].astype(float), minlength=n ** 3).reshape(n, n, n)
+        g = np.pad(g, radio)
+        for eje in range(3):
+            g = sum(np.roll(g, d, eje) for d in range(-radio, radio + 1))
+        return g[radio:m - radio, radio:m - radio, radio:m - radio]
+    total = rejilla(np.ones(es_pelo.shape))
+    pelo = rejilla(es_pelo)
+    parte = pelo / np.maximum(total, 1.0)
+    return parte.reshape(-1)[lin]
+
+
+def colores_de_partida(px, guia=None, cana: bool = False):
     """La textura de una cabeza, a los colores de partida de los cuerpos. El juego cambia el color de pelo y de piel de cada vecino midiendo el texel
     (MaterialPersonaje3D, RECOLOR): pelo = muy saturado y a media luz, piel = poco saturada y clara. Una cabeza de Meshy trae su propio castaño y su
     propio moreno, con sombras pintadas: ni se recolorearía ni casaría con el cuello del cuerpo. Aquí cada texel se clasifica (pelo / piel / blanco /
@@ -71,7 +90,10 @@ def colores_de_partida(px, guia=None):
     `guia`: {"sombra": oclusión (1 = al aire), "normal": hacia dónde mira cada texel, "alto": 0 en el corte del cuello y 1 en la coronilla}. El
     cuerpo se dibuja con luz PLANA (Pj3D, modo de luz 0): sin sombra pintada, una cara esculpida se queda en un óvalo liso con ojos, sin nariz
     ni boca. Con la guía, la piel lleva pintada su sombra (luz de arriba y de frente + pliegues), y se desvanece hacia el cuello para que el
-    borde tenga exactamente el color del cuello del cuerpo."""
+    borde tenga exactamente el color del cuello del cuerpo.
+    `cana` ("cana": true en el kit): el pelo es gris claro, más claro que la piel, y la regla de arriba lo tomaría por piel y a la piel por
+    pelo. Aquí se separan por saturación: lo menos saturado es pelo (se deja gris, sin el tinte cálido, para que el shader no lo tiña como
+    piel) y el resto piel. Una cabeza cana no cambia de color de pelo con el vecino."""
     rgb = px[:, :, :3]
     mx = rgb.max(axis=2)
     mn = rgb.min(axis=2)
@@ -99,6 +121,49 @@ def colores_de_partida(px, guia=None):
         piel[cand] = g == 1
     else:
         piel[cand] = True      # solo hay un color con tono: la piel (una cabeza cana)
+    gris = np.zeros(mx.shape, dtype=bool)
+    if cana:
+        base = lleno & (mx > 0.05)
+        x = sat[base]
+        c0, c1 = float(np.percentile(x, 20)), float(np.percentile(x, 80))
+        for _ in range(12):
+            bajo = np.abs(x - c0) < np.abs(x - c1)
+            c0, c1 = float(x[bajo].mean()), float(x[~bajo].mean())
+        gris = base & (sat < (c0 + c1) * 0.5)
+        pelo[:] = False
+        piel = base & ~gris
+        if guia is not None and piel.any() and gris.any():
+            # La nuca en sombra viene pintada de castaño oscuro: lo oscuro que mira hacia atrás es pelo, y se pone del gris del resto.
+            nuca = piel & (mx < 0.72 * float(np.median(mx[piel]))) & (guia["normal"][:, :, 1] > 0.15) & (guia["pos"][:, :, 1] > 0.55)
+            piel &= ~nuca
+            px = px.copy()
+            px[nuca, :3] = float(np.median(mx[gris])) * 0.8
+            rgb = px[:, :, :3]
+            mx = rgb.max(axis=2)
+            gris |= nuca
+    if guia is not None and "pos" in guia:
+        # Un mechón claro tiene el color de la piel (más aún en una cabeza morena) y un pliegue oscuro de la nuca no parece cana: lo que
+        # salió piel pero está rodeado de pelo en la cabeza, es pelo. Sin esto, al teñir el pelo de negro quedaban mechas de color carne.
+        # Donde en una cabeza con pelo solo hay pelo (la coronilla, lo que mira hacia arriba, detrás de las orejas por encima de la nuca)
+        # basta con un tercio de pelo alrededor; en el resto hacen falta dos tercios, o se comería la frente y las cejas a bloques.
+        p, nz = guia["pos"], guia["normal"][:, :, 2]
+        zona = (p[:, :, 2] > 0.88) | ((p[:, :, 2] > 0.72) & (nz > 0.45)) | ((p[:, :, 1] > 0.62) & (p[:, :, 2] > 0.38))
+        cuanto = rodeado_de_pelo(p, pelo | gris, lleno)
+        vuelta = piel & ((cuanto > 0.66) | (zona & (cuanto > 0.30)))
+        # Un mechón ancho se come desde sus bordes, en varias pasadas; solo detrás y lejos de las orejas o en la coronilla, donde no hay
+        # cara que estropear (en la frente, las pasadas se comían la línea del pelo a bloques).
+        atras = ((p[:, :, 1] > 0.62) & (p[:, :, 2] > 0.38) & (np.abs(p[:, :, 0] - 0.5) < 0.36)) | (p[:, :, 2] > 0.92)
+        for _ in range(3):
+            vuelta |= piel & atras & (rodeado_de_pelo(p, pelo | gris | vuelta, lleno) > 0.25)
+        piel &= ~vuelta
+        if cana:
+            px = px.copy()
+            px[vuelta, :3] = float(np.median(mx[gris])) * 0.85
+            rgb = px[:, :, :3]
+            mx = rgb.max(axis=2)
+            gris |= vuelta
+        else:
+            pelo |= vuelta
     # El iris es tan oscuro y saturado como el pelo: lo que toca el blanco del ojo no se cuenta como pelo.
     ojo = blanco & (mx > 0.45)
     cerca = ojo.copy()
@@ -107,6 +172,9 @@ def colores_de_partida(px, guia=None):
     pelo &= ~cerca
     res = px.copy()
     nota = "piel %d %%" % round(100.0 * piel.sum() / max(1, lleno.sum()))
+    if gris.any():
+        res[gris, :3] = mx[gris][:, None] * np.array((1.0, 0.95, 0.90))[None, :]
+        nota += ", canas %d %%" % round(100.0 * gris.sum() / max(1, lleno.sum()))
     if pelo.any():
         med = float(np.median(mx[pelo]))
         linea = pelo & (mx < med * 0.25)
@@ -195,14 +263,18 @@ def rehacer_textura(o, lado: int, temporal: str, ajuste=None) -> None:
         suma.operation = 'MULTIPLY_ADD'
         z0 = min(v.co.z for v in me.vertices)
         z1 = max(v.co.z for v in me.vertices)
-        for nombre, toma, mul, mas in (("normal", 'Normal', 0.5, 0.5), ("alto", 'Position', 1.0 / (z1 - z0), -z0 / (z1 - z0))):
+        mn = [min(v.co[i] for v in me.vertices) for i in range(3)]
+        tam = [max(max(v.co[i] for v in me.vertices) - mn[i], 1e-6) for i in range(3)]
+        for nombre, toma, mul, mas in (("normal", 'Normal', (0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+                                       ("pos", 'Position', tuple(1.0 / t for t in tam), tuple(-mn[i] / tam[i] for i in range(3)))):
             nt.links.new(geo.outputs[toma], suma.inputs[0])
-            suma.inputs[1].default_value = (mul, mul, mul)
-            suma.inputs[2].default_value = (mas, mas, mas)
+            suma.inputs[1].default_value = mul
+            suma.inputs[2].default_value = mas
             nt.links.new(suma.outputs['Vector'], emite.inputs['Color'])
             bpy.ops.object.bake(type='EMIT', margin=8, use_clear=True)
             a = np.array(img.pixels[:], dtype=np.float32).reshape(lado, lado, 4)
-            guia[nombre] = a[:, :, :3] * 2.0 - 1.0 if nombre == "normal" else a[:, :, 2]
+            guia[nombre] = a[:, :, :3] * 2.0 - 1.0 if nombre == "normal" else a[:, :, :3].copy()
+        guia["alto"] = guia["pos"][:, :, 2]
         nt.links.new(bsdf.outputs[0], salida.inputs['Surface'])
         for nodo in (geo, emite, suma, destino):
             nt.nodes.remove(nodo)
@@ -430,8 +502,10 @@ def cortar_cuello(o, c: dict) -> None:
     for i in range(6, 50):
         a, b = z0 + alto * i / 100.0, z0 + alto * (i + 1) / 100.0
         f = m[(m[:, 2] >= a) & (m[:, 2] < b)]
-        if len(f) >= 20:
+        if len(f) >= 6:
             anchos[i] = f[:, 0].max() - f[:, 0].min()
+    if not anchos:      # una malla de muy pocas caras: sin cortes que medir, a un quinto de la altura salvo que el kit diga otra cosa
+        anchos[20] = 0.0
     i_min = min(anchos, key=anchos.get)
     mejor = anchos[i_min]
     # Del punto más estrecho hacia abajo mientras siga siendo cuello (hasta un 12 % más ancho): se conserva el cuello entero, hasta donde
@@ -507,8 +581,12 @@ def main() -> None:
     bpy.ops.object.mode_set(mode='OBJECT')
     if c["modo"] == "cabeza":
         cortar_cuello(o, c)
+        # Sombreado suave: la sombra pintada de la cara sale de las normales, y una malla de pocas caras la dejaría a facetas.
+        for cara in o.data.polygons:
+            cara.use_smooth = True
     reducir(o, int(c["tris"]) // (2 if c["modo"] in ("pie", "hueso") else 1))
-    rehacer_textura(o, int(c.get("textura", 1024)), salida[:-4], colores_de_partida if c["modo"] == "cabeza" else None)
+    rehacer_textura(o, int(c.get("textura", 1024)), salida[:-4],
+                    (lambda px, guia: colores_de_partida(px, guia, bool(c.get("cana", False)))) if c["modo"] == "cabeza" else None)
     if c["modo"] == "cabeza":
         modo_cabeza(o, c, art, cuerpo_pts)
     else:

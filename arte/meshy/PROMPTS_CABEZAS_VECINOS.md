@@ -20,7 +20,7 @@ este archivo es el pedido de arte, no el sistema.
 
 ## Reglas de la imagen
 
-1. **Una cabeza por imagen**, cuadrada, de 1024 px o más. Si se dibujan varias en una lámina, con aire entre ellas para recortarlas.
+1. Cuadrada, de 1024 px o más. Varias en una lámina valen (así se hicieron las doce del varón), con aire entre ellas.
 2. **Busto corto:** cabeza, cuello entero y el arranque de los hombros. Cuello y hombros **desnudos**: sin cuello de camisa, sin
    pañuelo, sin collar. El cuello es por donde se cose; todo lo que lleve, Meshy lo modela.
 3. **De frente, cabeza recta**, mirada al frente, boca cerrada, expresión tranquila. Si hay perfil y espalda de la misma cabeza, mejor:
@@ -67,7 +67,8 @@ Para el perfil y la espalda de la misma cabeza: el mismo texto cambiando `Front 
 
 ## Qué pasa después (lo hace Claude cuando lleguen las imágenes)
 
-1. Meshy por API, una cabeza por modelo (30 créditos cada una): `herramientas/rig/meshy_generar.py`.
+1. Meshy. Las doce del varón las generó Pablo de una vez desde la web (topología inteligente, 25 000 caras) y salieron separadas y
+   bien: `arte/meshy/entrada/cabezas_varon/LEEME.md`. Por la API con malla densa, un lote de caras se funde en una sola cabeza.
 2. Cortar por el cuello, llevar su anillo al del cuerpo (0,80 de la altura en el varón) y coserla: rígida con el hueso de la cabeza,
    repartida con el cuello en el anillo.
 3. Igualar el tono de piel de la textura al del cuerpo (se mide en las dos y se corrige una vez, al instalar).

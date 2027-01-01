@@ -121,12 +121,14 @@ programa (pierde su formato de una línea por receta).
 ## F. Cabezas de recambio (1/1/2027, noche)
 
 Pablo: «generar caras para multiplicar las posibilidades junto al color del pelo». Una cabeza es una pieza más: apaga la del cuerpo y se
-pone en su sitio. Hecha una, la 03 de su lámina de doce (`arte/meshy/entrada/cabezas_varon/`).
+pone en su sitio. Hechas las doce de su lámina (`arte/meshy/entrada/cabezas_varon/`; `docs/capturas/vecinos/cabezas.png`).
 
-1. **Generar: una cabeza por imagen.** El lote NO vale aquí, probado dos veces: cuatro caras en una imagen (en cuadro, y en fila sobre
-   una peana común) dieron UNA cabeza cada vez, la segunda mezcla de varias. Meshy las toma por vistas del mismo personaje. Tampoco vale un
-   lote de pelo, barbas y bigotes sueltos: devolvió una cabeza sin cara con un pelo y un bigote. Busto corto con el cuello a la vista,
-   sin `--caras`.
+1. **Generar: las doce en un modelo, desde la web de Meshy.** Pablo lo hizo con topología inteligente a 25 000 caras: doce cabezas
+   separadas y enteras en un FBX (`arte/meshy/entrada/cabezas_varon/lote_12/`). Se parte con `arte/meshy/partir_rejilla.py <modelo>
+   <carpeta> 4 3` (cada trozo suelto va a la celda de la rejilla donde cae: una cabeza viene en varios trozos, los ojos aparte).
+   Por la API, en cambio, mis tres lotes (cuatro caras en cuadro, cuatro en fila sobre una peana, pelo y barbas sueltos; malla densa,
+   ajustes por defecto) dieron UN objeto fundido cada vez. No se sabe cuál de las diferencias lo decide. Con 3 000 a 5 800 triángulos y
+   unos 590 px de textura por cabeza basta: en el juego no se distinguen de una densa de 14 000.
 2. **Colocar:** `colocar_kit.py`, modo `cabeza` (`herramientas/rig/kit_cabezas_varon.json`). Corta el busto por donde acaba el cuello, la
    escala según su tamaño en la lámina (`escala`), apoya el corte en el anillo del cuello del cuerpo (1,36 m en el varón) y cierra el cuello
    hasta él. Y lleva la textura a los colores de partida del cuerpo (pelo naranja, su tono de piel), con la sombra de la cara pintada.
@@ -143,9 +145,16 @@ Por qué cada cosa (todo salió mal una vez):
 - **Sombra pintada.** Con luz plana, una cara esculpida es un óvalo liso: se hornea luz de arriba y oclusión en la piel, sin bajar de 0,7
   de luz (más oscuro, el shader ya no la tiene por piel y no la tiñe) y desvanecida hacia el cuello para que la costura no se vea.
 - **Corte del cuello.** Una cara afilada es tan estrecha bajo la barbilla como el cuello: se corta donde empiezan los hombros, no en el mínimo.
+  En las doce va a mano (`corte_en`, justo sobre el cuello de la camisa): con cuello grueso o barba larga el corte automático sube demasiado.
+- **Mechas y nuca.** Un mechón claro tiene el color de la piel y al teñir el pelo de negro quedaba de color carne: lo que sale piel pero
+  está rodeado de pelo en la cabeza (no en la textura) pasa a pelo; detrás de las orejas y en la coronilla, con menos exigencia.
+- **Canas (`"cana": true`).** El pelo gris es más claro que la piel y la regla general los confunde: se separan por saturación y el pelo
+  se deja gris, sin el tinte cálido, para que el shader no lo tiña como piel.
+- **Sombreado suave.** La sombra pintada sale de las normales: una malla de pocas caras sin suavizar la dejaría a facetas.
 
 Límites de hoy: nadie con sombrero o capucha lleva cabeza de recambio (están encajados sobre la cabeza del cuerpo; `Vecinos.cubre_cabeza`);
-solo varón; las canas (pelo sin color) no cambian con el color de pelo del vecino; sin probar una barba ni una cabeza cana. Una cabeza
+solo varón; las canas (pelo sin color) no cambian con el color de pelo del vecino; en la 04 (la más morena) quedan mechas de color
+carne al teñirla de oscuro. Todas las de un lote llevan la misma `escala`, para que guarden su tamaño relativo. Una cabeza
 sin lámina con que medirla lleva `alto_cabeza` (m del corte a la coronilla) en vez de `escala`, y `corte_en` si el cuello no tiene hombros.
 
 ## D. Alta en el sistema de vecinos

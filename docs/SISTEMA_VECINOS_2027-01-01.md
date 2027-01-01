@@ -143,9 +143,10 @@ Cómo se hace un kit así: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo E.
 Además del color de pelo y de piel, un vecino puede llevar otra cabeza: `cabezas` en `vecinos.json`, id -> {nombre, cuerpo, prenda, peso}.
 `cabeza_base` es el peso de quedarse con la del cuerpo. Se sortea aparte de la ropa (`Vecinos._sortear_cabeza`, con su propio dado) y queda
 en la ficha como `cabeza`; un vecino con nombre la fija con `"cabeza": "<id>"` (o `""`). Quien lleva sombrero o capucha se queda con la del
-cuerpo. Hoy hay una, de prueba: `cabeza_03` (cara afilada, pelo ondulado), solo para el varón: le toca a la mitad de los que van sin tocado.
-Cómo se hace una: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo F. Lámina: `docs/capturas/vecinos/cabeza_03.png` (arriba la cabeza
-del cuerpo; debajo la nueva en su color, con pelo negro y piel tostada, y rubia).
+cuerpo. Hay doce, las de la lámina de Pablo (`cabeza_01` a `cabeza_12`), solo para el varón: ocho castañas, que cambian de color de pelo
+con el vecino, y cuatro canas, que no. Todas pesan lo mismo que la del cuerpo, así que a uno de cada trece le queda la suya.
+Cómo se hacen: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo F. Lámina: `docs/capturas/vecinos/cabezas.png` (las doce en el juego,
+de frente y de tres cuartos, en su color de partida).
 
 ## Qué se ha comprobado y qué no
 

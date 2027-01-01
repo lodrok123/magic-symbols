@@ -18067,3 +18067,20 @@ Pablo: «genéralos por lote. Si funciona bien integra el resto en otra peana co
 - `arte/meshy/recortar_pelo_lamina.py` (nuevo): recorta por color el pelo, la barba y el bigote de cada cara de la lámina y compone un lote.
 - **Tercer lote, 30 créditos (quedan 508):** ocho piezas sueltas. Meshy devolvió un solo objeto, una cabeza gris sin cara con pelo, cejas y bigote. No funcionó, así que no se lanzó el segundo lote. `arte/meshy/entrada/cabezas_varon/piezas/`.
 - Nada cambia en el juego: siguen las dos cabezas de recambio de antes.
+
+## 1/1/2027 (noche, 5) — Las doce cabezas del varón, del modelo de Pablo
+
+Pablo: «por smart topology y 25k me permite hacer los 12, revísalos para ver si tienen la calidad que esperamos».
+
+- **Me había equivocado:** dije dos veces que un lote de caras no podía funcionar en Meshy. Su modelo (web de Meshy, topología inteligente,
+  25 000 caras) trae las doce separadas, enteras y fieles a la lámina. Corregido en la guía, el LEEME de la carpeta, los prompts y pendientes.
+- **Revisión:** 53 224 triángulos en total, de 2 995 a 5 804 por cabeza, una textura de 2048 px para las doce (unos 590 px por cabeza).
+  En el juego, su 03 de 3 700 triángulos no se distingue de la 03 densa de 14 000: la piel va con luz plana y sombra pintada.
+- `arte/meshy/partir_rejilla.py` (nuevo): parte un modelo de varios objetos en rejilla; tira los trozos que no son de ninguno (venía una barra suelta).
+- `herramientas/rig/colocar_kit.py` (mío), modo `cabeza`: sombreado suave; `"cana": true` (pelo gris separado de la piel por saturación);
+  lo que sale piel pero está rodeado de pelo en la cabeza pasa a pelo (mechas claras, nuca); el corte del cuello ya no falla con mallas de pocas caras.
+- **Instaladas las doce** (`cabeza_01_var` a `cabeza_12_var`, `kit_cabezas_varon.json`, todas a escala 1,65 y con `corte_en` a mano) y dadas
+  de alta en `vecinos.json`. **Quitadas** las dos de prueba: `cabeza_bigote` (mezcla de varias caras) y la 03 densa (la sustituye la 03 nueva).
+- Toco `arte/modelos/ropa.json` y `nucleo/datos/vecinos.json` (de otros dueños): las altas y la baja de arriba.
+- **Queda a la vista:** mechas de color carne en el pelo de la 04 teñido de oscuro; las canas no cambian de color; un borde gris algo
+  recto en la nuca de la 09. Sin gastar créditos: siguen 508 por mi cuenta.

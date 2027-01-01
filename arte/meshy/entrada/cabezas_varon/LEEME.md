@@ -10,22 +10,32 @@
 
 - `lote_a.png` y `cabezas_lote_a_meshy.glb` (segundo intento, 30 créditos, 2,66 M de triángulos): las caras 04, 07, 08 y 12 en fila sobre
   una peana común, para que Meshy las leyera como un solo objeto con cuatro bustos. **Otra vez una sola cabeza**, y mezcla de varias (la
-  piel de la 04, el bigote de la 07): `cabezas_lote_a_vistas.png`. Está instalada como `cabeza_bigote_var`.
+  piel de la 04, el bigote de la 07): `cabezas_lote_a_vistas.png`. Estuvo instalada como `cabeza_bigote_var`; ya no.
 
 - `piezas/` (tercer intento, 30 créditos, 1,68 M de triángulos): ocho piezas sueltas recortadas de la lámina con
   `arte/meshy/recortar_pelo_lamina.py` (cuatro peinados, dos barbas, dos bigotes; `lote_piezas_1.png`). **Otra vez un solo objeto:** una
   cabeza gris sin cara con un pelo, unas cejas y un bigote (`piezas_lote_1_vistas.png`). Sin usar.
 
-**Conclusión: todo lo que Meshy lee como partes de una cara lo funde en UNA cabeza,** sean caras enteras o pelo y barbas sueltos, y no se
-elige cuál. Un lote así cuesta lo mismo que una cabeza sola (30 créditos), sin control. El lote solo funciona con objetos que no son cara
-(la ropa del cantero).
+**Lo que sí funcionó: `lote_12/`.** Pablo generó las doce de una vez desde la web de Meshy, con topología inteligente a 25 000 caras
+(«por smart topology y 25k me permite hacer los 12»): un modelo con las doce cabezas separadas, enteras (con nuca y cuello) y fieles a la
+lámina. `doce_cabezas_meshy.fbx` (53 224 triángulos, 68 trozos) y su textura de 2048 px, común a las doce. La imagen que mandó no consta.
 
-La 03 está instalada como prueba del sistema (`cabeza_03_var`, `arte/modelos/ropa_var_cabeza_03.glb`):
+**Mi conclusión de antes era falsa.** Escribí que Meshy funde en una sola cabeza todo lo que lee como caras. Eso pasó en mis tres intentos
+por la API (malla densa, ajustes por defecto), no en el suyo. No sé cuál de las diferencias lo decide (la imagen, la topología inteligente
+o la web frente a la API): no se ha probado por separado.
 
+Las doce están instaladas (`cabeza_01_var` a `cabeza_12_var`) y repartidas por el sorteo. De 3 000 a 5 800 triángulos cada una y unos
+590 px de textura; en el juego, con su luz plana, no se distinguen en calidad de la 03 densa de 14 000 triángulos que había de prueba.
+Rehacerlas:
+
+    herramientas/rig/blender_nube.sh -b --factory-startup --python arte/meshy/partir_rejilla.py -- \
+        arte/meshy/entrada/cabezas_varon/lote_12/doce_cabezas_meshy.fbx <partidas> 4 3          # c01.glb ... c12.glb
     herramientas/rig/blender_nube.sh -b --factory-startup --python herramientas/rig/colocar_kit.py -- \
-        arte/meshy/entrada/cabezas_varon/cabezas_lote_1_meshy.glb arte/modelos/habitante_varon_encaje.glb <colocada>/cabeza_03.glb \
-        herramientas/rig/kit_cabezas_varon.json cabeza_03
-    CUERPO=habitante_varon GODOT=<godot> herramientas/rig/instalar_prenda.sh cabeza_03 <colocada>/cabeza_03.glb \
+        <partidas>/cNN.glb arte/modelos/habitante_varon_encaje.glb <colocada>/cabeza_NN.glb herramientas/rig/kit_cabezas_varon.json cabeza_NN
+    CUERPO=habitante_varon GODOT=<godot> herramientas/rig/instalar_prenda.sh cabeza_NN <colocada>/cabeza_NN.glb \
         rigido_sobre=mixamorig_Head:1.40 material=piel_cara
+
+Los dos modelos de los lotes 1 y A se quedan aquí como registro, sin usar: la 03 densa y la del bigote se quitaron del juego al entrar
+las doce (la segunda era una mezcla de varias caras).
 
 Cómo funciona y qué queda: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo F.

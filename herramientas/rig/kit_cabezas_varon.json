@@ -1,5 +1,19 @@
 {
-	"_notas": ["1/1/2027. Cabezas de recambio de habitante_varon, de la lámina de Pablo (arte/meshy/entrada/cabezas_varon). `escala` = metros por unidad del modelo de Meshy: alto de la figura en la lámina (px) × 0,001254 m/px ÷ alto del modelo."],
-	"cabeza_03": {"tris": 14000, "modo": "cabeza", "escala": 0.2213, "anillo": 1.36},
-	"cabeza_bigote": {"tris": 14000, "modo": "cabeza", "alto_cabeza": 0.325, "corte_en": 0.24, "anillo": 1.36}
+	"_notas": [
+		"1/1/2027. Cabezas de recambio de habitante_varon, de la lámina de Pablo (arte/meshy/entrada/cabezas_varon). `escala` = metros por unidad del modelo de Meshy: alto de la figura en la lámina (px) × 0,001254 m/px ÷ alto del modelo.",
+		"Las doce de la lámina (cabeza_01 a cabeza_12) salen del modelo de Pablo arte/meshy/entrada/cabezas_varon/lote_12 (doce cabezas en un modelo, topología inteligente), partido con arte/meshy/partir_rejilla.py. Todas con la misma `escala`, para que guarden entre sí el tamaño con que vienen. `corte_en` a ojo, justo por encima del cuello de la camisa. cabeza_03_densa es la de la primera prueba (lote 1, un solo modelo denso), que ya no se usa; se deja por si hay que comparar."
+	],
+	"cabeza_03_densa": {"tris": 14000, "modo": "cabeza", "escala": 0.2213, "anillo": 1.36},
+	"cabeza_01": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.19, "anillo": 1.36},
+	"cabeza_02": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.2, "anillo": 1.36},
+	"cabeza_03": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.2, "anillo": 1.36},
+	"cabeza_04": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.2, "anillo": 1.36},
+	"cabeza_05": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.19, "anillo": 1.36},
+	"cabeza_06": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.2, "anillo": 1.36},
+	"cabeza_07": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.14, "anillo": 1.36},
+	"cabeza_08": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.16, "anillo": 1.36},
+	"cabeza_09": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.17, "anillo": 1.36, "cana": true},
+	"cabeza_10": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.17, "anillo": 1.36, "cana": true},
+	"cabeza_11": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.17, "anillo": 1.36, "cana": true},
+	"cabeza_12": {"tris": 14000, "modo": "cabeza", "escala": 1.65, "corte_en": 0.12, "anillo": 1.36, "cana": true}
 }
