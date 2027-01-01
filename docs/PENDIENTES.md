@@ -296,14 +296,19 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 - [x] **Las doce cabezas del varón.** Pablo las generó de una vez en la web de Meshy (topología inteligente, 25 000 caras) y están
   instaladas y en el sorteo (`cabeza_01` a `cabeza_12`). Mis tres lotes por la API (90 créditos; quedan 508) se fundieron en un objeto cada
   uno; la 03 densa y la del bigote que salieron de ellos se quitaron del juego.
-- [x] **Cuerpo grueso para las caras gordas.** El varón engordado al cargar (`FormaGruesa`), con todo su armario; lo piden las cabezas 02, 05,
+- [x] **Cuerpo grueso para las caras gordas.** El varón engordado al cargar (`Silueta`, antes `FormaGruesa`), con todo su armario; lo piden las cabezas 02, 05,
   07 y 10. Falta que Pablo dé por buena la silueta (`docs/capturas/vecinos/grueso.png`; el varón derivado de la mujer lo rechazó) y, si la
-  quiere más o menos gorda, tocar las constantes de `jugador/forma_gruesa.gd` y `herramientas/rig/engordar_glb.py`. El peto del mandil se despega.
+  quiere más o menos gorda, tocar la silueta «grueso» de `nucleo/datos/siluetas.json`. El peto del mandil se despega.
 - [x] **Cabezas de las vecinas**: las doce de la lámina de Pablo, por la API de Meshy con `meshy-t3` (20 créditos) e instaladas
   (`cabeza_m01` … `cabeza_m12`). Saldo real a 1/1/2027 por la noche, leído de Meshy: 428 créditos.
 - [ ] **De las cabezas de mujer queda** (`arte/meshy/entrada/cabezas_mujer/LEEME.md`): que Pablo diga si el tamaño le vale (son más pequeñas
   que la de la jugadora); mechas de color carne al teñir de oscuro la 04, la 06 y la 08; adornos dorados que se tiñen con el pelo; el pelo
-  largo cortado al hombro; las gruesas (02, 07, 10) sin cuerpo grueso (`FormaGruesa` es del varón).
+  largo cortado al hombro.
+- [x] **Siluetas de mujer y paleta de piel** (1/1/2027, noche): voluptuosa, rellena, gruesa, robusta y delgada, sacadas del cuerpo de ella
+  al cargar (`nucleo/datos/siluetas.json`); las caras gruesas (02, 07, 10) piden la gruesa. Diez tonos de piel, seis medidos en las láminas.
+- [ ] **De las siluetas queda:** que Pablo las dé por buenas o diga cuánto más o menos (`docs/capturas/vecinos/siluetas.png`; se tocan
+  los números del json); verlas andando y en una escena; la gruesa lleva el brazo pegado al costado; cada silueta tarda medio segundo la
+  primera vez que se carga. Los VESTIDOS de la lámina que prepara Pablo se instalan una vez, sobre el cuerpo de serie.
 - [ ] **De las cabezas queda:** que convivan con sombreros y capuchas (hoy quien lleva uno se queda con la cabeza del cuerpo); cabezas de mujer;
   las canas no cambian con el color de pelo; mechas de color carne en el pelo teñido de oscuro, sobre todo en la 04; la cara, con luz plana,
   depende de sombra pintada; verlas en un nivel y en movimiento (solo se han mirado quietas y andando en la lámina).

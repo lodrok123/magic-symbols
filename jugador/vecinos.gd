@@ -184,22 +184,52 @@ static func ficha(id_oficio: String, semilla: int, cuerpo: String = "") -> Dicti
 			tapadas.append(String(t))
 	_sortear_colores(f, receta, dado)
 	f["cabeza"] = _sortear_cabeza(id_oficio, semilla, cuerpo, f["piezas"].values())
+	f["silueta"] = _sortear_silueta(id_oficio, semilla, cuerpo)
 	f["complexion"] = Complexion.de(cuerpo, hash("vecino:%s:%d" % [id_oficio, semilla]) & 0x7fffffff)
 	_cuerpo_de_la_cabeza(f)
 	return f
 
 
+## Las siluetas que puede sacar el cuerpo `cuerpo` en el sorteo: {personaje: peso}, con «» = la de serie. Vacío si no tiene.
+static func siluetas(cuerpo: String) -> Dictionary:
+	return (datos().get("siluetas", {}) as Dictionary).get(cuerpo, {})
+
+
+## LA SILUETA que le toca al vecino `semilla` de un oficio (1/1/2027, Pablo: «varios cuerpos distintos de mujer: más voluptuosa, más gorda...»):
+## el personaje con el que se carga, o «» = el de serie de su cuerpo. Tiene su propio dado, como la cabeza.
+static func _sortear_silueta(id_oficio: String, semilla: int, cuerpo: String) -> String:
+	var pesos: Dictionary = {}
+	for p in siluetas(cuerpo):
+		if String(p) == "" or _silueta_valida(String(p), cuerpo):
+			pesos[String(p)] = float(siluetas(cuerpo)[p])
+	if pesos.is_empty():
+		return ""
+	var dado := RandomNumberGenerator.new()
+	dado.seed = hash("silueta:%s:%d" % [id_oficio, semilla])
+	return _sorteo(dado, pesos)
+
+
+## ¿Es `personaje` otra silueta del cuerpo `cuerpo`? Tiene que existir y llevar la MISMA ropa que el de serie (Pj3D.cuerpo_de_ropa).
+static func _silueta_valida(personaje: String, cuerpo: String) -> bool:
+	var de_serie: String = String((Complexion.CUERPOS.get(cuerpo, {}) as Dictionary).get("personaje", ""))
+	return de_serie != "" and Pj3D.CUERPO_DE.has(personaje) and Pj3D.cuerpo_de_ropa(personaje) == Pj3D.cuerpo_de_ropa(de_serie)
+
+
 ## EL CUERPO QUE PIDE LA CABEZA (1/1/2027, Pablo: «un modelo de personaje más obeso para la cara gorda»). Una cabeza puede decir en el json con qué
 ## personaje va (`"personaje": "habitante_grueso"`): el vecino que la lleva se carga con ese cuerpo en vez del de serie. Tiene que ser un personaje
-## con la MISMA ropa que el de serie (Pj3D.cuerpo_de_ropa): el grueso es el varón engordado al cargar (FormaGruesa), con su armario. Así una cara
+## con la MISMA ropa que el de serie (Pj3D.cuerpo_de_ropa): el grueso es el varón engordado al cargar (Silueta), con su armario. Así una cara
 ## gorda no acaba sobre un cuerpo flaco ni al revés, y ni el sorteo de cuerpos ni la ropa ni los colores de nadie cambian por haber gruesos.
+## Si la cabeza no pide nada, el vecino lleva la silueta de su ficha (`f["silueta"]`, la del sorteo o la escrita a mano; «» = de serie).
 static func _cuerpo_de_la_cabeza(f: Dictionary) -> void:
 	var c: Dictionary = f.get("complexion", {})
 	if c.is_empty():
 		return
-	var de_serie: String = String((Complexion.CUERPOS.get(String(f.get("cuerpo", "")), {}) as Dictionary).get("personaje", ""))
+	var cuerpo: String = String(f.get("cuerpo", ""))
+	var de_serie: String = String((Complexion.CUERPOS.get(cuerpo, {}) as Dictionary).get("personaje", ""))
 	var pedido: String = String((cabezas().get(String(f.get("cabeza", "")), {}) as Dictionary).get("personaje", ""))
-	c["personaje"] = pedido if pedido != "" and Pj3D.cuerpo_de_ropa(pedido) == Pj3D.cuerpo_de_ropa(de_serie) else de_serie
+	if pedido == "" or not _silueta_valida(pedido, cuerpo):
+		pedido = String(f.get("silueta", ""))
+	c["personaje"] = pedido if pedido != "" and _silueta_valida(pedido, cuerpo) else de_serie
 
 
 ## La ficha de un vecino con nombre: la de su oficio y semilla, con lo que tenga fijado a mano encima. {} si no existe.
@@ -235,6 +265,9 @@ static func ficha_de(id_vecino: String) -> Dictionary:
 			f["cabeza"] = pedida
 	elif cubre_cabeza(f["piezas"].values()):
 		f["cabeza"] = ""
+	# La silueta escrita a mano («» = la de serie) manda sobre el sorteo; la que pida su cabeza manda sobre las dos.
+	if v.has("silueta"):
+		f["silueta"] = String(v["silueta"])
 	_cuerpo_de_la_cabeza(f)
 	return f
 
@@ -296,7 +329,7 @@ static func texto(f: Dictionary) -> String:
 	var partes: Array = ["%s %d" % [String(f.get("nombre", f["oficio"])), int(f["semilla"])], String(f["cuerpo"])]
 	var personaje: String = String((f.get("complexion", {}) as Dictionary).get("personaje", ""))
 	if personaje != "" and personaje != String((Complexion.CUERPOS.get(String(f["cuerpo"]), {}) as Dictionary).get("personaje", "")):
-		partes[1] = "%s (%s)" % [partes[1], personaje.trim_prefix("habitante_")]
+		partes[1] = "%s (%s)" % [partes[1], personaje.trim_prefix("habitante_").trim_prefix(String(f["cuerpo"]) + "_")]
 	for r in ranuras():
 		var id: String = String((f["piezas"] as Dictionary).get(r, ""))
 		if id == "":
@@ -388,6 +421,13 @@ static func errores() -> Array:
 		if cab.has("personaje") and (not Pj3D.CUERPO_DE.has(String(cab["personaje"]))
 				or Pj3D.cuerpo_de_ropa(String(cab["personaje"])) != Pj3D.cuerpo_de_ropa(String((Complexion.CUERPOS.get(String(cab.get("cuerpo", "")), {}) as Dictionary).get("personaje", "")))):
 			res.append("cabeza %s: el personaje «%s» no existe o no lleva la ropa de su cuerpo" % [id, cab["personaje"]])
+	for cuerpo in (datos().get("siluetas", {}) as Dictionary):
+		if not Complexion.CUERPOS.has(cuerpo):
+			res.append("siluetas: cuerpo desconocido «%s»" % cuerpo)
+			continue
+		for p in siluetas(String(cuerpo)):
+			if String(p) != "" and not _silueta_valida(String(p), String(cuerpo)):
+				res.append("siluetas de %s: el personaje «%s» no existe o no lleva la ropa de su cuerpo" % [cuerpo, p])
 	for id in oficios():
 		var receta: Dictionary = oficio(id)
 		var algun_cuerpo: bool = false
@@ -426,6 +466,8 @@ static func errores() -> Array:
 			res.append_array(_errores_de_clave("vecino %s" % id, String(clave), [v["colores"][clave]], tabla))
 		if String(v.get("cabeza", "")) != "" and not cabezas().has(String(v["cabeza"])):
 			res.append("vecino %s: cabeza desconocida «%s»" % [id, v["cabeza"]])
+		if String(v.get("silueta", "")) != "" and not _silueta_valida(String(v["silueta"]), String(v.get("cuerpo", ""))):
+			res.append("vecino %s: la silueta «%s» no existe o no es de su cuerpo" % [id, v["silueta"]])
 		if not Complexion.fijar({}, String(v.get("pelo", "")), String(v.get("piel", ""))):
 			res.append("vecino %s: pelo «%s» o piel «%s» desconocidos" % [id, v.get("pelo", ""), v.get("piel", "")])
 	return res

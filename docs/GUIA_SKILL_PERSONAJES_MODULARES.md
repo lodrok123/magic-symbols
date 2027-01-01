@@ -165,15 +165,15 @@ sin lámina con que medirla lleva `alto_cabeza` (m del corte a la coronilla) en 
 Pablo: «Crea también un modelo de personaje más obeso para la cara gorda» y, antes de gastar en Meshy, «¿Podemos crear la variante gorda
 por Blender?». Sí: el grueso es el varón ENGORDADO AL CARGAR, con la misma cuenta para la piel y para cada prenda.
 
-- `jugador/forma_gruesa.gd` (`FormaGruesa`): el tronco crece desde el eje del cuerpo (sobre todo la barriga, hacia delante) y se desvanece
+- `jugador/silueta.gd` (`Silueta`, silueta «grueso» de `nucleo/datos/siluetas.json`; hasta el encargo I era `FormaGruesa`): el tronco crece desde el eje del cuerpo (sobre todo la barriga, hacia delante) y se desvanece
   a nada en el anillo del cuello; muslos, pantorrillas, brazos y antebrazos se hinchan alrededor de su hueso; manos, pies y cabeza no
   cambian. Cada vértice hace la media, con sus pesos, de lo que le pide cada hueso. Una vez por malla y sesión.
 - `Pj3D`: `habitante_grueso` en `CUERPO_DE`, `MALLA_DE` (= la del varón), `FORMA_DE` (= «grueso») y `ROPA_POR_DEFECTO`.
 - No hay .glb ni armario grueso: le vale TODA la ropa del varón, y la que venga, sin encajar nada. Las cabezas casan igual (el cuello no se mueve).
 - `Vecinos`: una cabeza puede pedir cuerpo (`"personaje": "habitante_grueso"` en `cabezas`); quien la lleva se monta con él. El sorteo
   de cuerpos, la ropa y los colores de nadie cambian. Hoy lo piden las cuatro caras gruesas (02, 05, 07 y 10).
-- `herramientas/rig/engordar_glb.py <entrada.glb> <salida.glb> [fuerza]`: la misma cuenta sobre un .glb, fuera del juego, para abrir el
-  cuerpo grueso (o una prenda) en Blender. Las constantes de los dos archivos tienen que ser las mismas.
+- `herramientas/rig/engordar_glb.py <entrada.glb> <salida.glb> [silueta] [fuerza]`: la misma cuenta sobre un .glb, fuera del juego, para
+  abrir el cuerpo (o una prenda) en Blender. Los dos leen los números de `nucleo/datos/siluetas.json`.
 
 Por qué así y no un cuerpo nuevo de Meshy: un cuerpo nuevo hay que riggearlo y encajarle otra vez todo el armario, y cada prenda futura
 dos veces. OJO con el precedente: el varón derivado de la mujer por este mismo mecanismo (`FormaVaron`) Pablo lo rechazó («se nota que
@@ -198,6 +198,33 @@ Las doce cabezas de mujer (`cabeza_m01` … `cabeza_m12`) se instalan como las d
   alto; el del juego es 5,1 cm más bajo de espinillas): anillo a 1,321.
 - Se tiran los mechones sueltos de la cabeza vecina; la nuca oscura se sube a la luz del pelo; `pelo_por_saturacion`, `todo_pelo_atras`
   y `saturacion_piel` para los casos que fallaban. Detalle y límites: `arte/meshy/entrada/cabezas_mujer/LEEME.md`.
+
+## I. Varias siluetas de un cuerpo y la paleta de piel (1/1/2027, noche)
+
+Pablo: «por Blender, usando a la jugadora, crea varios cuerpos distintos de mujer: más voluptuosa, más gorda, etc.» y «ve generando
+distintos tonos de piel tomando de base los tonos de las cabezas».
+
+**Siluetas.** El mecanismo del grueso (encargo G), hecho general: `jugador/silueta.gd` lee de `nucleo/datos/siluetas.json` cuánto crece
+o mengua el tronco a los lados, por delante y por detrás (un tanto de base y «bultos» alrededor de una altura: busto, cintura, barriga,
+cadera) y cuánto se hincha cada miembro. Una silueta nueva = una entrada en ese json y su personaje en `Pj3D` (`CUERPO_DE`, `FORMA_DE`,
+`ROPA_POR_DEFECTO`). Las de ella: `mujer_voluptuosa`, `mujer_rellena`, `mujer_gruesa`, `mujer_robusta`, `mujer_delgada`
+(personajes `habitante_mujer_<nombre>`, con `FORMA_DE` = «cabeza_aparte+mujer_<nombre>»: las formas se encadenan con «+»).
+- Medir antes el cuerpo: `eje` (la columna de ella va 3 cm adelantada en la cintura; escalar desde z = 0 le hundiría la espalda),
+  alturas de busto, cintura y cadera, y dónde empieza a desvanecerse hacia el anillo del cuello.
+- Toda la ropa del cuerpo vale para todas sus siluetas, también la que se instale después (los vestidos): se instala UNA vez, sobre el
+  cuerpo de serie.
+- `Vecinos`: `siluetas` en `vecinos.json` (por cuerpo, personaje -> peso; «» = de serie), con su propio dado. La gruesa no está en el
+  sorteo: la piden las caras gruesas (`"personaje"` en la cabeza), que mandan. Un vecino con nombre puede fijar `"silueta"`.
+- Lo que cuesta: medio segundo la primera vez que se carga cada silueta (cuerpo y conjunto), y algo más por cada prenda nueva.
+- Límites: los hombros y la cadera se ensanchan poco, porque brazos y piernas no se apartan del tronco (siguen en su hueso); en la
+  gruesa el brazo queda pegado al costado. No hay silueta que cambie la estatura ni el largo de los huesos: eso es `Complexion`.
+- El .glb de una silueta, para Blender: `python3 herramientas/rig/engordar_glb.py arte/modelos/jugadora_intermedia.glb <salida.glb> mujer_gruesa`.
+
+**Piel.** `Complexion.PIELES`: diez tonos. Seis salen de medir la piel iluminada de las caras de las dos láminas (clara, trigueña,
+dorada, tostada, canela, cobriza); el tinte es el color de cada una dividido por el de la más clara, en luz lineal. Morena, oscura y
+ébano siguen la misma deriva más allá de las láminas, que no pasan de cobriza. OJO: el shader solo tiñe entera la piel cuya textura
+tiene saturación entre 0,38 y 0,62; una cabeza de recambio se pinta dentro de ese tramo (`saturacion_piel` en su kit) o sale a
+manchas con los tonos oscuros. Las doce del varón se reinstalaron por eso.
 
 ## D. Alta en el sistema de vecinos
 

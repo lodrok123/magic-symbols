@@ -50,12 +50,23 @@ const PELOS: Array = [
 	["cano", Color(0.80, 0.79, 0.76), 0.7],
 ]
 ## Tonos de piel: [nombre, tinte, peso]. El tinte MULTIPLICA la piel de la textura (no toca el blanco del ojo ni el iris).
+## 1/1/2027 (Pablo: «ve generando distintos tonos de piel tomando de base los tonos de las cabezas»): la paleta sale de las DOS LÁMINAS DE CARAS
+## (arte/meshy/entrada/cabezas_varon y cabezas_mujer). Se midió la piel iluminada de cada cara (22 de las 24; dos ancianos son casi todo barba) y
+## salieron seis tonos: clara, trigueña, dorada, tostada, canela y cobriza. El tinte de cada uno es su color dividido por el del más claro, en
+## luz lineal: así «clara» deja la piel del cuerpo como está y las demás guardan entre sí la distancia que tienen en las láminas.
+## Las láminas no pasan de cobriza: morena, oscura y ébano siguen la misma deriva (cada paso, algo menos de luz y algo más de rojo). «rosada»
+## es la que había, más fría que las de las láminas. Los nombres de antes siguen valiendo; morena y oscura son ahora más oscuras.
 const PIELES: Array = [
-	["clara", Color(1.0, 1.0, 1.0), 3.0],
-	["rosada", Color(1.0, 0.94, 0.90), 2.0],
-	["triguena", Color(0.93, 0.84, 0.74), 2.0],
-	["morena", Color(0.78, 0.66, 0.56), 1.5],
-	["oscura", Color(0.58, 0.45, 0.37), 0.8],
+	["clara", Color(1.0, 1.0, 1.0), 2.5],
+	["rosada", Color(1.0, 0.94, 0.90), 1.5],
+	["triguena", Color(0.94, 0.85, 0.77), 2.5],
+	["dorada", Color(0.93, 0.77, 0.66), 1.5],
+	["tostada", Color(0.88, 0.70, 0.59), 1.5],
+	["canela", Color(0.79, 0.61, 0.48), 1.5],
+	["cobriza", Color(0.69, 0.51, 0.40), 1.0],
+	["morena", Color(0.59, 0.41, 0.32), 1.0],
+	["oscura", Color(0.47, 0.32, 0.25), 0.8],
+	["ebano", Color(0.35, 0.23, 0.18), 0.5],
 ]
 
 const MEDIDAS: Array = ["alto", "cabeza", "piernas", "torso", "hombros", "pecho", "cadera"]

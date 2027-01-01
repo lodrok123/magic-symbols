@@ -151,7 +151,7 @@ de frente y de tres cuartos, en su color de partida).
 ## El cuerpo grueso (1/1/2027, noche)
 
 Las cabezas 02, 05, 07 y 10 (las caras gruesas) llevan `"personaje": "habitante_grueso"`: el vecino al que le tocan se monta con el
-cuerpo grueso, que es el del varón engordado al cargar (`jugador/forma_gruesa.gd`), con su misma ropa. En la ficha sigue siendo
+cuerpo grueso, que es el del varón engordado al cargar (`jugador/silueta.gd`, silueta «grueso»), con su misma ropa. En la ficha sigue siendo
 `varon`; `Vecinos.texto` lo marca como `varon (grueso)`. Lámina: `docs/capturas/vecinos/grueso.png` (varón y grueso sin ropa; cantero
 flaco y grueso; calderero y hombre de mandil gruesos; de pie y andando). Cómo está hecho: guía, encargo G.
 
@@ -160,6 +160,17 @@ flaco y grueso; calderero y hombre de mandil gruesos; de pie y andando). Cómo e
 `cabeza_m01` a `cabeza_m12` (`"cuerpo": "mujer"`, prendas `cabeza_NN_int`): las doce de la lámina de Pablo, generadas por la API de Meshy
 (`meshy-t3`) e instaladas sobre el cuerpo de ella. La vecina carga con la cabeza en una superficie aparte (`jugador/cabeza_aparte.gd`);
 la jugadora, que lleva el mismo .glb, no. Lámina: `docs/capturas/vecinos/cabezas_mujer.png`. Guía, encargo H.
+
+## Las siluetas de ella y los tonos de piel (1/1/2027, noche)
+
+Cinco cuerpos más sacados del de la vecina, deformando al cargar (`jugador/silueta.gd`, números en `nucleo/datos/siluetas.json`):
+voluptuosa, rellena, gruesa, robusta y delgada. Llevan todo el armario de ella, y el que venga. En `vecinos.json`, `siluetas` reparte
+cuatro de ellas por sorteo (con su propio dado: la ropa, los colores y la cabeza de nadie cambian); la gruesa le toca a quien lleva
+una cara gruesa (`cabeza_m02`, `m07`, `m10`). Una vecina con nombre puede fijar `"silueta": "habitante_mujer_robusta"`.
+`Vecinos.texto` lo marca como `mujer (voluptuosa)`. Lámina: `docs/capturas/vecinos/siluetas.png`.
+
+La piel pasa de cinco a diez tonos (`Complexion.PIELES`), seis medidos en las láminas de caras y tres más oscuros que ellas.
+Lámina: `docs/capturas/vecinos/pieles.png`. Guía, encargo I.
 
 ## Qué se ha comprobado y qué no
 

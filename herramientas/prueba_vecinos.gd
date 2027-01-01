@@ -23,6 +23,18 @@ func _initialize() -> void:
 	quit(0 if _fallos == 0 else 1)
 
 
+## Lo que mide de frente a espalda el tronco de una malla de cuerpo a la altura de la barriga (0,94 a 1,00), sin brazos ni manos (|x| < 0,12).
+func _fondo_del_tronco(m: Mesh) -> float:
+	var delante: float = -10.0
+	var detras: float = 10.0
+	for s in m.get_surface_count():
+		for p in (m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			if p.y > 0.94 and p.y < 1.00 and absf(p.x) < 0.12:
+				delante = maxf(delante, p.z)
+				detras = minf(detras, p.z)
+	return delante - detras
+
+
 func _ok(nombre: String, bien: bool, info: String = "") -> void:
 	if not bien:
 		_fallos += 1
@@ -168,7 +180,7 @@ func _probar() -> void:
 		if (f4["piezas"] as Dictionary).has(r):
 			esperadas.append(Vecinos.prenda_de(String(f4["piezas"][r]), "mujer"))
 	_ok("4 lleva puestas las prendas de su ficha y solo esas", Array(pj.ropa_puesta()) == esperadas, "%s / %s" % [pj.ropa_puesta(), esperadas])
-	_ok("4 es un habitante (no la jugadora) y recuerda su ficha", pj.personaje == "habitante_mujer" and pj.rol_visual == "npc" and pj.get_meta("ficha", {}) == f4)
+	_ok("4 es un habitante (no la jugadora) y recuerda su ficha", pj.personaje.begins_with("habitante_mujer") and pj.rol_visual == "npc" and pj.get_meta("ficha", {}) == f4)
 	var tenidas: Array = []
 	for r in Vecinos.ranuras():
 		var id: String = String(f4["piezas"].get(r, ""))
@@ -323,7 +335,7 @@ func _probar() -> void:
 		_ok("8 al vestirlo sin ella se quita y vuelve la cabeza del cuerpo", not pj8.ropa_puesta().has(prenda8) and not Ropa3D.zonas_tapadas(pj8.get("_modelo")).has("piel_cabeza"))
 		pj8.free()
 
-	# 9. EL CUERPO GRUESO (1/1/2027, Pablo: «un modelo de personaje más obeso para la cara gorda»): el varón engordado al cargar (FormaGruesa),
+	# 9. EL CUERPO GRUESO (1/1/2027, Pablo: «un modelo de personaje más obeso para la cara gorda»): el varón engordado al cargar (Silueta «grueso»),
 	#    que le toca a quien lleva una cabeza gruesa.
 	var gruesas: Array = []
 	for c9 in Vecinos.cabezas():
@@ -344,10 +356,15 @@ func _probar() -> void:
 	_ok("9 en 200 canteros, cuerpo grueso si y solo si la cabeza es gruesa", casan and not f_gruesa.is_empty() and not f_flaca.is_empty())
 	_ok("9 y su ropa es la del varón, pieza a pieza", String(f_gruesa.get("cuerpo", "")) == "varon" and Vecinos.texto(f_gruesa).contains("(grueso)"), Vecinos.texto(f_gruesa))
 	# La cuenta: en el anillo del cuello, la cabeza, las manos y los pies no se mueve nada; la barriga sale hacia delante.
-	var cuello := Vector3(0.05, FormaGruesa.ANILLO_CUELLO, 0.04)
-	var barriga := Vector3(0.0, FormaGruesa.BARRIGA, 0.10)
-	_ok("9 el tronco no se mueve en el anillo del cuello y la barriga sale más del doble", FormaGruesa.como_tronco(cuello).is_equal_approx(cuello)
-		and FormaGruesa.como_tronco(barriga).z > barriga.z * 2.0 and is_equal_approx(FormaGruesa.como_tronco(barriga).x, 0.0))
+	var grueso: Silueta.Perfil = Silueta.perfil("grueso")
+	_ok("9 la silueta «grueso» está en siluetas.json", grueso != null and is_equal_approx(grueso.anillo, 1.36))
+	var cuello := Vector3(0.05, 1.36, 0.04)
+	var barriga := Vector3(0.0, 0.98, 0.10)
+	# Los números del varón grueso son los de antes de pasar a siluetas.json (entonces escritos en FormaGruesa): cada punto, donde estaba.
+	_ok("9 la cuenta del varón grueso es la de siempre", grueso != null and Silueta.como_tronco(barriga, grueso).distance_to(Vector3(0.0, 0.962, 0.256269)) < 0.0001
+		and Silueta.como_tronco(Vector3(0.15, 1.20, -0.06), grueso).distance_to(Vector3(0.179323, 1.2, -0.070846)) < 0.0001, str(Silueta.como_tronco(barriga, grueso)))
+	_ok("9 el tronco no se mueve en el anillo del cuello y la barriga sale más del doble", grueso != null and Silueta.como_tronco(cuello, grueso).is_equal_approx(cuello)
+		and Silueta.como_tronco(barriga, grueso).z > barriga.z * 2.0 and is_equal_approx(Silueta.como_tronco(barriga, grueso).x, 0.0))
 	var pj9: Pj3D = Vecinos.montar(f_gruesa)
 	var pj9f: Pj3D = Vecinos.montar(f_flaca)
 	_ok("9 un cantero grueso y uno flaco se montan", pj9 != null and pj9f != null)
@@ -355,13 +372,13 @@ func _probar() -> void:
 		var c9g: MeshInstance3D = Ropa3D.cuerpo(pj9.get("_modelo"))
 		var c9f: MeshInstance3D = Ropa3D.cuerpo(pj9f.get("_modelo"))
 		_ok("9 el grueso carga la malla del varón con la forma puesta; el flaco, sin ella", pj9.personaje == "habitante_grueso" and pj9.malla == "habitante_varon"
-			and c9g != null and c9g.has_meta(FormaGruesa.META_FORMA) and c9f != null and not c9f.has_meta(FormaGruesa.META_FORMA))
+			and c9g != null and c9g.has_meta(Silueta.META_FORMA) and c9f != null and not c9f.has_meta(Silueta.META_FORMA))
 		var con_forma: int = 0
 		var prendas9: int = 0
 		for mi in pj9.get("_modelo").find_children("*", "MeshInstance3D", true, false):
 			if (mi as MeshInstance3D).has_meta("ropa_id"):
 				prendas9 += 1
-				con_forma += 1 if (mi as MeshInstance3D).has_meta(FormaGruesa.META_FORMA) else 0
+				con_forma += 1 if (mi as MeshInstance3D).has_meta(Silueta.META_FORMA) else 0
 		_ok("9 todas sus prendas llevan la misma forma", prendas9 >= 4 and con_forma == prendas9, "%d de %d" % [con_forma, prendas9])
 		if c9g != null and c9f != null:
 			var caja_g: AABB = c9g.mesh.get_aabb()
@@ -376,7 +393,7 @@ func _probar() -> void:
 				iguales9 = iguales9 and (c9g.mesh as ArrayMesh).surface_get_name(s9) == (c9f.mesh as ArrayMesh).surface_get_name(s9) \
 					and c9g.mesh.surface_get_array_len(s9) == c9f.mesh.surface_get_array_len(s9)
 			_ok("9 superficie a superficie: mismo nombre y mismos vértices (las zonas se apagan igual)", iguales9)
-		_ok("9 la misma prenda se comparte: la malla gruesa sale de la caché", FormaGruesa.malla_de(c9f.mesh, c9f.skin, null) == c9g.mesh)
+		_ok("9 la misma prenda se comparte: la malla gruesa sale de la caché", Silueta.malla_de(c9f.mesh, c9f.skin, null, "grueso") == c9g.mesh)
 	if pj9 != null:
 		pj9.free()
 	if pj9f != null:
@@ -478,3 +495,149 @@ func _probar() -> void:
 		Vecinos.vestir(pj11, sin11)
 		_ok("11 al vestirla sin ella vuelve la cabeza del cuerpo", not pj11.ropa_puesta().has(prenda11) and not (apagadas_de.call(pj11) as Array).has(CabezaAparte.ZONA))
 		pj11.free()
+
+	# 12. LAS SILUETAS DE ELLA (1/1/2027, Pablo: «por Blender, usando a la jugadora, crea varios cuerpos distintos de mujer: más voluptuosa, más
+	#     gorda, etc.»): el cuerpo de la vecina y su ropa, deformados al cargar (Silueta, nucleo/datos/siluetas.json).
+	var de_ella: Array = ["voluptuosa", "rellena", "gruesa", "robusta", "delgada"]
+	var tablas: bool = true
+	for s12 in de_ella:
+		var pers: String = "habitante_mujer_" + String(s12)
+		var formas: PackedStringArray = String(Pj3D.FORMA_DE.get(pers, "")).split("+", false)
+		tablas = tablas and Silueta.existe("mujer_" + String(s12)) and formas.has("mujer_" + String(s12)) and formas.has("cabeza_aparte") \
+			and Pj3D.cuerpo_de_ropa(pers) == "jugadora_intermedia" and Pj3D.ROPA_POR_DEFECTO.get(pers, []) == Pj3D.ROPA_POR_DEFECTO["habitante_mujer"]
+	_ok("12 hay cinco siluetas de mujer, cada una con su personaje, el armario de ella y la cabeza aparte", tablas, str(Silueta.ids()))
+	var quietas: bool = true
+	for s12 in de_ella:
+		var f12: Silueta.Perfil = Silueta.perfil("mujer_" + String(s12))
+		for punto in [Vector3(0.04, 1.27, 0.03), Vector3(0.0, 1.30, -0.04), Vector3(-0.05, 1.262, 0.0)]:
+			quietas = quietas and f12 != null and Silueta.como_tronco(punto, f12).is_equal_approx(punto)
+	_ok("12 ninguna mueve nada del anillo del cuello para arriba (las cabezas de recambio casan igual)", quietas)
+	var vol: Silueta.Perfil = Silueta.perfil("mujer_voluptuosa")
+	var gru: Silueta.Perfil = Silueta.perfil("mujer_gruesa")
+	var del: Silueta.Perfil = Silueta.perfil("mujer_delgada")
+	var busto := Vector3(0.05, 1.15, 0.13)
+	var talle := Vector3(0.097, 1.04, 0.046)
+	var tripa := Vector3(0.0, 0.97, 0.12)
+	var cadera := Vector3(0.17, 0.82, 0.015)
+	_ok("12 la voluptuosa saca el busto y la cadera y recoge la cintura", vol != null and Silueta.como_tronco(busto, vol).z > busto.z + 0.025
+		and Silueta.como_tronco(talle, vol).x < talle.x - 0.003 and Silueta.como_tronco(cadera, vol).x > cadera.x + 0.02,
+		"busto %.3f, cintura %.3f, cadera %.3f" % [Silueta.como_tronco(busto, vol).z, Silueta.como_tronco(talle, vol).x, Silueta.como_tronco(cadera, vol).x])
+	_ok("12 la gruesa saca la barriga más que nada y ensancha la cintura", gru != null and Silueta.como_tronco(tripa, gru).z > tripa.z + 0.07
+		and Silueta.como_tronco(talle, gru).x > talle.x + 0.03, "barriga %.3f, cintura %.3f" % [Silueta.como_tronco(tripa, gru).z, Silueta.como_tronco(talle, gru).x])
+	_ok("12 la delgada afina el tronco", del != null and Silueta.como_tronco(talle, del).x < talle.x - 0.003 and Silueta.como_tronco(busto, del).z < busto.z - 0.01)
+	# El cuerpo cargado: mismas superficies y vértices, misma altura, y la cabeza sin tocar.
+	var serie12 := Pj3D.new()
+	serie12.cargar("habitante_mujer")
+	var cs12: MeshInstance3D = Ropa3D.cuerpo(serie12.get("_modelo"))
+	var cuerpos_bien: bool = cs12 != null
+	var medidas12: PackedStringArray = []
+	var movidos12: PackedStringArray = []
+	for s12 in de_ella:
+		var pj12 := Pj3D.new()
+		pj12.cargar("habitante_mujer_" + String(s12))
+		var c12: MeshInstance3D = Ropa3D.cuerpo(pj12.get("_modelo"))
+		var bien12: bool = c12 != null and cs12 != null and String(c12.get_meta(Silueta.META_FORMA, "")) == "mujer_" + String(s12) and c12.has_meta(CabezaAparte.META) \
+			and c12.mesh.get_surface_count() == cs12.mesh.get_surface_count()
+		if bien12:
+			var caja_s: AABB = cs12.mesh.get_aabb()
+			var caja_n: AABB = c12.mesh.get_aabb()
+			bien12 = absf(caja_n.end.y - caja_s.end.y) < 0.001 and absf(caja_n.position.y - caja_s.position.y) < 0.001
+			for z12 in c12.mesh.get_surface_count():
+				var nombre12: String = c12.mesh.surface_get_name(z12)
+				bien12 = bien12 and nombre12 == cs12.mesh.surface_get_name(z12) and c12.mesh.surface_get_array_len(z12) == cs12.mesh.surface_get_array_len(z12)
+				if bien12 and (nombre12 == CabezaAparte.ZONA or nombre12.begins_with("pelo_fuera_")):
+					var suyos: PackedVector3Array = c12.mesh.surface_get_arrays(z12)[Mesh.ARRAY_VERTEX]
+					var de_serie: PackedVector3Array = cs12.mesh.surface_get_arrays(z12)[Mesh.ARRAY_VERTEX]
+					for v12 in suyos.size():
+						if suyos[v12].distance_to(de_serie[v12]) > 0.00001:
+							bien12 = false
+							movidos12.append("%s %s: %s -> %s" % [s12, nombre12, de_serie[v12], suyos[v12]])
+							break
+			# El tronco, de frente a espalda, a la altura de la barriga y sin los brazos.
+			medidas12.append("%s %.3f" % [s12, _fondo_del_tronco(c12.mesh)])
+		var prendas12: int = 0
+		var con12: int = 0
+		for mi in pj12.get("_modelo").find_children("*", "MeshInstance3D", true, false):
+			if (mi as MeshInstance3D).has_meta("ropa_id"):
+				prendas12 += 1
+				con12 += 1 if String((mi as MeshInstance3D).get_meta(Silueta.META_FORMA, "")) == "mujer_" + String(s12) else 0
+		cuerpos_bien = cuerpos_bien and bien12 and prendas12 >= 1 and con12 == prendas12
+		pj12.free()
+	_ok("12 las cinco cargan: mismas superficies y vértices, misma altura, cabeza y pelo sin tocar, y su ropa de serie con la misma silueta", cuerpos_bien,
+		"fondo del tronco: de serie %.3f; %s %s" % [_fondo_del_tronco(cs12.mesh) if cs12 != null else 0.0, ", ".join(medidas12), " | se mueven: ".join(movidos12.slice(0, 3))])
+	_ok("12 la jugadora y la vecina de serie no llevan silueta", cs12 != null and not cs12.has_meta(Silueta.META_FORMA))
+	serie12.free()
+	# El sorteo: salen las cuatro del json, la gruesa solo con cara gruesa, y nada más cambia.
+	var gruesas12: Array = []
+	for c12 in Vecinos.cabezas():
+		if String(Vecinos.cabezas()[c12].get("personaje", "")) == "habitante_mujer_gruesa":
+			gruesas12.append(String(c12))
+	var vistas12: Dictionary = {}
+	var casan12: bool = true
+	var f_gruesa12: Dictionary = {}
+	var antes12: Array = []
+	for i in N:
+		var f: Dictionary = Vecinos.ficha("hilandera", i, "mujer")
+		var pers: String = String(f["complexion"]["personaje"])
+		vistas12[pers] = int(vistas12.get(pers, 0)) + 1
+		var cara_gruesa: bool = gruesas12.has(String(f.get("cabeza", "")))
+		casan12 = casan12 and (pers == "habitante_mujer_gruesa") == cara_gruesa and (cara_gruesa or pers == (String(f["silueta"]) if String(f["silueta"]) != "" else "habitante_mujer"))
+		if cara_gruesa and f_gruesa12.is_empty():
+			f_gruesa12 = f
+		antes12.append([f["piezas"], f["colores"], f["cabeza"], f["complexion"]["pelo"], f["complexion"]["piel"], f["complexion"]["alto"]])
+	_ok("12 hay tres caras gruesas de mujer y en %d hilanderas salen las seis siluetas" % N, gruesas12.size() == 3 and vistas12.size() == 6, str(vistas12))
+	_ok("12 cuerpo grueso si y solo si la cara es gruesa; las demás, la silueta de su sorteo", casan12)
+	var varones12: bool = true
+	for i in 100:
+		var fv: Dictionary = Vecinos.ficha("cantero", i)
+		varones12 = varones12 and String(fv.get("silueta", "")) == ""
+	_ok("12 al varón no le toca silueta en el sorteo (la suya es la de la cara gruesa)", varones12)
+	var d12: Dictionary = Vecinos.datos()
+	var guardadas12: Dictionary = d12["siluetas"]
+	d12["siluetas"] = {}
+	var iguales12: bool = true
+	for i in N:
+		var f: Dictionary = Vecinos.ficha("hilandera", i, "mujer")
+		iguales12 = iguales12 and [f["piezas"], f["colores"], f["cabeza"], f["complexion"]["pelo"], f["complexion"]["piel"], f["complexion"]["alto"]] == antes12[i] \
+			and ["habitante_mujer", "habitante_mujer_gruesa"].has(String(f["complexion"]["personaje"]))
+	_ok("12 sin siluetas en el json, la ropa, los colores, la cabeza, el pelo, la piel y la estatura de todas son los mismos", iguales12)
+	d12["siluetas"] = {"mujer": {"": 1, "habitante_varon": 1, "no_existe": 1}, "ogro": {}}
+	_ok("12 una silueta mal escrita se detecta (3 errores) y no le toca a nadie", Vecinos.errores().filter(func(e): return String(e).begins_with("siluetas")).size() == 3
+		and range(60).all(func(i): return String(Vecinos.ficha("hilandera", i, "mujer")["silueta"]) == ""), str(Vecinos.errores()))
+	d12["siluetas"] = guardadas12
+	(d12["vecinos"]["hilandera_del_castano"] as Dictionary)["silueta"] = "habitante_mujer_robusta"
+	_ok("12 una vecina con nombre puede llevar la silueta escrita", String(Vecinos.ficha_de("hilandera_del_castano")["complexion"]["personaje"]) == "habitante_mujer_robusta"
+		and Vecinos.errores().is_empty(), str(Vecinos.errores()))
+	(d12["vecinos"]["hilandera_del_castano"] as Dictionary)["silueta"] = "habitante_varon"
+	_ok("12 y una que no es de su cuerpo se avisa y no se pone", Vecinos.errores().size() == 1 and String(Vecinos.ficha_de("hilandera_del_castano")["complexion"]["personaje"]) == "habitante_mujer",
+		str(Vecinos.errores()))
+	Vecinos.recargar()
+	var pj12g: Pj3D = Vecinos.montar(f_gruesa12) if not f_gruesa12.is_empty() else null
+	_ok("12 una hilandera gruesa se monta con su cara y su ropa", pj12g != null and pj12g.personaje == "habitante_mujer_gruesa"
+		and Vecinos.texto(f_gruesa12).contains("mujer (gruesa)"), Vecinos.texto(f_gruesa12) if not f_gruesa12.is_empty() else "a ninguna le sale")
+	if pj12g != null:
+		var total12: int = 0
+		var con_silueta12: int = 0
+		for mi in pj12g.get("_modelo").find_children("*", "MeshInstance3D", true, false):
+			if (mi as MeshInstance3D).has_meta("ropa_id"):
+				total12 += 1
+				con_silueta12 += 1 if (mi as MeshInstance3D).has_meta(Silueta.META_FORMA) else 0
+		_ok("12 todas sus prendas, la cabeza incluida, pasan por la silueta", total12 >= 3 and con_silueta12 == total12, "%d de %d" % [con_silueta12, total12])
+		pj12g.free()
+
+	# 13. LOS TONOS DE PIEL (1/1/2027, Pablo: «ve generando distintos tonos de piel tomando de base los tonos de las cabezas»).
+	var nombres13: Dictionary = {}
+	var tintes13: bool = true
+	var luz_antes: float = 2.0
+	var en_orden: bool = true
+	for e13 in Complexion.PIELES:
+		nombres13[String(e13[0])] = true
+		var t13: Color = e13[1]
+		tintes13 = tintes13 and t13.r <= 1.0 and t13.g <= t13.r and t13.b <= t13.g and t13.b > 0.1 and float(e13[2]) > 0.0
+		if String(e13[0]) != "rosada":
+			en_orden = en_orden and t13.get_luminance() < luz_antes
+			luz_antes = t13.get_luminance()
+	_ok("13 hay diez tonos de piel con nombre propio, de la clara (la de la textura) al ébano", Complexion.PIELES.size() == 10 and nombres13.size() == 10
+		and (Complexion.PIELES[0][1] as Color).is_equal_approx(Color.WHITE) and String(Complexion.PIELES[9][0]) == "ebano")
+	_ok("13 cada tinte oscurece sin virar (rojo ≥ verde ≥ azul) y van de más clara a más oscura", tintes13 and en_orden)
+	_ok("13 los nombres de antes siguen valiendo", ["clara", "rosada", "triguena", "morena", "oscura"].all(func(n): return nombres13.has(n)))

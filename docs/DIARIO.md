@@ -18141,3 +18141,30 @@ Sigue el encargo de Pablo: «He preparado otra lámina de caras, esta vez para e
 - **Sin comprobar:** las cabezas en movimiento (andar, girar la cabeza) y dentro de una escena del juego. Solo están vistas quietas.
 - **Queda a la vista** (detalle en `arte/meshy/entrada/cabezas_mujer/LEEME.md`): más pequeñas que la cabeza de serie de ella; pelo largo
   cortado al hombro; mechas de color carne al teñir de oscuro la 01, la 04, la 06 y la 08; las gruesas sin cuerpo grueso.
+
+## 1/1/2027 (noche, 9) — Siluetas de mujer y paleta de piel
+
+Pablo: «por Blender, usando a la jugadora, crea varios cuerpos distintos de mujer: más voluptuosa, más gorda, etc. Voy a crear una
+lámina de vestidos. También ve generando distintos tonos de piel tomando de base los tonos de las cabezas».
+
+- **`jugador/silueta.gd` (`Silueta`) sustituye a `jugador/forma_gruesa.gd` (`FormaGruesa`, borrado).** La misma cuenta, ahora con los
+  números en `nucleo/datos/siluetas.json`, que lee también `herramientas/rig/engordar_glb.py` (antes los llevaban repetidos los dos).
+  Comprobado que el varón grueso no cambia: el .glb que saca el guion nuevo es idéntico, byte a byte, al del guion de antes.
+- **Cinco siluetas del cuerpo de ella:** voluptuosa, rellena, gruesa, robusta y delgada. Nuevo respecto al varón: el eje del tronco
+  sigue la columna (medida: 3 cm adelantada en la cintura) y un bulto puede ser negativo (la cintura de la voluptuosa).
+- **`jugador/pj_3d.gd` (de OTRO dueño):** cinco personajes `habitante_mujer_<silueta>` en `CUERPO_DE`, `FORMA_DE` y `ROPA_POR_DEFECTO`;
+  `_dar_forma` encadena formas con «+» («cabeza_aparte+mujer_gruesa») y pasa a `Silueta` lo que no sea «varon» ni «cabeza_aparte».
+- **`Vecinos`:** `siluetas` en `vecinos.json` con su propio dado; las tres caras gruesas de mujer piden `habitante_mujer_gruesa`;
+  `"silueta"` a mano en un vecino con nombre; `errores()` las valida.
+- **Piel:** `Complexion.PIELES` pasa de cinco a diez tonos. Seis medidos en las dos láminas de caras (22 caras; dos ancianos son casi
+  todo barba), tres más oscuros siguiendo su deriva. CAMBIA la piel de los vecinos ya sorteados, y «morena» y «oscura» son más oscuras.
+- **Las doce cabezas del varón, reinstaladas** con `saturacion_piel` en su kit: con los tonos oscuros la cara salía a manchas. Al
+  reinstalar les han entrado también las reglas de color nuevas de `colocar_kit.py`; vistas las doce, con su color y teñidas.
+- **Comprobado:** `prueba_vecinos` 88 bien, 0 fallos (secciones 12 y 13 nuevas; la 9 pasa a `Silueta`); `habitantes` 41/0, `vestuario` 24/0,
+  `jugadora_base` 147/0, `marimanta` 70/0, `mixamo_clips` 279/0, `rigging_postura` 52/0, `arquero_equipo` 23/0. A la vista:
+  `docs/capturas/vecinos/siluetas.png` (las seis, en ropa interior y vestidas), `pieles.png` y `reparto.png`.
+- **Una prueba antigua cambiada:** «4 es un habitante» aceptaba solo `habitante_mujer`; ahora, cualquier silueta suya.
+- **Sin comprobar:** las siluetas andando y en una escena; las capas, capuchas y sombreros sobre la gruesa (vistos conjunto, falda,
+  corpiño, túnica de campana, capelina, mandil, pañuelo y mantón). Cargar una silueta por primera vez cuesta medio segundo.
+- **Visto de paso, sin tocar:** el conjunto del varón tiene agujeros en el cuello y el cinturón de la camisa, de cerca.
+

@@ -1,0 +1,97 @@
+{
+	"_notas": [
+		"SILUETAS: cuerpos distintos sacados de UN cuerpo, deformando el espacio al cargar (jugador/silueta.gd). La misma cuenta mueve la piel y cada prenda puesta: una silueta lleva todo el armario de su cuerpo sin encajar nada otra vez ni guardar otro .glb.",
+		"Este archivo es la ÚNICA fuente de los números: lo leen el juego (jugador/silueta.gd) y su gemelo fuera del juego (herramientas/rig/engordar_glb.py, que saca el .glb para abrirlo en Blender).",
+		"Medidas en el espacio de reposo del .glb del cuerpo: metros, Y arriba, +Z delante. `cuerpo` = el .glb del que sale (solo informa).",
+		"`anillo`: altura del anillo del cuello; de `desde` al anillo la deformación se desvanece hasta NADA (las cabezas de recambio casan igual).",
+		"`eje`: [[alto, z], ...] el centro del tronco de delante atrás a cada altura (la columna de ella va adelantada en la cintura).",
+		"`base`: [a los lados, por delante, por detrás], lo que crece TODO el tronco (fracción añadida; negativo = adelgaza).",
+		"`bultos`: por nombre, {alto, ancho (de la campana), lados, delante, detras, cuelga (metros que baja por delante)}: lo que se añade alrededor de esa altura.",
+		"`miembros`: hueso (sin lado) -> [cuánto se hincha en su arranque, cuánto en su final], fracción añadida al radio alrededor del hueso.",
+		"Alturas del cuerpo de ella (jugadora_intermedia, 1,649 de alto): entrepierna 0,75; cadera más ancha 0,78; cintura 1,04; busto 1,15; hombros 1,20; anillo 1,27."
+	],
+	"siluetas": {
+		"grueso": {
+			"nombre": "Varón grueso",
+			"cuerpo": "habitante_varon",
+			"anillo": 1.36,
+			"desde": 1.27,
+			"eje": [[0.0, 0.0]],
+			"base": [0.07, 0.16, 0.10],
+			"bultos": {
+				"barriga": {"alto": 0.98, "ancho": 0.16, "lados": 0.50, "delante": 1.40, "detras": 0.0, "cuelga": 0.018},
+				"pecho": {"alto": 1.20, "ancho": 0.10, "lados": 0.05, "delante": 0.34, "detras": 0.08, "cuelga": 0.0},
+				"nalgas": {"alto": 0.90, "ancho": 0.12, "lados": 0.0, "delante": 0.0, "detras": 0.40, "cuelga": 0.0}
+			},
+			"miembros": {"UpLeg": [0.36, 0.18], "Leg": [0.18, 0.05], "Arm": [0.22, 0.20], "ForeArm": [0.20, 0.05]}
+		},
+		"mujer_voluptuosa": {
+			"nombre": "Mujer voluptuosa: más busto y más cadera, cintura estrecha",
+			"cuerpo": "jugadora_intermedia",
+			"anillo": 1.27,
+			"desde": 1.18,
+			"eje": [[0.75, 0.018], [0.90, 0.015], [1.02, 0.046], [1.11, 0.042], [1.20, 0.018], [1.27, 0.0]],
+			"base": [0.0, 0.0, 0.0],
+			"bultos": {
+				"busto": {"alto": 1.15, "ancho": 0.065, "lados": 0.10, "delante": 0.42, "detras": 0.0, "cuelga": 0.008},
+				"cintura": {"alto": 1.04, "ancho": 0.06, "lados": -0.06, "delante": -0.05, "detras": 0.0, "cuelga": 0.0},
+				"cadera": {"alto": 0.82, "ancho": 0.13, "lados": 0.16, "delante": 0.04, "detras": 0.45, "cuelga": 0.0}
+			},
+			"miembros": {"UpLeg": [0.24, 0.08], "Leg": [0.05, 0.0], "Arm": [0.04, 0.03], "ForeArm": [0.0, 0.0]}
+		},
+		"mujer_rellena": {
+			"nombre": "Mujer rellena: redondeada de todo, con algo de barriga",
+			"cuerpo": "jugadora_intermedia",
+			"anillo": 1.27,
+			"desde": 1.18,
+			"eje": [[0.75, 0.018], [0.90, 0.015], [1.02, 0.046], [1.11, 0.042], [1.20, 0.018], [1.27, 0.0]],
+			"base": [0.05, 0.06, 0.05],
+			"bultos": {
+				"busto": {"alto": 1.15, "ancho": 0.07, "lados": 0.08, "delante": 0.24, "detras": 0.05, "cuelga": 0.006},
+				"barriga": {"alto": 0.98, "ancho": 0.12, "lados": 0.22, "delante": 0.36, "detras": 0.0, "cuelga": 0.008},
+				"cadera": {"alto": 0.82, "ancho": 0.13, "lados": 0.14, "delante": 0.04, "detras": 0.32, "cuelga": 0.0}
+			},
+			"miembros": {"UpLeg": [0.24, 0.12], "Leg": [0.12, 0.03], "Arm": [0.16, 0.14], "ForeArm": [0.12, 0.03]}
+		},
+		"mujer_gruesa": {
+			"nombre": "Mujer gruesa: barriga, busto y caderas grandes, brazos y piernas gruesos",
+			"cuerpo": "jugadora_intermedia",
+			"anillo": 1.27,
+			"desde": 1.18,
+			"eje": [[0.75, 0.018], [0.90, 0.015], [1.02, 0.046], [1.11, 0.042], [1.20, 0.018], [1.27, 0.0]],
+			"base": [0.10, 0.14, 0.10],
+			"bultos": {
+				"busto": {"alto": 1.15, "ancho": 0.08, "lados": 0.12, "delante": 0.34, "detras": 0.10, "cuelga": 0.012},
+				"barriga": {"alto": 0.97, "ancho": 0.13, "lados": 0.50, "delante": 0.95, "detras": 0.0, "cuelga": 0.02},
+				"nalgas": {"alto": 0.82, "ancho": 0.13, "lados": 0.25, "delante": 0.10, "detras": 0.55, "cuelga": 0.0}
+			},
+			"miembros": {"UpLeg": [0.40, 0.20], "Leg": [0.20, 0.05], "Arm": [0.28, 0.24], "ForeArm": [0.22, 0.05]}
+		},
+		"mujer_robusta": {
+			"nombre": "Mujer robusta: ancha y fuerte, de cintura recta y brazos gruesos",
+			"cuerpo": "jugadora_intermedia",
+			"anillo": 1.27,
+			"desde": 1.18,
+			"eje": [[0.75, 0.018], [0.90, 0.015], [1.02, 0.046], [1.11, 0.042], [1.20, 0.018], [1.27, 0.0]],
+			"base": [0.08, 0.05, 0.06],
+			"bultos": {
+				"espalda": {"alto": 1.18, "ancho": 0.06, "lados": 0.06, "delante": 0.0, "detras": 0.10, "cuelga": 0.0},
+				"cintura": {"alto": 1.04, "ancho": 0.08, "lados": 0.14, "delante": 0.08, "detras": 0.06, "cuelga": 0.0}
+			},
+			"miembros": {"UpLeg": [0.16, 0.12], "Leg": [0.12, 0.04], "Arm": [0.18, 0.16], "ForeArm": [0.14, 0.04]}
+		},
+		"mujer_delgada": {
+			"nombre": "Mujer delgada: fina de tronco, de cadera y de piernas",
+			"cuerpo": "jugadora_intermedia",
+			"anillo": 1.27,
+			"desde": 1.18,
+			"eje": [[0.75, 0.018], [0.90, 0.015], [1.02, 0.046], [1.11, 0.042], [1.20, 0.018], [1.27, 0.0]],
+			"base": [-0.05, -0.06, -0.04],
+			"bultos": {
+				"busto": {"alto": 1.15, "ancho": 0.07, "lados": 0.0, "delante": -0.14, "detras": 0.0, "cuelga": 0.0},
+				"cadera": {"alto": 0.82, "ancho": 0.13, "lados": -0.06, "delante": 0.0, "detras": -0.14, "cuelga": 0.0}
+			},
+			"miembros": {"UpLeg": [-0.10, -0.06], "Leg": [-0.06, -0.02], "Arm": [-0.08, -0.06], "ForeArm": [-0.05, 0.0]}
+		}
+	}
+}

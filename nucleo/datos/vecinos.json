@@ -4,6 +4,10 @@
 	"ranuras": ["base", "falda", "torso", "abrigo", "tocado", "piernas", "pies", "brazos", "cinto"],
 
 	"cabeza_base": 1,
+	"_siluetas": "Por cuerpo, los personajes con otra SILUETA del mismo cuerpo (Pj3D.FORMA_DE, nucleo/datos/siluetas.json) y su peso en el sorteo; «» = la de serie. Tienen su propio dado: no cambian la ropa, los colores ni la cabeza de nadie. La gruesa no está aquí: solo le toca a quien lleva una cara gruesa («personaje» en su cabeza), que manda sobre este sorteo.",
+	"siluetas": {
+		"mujer": {"": 4, "habitante_mujer_voluptuosa": 2, "habitante_mujer_rellena": 2, "habitante_mujer_robusta": 1.5, "habitante_mujer_delgada": 1.5}
+	},
 	"cabezas": {
 		"cabeza_01": {"nombre": "Joven de flequillo", "cuerpo": "varon", "prenda": "cabeza_01_var", "peso": 1},
 		"cabeza_02": {"nombre": "Redonda y risueña", "cuerpo": "varon", "prenda": "cabeza_02_var", "peso": 1, "personaje": "habitante_grueso"},
@@ -18,15 +22,15 @@
 		"cabeza_11": {"nombre": "Cana y morena, barba blanca", "cuerpo": "varon", "prenda": "cabeza_11_var", "peso": 1},
 		"cabeza_12": {"nombre": "Anciano de barba larga", "cuerpo": "varon", "prenda": "cabeza_12_var", "peso": 1},
 		"cabeza_m01": {"nombre": "Joven de dos trenzas", "cuerpo": "mujer", "prenda": "cabeza_01_int", "peso": 1},
-		"cabeza_m02": {"nombre": "Redonda de moño alto", "cuerpo": "mujer", "prenda": "cabeza_02_int", "peso": 1},
+		"cabeza_m02": {"nombre": "Redonda de moño alto", "cuerpo": "mujer", "prenda": "cabeza_02_int", "peso": 1, "personaje": "habitante_mujer_gruesa"},
 		"cabeza_m03": {"nombre": "Afilada de melena lisa", "cuerpo": "mujer", "prenda": "cabeza_03_int", "peso": 1},
 		"cabeza_m04": {"nombre": "De dos moños", "cuerpo": "mujer", "prenda": "cabeza_04_int", "peso": 1},
 		"cabeza_m05": {"nombre": "De melena corta ondulada", "cuerpo": "mujer", "prenda": "cabeza_05_int", "peso": 1},
 		"cabeza_m06": {"nombre": "Enjuta de trenza recogida", "cuerpo": "mujer", "prenda": "cabeza_06_int", "peso": 1},
-		"cabeza_m07": {"nombre": "Gruesa de rizos", "cuerpo": "mujer", "prenda": "cabeza_07_int", "peso": 1},
+		"cabeza_m07": {"nombre": "Gruesa de rizos", "cuerpo": "mujer", "prenda": "cabeza_07_int", "peso": 1, "personaje": "habitante_mujer_gruesa"},
 		"cabeza_m08": {"nombre": "De trenza al hombro y mechón cano", "cuerpo": "mujer", "prenda": "cabeza_08_int", "peso": 1},
 		"cabeza_m09": {"nombre": "Mayor de media melena cana", "cuerpo": "mujer", "prenda": "cabeza_09_int", "peso": 1},
-		"cabeza_m10": {"nombre": "Mayor, gruesa, de moños canos", "cuerpo": "mujer", "prenda": "cabeza_10_int", "peso": 1},
+		"cabeza_m10": {"nombre": "Mayor, gruesa, de moños canos", "cuerpo": "mujer", "prenda": "cabeza_10_int", "peso": 1, "personaje": "habitante_mujer_gruesa"},
 		"cabeza_m11": {"nombre": "Mayor de trenzas canas recogidas", "cuerpo": "mujer", "prenda": "cabeza_11_int", "peso": 1},
 		"cabeza_m12": {"nombre": "Mayor de melena cana larga", "cuerpo": "mujer", "prenda": "cabeza_12_int", "peso": 1}
 	},

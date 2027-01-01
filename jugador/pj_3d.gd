@@ -300,6 +300,12 @@ const CUERPO_DE: Dictionary = {
 	"habitante_mujer": "jugadora_intermedia",
 	"habitante_varon": "jugadora_intermedia",
 	"habitante_grueso": "jugadora_intermedia",      # 1/1/2027: el varón grueso (FORMA_DE); lleva la malla y el armario de habitante_varon
+	# 1/1/2027: las siluetas de ella (FORMA_DE): el mismo .glb y el mismo armario que habitante_mujer.
+	"habitante_mujer_voluptuosa": "jugadora_intermedia",
+	"habitante_mujer_rellena": "jugadora_intermedia",
+	"habitante_mujer_gruesa": "jugadora_intermedia",
+	"habitante_mujer_robusta": "jugadora_intermedia",
+	"habitante_mujer_delgada": "jugadora_intermedia",
 }
 ## MALLA PROPIA (1/1/2027, Pablo: «te quiero dar un modelo varón»): un personaje que lleva el cuerpo de otro en TODO (CUERPO_DE: sus tablas de animación,
 ## postura y manos, que son del esqueleto y los dos lo comparten hueso a hueso) menos en la malla: carga su propio .glb. El habitante varón es el cuerpo de
@@ -315,14 +321,21 @@ const MALLA_DE: Dictionary = {
 ## La FORMA que se le da a la malla del cuerpo y de cada prenda al cargarla (personaje -> forma). «varon» = FormaVaron (jugador/forma_varon.gd): la misma
 ## deformación del espacio para la piel y para la ropa. Fue el varón provisional, derivado del cuerpo de ella; Pablo rechazó su silueta («se nota que está
 ## modificada») y desde el 1/1/2027 el varón tiene malla propia (MALLA_DE).
-## «grueso» = FormaGruesa (jugador/forma_gruesa.gd; 1/1/2027, Pablo: «un modelo de personaje más obeso para la cara gorda», «¿por Blender?»): el
-## cuerpo del varón y cada prenda suya, engordados al cargar con la misma cuenta. No hay .glb ni armario grueso que mantener.
+## Una SILUETA de nucleo/datos/siluetas.json («grueso», «mujer_voluptuosa»...) = Silueta (jugador/silueta.gd; 1/1/2027, Pablo: «un modelo de
+## personaje más obeso para la cara gorda», «¿por Blender?», «varios cuerpos distintos de mujer: más voluptuosa, más gorda...»): el cuerpo y cada
+## prenda suya, deformados al cargar con la misma cuenta. No hay .glb ni armario que mantener por silueta.
+## Varias formas se encadenan con «+», en ese orden.
 ## «cabeza_aparte» = CabezaAparte (jugador/cabeza_aparte.gd; 1/1/2027, cabezas de recambio de las vecinas): no cambia la forma; parte la superficie
 ## `piel` del cuerpo de ella por el anillo del cuello, para que una cabeza de recambio pueda apagar `piel_cabeza` como en el varón. Solo en las
 ## vecinas: la jugadora lleva el mismo .glb sin partir.
 const FORMA_DE: Dictionary = {
 	"habitante_grueso": "grueso",
 	"habitante_mujer": "cabeza_aparte",
+	"habitante_mujer_voluptuosa": "cabeza_aparte+mujer_voluptuosa",
+	"habitante_mujer_rellena": "cabeza_aparte+mujer_rellena",
+	"habitante_mujer_gruesa": "cabeza_aparte+mujer_gruesa",
+	"habitante_mujer_robusta": "cabeza_aparte+mujer_robusta",
+	"habitante_mujer_delgada": "cabeza_aparte+mujer_delgada",
 }
 
 var id: String = ""
@@ -398,6 +411,11 @@ const ROPA_POR_DEFECTO: Dictionary = {
 	"habitante_mujer": ["conjunto_int"],
 	"habitante_varon": ["conjunto_var"],
 	"habitante_grueso": ["conjunto_var"],
+	"habitante_mujer_voluptuosa": ["conjunto_int"],
+	"habitante_mujer_rellena": ["conjunto_int"],
+	"habitante_mujer_gruesa": ["conjunto_int"],
+	"habitante_mujer_robusta": ["conjunto_int"],
+	"habitante_mujer_delgada": ["conjunto_int"],
 }
 ## Ropa FIJA (3/12): prendas que el personaje lleva SIEMPRE debajo de todo y que no cuentan como ropa puesta: ni se quitan (`quitar_ropa`), ni salen en
 ## `ropa_puesta` (no se guardan en la partida ni las toca el Vestuario). La jugadora nueva es un cuerpo descalzo en ropa interior: su camisa, pantalón y botas.
@@ -624,13 +642,13 @@ func _preparar_prenda(nodo: Node3D) -> void:
 ## Da a las mallas con piel de `nodo` (el modelo recién cargado, o una prenda) la forma del cuerpo de este personaje. Antes de `_preparar_materiales`:
 ## la malla nueva trae los materiales de la original y las superficies en el mismo orden.
 func _dar_forma(nodo: Node3D) -> void:
-	var forma: String = String(FORMA_DE.get(personaje, ""))
-	if forma == "varon":
-		FormaVaron.dar_forma(nodo, _esqueleto())
-	elif forma == "grueso":
-		FormaGruesa.dar_forma(nodo, _esqueleto())
-	elif forma == "cabeza_aparte":
-		CabezaAparte.partir(nodo)
+	for forma in String(FORMA_DE.get(personaje, "")).split("+", false):
+		if forma == "varon":
+			FormaVaron.dar_forma(nodo, _esqueleto())
+		elif forma == "cabeza_aparte":
+			CabezaAparte.partir(nodo)
+		else:
+			Silueta.dar_forma(nodo, _esqueleto(), forma)
 
 
 ## Lo último que pidió `colorear` ([pelo, piel]): una cabeza de recambio que se ponga después sale ya con esos colores. Vacío = los de la textura.

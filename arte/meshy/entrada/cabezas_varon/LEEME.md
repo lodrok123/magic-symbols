@@ -30,7 +30,8 @@ PROBADO el 1/1/2027 con la lámina de mujer: por la API, con `meshy-t3`, salen l
 
 Las doce están instaladas (`cabeza_01_var` a `cabeza_12_var`) y repartidas por el sorteo. De 3 000 a 5 800 triángulos cada una y unos
 590 px de textura; en el juego, con su luz plana, no se distinguen en calidad de la 03 densa de 14 000 triángulos que había de prueba.
-Rehacerlas:
+Reinstaladas el 1/1/2027 por la noche con `saturacion_piel` en el kit: con los tonos de piel oscuros la cara salía a manchas (el
+shader solo tiñe entera la piel de saturación media). Rehacerlas:
 
     herramientas/rig/blender_nube.sh -b --factory-startup --python arte/meshy/partir_rejilla.py -- \
         arte/meshy/entrada/cabezas_varon/lote_12/doce_cabezas_meshy.fbx <partidas> 4 3          # c01.glb ... c12.glb

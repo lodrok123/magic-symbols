@@ -42,5 +42,5 @@ cuerpo de encaje, que mide 1,70, a 1,321).
 - Teñido de oscuro, el pelo de la 01 (por detrás), la 04, la 06 y la 08 conserva mechas de color carne (brillos que salieron piel).
 - Los adornos dorados (peinetas, flores) se tiñen con el pelo o con la piel: no hay una tercera clase.
 - Las canas (09 a 12) no cambian de color de pelo con la vecina.
-- Las gruesas (02, 07, 10) van sobre el cuerpo de serie: `FormaGruesa` es del varón.
+- Las gruesas (02, 07, 10) piden el cuerpo grueso de ella (`"personaje": "habitante_mujer_gruesa"`; `nucleo/datos/siluetas.json`).
 - Con sombrero o capucha no hay cabeza de recambio (como en el varón).
