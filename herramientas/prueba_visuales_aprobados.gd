@@ -26,6 +26,9 @@ func correr() -> void:
 			comprobar(absf(caja.size.y-DATOS[id][1])<0.002 and absf(caja.position.y)<0.002,id+" altura y base: "+via)
 			if via != "horneada":
 				comprobar(n.find_children("*","CollisionObject3D",true,false).is_empty(),id+" visual sin cuerpos extra")
+			elif not ResourceLoader.exists("res://output/opcion_a_aplicada_2026-11-24/antes/"+id+".tscn"):
+				# La copia de «antes» está en `output/`, que no va en git.
+				print("AVISO falta res://output/opcion_a_aplicada_2026-11-24/antes/"+id+".tscn: no se compara "+id+" con lo de antes (colisiones ni metadatos)")
 			else:
 				var anterior: Node3D = (load("res://output/opcion_a_aplicada_2026-11-24/antes/"+id+".tscn") as PackedScene).instantiate()
 				var nuevas: Array[Node] = n.find_children("*","CollisionShape3D",true,false)

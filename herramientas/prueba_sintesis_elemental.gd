@@ -39,6 +39,7 @@ func _initialize() -> void:
 		var hecho := Sintesis.hacer("bomba_resina",mezcla,"hoguera")
 		if not hecho or e.cuenta(producto) != antes+1 or Lanzables.motivo_no(producto) != "":
 			print("FALLO fabricación ",producto)
+			print("FALLOS: 1")
 			quit(1)
 			return
 		receptor.pieza = Pieza.new("madera")
@@ -47,8 +48,10 @@ func _initialize() -> void:
 		var impacto := Lanzables.aplicar(self,receptor,null,producto,Vector3.ZERO)
 		if receptor.suelo != caso[1] or receptor.reaccion != caso[2] or impacto.objetos != 1:
 			print("FALLO impacto ",caso,impacto,receptor.reaccion)
+			print("FALLOS: 1")
 			quit(1)
 			return
 		print("OK ",producto," ",receptor.reaccion)
 	Estado.nuevo()
+	print("FALLOS: 0")          # 01/01/2027: la línea que lee el corredor; sin ella daba SIN RESULTADO aunque pasara
 	quit()

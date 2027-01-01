@@ -32,7 +32,9 @@ func _escenario() -> void:
 	for a in OS.get_cmdline_user_args():
 		if not a.begins_with("-"):
 			nombres.append(a)
-	_ok("0 se ha dicho qué nivel comprobar (-- <Nivel>)", not nombres.is_empty())
+	if nombres.is_empty():
+		_saltar_prueba("prueba_camino_transitable pide el nivel como argumento (-- <Nivel>): la lanzan Lotes.comprobar_camino y las pruebas de ruta")
+		return
 	for n in nombres:
 		await _comprobar(String(n))
 
@@ -62,8 +64,14 @@ func _comprobar(nombre: String) -> void:
 	var ms: int = Time.get_ticks_msec()
 	var inicio: Vector2i = celda_jugador()
 	var generador: Dictionary = _bfs(inicio, true)      # lo que da por alcanzable el generador (cualquier pieza abierta): el objetivo
-	var previo: Dictionary = generador                  # por dónde se anda: lo que decide si se pasa es la colisión de verdad, no la rejilla
 	var abiertas: Dictionary = _rejilla_abierta(inicio)
+	# 01/01/2027: `_bfs(…, true)` solo abre la casilla PROPIA de cada pieza. Lo que una pieza de CIERRAN cierra además con `celdas=` se quedaba fuera del
+	# objetivo: en el Bosque 01 el cerrojo_13 cierra también (25,9), el pasillo a la salida a_salida_2, y la prueba decía «el plano no tiene camino» de una
+	# salida a la que se llega. Se suma lo que alcanza la rejilla abierta, que sí lee `celdas=`: hay más que andar, no menos.
+	for c in abiertas:
+		if not generador.has(c):
+			generador[c] = abiertas[c]
+	var previo: Dictionary = generador                  # por dónde se anda: lo que decide si se pasa es la colisión de verdad, no la rejilla
 	# 1 · los puzles, resueltos: solo lo que cierra un paso de puzle (CIERRAN) se libera; el decorado, los braseros, los cofres… siguen como en el juego
 	var puertas: Dictionary = {}
 	for c in abiertas:
@@ -146,6 +154,37 @@ func _comprobar(nombre: String) -> void:
 					borde.append(c)
 		borde.sort()
 		print("      se corta junto a: %s" % str(borde.slice(0, 12)))
+		# 01/01/2027: si es el PLANO el que no llega, lo de arriba sale vacío y no decía dónde. Se enseñan las casillas de suelo (ni pared ni agua) que tocan
+		# lo alcanzado y se quedan fuera: ahí está el corte, con su letra y con lo que dice el terreno de ellas.
+		var filas: PackedStringArray = _m["filas"]
+		var corte: Array = []
+		var desde_donde: Dictionary = {}                 # casilla del corte -> la alcanzada que la toca
+		for c in generador:
+			for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+				var v: Vector2i = (c as Vector2i) + d
+				if generador.has(v) or corte.has(v) or v.x < 1 or v.y < 1 or v.x >= int(_m["ancho"]) - 1 or v.y >= int(_m["alto"]) - 1:
+					continue
+				if filas[v.y][v.x] != "#" and filas[v.y][v.x] != "~":
+					corte.append(v)
+					desde_donde[v] = c
+		corte.sort()
+		var dicho: PackedStringArray = []
+		var p_antes: Vector3 = jugador.position
+		for v in corte:
+			# ¿Y a pie? Se pregunta al juego si la jugadora cabe en el centro de esa casilla viniendo de la de al lado: si cabe, lo que corta es la cuenta
+			# por casillas (algo la da por ocupada entera) y no una pared de verdad.
+			var de: Vector3 = Terreno3D.centro_de(desde_donde[v])
+			de.y = _altura_pies(de)
+			var a: Vector3 = Terreno3D.centro_de(v)
+			a.y = _altura_pies(a)
+			jugador.position = de
+			var cabe: bool = bool(jugador.call("_puede_estar", a))
+			dicho.append("%s letra «%s»%s%s, a pie %s, la ocupa: %s" % [str(v), filas[(v as Vector2i).y][(v as Vector2i).x], ", bloqueada" if Terreno3D.bloqueada(v) else "",
+				"" if _pisable(v) else ", no se pisa", "SÍ se entra" if cabe else "tampoco", _quien_ocupa(v)])
+		jugador.position = p_antes
+		print("      el plano se corta en %d casillas:" % corte.size())
+		for texto in dicho:
+			print("        " + texto)
 	# Casillas sueltas que la rejilla pisa y a pie no: aviso, con dónde (las 12 primeras de cada grupo).
 	var sueltas: Array = []
 	for c in previo:
@@ -160,6 +199,24 @@ func _comprobar(nombre: String) -> void:
 	maqueta.queue_free()
 	maqueta = null
 	await avanzar(6)
+
+
+## Qué sólido toca el centro de la casilla `v`: la misma caja con la que el terreno decide que una casilla cuenta como bloqueada ENTERA
+## (`Terreno3D.FuenteNodos.reconstruir`, la mitad central). Da el camino de cada nodo dentro de la maqueta, para ir a buscarlo en el nivel.
+func _quien_ocupa(v: Vector2i) -> String:
+	var caja := BoxShape3D.new()
+	var lado: float = Terreno3D.casilla * Terreno3D.FuenteNodos.FRACCION_CENTRO
+	caja.size = Vector3(lado, 4.0, lado)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = caja
+	q.collision_mask = Terreno3D.CAPA_SOLIDO
+	q.transform = Transform3D(Basis(), Terreno3D.centro_de(v, Terreno3D.FuenteNodos.suelo_de(v) + 2.0))
+	var nombres: PackedStringArray = []
+	for r in maqueta.get_world_3d().direct_space_state.intersect_shape(q, 4):
+		var n: Node = (r as Dictionary).get("collider") as Node
+		if n != null:
+			nombres.append(str(maqueta.get_path_to(n)) if maqueta.is_ancestor_of(n) else str(n.get_path()))
+	return "nada con colisión (bloqueo puesto por código)" if nombres.is_empty() else ", ".join(nombres)
 
 
 ## La altura de los pies en `p`. `-sin-cuestas` en la línea de órdenes vuelve a la cuenta vieja: la prueba de que una rampa sin su cuesta sale en FALLO.

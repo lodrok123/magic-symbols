@@ -78,6 +78,7 @@ func _prueba() -> void:
 		await process_frame
 	if not f.get("listo"):
 		comprobar(false, "No arranca BosqueProto02")
+		print("FALLOS: %d" % fallos)
 		quit(1)
 		return
 	await _esperar(30)
@@ -168,4 +169,5 @@ func _prueba() -> void:
 	for i in 12:
 		await process_frame
 	print("MURALLA FIN ", fallos)
+	print("FALLOS: %d" % fallos)      # la línea que lee el corredor: sin ella la daba por SIN RESULTADO aunque pasara
 	quit(fallos)

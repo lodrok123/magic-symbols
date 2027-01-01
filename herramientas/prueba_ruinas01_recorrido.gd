@@ -36,7 +36,9 @@ func _escenario() -> void:
 		_salas[String(s["cid"])] = s
 	Flags.nuevo()
 	Estado.nuevo()
-	for g in ["rebote", "buscar", "suelo"]:          # los tres glifos de cofre de los bosques (Niveles.HECHIZOS_RUTA)
+	# Los glifos de cofre de los bosques (Niveles.HECHIZOS_RUTA). 01/01/2027: desde el 31/12 el Pulso (raido) también se gana, en la campana del Bosque 01, y ya no
+	# viene con el libro de la ruta: sin él la prueba no podía lanzar «flecha + raido» en la cañería de la prisión («Aún no conoces ese sello») y fallaba en cadena.
+	for g in ["raido", "rebote", "buscar", "suelo"]:
 		Flags.i().poner("global.glifo." + g)
 	await _montar()
 	if orden == "C":

@@ -1,5 +1,13 @@
 extends "res://herramientas/prueba_camino_transitable.gd"
 ## Reutiliza el recorrido de precisión con el acabado C y vuelve al inicio real.
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_camino_bosque_c.gd
+
+
+## El nivel es siempre el mismo (el laboratorio monta el Bosque 01), así que no pide argumento como su padre.
+func _escenario() -> void:
+	await _comprobar("Bosque01Prototipo01")
+
+
 func cargar(_ruta: String = RUTA_BOSQUE, usar_escena: bool = false, fotogramas_max: int = 600) -> Node:
 	var escena := await super.cargar("res://laboratorios/SantuarioABC.tscn",usar_escena,fotogramas_max)
 	var lab = escena.get_node("Comparador")

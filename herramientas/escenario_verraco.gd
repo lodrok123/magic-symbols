@@ -78,32 +78,50 @@ func _escenario() -> void:
 		and vr.fase == Verraco3D.Fase.ATURDIDO and vr.ultimo_choque == "muro", "embestidas %d · golpes %d · choques %d · placas %d · %s" % [vr.embestidas, vr.golpes_jugadora, vr.choques, vr.placas_rotas, vr.ultimo_choque])
 	await avanzar_s(Verraco3D.ATURDIDO_S + 0.1)
 	# --- 3 · barreras ---
+	# 01/01/2027: puesto al día con R4 (`Balance.JABALI_CHOCA`, del 27/12 y de serie desde el 30/12): la barrera que aparece en la pose ya no lo frena,
+	# embiste y choca contra ella. Hasta hoy esta parte pedía el frenazo de antes y fallaba. La regla apagada (frena) la mira `prueba_jabali_choca`, caso A.
+	var choca_r4: bool = Verraco3D.Balance.JABALI_CHOCA
 	await _poner(Vector2i(8, 2), Vector2i(4, 2))
 	await _esperar_fase(Verraco3D.Fase.POSE, 2.0)
 	Terreno3D.bloquear_celda(Vector2i(6, 2))               # una barrera NUEVA mientras se prepara
-	await avanzar_s(0.2)
-	_ok("3 una barrera que aparece mientras se prepara lo hace frenar", vr.frenazos == 1 and vr.fase == Verraco3D.Fase.ACECHA and vr.choques == 1)
-	Terreno3D.liberar_celda(Vector2i(6, 2))
+	if choca_r4:
+		var choco: bool = await _esperar_fase(Verraco3D.Fase.ATURDIDO, 3.0)
+		_ok("3 una barrera que aparece mientras se prepara no lo frena: embiste, choca contra ella y pierde una placa, sin pillar a la jugadora (R4)",
+			choco and vr.frenazos == 0 and vr.choques == 2 and vr.placas_rotas == 2 and vr.golpes_jugadora == 1,
+			"frenazos %d · choques %d · placas %d · golpes %d · contra %s" % [vr.frenazos, vr.choques, vr.placas_rotas, vr.golpes_jugadora, vr.ultimo_choque])
+		Terreno3D.liberar_celda(Vector2i(6, 2))
+		await avanzar_s(Verraco3D.ATURDIDO_S + 0.1)
+		vr.placas_rotas = 0                                    # (que el choque de abajo no sea el tercero y le tire la armadura antes del paso 5)
+		vr._pintar_placas()
+	else:
+		await avanzar_s(0.2)
+		_ok("3 una barrera que aparece mientras se prepara lo hace frenar (R4 apagada)", vr.frenazos == 1 and vr.fase == Verraco3D.Fase.ACECHA and vr.choques == 1)
+		Terreno3D.liberar_celda(Vector2i(6, 2))
+	var ch3: int = vr.choques
+	var pl3: int = vr.placas_rotas
+	var fr3: int = vr.frenazos
 	await _poner(Vector2i(8, 2), Vector2i(4, 2))
 	await _esperar_fase(Verraco3D.Fase.EMBISTE, 2.0)
 	Terreno3D.bloquear_celda(Vector2i(6, 2))               # y ahora cuando ya ha arrancado
 	await _esperar_fase(Verraco3D.Fase.ATURDIDO, 2.0)
-	_ok("3 una barrera puesta cuando ya ha arrancado lo para y le arranca una placa", vr.choques == 2 and vr.placas_rotas == 2 and vr.frenazos == 1)
+	_ok("3 una barrera puesta cuando ya ha arrancado lo para y le arranca una placa", vr.choques == ch3 + 1 and vr.placas_rotas == pl3 + 1 and vr.frenazos == fr3,
+		"choques %d → %d · placas %d → %d · frenazos %d → %d" % [ch3, vr.choques, pl3, vr.placas_rotas, fr3, vr.frenazos])
 	Terreno3D.liberar_celda(Vector2i(6, 2))
 	await avanzar_s(Verraco3D.ATURDIDO_S + 0.1)
 	vr.placas_rotas = 0
 	vr._pintar_placas()
 	# --- 4 · suelo mojado ---
+	var ch4: int = vr.choques                              # (los choques de antes dependen de R4: aquí se cuenta desde lo que haya)
 	await _poner(Vector2i(12, 6), Vector2i(6, 6))
 	await _esperar_fase(Verraco3D.Fase.EMBISTE, 2.0)
 	await _esperar_fase(Verraco3D.Fase.ACECHA, 3.0)
-	_ok("4 sin agua se para antes de la pared (no choca)", vr.choques == 2, "choques %d · en %s" % [vr.choques, Terreno3D.celda_de(vr.global_position)])
+	_ok("4 sin agua se para antes de la pared (no choca)", vr.choques == ch4, "choques %d · en %s" % [vr.choques, Terreno3D.celda_de(vr.global_position)])
 	for x in range(2, 12):
 		Terreno3D.estados.poner(Vector2i(x, 6), EstadosSuelo3D.MOJADA, true)
 	await _poner(Vector2i(12, 6), Vector2i(6, 6))
 	await _esperar_fase(Verraco3D.Fase.EMBISTE, 2.0)
 	await _esperar_fase(Verraco3D.Fase.ATURDIDO, 3.0)
-	_ok("4 con el suelo mojado patina y se estrella más lejos", vr.patinazos >= 1 and vr.choques == 3, "patinazos %d · choques %d · en %s" % [vr.patinazos, vr.choques, Terreno3D.celda_de(vr.global_position)])
+	_ok("4 con el suelo mojado patina y se estrella más lejos", vr.patinazos >= 1 and vr.choques == ch4 + 1, "patinazos %d · choques %d · en %s" % [vr.patinazos, vr.choques, Terreno3D.celda_de(vr.global_position)])
 	for x in range(2, 12):
 		Terreno3D.estados.poner(Vector2i(x, 6), EstadosSuelo3D.MOJADA, false)
 	await avanzar_s(Verraco3D.ATURDIDO_S + 0.1)
@@ -224,8 +242,16 @@ func _escenario() -> void:
 			se_ve = hay and v._piezas_sanas.all(func(m: MeshInstance3D) -> bool: return m.visible and m.material_overlay != null)
 		_ok("9 %s: 1.er golpe de %s la agrieta sin quitar vida (%s)" % [b, debil, "piezas agrietadas" if b == "piedra" else "chamuscada"],
 			v.agrietada and not v.sin_armadura and is_equal_approx(v.vida, 90.0) and se_ve)
+		# 01/01/2027: puesto al día con R4: la barda aguanta `golpes_que_aguanta()` golpes de su debilidad (4 con `Balance.JABALI_CHOCA`, de serie; 2 sin ella).
+		# Hasta hoy pedía que cayera al segundo y fallaba.
+		var aguanta: int = v.golpes_que_aguanta()
+		for _g in range(aguanta - 2):
+			v.on_spell_hit(rd, Vector3.LEFT, hz)
+		_ok("9 %s: hasta el golpe %d de %s la barda sigue puesta, agrietada y sin quitar vida" % [b, aguanta - 1, debil],
+			v.agrietada and not v.sin_armadura and v.golpes_debilidad == aguanta - 1 and v.placas_rotas == 0 and is_equal_approx(v.vida, 90.0),
+			"golpes %d · placas %d · vida %.1f" % [v.golpes_debilidad, v.placas_rotas, v.vida])
 		v.on_spell_hit(rd, Vector3.LEFT, hz)
-		_ok("9 %s: 2.º golpe de %s la tira entera (sin armadura, sin quitar vida)" % [b, debil],
+		_ok("9 %s: el golpe %d de %s la tira entera (sin armadura, sin quitar vida)" % [b, aguanta, debil],
 			v.sin_armadura and v.placas_rotas == Verraco3D.PLACAS and v._placas.all(func(p: Node3D) -> bool: return not p.visible) and is_equal_approx(v.vida, 90.0))
 		v.on_spell_hit(rd, Vector3.LEFT, hz)
 		_ok("9 %s: sin armadura, la %s ya le quita vida" % [b, debil], v.vida < 90.0, "vida %.1f" % v.vida)
@@ -246,8 +272,8 @@ func _escenario() -> void:
 		await avanzar(2)
 		var rd: RuneData = load("res://nucleo/%s_rune.tres" % ("earth" if b == "piedra" else "fire")) as RuneData
 		var hz: Hechizo = Hechizo.construir(rd, {"flecha": 1})
-		v.on_spell_hit(rd, Vector3.LEFT, hz)
-		v.on_spell_hit(rd, Vector3.LEFT, hz)                   # 2.º golpe: la barda entera cae
+		for _g in range(v.golpes_que_aguanta()):               # el último golpe que aguanta tira la barda entera (4 con R4, 2 sin ella)
+			v.on_spell_hit(rd, Vector3.LEFT, hz)
 		var sueltas: Array = get_nodes_in_group("verraco_pieza_suelta")
 		_ok("10 %s: al caer la barda salen 4 piezas sueltas al mundo" % b, sueltas.size() == 4, "%d" % sueltas.size())
 		var y0: float = v.global_position.y

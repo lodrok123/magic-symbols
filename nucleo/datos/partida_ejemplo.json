@@ -1,6 +1,7 @@
 {
   "version": 3,
   "meta": {
+    "pulso_adquirible": true,
     "ranura": 1,
     "guardado_en": "2026-10-29T18:40:00",
     "guardado_unix": 1793299200.0,

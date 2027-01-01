@@ -80,16 +80,34 @@ func _probar_arcon() -> void:
 			if e.get("nodo") == cf.cera and e.reaccion == "calienta_cera":
 				prevista = true
 	_ok("El haz de la ruta indica que se puede calentar el cierre", prevista)
-	await avanzar_s(1.2)
-	_ok("Un haz instantáneo no calienta", cf.cera.calor == 0.0)
+	# 01/01/2027: decisión del 30/12 (chorro mantenido, `Hechizo.HAZ_MANTENIDO`): un toque suelto calienta `HAZ_CALIENTA_S` (antes no calentaba).
+	# Se lee 0,2 s después del último calor, dentro de la espera del sello: el calor tiene que ser el entero (una ᛁ, ×1).
+	var toque: float = Hechizo.HAZ_CALIENTA_S
+	var espera: float = cf.cera.ESPERA
+	var enfria: float = cf.cera.ENFRIAMIENTO
+	var dos_fot := 2.0 / 30.0
+	await avanzar_s(toque + espera * 0.5)
+	_ok("Un toque suelto calienta HAZ_CALIENTA_S y no funde", absf(cf.cera.calor - toque) < 0.001 and not cf.cera.fundida and cf.es_cerrado, str(cf.cera.calor))
+	# 01/01/2027 (30/12): ese calor se enfría como cualquier otro: espera del sello y su ritmo, hasta 0.
+	await avanzar_s(0.8)
+	var a_medias: float = toque - enfria * (espera * 0.5 + 0.8 - espera)
+	_ok("El calor del toque se enfría con la espera y el ritmo del sello", absf(cf.cera.calor - a_medias) <= enfria * dos_fot + 0.001, str([cf.cera.calor, a_medias]))
+	await avanzar_s(a_medias / enfria + 0.1)
+	_ok("Tras el toque vuelve a 0", cf.cera.calor == 0.0, str(cf.cera.calor))
 	_preparar("fuego", ["linea_x"])
 	_ok("Se lanza el segundo haz", await _lanzar_haz())
-	_ok("Se sostiene", await _sostener(0.55))
+	_ok("Se sostiene", await _sostener(0.0))
+	# 01/01/2027 (30/12): al sostener, lo que había del toque antes de volver a pulsar se queda y los `HAZ_CALIENTA_S` restantes ya no suman: calor = previo + tiempo sostenido.
+	var previo: float = cf.cera.calor - float(lanzador._haz_sost.get("t", -1.0))
+	# Salen dos fotogramas justos (0,0667); el tope es de tres para que un fotograma de más al entregar la tecla no la haga fallar. A doble ritmo serían 0,133: falla igual.
+	_ok("Antes de sostener solo entran unos fotogramas del toque", previo > 0.001 and previo <= 3.0 / 30.0 + 0.001, str(previo))
+	await avanzar_s(0.55)
 	var al_soltar := cf.cera.calor
 	_tecla(KEY_1, false)
 	await avanzar(2)  # parse_input_event entrega la liberación al procesar la cola.
 	var parcial := cf.cera.calor
-	_ok("Al terminar solo cuenta el tiempo sostenido", lanzador._haz_sost.is_empty() and absf(float(_ultimo_fin().get("s", -1.0)) - parcial) < 0.006, str([al_soltar, parcial, _ultimo_fin()]))
+	# 01/01/2027 (30/12): al tiempo sostenido se le suma solo lo que el toque calentó antes de volver a pulsar.
+	_ok("Al terminar solo cuenta el tiempo sostenido (más el arranque del toque)", lanzador._haz_sost.is_empty() and absf(float(_ultimo_fin().get("s", -1.0)) + previo - parcial) < 0.006, str([previo, al_soltar, parcial, _ultimo_fin()]))
 	await avanzar_s(0.2)
 	_ok("Sostén breve, sin fusión y con margen al soltar", parcial > 0.45 and parcial < 0.8 and is_equal_approx(parcial, cf.cera.calor) and not cf.abrir(), str(parcial))
 	await avanzar_s(0.5)

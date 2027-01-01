@@ -97,6 +97,7 @@ func _correr() -> void:
 	_ok(pj.clip_de("abrir_cofre") != pj.clip_de("abrir_cofre_pequeno"), "el cofre legendario sigue con su clip (%s)" % pj.clip_de("abrir_cofre"))
 
 	print("\n%s (%d fallos)" % ["TODO BIEN" if _fallos == 0 else "HAY FALLOS", _fallos])
+	print("FALLOS: %d" % _fallos)     # la línea que lee el corredor: sin ella la daba por SIN RESULTADO aunque pasara
 	quit(1 if _fallos > 0 else 0)
 
 

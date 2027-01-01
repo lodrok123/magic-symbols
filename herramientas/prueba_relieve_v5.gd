@@ -5,6 +5,9 @@ var contactos: Array[String] = []
 
 
 func _escenario() -> void:
+	if DisplayServer.get_name() == "headless":
+		_saltar_prueba("prueba_relieve_v5 lee la imagen de la ventana: lanzarla con ventana")
+		return
 	Engine.set_meta("lab_sin_raton", true)
 	root.size = Vector2i(1600, 900)
 	await cargar("res://laboratorios/piloto_v5/PilotoArteV5.tscn", false)

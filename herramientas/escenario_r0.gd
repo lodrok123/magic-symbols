@@ -33,7 +33,10 @@ func _escenario() -> void:
 	libre = OS.get_environment("R0_LIBRE") == "1"
 	if OS.get_environment("R1_COBERTURA") == "1":
 		CoberturaVapor.activa = true               # R1: la nube de vapor entre los dos corta la vista; en la sesión libre se queda encendida
-	if salida.is_empty() or modo not in ["ambos","cuenco","telarana"]:
+	if salida.is_empty():
+		_saltar_prueba("escenario_r0 pide la carpeta de salida en MAGIC_R0: se lanza con R0_REACTIVIDAD.cmd")
+		return
+	if modo not in ["ambos","cuenco","telarana"]:
 		_ok("Usar R0_REACTIVIDAD.cmd con una carpeta de salida aislada", false)
 		return
 	archivo = FileAccess.open(salida.path_join("traza.jsonl"), FileAccess.WRITE)

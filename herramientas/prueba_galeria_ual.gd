@@ -61,4 +61,5 @@ func _correr() -> void:
 	var p10: Vector3 = (clips[10] as Dictionary)["pos"]
 	_ok(cam != null and cam.global_position.distance_to(p10) < 3.5, "Tab lleva la cámara al clip 10 (%.1f u)" % (cam.global_position.distance_to(p10) if cam != null else -1.0))
 	print("\n%s (%d fallos)" % ["TODO BIEN" if _fallos == 0 else "HAY FALLOS", _fallos])
+	print("FALLOS: %d" % _fallos)     # la línea que lee el corredor: sin ella la daba por SIN RESULTADO aunque pasara
 	quit(1 if _fallos > 0 else 0)

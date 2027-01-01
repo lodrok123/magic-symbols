@@ -356,7 +356,11 @@ func _pulso() -> void:
 		guion.reiniciar()
 		var v: Node3D = guion.viboras[0]
 		var jc := Vector2(8.5, 10.5)
-		var lejos: Vector2 = Vector2(9.5, 10.5) if caso == "cerca" else Vector2(14.5, 10.5)
+		# 01/01/2027: puesta al día con el toque con apoyo (`Hechizo.TOQUE_CON_APOYO`, encendido el 31/12): fuego + ᚱ ya no nace en la casilla de la jugadora sino en la
+		# de delante, y el pulso sale de ahí. Con la víbora en esa misma casilla el fuego le caía encima (acababa «ardiendo») y no se medía el Pulso: va una más allá,
+		# que es la vecina del hechizo, como antes lo era la (9, 10).
+		var cerca: Vector2 = Vector2(10.5, 10.5) if Hechizo.TOQUE_CON_APOYO else Vector2(9.5, 10.5)
+		var lejos: Vector2 = cerca if caso == "cerca" else Vector2(14.5, 10.5)
 		_poner_jugador(_u(jc))
 		await _sostener(v, Vibora.Estado.APARTA, _u(lejos), 0.2)
 		_pulsos.clear()

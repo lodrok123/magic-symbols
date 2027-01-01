@@ -12,31 +12,32 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 
 | área | pruebas | en cuarentena |
 |---|---|---|
-| nucleo | 38 | 2 |
-| mundo | 69 | 7 |
-| magia | 86 | 12 |
-| objetos | 137 | 7 |
-| enemigos | 97 | 10 |
-| jugador | 48 | 2 |
-| vfx | 40 | 1 |
-| ui | 48 | 2 |
-| presentacion | 72 | 6 |
-| niveles | 119 | 21 |
-| herramientas | 45 | 14 |
-| **total** | **799** | **84** |
+| nucleo | 41 | 3 |
+| mundo | 72 | 4 |
+| magia | 88 | 8 |
+| objetos | 140 | 5 |
+| enemigos | 105 | 8 |
+| jugador | 49 | 2 |
+| vfx | 42 | 0 |
+| ui | 50 | 2 |
+| presentacion | 74 | 3 |
+| niveles | 142 | 20 |
+| herramientas | 45 | 12 |
+| **total** | **848** | **67** |
 
-## nucleo (38)
+## nucleo (41)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
 | escenario_botin | escenario | 37 | no | - |
 | escenario_botin_curva | escenario | 12 | no | - |
 | escenario_consumibles_tanda | escenario | 49 | no | - |
-| prueba_afinidades | pieza | 0 | no | MS-1066 |
+| prueba_afinidades | pieza | 7 | no | MS-1066 |
 | prueba_asistencia | pieza | 30 | no | MS-1065 |
 | prueba_avisos_tinta_sonido | pieza | 4 | no | - |
 | prueba_bd | pieza | 55 | no | - |
 | prueba_botin | pieza | 81 | no | - |
+| prueba_botin_modelos | pieza | 11 | no | - |
 | prueba_botin_zona | pieza | 11 | no | - |
 | prueba_calor_contacto | escenario | 11 | no | - |
 | prueba_calor_reloj | pieza | 0 | no | - |
@@ -49,6 +50,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_fase6 | escenario | 11 | no | - |
 | prueba_flags | pieza | 39 | no | - |
 | prueba_guardado_cierre | escenario | 55 | no | - |
+| prueba_hoja_cosida | pieza | 23 | no | - |
 | prueba_input_map | escenario | 103 | no | - |
 | prueba_kit | pieza | 69 | si | - |
 | prueba_logica | escenario | 53 | no | - |
@@ -61,14 +63,15 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_pasivas | pieza | 0 | no | - |
 | prueba_piezas_mejora | pieza | 27 | no | - |
 | prueba_recursos_elementales | pieza | 0 | no | - |
+| prueba_registro_metricas | pieza | 17 | no | - |
 | prueba_rf05_botin_causa | pieza | 14 | no | - |
 | prueba_tiendas | pieza | 19 | no | - |
 | prueba_tinta | pieza | 49 | si | - |
 | prueba_tinta_reaccion | pieza | 31 | no | - |
 | prueba_trazo_recto | pieza | 14 | no | - |
-| prueba_trazos_rectos | pieza | 45 | no | - |
+| prueba_trazos_rectos | pieza | 45 | no | MS-1167 |
 
-## mundo (69)
+## mundo (72)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
@@ -82,12 +85,13 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | escenario_embarcadero_extendido | escenario | 14 | no | - |
 | escenario_estados_mundo | escenario | 47 | no | - |
 | escenario_hielo | escenario | 13 | no | - |
-| escenario_r0 | escenario | 69 | no | MS-1070 |
+| escenario_r0 | escenario | 69 | no | - |
 | prueba_accion | pieza | 18 | no | - |
 | prueba_agua_atajos_lectura | escenario | 7 | no | - |
 | prueba_agua_balance | pieza | 12 | si | - |
 | prueba_agua_capa | pieza | 21 | no | - |
 | prueba_agua_cascada_eow | escenario | 23 | no | - |
+| prueba_agua_ceremonia | pieza | 36 | no | - |
 | prueba_agua_en_molde | pieza | 0 | no | - |
 | prueba_agua_eow | escenario | 41 | no | - |
 | prueba_agua_erosion_apagada | pieza | 0 | no | - |
@@ -103,10 +107,11 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_agua_vapor_completo_escena | pieza | 9 | no | - |
 | prueba_agua_vaso_estable | pieza | 20 | no | - |
 | prueba_agua_w0 | pieza | 34 | no | - |
-| prueba_atajos_quimica | escenario | 1 | no | MS-1070 |
+| prueba_atajos_quimica | escenario | 1 | no | - |
 | prueba_bloque_b_suelo | pieza | 73 | no | - |
-| prueba_camino_transitable | pieza | 4 | no | MS-1070 |
+| prueba_camino_transitable | pieza | 3 | no | - |
 | prueba_caminos | pieza | 32 | no | - |
+| prueba_carga_mano_suelo | escenario | 5 | no | - |
 | prueba_cauce | pieza | 9 | no | - |
 | prueba_cobertura_vapor | pieza | 16 | no | - |
 | prueba_colisiones_mapa | escenario | 4 | no | MS-1068 |
@@ -128,7 +133,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_ocupacion | pieza | 23 | no | - |
 | prueba_pendientes_esquina | pieza | 11 | no | - |
 | prueba_quimica_agua | escenario | 51 | no | - |
-| prueba_quimica_entorno | escenario | 81 | no | - |
+| prueba_quimica_entorno | escenario | 95 | no | - |
 | prueba_r8_microclima | pieza | 25 | no | - |
 | prueba_reacciones_entorno_suelo | pieza | 47 | no | - |
 | prueba_recolectables_azar | escenario | 36 | no | - |
@@ -136,13 +141,14 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_riqueza_suelo | escenario | 10 | no | - |
 | prueba_rocas_estilizadas | pieza | 30 | no | - |
 | prueba_segada | pieza | 12 | no | - |
+| prueba_suelo_avanza | escenario | 64 | no | - |
 | prueba_suelo_escalera | escenario | 34 | no | - |
 | prueba_suelo_impactos | escenario | 47 | no | - |
 | prueba_suelo_real | escenario | 34 | no | - |
 | prueba_suelo_reguero | escenario | 26 | no | - |
 | prueba_terreno | pieza | 57 | no | - |
 
-## magia (86)
+## magia (88)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
@@ -158,18 +164,19 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_barrera_legible | pieza | 15 | no | - |
 | prueba_barrera_tierra_plataforma | escenario | 10 | no | - |
 | prueba_barrido_hechizos | pieza | 3 | no | - |
-| prueba_bloque_b5_c3 | escenario | 71 | no | MS-1070 |
+| prueba_bloque_b5_c3 | escenario | 71 | no | - |
 | prueba_bloque_c | escenario | 62 | no | - |
 | prueba_campos_ejecutados | pieza | 4 | si | - |
 | prueba_casillas_hechizo | escenario | 2 | no | - |
 | prueba_casillas_posicion | escenario | 18 | no | - |
 | prueba_catalogo_hechizos | escenario | 6 | no | MS-1065 |
 | prueba_cobro_sin_efecto | escenario | 4 | no | - |
-| prueba_construccion_unica | escenario | 19 | no | MS-1065 |
+| prueba_construccion_unica | escenario | 19 | no | - |
 | prueba_contacto_formas | pieza | 9 | no | - |
 | prueba_ejecucion_combinaciones | pieza | 34 | si | - |
 | prueba_en_punto_proyectil | escenario | 29 | si | - |
-| prueba_entrega_hechizos | escenario | 49 | no | - |
+| prueba_ensayo_glifos | escenario | 4 | no | - |
+| prueba_entrega_hechizos | escenario | 101 | no | - |
 | prueba_escudo_barrera | escenario | 17 | no | - |
 | prueba_eventos_hechizo | pieza | 19 | no | - |
 | prueba_fantasmas_hechizos | pieza | 2 | no | MS-1068 |
@@ -188,11 +195,12 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_haz_corte_escudo | pieza | 27 | no | - |
 | prueba_haz_corto | pieza | 27 | no | - |
 | prueba_haz_fuego_ideas | pieza | 50 | no | - |
+| prueba_haz_giro | escenario | 25 | no | - |
 | prueba_haz_glifos | pieza | 23 | no | - |
 | prueba_haz_mantenido | escenario | 24 | no | - |
 | prueba_haz_masa | pieza | 16 | no | - |
-| prueba_haz_puzles_02 | escenario | 7 | no | - |
-| prueba_haz_rebote | escenario | 25 | no | - |
+| prueba_haz_puzles_02 | escenario | 5 | no | - |
+| prueba_haz_rebote | escenario | 27 | no | - |
 | prueba_haz_sostenido | escenario | 35 | no | - |
 | prueba_haz_sostenido_proto | escenario | 9 | no | - |
 | prueba_haz_tamano | escenario | 18 | no | - |
@@ -203,7 +211,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_laxe_rebote | pieza | 10 | no | - |
 | prueba_magma_haz_juego | pieza | 10 | no | - |
 | prueba_materia_lanzador | pieza | 21 | no | - |
-| prueba_nombre_hechizo | pieza | 17 | no | MS-1065 |
+| prueba_nombre_hechizo | pieza | 17 | no | - |
 | prueba_piedra_tierra | escenario | 46 | no | - |
 | prueba_plataforma_tierra | escenario | 28 | no | - |
 | prueba_posicion_agua | escenario | 28 | no | - |
@@ -225,7 +233,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_tamano_proyectil | pieza | 18 | no | - |
 | prueba_tierra_agua | escenario | 8 | no | - |
 | prueba_tierra_columna | escenario | 10 | no | - |
-| prueba_tierra_losa | escenario | 9 | no | MS-1065 |
+| prueba_tierra_losa | escenario | 9 | no | - |
 | prueba_tierra_se_hunde | escenario | 19 | no | - |
 | prueba_tierra_sima | escenario | 20 | no | - |
 | prueba_toque_basico | escenario | 40 | no | - |
@@ -233,7 +241,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_trayectorias | escenario | 21 | si | - |
 | prueba_vena_recta_haz | escenario | 11 | no | - |
 
-## objetos (137)
+## objetos (140)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
@@ -246,12 +254,12 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | escenario_enlace_puzle_cofre | escenario | 15 | no | - |
 | escenario_lab_geometrias | escenario | 38 | no | MS-1069 |
 | escenario_lostcave_puzles | escenario | 39 | no | - |
-| escenario_matriz_reactivos | escenario | 4 | no | MS-1070 |
+| escenario_matriz_reactivos | escenario | 4 | no | - |
 | escenario_mazo_colgado | escenario | 18 | no | - |
 | escenario_molino_giro | escenario | 23 | no | - |
 | escenario_puente_tablas | escenario | 17 | no | - |
 | escenario_puzles_agua | escenario | 58 | no | - |
-| escenario_puzles_agua_nuevos | escenario | 35 | no | - |
+| escenario_puzles_agua_nuevos | escenario | 35 | no | MS-1168 |
 | escenario_puzles_agua_nuevos_botones | escenario | 0 | no | - |
 | escenario_puzles_agua_tanda2 | escenario | 52 | no | - |
 | escenario_puzles_agua_tanda2_botones | escenario | 0 | no | - |
@@ -260,7 +268,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | escenario_puzles_fuego_nuevos | escenario | 90 | no | - |
 | escenario_puzles_fuego_nuevos_botones | escenario | 0 | no | - |
 | escenario_puzles_fuego_nuevos_muro | escenario | 0 | no | MS-1068 |
-| escenario_puzles_fuego_tanda2 | escenario | 83 | no | MS-1070 |
+| escenario_puzles_fuego_tanda2 | escenario | 83 | no | - |
 | escenario_puzles_fuego_tanda2_botones | escenario | 0 | no | - |
 | escenario_puzles_tierra | escenario | 109 | no | - |
 | escenario_puzles_tierra_botones | escenario | 0 | no | - |
@@ -279,7 +287,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_camara_puertas | escenario | 6 | no | - |
 | prueba_canal_tinaja | pieza | 21 | no | - |
 | prueba_cerrojos | escenario | 48 | no | - |
-| prueba_choques | escenario | 53 | no | - |
+| prueba_choques | escenario | 56 | no | - |
 | prueba_cofre_cerrado | pieza | 8 | no | - |
 | prueba_cofre_estados | pieza | 17 | no | - |
 | prueba_cofre_raro | pieza | 46 | no | - |
@@ -303,7 +311,6 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_feedback_objeto | pieza | 0 | no | - |
 | prueba_flotador | pieza | 27 | no | - |
 | prueba_fuego | pieza | 36 | no | - |
-| prueba_gatipedro_habilidades | pieza | 74 | no | - |
 | prueba_gotera | escenario | 16 | no | - |
 | prueba_hielo | pieza | 34 | no | - |
 | prueba_ideas_totk | pieza | 37 | no | - |
@@ -329,6 +336,8 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_peso_cajas | pieza | 54 | no | - |
 | prueba_pesos_colgantes | escenario | 28 | no | - |
 | prueba_piezas_puzle_modelos | pieza | 35 | no | - |
+| prueba_pila_rajada | escenario | 18 | no | - |
+| prueba_pozo_hedra | escenario | 10 | no | - |
 | prueba_presa_tierra | escenario | 22 | no | - |
 | prueba_principios_fase0 | escenario | 25 | no | - |
 | prueba_puente_levadizo | escenario | 7 | no | - |
@@ -342,7 +351,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_puzle | pieza | 53 | no | - |
 | prueba_puzle_condiciones | pieza | 52 | no | - |
 | prueba_puzle_logro_registro | pieza | 13 | no | - |
-| prueba_puzles_concepto | escenario | 54 | no | - |
+| prueba_puzles_concepto | escenario | 54 | no | MS-1122 |
 | prueba_puzles_fisica | escenario | 57 | no | - |
 | prueba_r9_carga_retorno | pieza | 17 | no | - |
 | prueba_raices_magia | escenario | 3 | no | - |
@@ -350,8 +359,9 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_rayo_o_muro | escenario | 38 | no | - |
 | prueba_reaccion_seta | pieza | 0 | no | - |
 | prueba_reacciones_entorno_objetos | pieza | 113 | no | - |
-| prueba_reparto_cofres | escenario | 24 | no | - |
-| prueba_revision_puzles | escenario | 54 | no | MS-1064 |
+| prueba_registro_muros_palancas | escenario | 15 | no | - |
+| prueba_reparto_cofres | escenario | 28 | no | - |
+| prueba_revision_puzles | escenario | 54 | no | - |
 | prueba_rf02_combustion | pieza | 18 | no | - |
 | prueba_rf04_partes | pieza | 21 | no | - |
 | prueba_rf06_cruce_agua | pieza | 6 | no | - |
@@ -363,38 +373,40 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_sala_cerrada | pieza | 47 | no | - |
 | prueba_salida_con_reja | escenario | 8 | no | - |
 | prueba_senuelos | escenario | 15 | no | - |
+| prueba_sin_salida | pieza | 26 | no | MS-1070 |
 | prueba_sogas_arden | escenario | 26 | no | - |
 | prueba_tierra_peso | escenario | 13 | no | - |
 | prueba_tinaja_fragil | pieza | 12 | no | - |
 | prueba_totem_relieves | escenario | 10 | no | - |
 | prueba_trampas_mecanicas_ruinas | escenario | 26 | no | - |
-| prueba_trampas_pared | escenario | 83 | no | MS-1070 |
+| prueba_trampas_pared | escenario | 83 | no | - |
 | prueba_tronco_puente | escenario | 38 | no | - |
-| prueba_vasos_comunicantes | escenario | 18 | no | MS-1070 |
+| prueba_vasos_comunicantes | escenario | 18 | no | - |
 | prueba_vena_recta | escenario | 22 | no | - |
 | prueba_viaje_camara_cofre | escenario | 48 | no | - |
 | prueba_viento_troncos | escenario | 2 | no | - |
 
-## enemigos (97)
+## enemigos (105)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
 | escenario_arena_combate | escenario | 19 | no | - |
 | escenario_coca | escenario | 64 | no | - |
-| escenario_coca_lago | escenario | 67 | no | MS-1070 |
-| escenario_coca_sin_agua | escenario | 21 | no | MS-1070 |
+| escenario_coca_lago | escenario | 67 | no | - |
+| escenario_coca_sin_agua | escenario | 21 | no | - |
 | escenario_coordinar | escenario | 4 | no | - |
 | escenario_cuerpo_grande | escenario | 9 | no | - |
 | escenario_dragon_jefe | escenario | 34 | no | - |
 | escenario_sala_golem | escenario | 18 | no | MS-1063 |
 | escenario_sala_limo | escenario | 20 | no | MS-1065 |
 | escenario_sale_al_encuentro | escenario | 10 | no | - |
-| escenario_verraco | escenario | 36 | no | - |
+| escenario_verraco | escenario | 38 | no | - |
 | prueba_adaptacion_norn | pieza | 0 | no | - |
 | prueba_agarre_escudo | escenario | 19 | no | - |
 | prueba_animaciones_chaman_druida | pieza | 33 | no | - |
+| prueba_arquero_acorralado | escenario | 6 | no | - |
 | prueba_asesino_sigilo | pieza | 22 | no | - |
-| prueba_ataques_avisados | escenario | 42 | no | MS-1067 |
+| prueba_ataques_avisados | escenario | 42 | no | - |
 | prueba_aviso_carga | escenario | 13 | no | - |
 | prueba_avisos_naturales | pieza | 5 | no | - |
 | prueba_avisos_r6 | escenario | 7 | no | - |
@@ -409,13 +421,17 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_canouro_jefe_fases | escenario | 20 | no | - |
 | prueba_canouro_jefe_glifos | escenario | 31 | no | - |
 | prueba_canouro_pulido | escenario | 21 | no | - |
+| prueba_canouro_reaparecer | pieza | 0 | no | - |
 | prueba_canouro_rio | escenario | 5 | no | - |
-| prueba_canouro_ruta | escenario | 47 | no | - |
+| prueba_canouro_ruta | escenario | 49 | no | MS-1166 |
+| prueba_canouro_ruta_especiales | escenario | 81 | no | MS-1166 |
+| prueba_canouro_ruta_fase2 | escenario | 63 | no | MS-1166 |
 | prueba_canouro_v2 | escenario | 42 | no | MS-1067 |
 | prueba_chaman_combate | escenario | 43 | no | - |
+| prueba_chaman_guardia | escenario | 30 | no | - |
 | prueba_chaman_v2 | escenario | 57 | no | - |
 | prueba_columna_jefe | pieza | 25 | no | - |
-| prueba_combates_rehechos | pieza | 10 | no | MS-1070 |
+| prueba_combates_rehechos | pieza | 10 | no | - |
 | prueba_contrato_enemigo | pieza | 30 | no | - |
 | prueba_coraza_elemento | escenario | 13 | no | - |
 | prueba_druida | escenario | 50 | no | - |
@@ -423,13 +439,15 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_elemental_pesado | pieza | 35 | no | - |
 | prueba_elemental_v2 | pieza | 58 | no | - |
 | prueba_empujado_goblin | pieza | 28 | no | - |
-| prueba_encargo_marimanta | pieza | 29 | no | MS-1067 |
+| prueba_encargo_marimanta | pieza | 33 | no | - |
 | prueba_enganche_chaman_druida | escenario | 43 | no | - |
+| prueba_ensayo_canouro | pieza | 0 | no | - |
 | prueba_escudo | pieza | 82 | no | - |
 | prueba_escudo_avanza | escenario | 21 | no | - |
 | prueba_escudo_goblin | pieza | 53 | no | - |
 | prueba_feedback_combate | escenario | 38 | no | - |
 | prueba_gatipedro_conducta | pieza | 44 | no | - |
+| prueba_gatipedro_habilidades | pieza | 74 | no | - |
 | prueba_gatipedro_sal | escenario | 16 | no | - |
 | prueba_gatopedro | pieza | 31 | no | - |
 | prueba_goblin_asesino | pieza | 62 | no | - |
@@ -438,7 +456,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_golem_combate | escenario | 81 | no | - |
 | prueba_haz_corte_enemigos | pieza | 22 | no | - |
 | prueba_haz_loberno_02 | escenario | 12 | no | - |
-| prueba_hondero | escenario | 42 | no | - |
+| prueba_hondero | escenario | 46 | no | - |
 | prueba_ia_goblin_arquero | escenario | 35 | no | - |
 | prueba_ia_goblin_guerrero | escenario | 47 | no | - |
 | prueba_jabali_choca | escenario | 11 | no | - |
@@ -476,14 +494,15 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_vibora_combate | escenario | 61 | no | - |
 | prueba_vibora_surco | escenario | 52 | no | - |
 | prueba_vibora_viva | escenario | 17 | no | - |
+| prueba_zz_canouro_dormir | escenario | 0 | no | - |
 
-## jugador (48)
+## jugador (49)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
 | escenario_buffer_golpe | escenario | 15 | no | - |
 | escenario_feedback_jugadora | escenario | 22 | no | - |
-| escenario_muerte | escenario | 18 | no | - |
+| escenario_muerte | escenario | 23 | no | - |
 | escenario_reintentar | escenario | 18 | no | - |
 | escenario_subir_sin_salto | escenario | 6 | no | - |
 | prueba_andar_pegado_pared | escenario | 2 | no | - |
@@ -502,6 +521,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_enganches_animacion | pieza | 18 | no | - |
 | prueba_estados_anim | pieza | 48 | no | - |
 | prueba_galeria_ual | pieza | 7 | no | - |
+| prueba_glifos_ganados | escenario | 28 | no | - |
 | prueba_golpe | pieza | 2 | no | - |
 | prueba_golpe_cuerpo | escenario | 59 | no | - |
 | prueba_golpe_seco | escenario | 12 | no | - |
@@ -530,13 +550,15 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_vestuario | pieza | 26 | no | - |
 | prueba_voltereta_rastro | pieza | 15 | no | - |
 
-## vfx (40)
+## vfx (42)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
 | prueba_agua_toy | pieza | 157 | no | - |
 | prueba_ardiendo_toy | pieza | 37 | no | - |
 | prueba_campo_viento | escenario | 30 | no | - |
+| prueba_canouro_circular_vfx | escenario | 15 | no | - |
+| prueba_canouro_vfx | pieza | 0 | no | - |
 | prueba_carga_apuntar | escenario | 20 | no | - |
 | prueba_carga_impacto_toy | pieza | 88 | no | - |
 | prueba_casilla_viva | escenario | 14 | no | - |
@@ -545,7 +567,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_estela_agua | pieza | 11 | no | - |
 | prueba_estela_mundo | pieza | 0 | no | - |
 | prueba_fases_fuego | pieza | 30 | no | - |
-| prueba_flecha_agua_revision | pieza | 0 | no | MS-1070 |
+| prueba_flecha_agua_revision | pieza | 0 | no | - |
 | prueba_haz_gas_agua | escenario | 32 | no | - |
 | prueba_haz_gas_juego | escenario | 18 | no | - |
 | prueba_haz_gas_reaccion | escenario | 38 | no | - |
@@ -575,7 +597,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_vfx_v2 | pieza | 70 | no | - |
 | prueba_viento_tierra_toy | pieza | 107 | no | - |
 
-## ui (48)
+## ui (50)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
@@ -587,6 +609,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_capacidad_libro | pieza | 16 | no | - |
 | prueba_casteo_libro | escenario | 14 | no | - |
 | prueba_cifras_libro | pieza | 25 | no | - |
+| prueba_cocina | escenario | 43 | no | - |
 | prueba_dibujo_identidad | escenario | 36 | no | - |
 | prueba_dibujo_satisfactorio | escenario | 44 | no | - |
 | prueba_ejes_receta_ui | pieza | 20 | no | - |
@@ -608,9 +631,10 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_libro_avanzado | pieza | 62 | no | - |
 | prueba_libro_bosque | pieza | 22 | no | - |
 | prueba_libro_demo | escenario | 55 | no | - |
+| prueba_libro_gamefeel | escenario | 80 | no | - |
 | prueba_libro_guardado | pieza | 36 | no | - |
 | prueba_libro_rojo | escenario | 100 | no | - |
-| prueba_libro_veraz | escenario | 32 | no | - |
+| prueba_libro_veraz | escenario | 37 | no | - |
 | prueba_libro_verde_grabar | escenario | 45 | no | - |
 | prueba_logros | pieza | 54 | no | - |
 | prueba_mano_libro | pieza | 17 | no | - |
@@ -628,14 +652,14 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_textos_objetos | escenario | 44 | no | MS-1066 |
 | prueba_tienda_ui | pieza | 16 | no | - |
 
-## presentacion (72)
+## presentacion (74)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
 | escenario_gamefeel_tanda1 | escenario | 33 | no | - |
 | escenario_gamefeel_tanda2 | escenario | 40 | no | - |
 | escenario_muestra_materiales | escenario | 26 | no | - |
-| escenario_orilla_natural | escenario | 24 | no | MS-1070 |
+| escenario_orilla_natural | escenario | 28 | no | MS-1070 |
 | prueba_ajustes_sfx | escenario | 49 | no | - |
 | prueba_albedos | pieza | 31 | no | - |
 | prueba_arbusto_agua | pieza | 0 | no | - |
@@ -674,7 +698,8 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_prevision_reaccion | escenario | 34 | no | - |
 | prueba_quemado_disolver | pieza | 21 | no | - |
 | prueba_reacciones | pieza | 36 | si | - |
-| prueba_relieve_v5 | escenario | 10 | no | MS-1070 |
+| prueba_realce_borrado | pieza | 6 | no | - |
+| prueba_relieve_v5 | escenario | 10 | no | - |
 | prueba_resolucion_sala | pieza | 16 | no | - |
 | prueba_rf10_presentacion | pieza | 9 | no | - |
 | prueba_sensacion | escenario | 33 | no | - |
@@ -682,7 +707,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_sensacion_3 | escenario | 22 | no | - |
 | prueba_sensacion_4 | escenario | 43 | no | - |
 | prueba_sfx_agua_corriente | escenario | 35 | no | - |
-| prueba_sfx_aprobados | pieza | 0 | no | MS-1064 |
+| prueba_sfx_aprobados | pieza | 0 | no | - |
 | prueba_sfx_carga_sostenida | escenario | 7 | no | - |
 | prueba_sfx_elemental | pieza | 23 | no | - |
 | prueba_sfx_finales | escenario | 6 | no | - |
@@ -695,6 +720,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_sfx_volumen_cerca | pieza | 9 | no | - |
 | prueba_sfx_vuelo | escenario | 13 | no | - |
 | prueba_sonido_gas_2212 | pieza | 11 | no | - |
+| prueba_sonido_libro | escenario | 10 | no | - |
 | prueba_sonido_vagoneta | escenario | 8 | no | - |
 | prueba_sonidos_grabados | pieza | 11 | no | - |
 | prueba_sonidos_grabados_2 | escenario | 66 | no | MS-1070 |
@@ -703,9 +729,9 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_variantes_setas_texturas | pieza | 7 | no | - |
 | prueba_variantes_vegetacion | pieza | 0 | no | - |
 | prueba_viento_mascara | pieza | 21 | no | - |
-| prueba_visuales_aprobados | pieza | 0 | no | MS-1064 |
+| prueba_visuales_aprobados | pieza | 0 | no | - |
 
-## niveles (119)
+## niveles (142)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
@@ -727,26 +753,28 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | escenario_tocon_fuego | escenario | 9 | no | - |
 | prueba_acabado_bosque | escenario | 27 | no | - |
 | prueba_accesos_interiores | pieza | 0 | no | - |
-| prueba_arcon_cera | escenario | 27 | no | - |
+| prueba_arcon_cera | escenario | 30 | no | - |
 | prueba_aserradero | escenario | 15 | si | - |
 | prueba_barrio_rellanos | escenario | 3 | no | - |
 | prueba_biosbardo | pieza | 0 | no | - |
 | prueba_borde_hielo | escenario | 10 | no | - |
 | prueba_bosque01_dos_rebotes | escenario | 4 | no | - |
-| prueba_bosque01_haz_esquina | escenario | 8 | no | MS-1068 |
-| prueba_bosque01_prototipo | pieza | 21 | no | MS-1067 |
+| prueba_bosque01_haz_esquina | escenario | 12 | no | - |
+| prueba_bosque01_prototipo | pieza | 35 | no | MS-1067 |
 | prueba_bosque02_prototipo | pieza | 18 | no | MS-1068 |
 | prueba_bosque_02_recorrido | escenario | 114 | no | MS-1061 |
+| prueba_bosques_secciones | pieza | 16 | no | - |
 | prueba_camara_bordes_bosque | pieza | 0 | no | - |
 | prueba_camara_cuevas | pieza | 0 | no | - |
-| prueba_camino_bosque_c | pieza | 2 | no | MS-1070 |
+| prueba_camino_bosque_c | pieza | 2 | no | MS-1068 |
 | prueba_capilla_c | escenario | 2 | no | - |
 | prueba_cofres_cueva | escenario | 18 | no | - |
 | prueba_colisiones_sumicio | pieza | 12 | no | - |
 | prueba_corrales_sumicio | pieza | 13 | no | - |
 | prueba_cuestas_bosques | escenario | 19 | no | - |
-| prueba_cuestas_ruinas | escenario | 37 | no | - |
-| prueba_cuestas_ruta | escenario | 14 | no | - |
+| prueba_cuestas_ruinas | escenario | 39 | no | - |
+| prueba_cuestas_ruta | escenario | 14 | no | MS-1164 |
+| prueba_cueva_concepto | pieza | 41 | no | - |
 | prueba_cueva_gen | pieza | 34 | no | MS-1061 |
 | prueba_cueva_recorrido | pieza | 20 | no | MS-1061 |
 | prueba_cueva_terra_fina_escena | pieza | 0 | no | - |
@@ -755,6 +783,8 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_demo_sin_glifos | escenario | 17 | no | - |
 | prueba_desvios_lugares | pieza | 37 | no | - |
 | prueba_escalinata_sumicio | pieza | 12 | no | - |
+| prueba_esclusa_fraga | escenario | 7 | no | - |
+| prueba_esclusa_ruta | escenario | 11 | no | - |
 | prueba_estilo_pintado_bosques | escenario | 3 | no | - |
 | prueba_faenas_pallozas | pieza | 0 | no | - |
 | prueba_filtro_demo | pieza | 0 | no | - |
@@ -765,44 +795,53 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_gondemunde | pieza | 0 | no | - |
 | prueba_gondemunde_atajos | escenario | 13 | no | - |
 | prueba_gondemunde_cierres | escenario | 4 | no | - |
-| prueba_gondemunde_peleas | escenario | 11 | no | - |
+| prueba_gondemunde_peleas | escenario | 11 | no | MS-1126 |
 | prueba_gondemunde_salas | pieza | 2 | no | MS-1070 |
 | prueba_gremio_sumicio | pieza | 31 | no | - |
+| prueba_guerreros_con_escudo | escenario | 11 | no | - |
 | prueba_haz_bosque_02 | escenario | 7 | no | - |
 | prueba_hielo_aparicion | pieza | 2 | no | - |
 | prueba_hilo_demo | pieza | 34 | no | - |
 | prueba_huecos_fraga | pieza | 0 | no | - |
 | prueba_huecos_ruta | pieza | 9 | no | - |
+| prueba_leccion_agua | pieza | 77 | no | - |
 | prueba_linde_santuario | escenario | 9 | no | MS-1070 |
 | prueba_lugar_entrada_salida | pieza | 14 | no | - |
 | prueba_materiales_cueva | escenario | 50 | no | - |
 | prueba_materiales_nivel | pieza | 0 | no | - |
 | prueba_muralla_a_pie | escenario | 19 | no | - |
 | prueba_muralla_vuelta | pieza | 0 | no | - |
-| prueba_nivel_ruta | pieza | 37 | no | MS-1070 |
+| prueba_nivel_ruta | pieza | 48 | no | - |
 | prueba_niveles_cueva_ruinas | pieza | 24 | no | MS-1070 |
 | prueba_niveles_cuevaprueba | pieza | 0 | no | MS-1070 |
 | prueba_partida_entera | pieza | 24 | no | - |
 | prueba_pasadizo_terrafina | escenario | 17 | no | - |
+| prueba_pasarela_caida | escenario | 4 | no | - |
 | prueba_pendiente_terrafina | pieza | 0 | no | - |
+| prueba_perfil_fraga | pieza | 4 | no | - |
 | prueba_peso_cajas_nivel | escenario | 12 | no | - |
+| prueba_peso_ventana_bosque02 | escenario | 22 | no | - |
 | prueba_piezas_bosque | pieza | 0 | no | - |
+| prueba_piezas_cueva | escenario | 57 | no | - |
 | prueba_prototipo_30_ruinas | escenario | 13 | no | MS-1062 |
 | prueba_prototipo_anidado | escenario | 14 | no | - |
 | prueba_pt_balance | escenario | 14 | no | - |
 | prueba_pt_cebo | escenario | 23 | no | - |
+| prueba_pt_despensa_gatipedros | escenario | 37 | no | - |
 | prueba_pt_escudos | escenario | 13 | no | - |
 | prueba_pt_gatipedro | escenario | 25 | no | - |
 | prueba_pt_haz_corto | escenario | 18 | no | - |
-| prueba_pt_hechizos | escenario | 43 | no | - |
+| prueba_pt_hechizos | escenario | 65 | no | - |
 | prueba_pt_tapadera | escenario | 26 | no | - |
 | prueba_ptlogica | escenario | 9 | no | - |
 | prueba_ptruinaspuzles | escenario | 19 | no | - |
 | prueba_puesto_leonardo | escenario | 89 | no | - |
+| prueba_puntos_fraga | pieza | 0 | no | - |
 | prueba_recetas_demo | pieza | 6 | si | - |
 | prueba_recorrido_sumicio | pieza | 48 | no | - |
 | prueba_reinicio_ruinas | escenario | 5 | no | - |
-| prueba_rendimiento_rutas | escenario | 6 | no | MS-1070 |
+| prueba_rendimiento_rutas | escenario | 7 | no | - |
+| prueba_reserva_fraga | pieza | 5 | no | - |
 | prueba_revision_reactivos | escenario | 38 | no | - |
 | prueba_ruinas01 | pieza | 22 | no | - |
 | prueba_ruinas01_recorrido | escenario | 121 | no | - |
@@ -815,18 +854,28 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_rutinas_torre | pieza | 0 | no | - |
 | prueba_sala_central | escenario | 11 | no | - |
 | prueba_salas_glifos_demo | pieza | 22 | no | - |
-| prueba_siete_caminos | escenario | 33 | no | - |
+| prueba_secretos_fraga | escenario | 10 | no | - |
+| prueba_selector_fraga | pieza | 0 | no | - |
+| prueba_siete_caminos | escenario | 35 | no | - |
 | prueba_solidez_sumicio | escenario | 13 | no | - |
 | prueba_soluciones_ruinas | pieza | 1 | no | MS-1069 |
 | prueba_subida_sumicio | pieza | 10 | no | - |
-| prueba_sumicio_agua | pieza | 53 | no | - |
+| prueba_sumicio_agua | pieza | 61 | no | - |
+| prueba_sumicio_guardias | pieza | 22 | no | - |
+| prueba_talleres_fraga | escenario | 9 | no | - |
 | prueba_terra_fina | pieza | 43 | no | - |
 | prueba_terra_fina_ciudad | pieza | 0 | no | - |
+| prueba_terrafina_casa_mid | escenario | 25 | no | - |
 | prueba_terrafina_magia | escenario | 7 | no | - |
+| prueba_terrafina_plaza | escenario | 21 | no | - |
+| prueba_terrafina_unida | escenario | 69 | no | - |
+| prueba_terrafina_valle | escenario | 33 | no | - |
 | prueba_titan | pieza | 11 | no | - |
 | prueba_torre_plantas | pieza | 30 | no | - |
 | prueba_trenza | escenario | 7 | no | - |
 | prueba_triangulo_demo | escenario | 24 | no | - |
+| prueba_tutorial_terrafina | escenario | 56 | no | - |
+| prueba_umbral_fraga | escenario | 6 | no | - |
 | prueba_xiganton_cueva_ruta | pieza | 62 | no | - |
 
 ## herramientas (45)
@@ -836,11 +885,11 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | escenario_generador_gatopedro_barril | escenario | 14 | no | - |
 | escenario_generador_mapas | escenario | 26 | no | - |
 | escenario_hornear | escenario | 18 | no | - |
-| prueba_capas | pieza | 6 | si | - |
+| prueba_capas | pieza | 6 | si | MS-1100 |
 | prueba_compila | pieza | 0 | si | - |
 | prueba_conexion_blender | pieza | 0 | no | - |
 | prueba_control_materiales_proyecto | pieza | 0 | no | - |
-| prueba_editor_salas | escenario | 82 | no | - |
+| prueba_editor_salas | escenario | 98 | no | - |
 | prueba_errores_consola | pieza | 0 | no | - |
 | prueba_esqueleto | pieza | 43 | no | - |
 | prueba_generador_ajustes | pieza | 14 | no | - |
@@ -854,12 +903,12 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_generador_plantillas | pieza | 54 | no | - |
 | prueba_generador_recorrido | pieza | 66 | no | - |
 | prueba_generador_regresion | pieza | 0 | no | MS-1060 |
-| prueba_generador_retoques | pieza | 82 | no | MS-1064 |
-| prueba_generador_ui | pieza | 354 | no | MS-1070 |
+| prueba_generador_retoques | pieza | 82 | no | - |
+| prueba_generador_ui | pieza | 356 | no | - |
 | prueba_generador_verraco | escenario | 41 | no | - |
 | prueba_generador_vestido_ui | pieza | 38 | no | - |
 | prueba_generados_al_dia | pieza | 34 | no | MS-1068 |
-| prueba_hook_camino | pieza | 0 | no | MS-1068 |
+| prueba_hook_camino | pieza | 4 | no | MS-1068 |
 | prueba_lab_revision_conceptos | pieza | 27 | no | - |
 | prueba_lamina_puzle | pieza | 26 | no | - |
 | prueba_luz_objetivo | escenario | 7 | no | - |
@@ -875,6 +924,6 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_rig_chaman | pieza | 49 | no | - |
 | prueba_rig_golem | pieza | 0 | no | - |
 | prueba_rigs_autorig | pieza | 4 | no | - |
-| prueba_salas_combate | pieza | 36 | no | MS-1069 |
+| prueba_salas_combate | pieza | 36 | no | - |
 | prueba_triangulos_precalentados | escenario | 9 | no | - |
 | prueba_ventaja_escenario | pieza | 22 | no | - |

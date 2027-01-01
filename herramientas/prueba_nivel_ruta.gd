@@ -129,13 +129,14 @@ func _escenario() -> void:
 			solo_cerradas = true
 		elif not a.begins_with("-"):
 			nivel = a
+	if nivel == "":          # antes de arrancar el vigilante: así no queda un hilo sin recoger
+		_saltar_prueba("prueba_nivel_ruta pide el nivel como argumento (-- <Nivel>): la lanza tools\\pruebas_ruta.cmd, un nivel por proceso")
+		return
 	_hilo = Thread.new()
 	_hilo.start(_vigilar.bind(tope_s))
 	var niveles: Array = _niveles_de_la_tabla()
-	_ok("0 se ha dicho qué nivel comprobar (-- <Nivel>; los de la tabla: %s)" % str(niveles), nivel != "")
-	if nivel != "":
-		_ok("0 %s está en la tabla Niveles.RUTA_DEMO" % nivel, niveles.has(nivel), str(niveles))
-	if nivel != "" and niveles.has(nivel):
+	_ok("0 %s está en la tabla Niveles.RUTA_DEMO" % nivel, niveles.has(nivel), str(niveles))
+	if niveles.has(nivel):
 		# 24/12: BosqueProto02 y PuestoLeonardo salen dos veces; vale la ÚLTIMA fila (la que sigue hacia delante: la otra salida solo está con su flag).
 		for t in Niveles.RUTA_DEMO:
 			if String(t[0]) == nivel:

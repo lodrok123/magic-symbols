@@ -99,6 +99,7 @@ func _correr() -> void:
 	else:
 		_ok(false, "se carga el modelo del jabalí")
 	print("RESULTADO: %s (%d fallos)" % ["BIEN" if _fallos == 0 else "MAL", _fallos])
+	print("FALLOS: %d" % _fallos)     # la línea que lee el corredor: sin ella la daba por SIN RESULTADO aunque pasara
 	quit(0 if _fallos == 0 else 1)
 
 

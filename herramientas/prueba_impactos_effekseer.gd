@@ -34,6 +34,7 @@ func _correr() -> void:
 		await _probar_receta(raiz, r)
 	await _probar_lab()
 	print("prueba_impactos_effekseer: %d bien, %d fallos" % [_ok, _fallos])
+	print("FALLOS: %d" % _fallos)     # la línea que lee el corredor: sin ella la daba por SIN RESULTADO aunque pasara
 	quit(1 if _fallos > 0 else 0)
 
 

@@ -281,12 +281,14 @@ func _caso_desenlace_a_pie() -> void:
 	# 24/12: el viaje puede haber terminado ya (y el nodo de la salida, liberado): se mira lo que Niveles ha viajado.
 	_ok("5 salir a pie por la boca del sur dispara la salida", Niveles.viajes.any(func(v: Dictionary) -> bool: return String(v["de"]) == "CuevaCanouro" and String(v["a"]) == "PuestoLeonardo" and String(v["entrada"]) == "desde_cueva"),
 		str([Niveles.viajes, Niveles.ultimo_aviso]))
-	for i in 1800:
-		if not Niveles.en_curso and not Niveles.entrando:
-			break
+	# 01/01/2027: el tope era de 1.800 fotogramas, pero el nivel de destino se lee en otro hilo y tarda tiempo de reloj, no fotogramas: sin ventana los fotogramas
+	# pasan muy deprisa y, con la máquina ocupada, el tope vencía antes de que el Puesto de Leonardo acabara de montarse (llegaba después, en mitad del caso siguiente).
+	# Se espera por reloj, hasta 3 minutos.
+	var tope_ms: int = Time.get_ticks_msec() + 180000
+	while (Niveles.en_curso or Niveles.entrando) and Time.get_ticks_msec() < tope_ms:
 		await process_frame
 	maqueta = current_scene
-	_ok("viaje asentado",is_instance_valid(maqueta) and not Niveles.en_curso and not Niveles.entrando)
+	_ok("viaje asentado",is_instance_valid(maqueta) and not Niveles.en_curso and not Niveles.entrando, "en curso %s, entrando %s, escena %s" % [str(Niveles.en_curso), str(Niveles.entrando), str(current_scene.name) if current_scene != null else "ninguna"])
 
 
 # ---------------------------------------------------------------------------------------------------------------- 6 · volver a bajar

@@ -20,10 +20,14 @@ func _initialize():
 			g.paso(Vector3(d.x,0,d.y),1./60.)
 			if pasos>1180:
 				push_error("Bloqueo en %s hacia %s" % [pos,destino])
+				print("FALLO el personaje se queda bloqueado en %s yendo a %s (tramo %d)" % [pos,destino,n])
+				print("FALLOS: 1")      # la línea que lee el corredor: sin ella no daba veredicto
 				quit(1)
 				return
 			pasos+=1
 		print("TRAMO ",n," ",g.mid.position)
 		n+=1
 	print("FIN RUTA ",n)
+	print("OK    el personaje recorre los %d tramos de la ruta sin quedarse bloqueado" % n)
+	print("FALLOS: 0")
 	quit()

@@ -14,6 +14,10 @@ func _ok(c: bool, m: String) -> void:
 func _initialize() -> void:
 	await process_frame
 	var a: PackedStringArray = OS.get_cmdline_user_args()
+	if a.is_empty():          # 01/01/2027: lo que se prueba es que el laboratorio lee esos dos argumentos; sin ellos no hay nada que mirar (antes salía en rojo en la batería)
+		print("SALTADA: prueba_lab_argumentos pide personaje y clip: tools\\gd_claude.ps1 prueba_lab_argumentos -Extra \"goblin_hondero DisparoHonda\"")
+		quit(0)
+		return
 	_ok(a.size() >= 2, "la prueba recibe personaje y clip: %s" % [a])
 	if a.size() >= 2:
 		var lab: Node = (load("res://laboratorios/LabHumanoide3D.tscn") as PackedScene).instantiate()

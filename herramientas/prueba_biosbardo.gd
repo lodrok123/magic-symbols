@@ -59,4 +59,5 @@ func _prueba() -> void:
 	f._cerrar()
 	comprobar(not paused and f.conversacion==null,"Al cerrar la conversación sigue el juego")
 	print("BIOSBARDO FIN ",fallos)
+	print("FALLOS: %d" % fallos)     # la línea que lee el corredor: sin ella la daba por SIN RESULTADO aunque pasara
 	quit(fallos)

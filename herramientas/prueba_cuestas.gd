@@ -245,9 +245,21 @@ func _t_caida() -> void:
 	var g: bool = await _golpe(b, O)
 	await _hasta_parar(b, 14.0)
 	_ok("3.2 de vuelta, el pie de la terraza lo para junto al muro", g and _l(b.celda) == Vector2i(5, 3), str(_l(b.celda)))
-	lanzar_a_celda("fuego", ["flecha"], b.celda, _p(8, 3))
+	# 01/01/2027: si falla, que diga por qué: dónde acabó la flecha y cómo quedó el barril (antes el fallo salía sin una palabra).
+	var fin_flecha: Array = []
+	var al_crear: Callable = func(v: HechizoVivo) -> void:
+		v.terminado.connect(func(causa: String, pos: Vector3, _n: Vector3, material: String) -> void:
+			var quien: Array = []
+			for i in v.golpeados:
+				var o_: Object = instance_from_id(int(i))
+				if o_ is Node:
+					quien.append(str((o_ as Node).get_path()))
+			fin_flecha.append("«%s» en %s%s, golpea a %s" % [causa, str(_l(Terreno3D.celda_de(pos))), (" contra «%s»" % material) if material != "" else "", str(quien)]))
+	lanzador.hechizo_vivo_creado.connect(al_crear)
+	var salio: bool = lanzar_a_celda("fuego", ["flecha"], b.celda, _p(8, 3))
 	await _hasta_explotar(b)
-	_ok("3.3 solución B: y una flecha tira el muro", bool(mu.get("roto_ya")))
+	lanzador.hechizo_vivo_creado.disconnect(al_crear)
+	_ok("3.3 solución B: y una flecha tira el muro", bool(mu.get("roto_ya")), "la flecha %s y acaba %s; barril en %s, encendido %s, explotado %s" % ["sale" if salio else "NO sale", str(fin_flecha), str(_l(b.celda)), str(b.encendido), str(b.explotado)])
 	_ok("3.4 se llega andando al cofre", await _llega(_p(6, 4), _p(5, 2)) and await _abre(id + "cofre", 6.0), str(_l(celda_jugador())))
 	for espera in [0.1, 0.8]:
 		await _sala(3, "caida")

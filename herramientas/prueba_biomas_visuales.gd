@@ -46,4 +46,7 @@ func _init() -> void:
 	interior.free()
 	sol.free()
 	print("V16 perfiles, valores repetidos y restauración ",ok)
+	# 01/01/2027: las líneas que lee el corredor; con la de arriba sola daba SIN RESULTADO aunque pasara.
+	print(("OK    " if ok else "FALLO ") + "perfiles de bioma: resolver, aplicar dos veces y restaurar")
+	print("FALLOS: %d" % (0 if ok else 1))
 	quit(0 if ok else 1)

@@ -1,6 +1,8 @@
 extends "res://herramientas/escenario_base.gd"
 ## SALA DE VASOS COMUNICANTES (3/12/2026; Pablo: «deja una pequeña sala con vasos comunicantes como puzzle»). escenas/PruebaPtVasosComunicantes.tscn,
-## mapa mundo/datos_nivel/mapas/PtVasosComunicantes.txt. NECESITA VENTANA (fotos); las comprobaciones valen igual.
+## mapa mundo/datos_nivel/mapas/PtVasosComunicantes.txt. Sin ventana hace las comprobaciones y no saca fotos.
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_vasos_comunicantes.gd
+## Para las fotos, con ventana:
 ##   godot --path . --script res://herramientas/prueba_vasos_comunicantes.gd -- <carpeta>
 ## Juega la sala como la jugaría alguien y mide el agua en cada paso:
 ##   1. nace bien: reserva a 0,85 u, vaso y foso vacíos, reja cerrada, agua con el acabado C;
@@ -24,6 +26,8 @@ var _pz: Puzle3D
 
 
 func _foto(nombre: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return                  # sin ventana no hay imagen que guardar
 	await avanzar(4)
 	root.get_viewport().get_texture().get_image().save_png(_dir.path_join(nombre + ".png"))
 
@@ -101,7 +105,8 @@ func _escenario() -> void:
 	var a := OS.get_cmdline_user_args()
 	_dir = a[0] if a.size() > 0 else ProjectSettings.globalize_path("user://prueba_vasos_comunicantes")
 	DirAccess.make_dir_recursive_absolute(_dir)
-	root.get_window().size = Vector2i(1600, 1000)
+	if DisplayServer.get_name() != "headless":
+		root.get_window().size = Vector2i(1600, 1000)
 	await cargar(RUTA, false)
 	await avanzar_s(2.0)
 	_pz = maqueta.get_node("Puzles") as Puzle3D

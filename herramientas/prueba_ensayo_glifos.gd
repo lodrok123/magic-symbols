@@ -1,6 +1,12 @@
 extends "res://herramientas/prueba_glifos_ganados.gd"
+## Ensaya cada cofre de glifo desde el panel de revisión de la Fraga. El menú solo monta ese panel con el perfil de revisión (`-- --fraga`):
+##   powershell -NoProfile -ExecutionPolicy Bypass -File tools\gd_claude.ps1 prueba_ensayo_glifos -Extra "--fraga"
+## 01/01/2027: sin `--fraga` daba un error de script (panel nulo) y salía en rojo en cualquier batería; ahora sale SALTADA con el motivo.
 const TR = preload("res://nucleo/tramos_fraga.gd")
 func _escenario() -> void:
+	if not OS.get_cmdline_user_args().has("--fraga"):
+		_saltar_prueba("prueba_ensayo_glifos necesita el perfil de revisión de la Fraga: tools\\gd_claude.ps1 prueba_ensayo_glifos -Extra \"--fraga\"")
+		return
 	kit_de_pruebas = false
 	reloj = Reloj.new()
 	root.add_child(reloj)

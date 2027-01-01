@@ -50,10 +50,25 @@ func _tirar(elemento: String, forma: String) -> bool:
 				if lanzador._haz_sost.is_empty():
 					return false
 				lanzador._empezar_haz_sostenido()
+				if not process_frame.is_connected(_apuntar_a_la_pieza):
+					process_frame.connect(_apuntar_a_la_pieza)
 			return true
 		await avanzar(15)
 	print("     · no sale %s (%s): «%s»" % [elemento, forma, lanzador.feedback_text])
 	return false
+
+
+## 01/01/2027: desde el 31/12 el chorro sostenido gira hacia el ratón (`Hechizo.HAZ_GIRA`). Sin nadie que apunte, el ratón se queda donde estuviera y el chorro se
+## iba girando fuera de la pieza: las cinco comprobaciones del haz sostenido fallaban sin que el juego hubiera cambiado lo que miden. Mientras hay un chorro
+## sostenido, el ratón se lleva cada fotograma a la casilla de la pieza (`OBJ`), como quien apunta.
+func _apuntar_a_la_pieza() -> void:
+	if lanzador == null or not is_instance_valid(lanzador) or lanzador._haz_sost.is_empty() or lanzador.camara == null:
+		return
+	var p: Vector3 = Terreno3D.centro_de(OBJ, 0.0)
+	var ev := InputEventMouseMotion.new()
+	ev.position = root.get_final_transform() * lanzador.camara.unproject_position(Vector3(p.x, float(jugador.call("y_pies_actual")), p.z))
+	ev.global_position = ev.position
+	Input.parse_input_event(ev)
 
 
 func _gestos() -> void:

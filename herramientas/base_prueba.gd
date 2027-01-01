@@ -5,6 +5,8 @@ extends SceneTree
 ##     · contadores `_fallos`, `_dichos` (comprobaciones hechas) y `_avisos`;
 ##     · `_ok(nombre, bien, info)`: una comprobación; si `bien` es falso suma un fallo;
 ##     · `_aviso(nombre, info)`: algo que se mide y se enseña pero todavía no es una exigencia (no suma fallos);
+##     · `_saltar_prueba(motivo)`: la prueba no puede correr aquí (pide ventana, un argumento, un archivo que no va en git). Imprime
+##       `SALTADA: motivo` y el corredor la da por SALTADA, que no es ni BIEN ni MAL. Después se llama a `_cerrar_prueba()` sin comprobar nada más;
 ##     · `_cerrar_prueba()`: imprime `FALLOS: n`, espera las lecturas en segundo plano y sale con 1 si n > 0.
 ##
 ## Cómo se escribe una prueba nueva:
@@ -31,6 +33,14 @@ extends SceneTree
 var _fallos: int = 0
 var _dichos: int = 0            ## cuántas comprobaciones se han hecho
 var _avisos: int = 0
+var _se_salta: bool = false     ## la prueba ha dicho que aquí no puede correr (`_saltar_prueba`)
+
+
+## La prueba no puede correr aquí (pide ventana, un argumento o un archivo que no va en git): lo dice con su motivo y no se le exige haber
+## comprobado nada. El resumen la da por SALTADA, que no es ni BIEN ni MAL. Después de llamarla, la prueba vuelve sin comprobar nada más.
+func _saltar_prueba(motivo: String) -> void:
+	_se_salta = true
+	print("SALTADA: " + motivo)
 
 
 func _ok(nombre: String, bien: bool, info: String = "") -> void:
@@ -49,7 +59,7 @@ func _aviso(nombre: String, info: String = "") -> void:
 ## Cierre común: una prueba que no ha comprobado nada es un fallo (22/12/2026: tres pasaron en falso con «FALLOS: 0»).
 ## `FALLOS:` se imprime antes de esperar: si el corredor corta la prueba, el resultado ya está escrito.
 func _cerrar_prueba() -> void:
-	if _dichos == 0 and _fallos == 0:
+	if _dichos == 0 and _fallos == 0 and not _se_salta:
 		_ok("la prueba ha comprobado algo", false, "ninguna comprobación: mira si hay un error de script más arriba")
 	print("FALLOS: %d" % _fallos)
 	await _soltar_precargas()

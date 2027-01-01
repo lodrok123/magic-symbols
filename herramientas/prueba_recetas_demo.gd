@@ -25,8 +25,6 @@ const NO_SON_EFECTO: PackedStringArray = ["dano", "tinta", "recarga", "mudos"]
 const PUNTOS: Array[Vector2] = [Vector2(10.5, 10.5), Vector2(10.35, 10.6), Vector2(10.7, 10.25)]
 ## Fallos conocidos (24/12/2026) que no se arreglan aquí porque cambiarían un hechizo: texto exacto -> por qué. El texto lleva la cuenta: si cambia un solo caso, deja de coincidir y salta.
 const PENDIENTES: Dictionary = {
-	"17/12 · muro: linea_z ×2 mide 2 casillas de ancho · 1 de 3 casos (tierra)": "el muro de tierra nace en el punto y usa la elipse, no la rejilla (Hechizo.es_muro, GeometriaV2.celdas)",
-	"17/12 · muro: linea_z ×3 mide 3 casillas de ancho · 1 de 3 casos (tierra)": "lo mismo",
 	"añadir flecha abarata la tinta · 102 recetas (agua, tierra)": "muro + raido paga un recargo de pulso continuo que se pierde al viajar (Dano.es_continuo)",
 	"añadir suelo abarata la tinta · 102 recetas (agua, tierra)": "el mismo recargo se pierde al dejar de ser muro",
 }
@@ -42,8 +40,7 @@ var _hechos: Dictionary = {}                         ## "elemento receta" -> Hec
 func _initialize() -> void:
 	await process_frame
 	var inicio: int = Time.get_ticks_msec()
-	# 30/12: R3 (`AGUA_VALE`) viene encendida y cambia solo el daño del agua; la foto es la de antes (la tabla nueva del agua la mira `prueba_dano_tinta`). Si se regenera la foto, quitar esto.
-	load("res://nucleo/balance_combate.gd").AGUA_VALE = false
+	# 01/01/2027: la foto se regeneró con R3 (`AGUA_VALE`) encendida, como va el juego desde el 30/12; antes se apagaba aquí para comparar con la foto vieja.
 	for e in ELEMENTOS:
 		_runas[e] = load("res://nucleo/%s_rune.tres" % e) as RuneData
 		_nombres[e] = Objetos.elemento_de(_runas[e] as RuneData)

@@ -54,7 +54,7 @@ CIERRE_QUIT = 'quit(1 if _fallos > 0 else 0)'
 DECLARA = re.compile(r"^(?:@\w+(?:\([^)]*\))?\s+)*(?:static\s+)?(var|const|func|signal|class)\s+(\w+)")
 VAR_FALLOS = re.compile(r"^var _fallos: int = 0[ \t]*(#.*)?$")
 VAR_AVISOS = re.compile(r"^var _avisos: int = 0[ \t]*(#.*)?$")
-RESERVADOS = ("_dichos", "_avisos", "_aviso", "_cerrar_prueba", "_soltar_precargas")
+RESERVADOS = ("_dichos", "_avisos", "_aviso", "_cerrar_prueba", "_soltar_precargas", "_se_salta", "_saltar_prueba")
 
 
 # ---------------------------------------------------------------- leer GDScript sin Godot

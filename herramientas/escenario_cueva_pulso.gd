@@ -468,8 +468,11 @@ func _glifo_del_jugador(pared: ParedHuecaPulso3D, receptor: ReceptorPulso3D, pri
 	await avanzar_s(1.5)
 	# La fuente autónoma puede emitir durante esta ventana; contar solo el pulso que estamos probando.
 	var propios_a: Array = salida_a.filter(func(p: Dictionary) -> bool: return bool(p["propio"]))
-	_ok("9a el pulso del jugador pasó por el prisma (sigue siendo del jugador y de fuego, con el alcance que quedaba menos la casilla de salida: 8 − 2 − 1 = 5, 27/10) y activó el receptor",
-		prisma.emisiones >= prisma0 + 1 and propios_a.size() == 1 and propios_a[0]["elemento"] == "fuego" and propios_a[0]["alcance"] == 5 and receptor.activo, str(salida_a))
+	# 01/01/2027: puesta al día con el toque con apoyo (`Hechizo.TOQUE_CON_APOYO`, aceptado y encendido el 31/12): fuego con solo ᚱ ya no nace en la casilla de la
+	# jugadora sino en la de delante, así que el pulso sale una casilla más cerca del prisma y le queda una más (8 − 1 − 1 = 6). Con la regla apagada, lo de antes (8 − 2 − 1 = 5).
+	var queda: int = 6 if Hechizo.TOQUE_CON_APOYO else 5
+	_ok("9a el pulso del jugador pasó por el prisma (sigue siendo del jugador y de fuego, con el alcance que quedaba menos la casilla de salida: %d) y activó el receptor" % queda,
+		prisma.emisiones >= prisma0 + 1 and propios_a.size() == 1 and propios_a[0]["elemento"] == "fuego" and propios_a[0]["alcance"] == queda and receptor.activo, str(salida_a))
 	prisma.emite.disconnect(conexion_a)
 	await avanzar_s(Pulso3D.T_COLA)
 

@@ -2,8 +2,15 @@ extends SceneTree
 ## Aísla el reloj de Lanzador3D. Sustituye la emisión gráfica y la búsqueda
 ## espacial por un receptor fijo. Se usa el cálculo térmico real del lanzador.
 
+## 01/01/2027: desde el 30/12 el chorro sostenido gira hacia el ratón (`Hechizo.HAZ_GIRA`) y `_avanzar_haz_sostenido` lee `dir` y barre entre pasos.
+## El banco no tenía `dir` y daba un error de script en cada paso (dosis 0 en todos los casos). Aquí el chorro no gira (el receptor es fijo): el giro y el
+## barrido se sustituyen igual que la emisión, y el estado lleva su `origen` y su `dir`.
 class Banco extends Lanzador3D:
 	func _emitir_paso_haz(_final: bool) -> void:
+		pass
+	func _girar_haz(_dt: float) -> void:
+		pass
+	func _emitir_barrido_haz() -> void:
 		pass
 	func _negar(_i: int, _t: String, _c: Color = Color.WHITE, _b: Color = Color.WHITE, _s: bool = true) -> void:
 		pass
@@ -27,7 +34,8 @@ func _medir(pasos: Array, esperado: float, tinta: float = 10.0, lineas: int = 1)
 	emisor.tinta.actual = tinta
 	emisor._haz_sost = {"activo": true, "hechizo": h,
 		"receptores_calor": {receptor.get_instance_id(): Terreno3D.celda_de(receptor.global_position)},
-		"t": 0.0, "t_paso": 0.0, "coste_s": 1.0, "pedido": 4.0, "pagina": 0, "largo": 4.0}
+		"t": 0.0, "t_paso": 0.0, "coste_s": 1.0, "pedido": 4.0, "pagina": 0, "largo": 4.0,
+		"origen": Vector3.ZERO, "dir": Vector3.FORWARD}
 	for dt in pasos:
 		emisor._avanzar_haz_sostenido(dt)
 	var gasto := tinta - emisor.tinta.actual

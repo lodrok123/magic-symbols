@@ -567,11 +567,73 @@ func _limites_de_desniveles(vistos: Dictionary, inicio: Vector3) -> void:
 			pares += 1
 			peor = maxf(peor, hueco)
 			if hueco > Terreno3D.FuenteSolidez.RADIO_CUERPO + PASO_PIE + 0.01:
-				lejos.append("%s→%s %.2f" % [str(c), str(b), hueco])
+				lejos.append("%s→%s %.2f · para: %s" % [str(c), str(b), hueco, _que_para(c, d, vistos, inicio)])
 	print("      DESNIVELES que no se suben: %d pares de casillas, hueco máximo entre lo pisado y el borde de la casilla %.2f u (cuerpo %.2f + rejilla %.2f)" % [pares, peor,
 		Terreno3D.FuenteSolidez.RADIO_CUERPO, PASO_PIE])
 	_ok("los desniveles bloquean en el borde de su casilla (el escalón que se ve): hueco ≤ %.2f u en %d pares" % [Terreno3D.FuenteSolidez.RADIO_CUERPO + PASO_PIE, pares], lejos.is_empty(),
 		str(lejos.slice(0, 8)))
+
+
+## Para el detalle de un desnivel que falla: qué no deja dar el paso siguiente desde los puntos pisados de `c` más pegados a su borde hacia `d`.
+func _que_para(c: Vector2i, d: Vector2i, vistos: Dictionary, inicio: Vector3) -> String:
+	var orilla: Array = []
+	var mejor: float = -INF
+	for k in vistos:
+		var q := Vector3(inicio.x + (k as Vector2i).x * PASO_PIE, 0.0, inicio.z + (k as Vector2i).y * PASO_PIE)
+		if Terreno3D.celda_de(q) != c:
+			continue
+		var avance: float = q.x * d.x + q.z * d.y
+		if avance > mejor + 0.01:
+			mejor = avance
+			orilla = [q]
+		elif avance > mejor - 0.01:
+			orilla.append(q)
+	var causas: Dictionary = {}
+	var guardada: Vector3 = jugador.position
+	for q0 in orilla:
+		var q2: Vector3 = q0
+		q2.y = Terreno3D.y_superficie(q2)
+		var p: Vector3 = q2 + Vector3(d.x, 0.0, d.y) * PASO_PIE
+		p.y = Terreno3D.y_superficie(p)
+		jugador.position = q2
+		causas[_por_que_no(p)] = true
+	jugador.position = guardada
+	return " / ".join(PackedStringArray(causas.keys()))
+
+
+## Por qué la jugadora (donde está) no puede ponerse en `p`, en el orden en que lo mira `Jugador3D._puede_estar`.
+func _por_que_no(p: Vector3) -> String:
+	var cp: Vector2i = Terreno3D.celda_de(p)
+	if Terreno3D.es_parcial(cp, true) and Terreno3D.choca_huella(cp, p):
+		return "choca en %s con %s" % [str(cp), _quien(cp, p)]
+	if not bool(jugador.call("_puede_estar_centro", p)):
+		return "el centro no entra en %s «%s» (altura %d, bloqueada %s)" % [str(cp), Terreno3D.letra_de(cp), Terreno3D.altura_en(cp), str(Terreno3D.bloqueada(cp))]
+	for off in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+		var lado: Vector3 = p + (off as Vector3) * Terreno3D.FuenteSolidez.RADIO_CUERPO
+		var cl: Vector2i = Terreno3D.celda_de(lado)
+		if cl != Terreno3D.celda_de(jugador.position) and bool(jugador.call("_es_pared", lado, p)):
+			return "el costado del cuerpo da en la pared de %s «%s» (altura %d, bloqueada %s)" % [str(cl), Terreno3D.letra_de(cl), Terreno3D.altura_en(cl), str(Terreno3D.bloqueada(cl))]
+	return "nada (se puede dar el paso)" if bool(jugador.call("_puede_estar", p)) else "sin causa identificada"
+
+
+## Los cuerpos físicos y las formas de objeto con los que se choca en `p`, casilla `c`.
+func _quien(c: Vector2i, p: Vector3) -> String:
+	var fn := Terreno3D.fuente as Terreno3D.FuenteNodos
+	var nombres: Dictionary = {}
+	var bola := SphereShape3D.new()
+	bola.radius = Terreno3D.FuenteSolidez.RADIO_CUERPO
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = bola
+	q.collision_mask = Terreno3D.CAPA_SOLIDO
+	q.transform = Transform3D(Basis(), Vector3(p.x, Terreno3D.FuenteNodos.suelo_de(c) + 0.6, p.z))
+	for h in _mundo.get_world_3d().direct_space_state.intersect_shape(q, 8):
+		var co := h["collider"] as CollisionObject3D
+		nombres["cuerpo %s (visible %s)" % [str(co.get_path()).trim_prefix("/root/PruebaMonteSumicio/"), str(co.is_visible_in_tree())]] = true
+	for f in fn._formas_de(c):
+		var n: Node3D = (f["ref"] as WeakRef).get_ref() as Node3D
+		if n != null and fn._toca_poligono(Vector2(p.x, p.z), f["poli"]):
+			nombres["forma de %s (visible %s)" % [str(n.get_path()).trim_prefix("/root/PruebaMonteSumicio/"), str(n.is_visible_in_tree())]] = true
+	return ", ".join(PackedStringArray(nombres.keys())) if not nombres.is_empty() else "ninguna forma: casilla entera (letra «%s», extras %s)" % [Terreno3D.letra_de(c), str(fn.extras.has(c))]
 
 
 ## Los cuerpos de las salas de interior (ocultas) no tocan el pueblo: ninguno tiene su planta fuera de la sala que lo lleva (con una casilla de margen).
@@ -595,6 +657,13 @@ func _cuerpos_de_interior_fuera() -> void:
 func _prueba_a_pie() -> void:
 	var maq := _mundo.get_node("Maqueta")
 	maq.call("abrir_porton", false)
+	# 01/01/2027: la peña de la lección de agua es otro paso que se abre jugando. Con ella entera el lado este no se anda, y sus casillas, separadas del pueblo por la empalizada,
+	# se contaban como «desnivel que no se sube». Que la peña cierre y se parta con los hechizos lo mide prueba_leccion_agua.
+	var leccion: Node = _mundo.get_node_or_null("LeccionAguaExterior")
+	if leccion != null and is_instance_valid(leccion.pena) and not leccion.pena.roto_ya:
+		leccion.pena.calentar()
+		leccion.pena.romper()
+		await avanzar(60)
 	await avanzar(12)
 	var inicio: Vector3 = jugador.position
 	var ms: int = Time.get_ticks_msec()

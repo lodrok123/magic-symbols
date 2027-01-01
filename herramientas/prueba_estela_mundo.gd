@@ -34,6 +34,7 @@ func _correr() -> void:
 	await _probar_otro(raiz)
 	EstelaMundo.activa = false
 	print("prueba_estela_mundo: %d bien, %d fallos" % [_ok, _fallos])
+	print("FALLOS: %d" % _fallos)     # la línea que lee el corredor: sin ella la daba por SIN RESULTADO aunque pasara
 	quit(1 if _fallos > 0 else 0)
 
 

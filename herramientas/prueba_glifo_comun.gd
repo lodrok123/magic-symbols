@@ -94,11 +94,17 @@ func _caso_rebote_real(dir: Vector3) -> void:
 	if vivo != null:
 		vivo.rebotado.connect(func(p, _n): puntos.append(p))
 	var t: float = 0.0
+	var elemental: bool = false
 	while t < 3.0 and vivo != null and is_instance_valid(vivo) and vivo.activo:
 		rebotes = vivo.rebotes_usados
+		elemental = elemental or vivo.has_meta("rebote_elemental_b")
 		t += await avanzar_s(1.0 / 30.0)
 	_ok("R el proyectil real rebota", puntos.size() >= 1, str(puntos.size()))
-	_ok("R un ᚢ por rebote (%d rebotes, %d efectos)" % [puntos.size(), _cuenta("rebote") - b0], _cuenta("rebote") - b0 == puntos.size() and puntos.size() >= 1)
+	# 01/01/2027: puesta al día. Desde el 31/12 (commit d82f2826a) el rebote de fuego, agua y tierra enseña el impacto de su elemento (`ImpactosDemoB`, tipo REBOTE) y
+	# `GlifoComunVfx._al_rebotar` ya no pone la runa ᚢ encima: el juego marca ese hechizo con `rebote_elemental_b`. Los demás elementos siguen con una ᚢ por rebote.
+	var runas: int = _cuenta("rebote") - b0
+	_ok("R por rebote, su efecto: el del elemento con fuego, agua o tierra (sin runa ᚢ) y una ᚢ con los demás (%d rebotes, %d runas, efecto del elemento: %s)" % [puntos.size(), runas, "sí" if elemental else "no"],
+		puntos.size() >= 1 and runas == (0 if elemental else puntos.size()))
 	var nodos: Array = _nodos("GlifoRebote")
 	if not puntos.is_empty() and not nodos.is_empty():
 		var g: Node3D = nodos[0]

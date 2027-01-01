@@ -8,11 +8,16 @@ extends SceneTree
 ## 3. Monte Sumicio: la audiencia (textos del PPTX) admite a Mid; tras el uniforme, Marimanta da el encargo.
 ## 4. En Bosque 02 se anotan hito, planta y criatura; la misión pasa a 3/4.
 ## 5. Marimanta recibe el trabajo y da el tintero. 22/12/2026: el cofre legendario aparece con el uniforme y da el sello de agua (antes aparecía aquí y daba el tintero); el encargo es opcional.
+## 01/01/2027: la entrega se hace como se juega (dentro de la torre, en el despacho, con la E): con la lección de agua encendida es la escena de la hoja cosida, que lleva a Mid a la mesa
+## (llamada con Mid en el poblado la arrastraba por encima de la salida a la Fraga y cambiaba de nivel a mitad de la prueba). La lección en sí la mide prueba_leccion_agua.
 
 var _fallos := 0
 var _f := 0
 var _paso := 0
+var _ultimo_paso := -1          ## si un paso se repite es que su función reventó: se sale con fallo en vez de quedarse en bucle
+var _t_espera := 0
 var _mundo: Node
+const LeccionAgua = preload("res://nucleo/leccion_agua.gd")
 const ESCENA_BOSQUE := "res://escenas/PruebaBosqueProto02.tscn"
 const SALIDA := Vector2i(82, 2)
 const ENTRADA := Vector2i(82, 5)
@@ -21,6 +26,7 @@ const ENTRADA := Vector2i(82, 5)
 func _initialize() -> void:
 	Flags.nuevo()
 	Misiones.nuevo()
+	Partida.AUTOGUARDADO = false
 	change_scene_to_file(ESCENA_BOSQUE)
 
 
@@ -35,6 +41,21 @@ func _process(_d: float) -> bool:
 	if _f < 90:
 		return false
 	_f = 0
+	var escena: String = "PruebaMonteSumicio" if _paso in [2, 4, 5] else "PruebaBosqueProto02"
+	if current_scene == null or String(current_scene.name) != escena:
+		return _abandonar("en el paso %d se esperaba %s y está %s; viajes: %s" % [_paso, escena, current_scene.name if current_scene != null else "ninguna escena", Niveles.viajes])
+	if _paso == 5 and _visita()._en_ceremonia():
+		if _t_espera == 0:
+			_t_espera = Time.get_ticks_msec()
+		if Time.get_ticks_msec() - _t_espera > 60000:
+			return _abandonar("la escena de la entrega no acaba en 60 s")
+		return false
+	if _paso == _ultimo_paso:
+		if _paso == 5 and String(_visita()._cofre_agua.estado_nombre()) == "apareciendo":
+			pass
+		else:
+			return _abandonar("el paso %d no ha podido acabar (ver el SCRIPT ERROR de arriba)" % _paso)
+	_ultimo_paso = _paso
 	match _paso:
 		0:
 			_bosque_antes()
@@ -57,6 +78,13 @@ func _process(_d: float) -> bool:
 			quit(1 if _fallos > 0 else 0)
 	_paso += 1
 	return false
+
+
+func _abandonar(motivo: String) -> bool:
+	_ok(false, "la prueba no puede seguir: " + motivo)
+	print("FALLOS: %d" % _fallos)
+	quit(1)
+	return true
 
 
 func _reglas() -> Node:
@@ -126,6 +154,9 @@ func _sumicio_audiencia_y_encargo() -> void:
 	_ok(not EncargoMarimanta.recibido(), "3.3c antes del agua, Marimanta manda al cofre y no da el encargo")
 	EncargoMarimanta.dar_sello_agua()
 	Flags.i().poner(EncargoMarimanta.COFRE_AGUA)
+	# 01/01/2027: con el agua, Marimanta sale a dar la lección; sus tres pasos de fuera se dan por hechos (como en prueba_hoja_cosida).
+	for paso in LeccionAgua.PASOS:
+		Flags.i().poner(String(paso))
 	for i in range(v.ENCARGO.size()):
 		v._marimanta_despues()
 	_ok(EncargoMarimanta.recibido(), "3.4 Marimanta da el encargo")
@@ -155,15 +186,26 @@ func _bosque_encargo() -> void:
 
 func _sumicio_entrega() -> void:
 	var v := _visita()
-	for i in range(v.ENTREGA.size()):
-		v._marimanta_despues()
+	var maq := current_scene.get_node("Maqueta")
+	v._entrar(maq.torre, true)
+	v._sala_torre.ir_a_planta(v._sala_torre.planta_de("marimanta"))
+	var sitio: Vector3 = maq.marimanta.global_position + Vector3(0.5, 0, 1.4)
+	v._mid.position = sitio
+	v._mid.pj.position = sitio
+	v._posicion_en_torre = sitio
+	var pulsaciones := 0
+	while pulsaciones < v.ENTREGA.size() and not Flags.i().tiene(EncargoMarimanta.ENTREGADO):
+		_ok(v._interactuar(), "5.0 la E en el despacho habla con Marimanta")
+		pulsaciones += 1
 	_ok(Flags.i().tiene(EncargoMarimanta.ENTREGADO), "5.1 Marimanta recibe el trabajo de campo")
 	_ok(Misiones.i().estado(EncargoMarimanta.MISION) == "completa", "5.2 la misión se completa")
 	_ok(Flags.i().tiene(EncargoMarimanta.TINTERO), "5.3 Marimanta da el tintero en mano (22/12: premio del encargo opcional; ya no hay cofre para él)")
+	_ok(Flags.i().tiene(EncargoMarimanta.CUARTA_PAGINA), "5.3b y la cuarta página (31/12)")
 
 
 func _sumicio_cofre() -> void:
 	var v := _visita()
+	_ok(Niveles.viajes.is_empty() and v._interior == v._sala_torre, "5.3c al acabar la entrega Mid sigue en la torre, sin haber viajado: %s" % str(Niveles.viajes))
 	var mid: Node3D = v._mid
 	mid.position = v._nodo_cofre_agua.global_position + Vector3(0, 0, 1.0)
 	_ok(not v._ante_cofre_agua(), "5.4 el cofre del agua ya estaba abierto: no hay nada que abrir")

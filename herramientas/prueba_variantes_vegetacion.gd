@@ -27,6 +27,7 @@ func _initialize() -> void:
 			fallos += 1
 		print(r)
 	print("RESULTADO ok=%d fallos=%d" % [ok, fallos])
+	print("FALLOS: %d" % fallos)          # 01/01/2027: la línea que lee el corredor; con la de arriba sola daba SIN RESULTADO aunque pasara
 	quit(0 if fallos == 0 else 1)
 
 

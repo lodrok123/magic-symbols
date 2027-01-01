@@ -103,4 +103,5 @@ func _prueba() -> void:
 	current_scene.queue_free()
 	for i in 12: await process_frame
 	print("FRAGA FIN ",fallos)
+	print("FALLOS: %d" % fallos)     # la línea que lee el corredor: sin ella la daba por SIN RESULTADO aunque pasara
 	quit(fallos)

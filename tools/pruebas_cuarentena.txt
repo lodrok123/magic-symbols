@@ -5,8 +5,17 @@
 # La tarjeta es la del tablero donde está apuntado (MS-1060 a MS-1070 son las del cierre del 27/12).
 
 # ====================================================================================================
-# FALLO DEL JUEGO O DE UNA HERRAMIENTA. La prueba tiene razón: se quita de aquí cuando se arregle lo que señala. (24)
+# FALLO DEL JUEGO O DE UNA HERRAMIENTA. La prueba tiene razón: se quita de aquí cuando se arregle lo que señala. (32)
 # ====================================================================================================
+escenario_puzles_agua_nuevos ; MS-1168 ; 01/01: en el lab de agua, Q11 «Dos riegos a la vez» tiene los pulsadores en (26,19) y (28,19); el chorro de 2 casillas (29/12) lanzado desde (25,19) ya no llega al segundo y la puerta no abre. Solo afecta al laboratorio
+prueba_cuestas_ruta ; MS-1164 ; 01/01: falla a ratos (3 de 5 a solas). En la sala «Desde arriba» del Bosque 02 las plantas al azar tienen sitios en la fila del barril (85,63 y 87,63); cuando sale una, la flecha de fuego choca con ella y no llega al barril («3.3 solución B»). La prueba dice con qué choca
+prueba_capas ; MS-1100 ; 01/01: cuatro dependencias del juego hacia laboratorios/ y herramientas/ sin excepción: PruebaLeccionAgua.tscn, PruebaRevBosque01Rehecho.tscn, cueva_terrafina_concepto.gd y maqueta_cueva_ruinas.gd
+prueba_camino_bosque_c ; MS-1068 ; 01/01: Bosque01Prototipo01: la roca de las paredes invade el centro de (29,76), el único pasillo que sale de la primera sala, y de otras once casillas; a pie se pasa, pero la rejilla lo da por cerrado y el plano no llega a la salida a_salida_2. La prueba dice las casillas y qué las ocupa
+prueba_hook_camino ; MS-1068 ; 01/01: su parte 4 anda el Bosque01Prototipo01 y falla por lo mismo que prueba_camino_bosque_c. Las otras tres (el enganche lanza la prueba, lee su cuenta y dice que no de un nivel que no existe) pasan
+prueba_canouro_ruta_fase2 ; MS-1166 ; 01/01: todas sus comprobaciones pasan y dice «FALLOS: 0», pero Godot se cierra de golpe al salir (código -1073741819) y el corredor la da por MAL. Dos de dos a solas
+prueba_canouro_ruta ; MS-1166 ; 01/01: lo mismo, a ratos (1 de 2): 86 comprobaciones bien, «FALLOS: 0» y cierre de golpe al salir. Cuando no se cierra de golpe sale BIEN
+prueba_canouro_ruta_especiales ; MS-1166 ; 01/01: lo mismo, a ratos (1 de 3): 182 comprobaciones bien, «FALLOS: 0» y cierre de golpe al salir. Cuando no se cierra de golpe sale BIEN
+prueba_trazos_rectos ; MS-1167 ; 01/01: Posición «L,DL,DR,UR,UL» al revés se reconoce en 149 de 150 dibujos. Las formas aplanadas del rombo fallan 1 de cada 3.000 y la prueba baraja con el azar global, así que cambia qué dibujos salen. Sin tocar umbral ni reconocedor
 escenario_lab_geometrias ; MS-1069 ; al laboratorio de geometrías le falta el carril «suelo» (laboratorios/lab_geometrias_3d.gd:30-45). Solo afecta al laboratorio
 escenario_playtest_eow ; MS-1069 ; en el laboratorio de playtest la tecla M guarda y además abre el mapa, que pausa el juego (lab_playtest_eow_3d.gd:843-863)
 escenario_puzles_fuego_nuevos_muro ; MS-1068 ; el barril en diagonal rompe el muro: explota a 1,59 u y la regla deja solo 3 cm de margen (objetos/barril_3d.gd:631-638)
@@ -24,7 +33,6 @@ prueba_generados_al_dia ; MS-1068 ; PruebaBosqueProto02 y PruebaPuzlesFisica sin
 prueba_glifos_dibujables ; MS-1065 ; la barrera, retirada el 8/12 y sin trazo, la siguen entregando los kits (lanzador_datos.gd:129 y 140) y varios cofres
 prueba_prevision_hechizo ; MS-1065 ; caso 16: se prevé «apaga», pero la flecha de agua no apaga la hierba y el fuego sigue (8,30)-(9,31). Antes pasaba en vacío. Sin llegar a la causa
 prueba_receta_glifos ; MS-1060 ; 24 plantillas del catálogo (17 a 26/12) no dicen su papel («, papel») y el generador no las reparte bien
-prueba_salas_combate ; MS-1069 ; el generador, con la semilla 20 y puzles y combates juntos, deja un tramo de foso de 5 casillas (fila 47, x 23 a 27) sin unir al resto; solo falla esa de las semillas que prueba
 prueba_receta_v2 ; MS-1065 ; HechizoVivo sigue preguntando por el glifo «flecha» en el ciclo de vida (hechizo_vivo_vuelo.gd:301 y 308, hechizo_vivo_materia.gd:405)
 prueba_recetas_lanzables ; MS-1066 ; el odre de rocío no se puede lanzar: nucleo/datos/objetos.tsv:113 lleva lanzamiento_pendiente=1, que volvió en una fusión del 20/12
 prueba_rf01_inspector ; MS-1066 ; el inspector no consulta la tabla de reacciones (reactivo_reaccion.gd:56-71) y dice otra cosa que lo que pasa (seto + agua)
@@ -33,11 +41,10 @@ prueba_soluciones_ruinas ; MS-1069 ; 31/12: pasa de 600 s y fallan tres: rg_pasi
 prueba_textos_objetos ; MS-1066 ; faltan textos de objetos en nucleo/textos_objetos.gd (ámbar, huevo, odre de rocío, varios orbes…)
 
 # ====================================================================================================
-# ESPERA UNA DECISIÓN DE PABLO. No se sabe si manda la prueba o el juego; la pregunta está en el tablero («Decide Pablo»). (12)
+# ESPERA UNA DECISIÓN DE PABLO. No se sabe si manda la prueba o el juego; la pregunta está en el tablero («Decide Pablo»). (11)
 # ====================================================================================================
 escenario_sala_golem ; MS-1063 ; desde el 22/11 flecha y buscar no suman daño y cada rayo quita 8: ¿cuántos rayos vencen al gólem con 3 huecos? Además la flecha de hielo no hiela (como en escenario_sala_limo)
 prueba_gondemunde_peleas ; MS-1126 ; desde el 30/12 los guerreros nacen con escudo de madera, que para el agua de frente: en la nave del aljibe, agua y flecha ya no ganan en el tiempo de la prueba (3 fallos). ¿Se queda así o esos dos van sin escudo?
-prueba_pt_despensa_gatipedros ; MS-1140 ; 31/12: falla solo 4a: el aguador pisa lo que moja al estornudar y recupera el agua (83 tras cada toque), así que nunca se queda sin otro estornudo. Lo de atrapar al gato andando (2b y 2c) ya está arreglado.
 prueba_generador_asesino ; MS-1060 ; misma pregunta que prueba_generador_lotes: compara el disco con lo que saca el generador de hoy, y BosqueCabana está retocado a mano
 prueba_generador_densidad ; MS-1060 ; con la semilla 23 la cueva generada no trae ninguna fuente de ingredientes: ¿toda cueva generada debe traer una?
 prueba_generador_fuentes ; MS-1060 ; misma pregunta que prueba_generador_lotes: BosqueGen01 y BosqueGen02 no se regeneran desde el 1/12 y el 11/12 y no están en la ruta
@@ -49,43 +56,31 @@ prueba_presion_goblin ; MS-1063 ; el guerrero persigue a 0,31 u/s con el clip wa
 prueba_prototipo_30_ruinas ; MS-1062 ; con haz y muro partidos el kit llega a seis glifos y Buscar se queda fuera por el tope. Misma decisión que prueba_ruinas_glifos
 
 # ====================================================================================================
-# SIN CAUSA LOCALIZADA. Falla igual antes y después de la reestructuración del 27/12; nadie sabe aún si es la prueba o el juego. (18)
+# SIN CAUSA LOCALIZADA. Falla igual antes y después de la reestructuración del 27/12; nadie sabe aún si es la prueba o el juego. (14)
 # ====================================================================================================
 escenario_ascuas_charco ; MS-1067 ; el goblin en llamas llega tarde al charco: la quemadura dura 3 s y se acaba una casilla antes. No se sabe qué lo retrasó
-escenario_coca_sin_agua ; MS-1070 ; el tiro de agua no enfría a la coca y el mismo tiro con fuego sí la calienta. Sin localizar
 escenario_cueva_completa ; MS-1068 ; C4: el primer pulso no se cuenta a tiempo en la estalagmita (0 y luego 2). Antes la prueba no llegaba hasta aquí. Sin investigar
 escenario_lab_hechizos ; MS-1070 ; quedan 4 de 8: receta_rara, el agua pierde un 8 %, un desfase de 11 fotogramas y los semiejes de líquido+solidez+suelo. Tarda 810 s
-escenario_orilla_natural ; MS-1070 ; el puente se quitó del mapa el 14/12 (eso es de la prueba). Las otras dos comprobaciones juntan cuatro cosas y no dicen cuál cambia
+escenario_orilla_natural ; MS-1070 ; 01/01: lo del puente era de la prueba y está arreglado (72 bien). Quedan dos: en PruebaBosqueProto02 la orilla natural cambia las casillas bloqueadas y el pisable frente al sistema general (letras y alturas, iguales), y añade 65 superficies visibles donde se admiten 4 (7676 → 7741). Sin localizar en el juego
 escenario_sala_limo ; MS-1065 ; la flecha de hielo no congela al limo. congelar_en_bloque llamado a mano sí funciona. Probable causa común con escenario_sala_golem
 prueba_agua_referencia_jugable ; MS-1070 ; o la flecha ya no se para en la piscina (vuela 4 casillas) o cambió el trato del agua de hechizos (23/12). Sin confirmar
-prueba_ataques_avisados ; MS-1067 ; caso 7: el guerrero no llega a avisar justo después de la flecha de fuego del caso 6. El caso 8 monta lo mismo y pasa
 prueba_bosque01_prototipo ; MS-1067 ; dos enemigos de la emboscada siguen vivos sin su modelo. No se ha encontrado quién lo libera
 prueba_bosque02_prototipo ; MS-1068 ; 7 casillas «suelo sólido»: tres son rutas de braseros móviles (la prueba debería excluirlas) y cuatro están junto a muros y al montón de paja de cats5 y cats6
 prueba_canouro_completo ; MS-1067 ; «Reaparecen las motas» falla unas pasadas sí y otras no, sola y en compañía. Inestable, sin localizar
-prueba_hook_camino ; MS-1068 ; Bosque01Prototipo01: el plano no da camino a la salida a_salida_2 en (33,9). Fallaba desde antes, pero el corredor no lo veía (acaba en «FALLOS: 1» sin línea FALLO)
 prueba_joints ; MS-1070 ; monta el bosque dos veces seguidas y cuenta distinto a los 30 fotogramas: orden de montaje o carga a medias. Sin aislar
 prueba_linde_santuario ; MS-1070 ; el muro de tres rayas debería cubrir los tres braseros (22-24,29) y no lo hace. Ya fallaba el 22/12
 prueba_niveles_cueva_ruinas ; MS-1070 ; el fallo de andar cambia de claro entre pasadas (7, luego 11): inestable
 prueba_sonidos_grabados_2 ; MS-1070 ; cuenta pasos de más. Sospecha: el segundo gólem que ya trae PruebaSalaGolem
-prueba_trampas_pared ; MS-1070 ; 7.3: tres avisos de línea de mira de los tótems de la sala F11 siguen activos aunque la prueba apaga las otras salas. Sin localizar
 prueba_transicion_pies ; MS-1070 ; el desliz máximo de los pies sale 0,184. Mismos números antes de la reestructuración. No se sabe si llegó a pasar con el ritmo de andar final
 
 # ====================================================================================================
-# NO SE PUEDE LANZAR EN LA BATERÍA. Pide ventana, un argumento, un programa o más tiempo del que da el corredor. (13)
+# NO SE PUEDE LANZAR EN LA BATERÍA. Pide más tiempo del que da el corredor. (3)
+# 01/01/2027: las que pedían ventana, un argumento o un archivo que no va en git ya no están aquí. Lanzadas a secas dicen «SALTADA: motivo»
+# (`_saltar_prueba` de base_prueba.gd) o comprueban lo que se puede sin ventana, y el corredor no las cuenta como rojas.
 # ====================================================================================================
-escenario_r0 ; MS-1070 ; pide la variable MAGIC_R0, que pone su lanzador R0_REACTIVIDAD.cmd
-prueba_atajos_quimica ; MS-1070 ; pide un nivel como argumento: se lanza desde python herramientas/atajos_quimica.py
-prueba_camino_bosque_c ; MS-1070 ; hereda de prueba_camino_transitable y se lanza sin su argumento
-prueba_camino_transitable ; MS-1070 ; es una herramienta con argumento (-- <Nivel>): la usan los lotes y las pruebas de ruta
-prueba_combates_rehechos ; MS-1070 ; pide el nivel como argumento y además ventana (lo dice su cabecera)
-prueba_flecha_agua_revision ; MS-1070 ; lee la posición de las gotas del dibujante, que sin ventana no existe
 prueba_gondemunde_salas ; MS-1070 ; necesita unos 1.800 s y el corredor corta antes
-prueba_nivel_ruta ; MS-1070 ; pide -- <Nivel>: la lanza tools\pruebas_ruta.cmd
 prueba_niveles_cuevaprueba ; MS-1070 ; recorre a pie 26 claros: unos 17 a 22 minutos. Lanzada sola con -Segundos 1500 da 0 fallos
-prueba_relieve_v5 ; MS-1070 ; lee la imagen de la ventana
-prueba_sfx_aprobados ; MS-1064 ; lee output/auditoria_sfx_integracion_2026-11-30/aprobados.json, que no está en git ni en el portátil
-prueba_vasos_comunicantes ; MS-1070 ; pide ventana (lo dice su cabecera)
-prueba_visuales_aprobados ; MS-1064 ; compara con una copia de «antes» del 24/11 que no está en git ni en el portátil
+prueba_sin_salida ; MS-1070 ; 01/01: anda todos los niveles de la ruta, unos 250 s cada uno: cerca de una hora. A los 1.500 s llevaba 18 comprobaciones bien y ningún fallo
 
 # ====================================================================================================
 # ATADA A NIVELES ANTIGUOS. Qué niveles se quedan lo decide Pablo; mientras, no se toca ni la prueba ni el nivel. (7)

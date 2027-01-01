@@ -160,8 +160,24 @@ func _haz(elemento: String, objetivo: Vector2i, desde: Vector2i, seg: float) -> 
 	if not lanzador._empezar_haz_sostenido():
 		_ok("  el haz se sostiene", false)
 		return
-	await avanzar_s(seg)
+	# 01/01/2027: desde el 31/12 el chorro sostenido gira hacia el ratón (`Hechizo.HAZ_GIRA`). Sin nadie que apunte, el ratón se queda donde estuviera y el
+	# chorro se iba girando fuera del objetivo (medido: las tablas recibían +0,29 en vez de 0,44). Se lleva el ratón al objetivo cada fotograma, como quien apunta.
+	var inicio: float = reloj.t
+	while reloj.t - inicio < seg - 1.0e-6:
+		_raton_en(objetivo)
+		await process_frame
 	lanzador._terminar_haz_sostenido("suelta")
+
+
+## Pone el ratón sobre la casilla `c` (el punto de pantalla donde cae ahora mismo con la cámara que hay).
+func _raton_en(c: Vector2i) -> void:
+	if lanzador.camara == null:
+		return
+	var p: Vector3 = Terreno3D.centro_de(c, 0.0)
+	var ev := InputEventMouseMotion.new()
+	ev.position = root.get_final_transform() * lanzador.camara.unproject_position(Vector3(p.x, float(jugador.call("y_pies_actual")), p.z))
+	ev.global_position = ev.position
+	Input.parse_input_event(ev)
 
 
 func _pez() -> void:

@@ -3,6 +3,8 @@ extends "res://herramientas/escenario_base.gd"
 ## trae fuego, agua, flecha y haz, `caliente=si` llega al escudo, los de IA no la ven desde la zona anterior ni salen de la suya, Alt+F6 repone la zona (sin nodos sueltos),
 ## Alt+F2 apaga y enciende el calentarse y al salir queda como estaba. 28/12: la sala enciende el chorro corto y mantenido (Alt+F10 alterna los dos) y al salir los restaura.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_pt_tapadera.gd
+## 01/01/2027: en el caso 10 el ratón sigue al goblin cada fotograma (el chorro gira hacia el ratón desde el 31/12). Con `-- raton_quieto` se deja como antes,
+## para medir cuánto se va el chorro con el ratón parado (el 01/01, hasta 56° en 5 s, y no suelta la tapadera).
 
 const RUTA: String = "res://escenas/PruebaPtTapadera.tscn"
 ## Por zona: tapaderas de metal, escudos de madera, sin escudo (guerrero), arqueros, quietos.
@@ -174,6 +176,14 @@ func _probar_reponer(nodo: Node, zona: Rect2i, i: int) -> void:
 	_ok("9 zona %d: los nuevos se llaman como su pieza" % [i + 1], nombres.all(func(n: String) -> bool: return not n.contains("@") and not n.ends_with("_fuera")), str(nombres))
 
 
+## Pone el ratón encima del goblin (el punto de pantalla donde cae ahora mismo con la cámara que hay).
+func _raton_sobre(g: Node3D) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = root.get_final_transform() * lanzador.camara.unproject_position(Vector3(g.position.x, float(jugador.call("y_pies_actual")), g.position.z))
+	ev.global_position = ev.position
+	Input.parse_input_event(ev)
+
+
 ## De punta a punta: el haz de fuego sostenido de verdad sobre la de la zona 1 la suelta, el panel lo dice y Alt+F6 quita la tapadera del suelo.
 func _probar_soltar(nodo: Node, zona: Rect2i) -> void:
 	var g: Combate3D = _de_zona(zona)[0]
@@ -186,10 +196,7 @@ func _probar_soltar(nodo: Node, zona: Rect2i) -> void:
 	lanzador.cooldown_left[0] = 0.0
 	if lanzador.tinta != null:
 		lanzador.tinta.rellenar_barra()
-	var ev := InputEventMouseMotion.new()
-	ev.position = root.get_final_transform() * lanzador.camara.unproject_position(Vector3(g.position.x, float(jugador.call("y_pies_actual")), g.position.z))
-	ev.global_position = ev.position
-	Input.parse_input_event(ev)
+	_raton_sobre(g)
 	await avanzar(2)
 	_tecla(KEY_1, true)
 	await avanzar(3)
@@ -200,11 +207,21 @@ func _probar_soltar(nodo: Node, zona: Rect2i) -> void:
 		n += 1
 	_tecla(KEY_1, true)
 	n = 0
+	var desvio_max: float = 0.0
 	while g.escudo.estado != "suelto" and n < 150:
+		# 01/01/2027: desde el 31/12 el chorro sostenido gira hacia el ratón (`Hechizo.HAZ_GIRA`). La cámara se mueve un poco al lanzar, así que un punto de
+		# pantalla puesto una sola vez deja de caer sobre el goblin y el chorro se iba girando fuera de él: el ratón se lleva encima del goblin cada fotograma,
+		# como hace quien apunta (igual que prueba_haz_giro).
+		if not OS.get_cmdline_user_args().has("raton_quieto"):
+			_raton_sobre(g)
 		await process_frame
 		n += 1
+		if not lanzador._haz_sost.is_empty():
+			var hacia: Vector3 = g.position - (lanzador._haz_sost["origen"] as Vector3)
+			hacia.y = 0.0
+			desvio_max = maxf(desvio_max, rad_to_deg((lanzador._haz_sost["dir"] as Vector3).angle_to(hacia)))
 	_tecla(KEY_1, false)
-	_ok("10 el haz de fuego sostenido suelta la tapadera de la zona 1", g.escudo.estado == "suelto", "%s · %.1f s" % [g.escudo.estado, n / 30.0])
+	_ok("10 el haz de fuego sostenido suelta la tapadera de la zona 1", g.escudo.estado == "suelto", "%s · %.1f s · desvío máximo del chorro respecto al goblin %.0f°" % [g.escudo.estado, n / 30.0, desvio_max])
 	await avanzar_s(1.0)
 	var caidas: Array = nodo.call("tapaderas_caidas")
 	var texto: String = (nodo.get("_estado") as Label).text

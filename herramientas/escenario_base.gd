@@ -53,7 +53,7 @@ func _initialize() -> void:
 	await process_frame
 	await _escenario()
 	# 22/12/2026: una prueba que se rompía nada más empezar acababa en «FALLOS: 0» (tres de Gondemunde pasaron así en falso). Una prueba que no comprueba nada es un fallo.
-	if _dichos == 0 and _fallos == 0 and String((get_script() as Script).resource_path).get_file().begins_with("prueba_"):
+	if _dichos == 0 and _fallos == 0 and not _se_salta and String((get_script() as Script).resource_path).get_file().begins_with("prueba_"):
 		_ok("la prueba ha comprobado algo", false, "ninguna comprobación: mira si hay un error de script más arriba")
 	print("FALLOS: %d" % _fallos)
 	await _soltar_precargas()

@@ -8,7 +8,7 @@ var fallos: int = 0
 func comprobar(condicion: bool, mensaje: String) -> void:
 	if not condicion:
 		fallos += 1
-		push_error(mensaje)
+		print("FALLO ", mensaje)
 
 func _initialize() -> void:
 	call_deferred("probar")
@@ -87,11 +87,15 @@ func probar() -> void:
 				if t < Flecha.T_SUELTA or t >= Flecha.T_CHOQUE:
 					comprobar(is_zero_approx(cola), "No queda cola al retroceder o terminar el vuelo")
 				comprobar(efecto.bola.transform.is_finite(), "Transformacion finita en todos los radios")
-				for i in efecto.gotas.multimesh.visible_instance_count:
+				# Sin ventana el servidor de dibujo es de mentira y no guarda las posiciones del multimesh (todas salen en el origen): esto solo se mira con ventana.
+				var gotas_que_mirar: int = 0 if DisplayServer.get_name() == "headless" else efecto.gotas.multimesh.visible_instance_count
+				for i in gotas_que_mirar:
 					var tr: Transform3D = efecto.gotas.multimesh.get_instance_transform(i)
 					comprobar(tr.is_finite() and tr.origin.y > 0.0, "Las gotas activas deben estar por encima del suelo")
 		await process_frame
-	print("Flecha agua: %d fallos" % fallos)
+	if DisplayServer.get_name() == "headless":
+		print("AVISO sin ventana no se mira la altura de las gotas activas")
+	print("FALLOS: %d" % fallos)
 	lab.queue_free()
 	await process_frame
 	quit(0 if fallos == 0 else 1)

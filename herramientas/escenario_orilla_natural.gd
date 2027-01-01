@@ -4,7 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ## orilla de antes (`OrillaNatural3D.activa = false`) y con la nueva, y comprueba:
 ##   1 · la nueva se monta (una malla de dos superficies + cantos), la vieja (BordePiedras3D) queda oculta y con ella la ribera curva; con el interruptor apagado no hay nada nuevo
 ##   2 · NO CAMBIA LA JUGABILIDAD: mismas letras, mismas casillas bloqueadas, mismo pisable por casilla (Terreno3D.pisable) y mismas alturas de pies en todo el mapa
-##   3 · se cruza ANDANDO (teclas) por un vado de piedras del río y por el puente de losas (`cat9_puente`, tendido) con la orilla nueva
+##   3 · se cruza ANDANDO (teclas) por un vado de piedras del río y por el puente de losas (el `cat…_puente` del mapa, tendido: se busca por el nombre, que cambia al reordenar el catálogo) con la orilla nueva
 ##   4 · cueva y ruinas no la usan (OrillaNatural3D.aplica_a)
 ##   5 · coste: llamadas de dibujo, objetos, triángulos, nodos y fotogramas por segundo (cámara abierta, mismo sitio) antes y después
 ##   godot --path . --script res://herramientas/escenario_orilla_natural.gd        (NECESITA VENTANA para medir dibujo; headless vale para lo demás)
@@ -36,7 +36,9 @@ func _escenario() -> void:
 	# --- jugabilidad
 	_ok("2 mismas letras en todo el mapa", antes["letras"] == desp["letras"])
 	_ok("2 mismas casillas bloqueadas", antes["bloqueadas"] == desp["bloqueadas"], "%d y %d" % [antes["n_bloq"], desp["n_bloq"]])
-	_ok("2 mismo pisable por casilla (Terreno3D.pisable) y mismas alturas de pies", antes["pisable"] == desp["pisable"] and antes["pies"] == desp["pies"])
+	# 01/01/2027: una comprobación por cosa, para que un fallo diga cuál de las dos cambia.
+	_ok("2 mismo pisable por casilla (Terreno3D.pisable)", antes["pisable"] == desp["pisable"], _primera_distinta(String(antes["pisable"]), String(desp["pisable"])))
+	_ok("2 mismas alturas de pies", antes["pies"] == desp["pies"], _primera_distinta(String(antes["pies"]), String(desp["pies"])))
 	# --- andando
 	await _andar_por_vado()
 	await _andar_por_puente()
@@ -113,6 +115,26 @@ func _cargar_y_medir() -> Dictionary:
 	}
 
 
+## Dónde empiezan a ser distintos dos textos (vacío si son iguales): para que un fallo de «mismo pisable» diga por dónde mirar.
+func _primera_distinta(a: String, b: String) -> String:
+	if a == b:
+		return ""
+	var n: int = mini(a.length(), b.length())
+	for i in range(n):
+		if a[i] != b[i]:
+			return "distintos desde el carácter %d: «%s» y «%s»" % [i, a.substr(i, 24), b.substr(i, 24)]
+	return "uno es más largo: %d y %d caracteres" % [a.length(), b.length()]
+
+
+## De las cuatro cosas que compara el §7, cuáles cambian (vacío si ninguna).
+func _que_cambia(antes: Dictionary, despues: Dictionary) -> String:
+	var cambia: PackedStringArray = []
+	for par in [["letras", "letras"], ["bloq", "bloqueadas"], ["pisable", "pisable"], ["pies", "alturas de pies"]]:
+		if antes[par[0]] != despues[par[0]]:
+			cambia.append(String(par[1]))
+	return "" if cambia.is_empty() else " · CAMBIA: " + ", ".join(cambia)
+
+
 func _media(a: Array) -> int:
 	var s: float = 0.0
 	for v in a:
@@ -165,11 +187,12 @@ func _andar_por_puente() -> void:
 	var pila: Array = [mq]
 	while not pila.is_empty():
 		var n: Node = pila.pop_back()
-		if String(n.name) == "cat9_puente":
+		# 01/01/2027: el número de `cat<n>_` cambia cada vez que se regenera el mapa (era cat9_puente y el 14/12 pasó a cat12_puente): se busca por lo que es.
+		if String(n.name).begins_with("cat") and String(n.name).ends_with("_puente") and n.has_method("tender_ya"):
 			puente = n
 			break
 		pila.append_array(n.get_children())
-	_ok("3 está el puente cat9_puente", puente != null)
+	_ok("3 está el puente de losas de la sala del puente plegado (cat<n>_puente)", puente != null, String(puente.name) if puente != null else "")
 	if puente == null:
 		return
 	puente.call("tender_ya")
@@ -193,7 +216,11 @@ func _bosque_01() -> void:
 	_ok("6 Bosque_01 con la orilla encendida hay labio irregular en el cauce hondo (vacío y lleno)", int(d["labio_bordes"]) > 0 and int(d["labio_bordes_lleno"]) > 0, "%d aristas, %d tris, %d cantos; lleno %d aristas" % [d["labio_bordes"], d["labio_tris"], d["labio_cantos"], d["labio_bordes_lleno"]])
 	_ok("6 Bosque_01: mismas letras", a["letras"] == d["letras"])
 	_ok("6 Bosque_01: mismas casillas bloqueadas, vacío y lleno", a["bloq"] == d["bloq"] and a["bloq_lleno"] == d["bloq_lleno"], "%d / %d" % [d["n_bloq"], d["n_bloq_lleno"]])
-	_ok("6 Bosque_01: mismo pisable y mismas alturas de pies, vacío y lleno", a["pisable"] == d["pisable"] and a["pies"] == d["pies"] and a["pisable_lleno"] == d["pisable_lleno"] and a["pies_lleno"] == d["pies_lleno"])
+	# 01/01/2027: eran una sola comprobación con las cuatro cosas juntas y al fallar no decía cuál cambiaba.
+	_ok("6 Bosque_01: mismo pisable con el estanque vacío", a["pisable"] == d["pisable"], _primera_distinta(String(a["pisable"]), String(d["pisable"])))
+	_ok("6 Bosque_01: mismas alturas de pies con el estanque vacío", a["pies"] == d["pies"], _primera_distinta(String(a["pies"]), String(d["pies"])))
+	_ok("6 Bosque_01: mismo pisable con el estanque lleno", a["pisable_lleno"] == d["pisable_lleno"], _primera_distinta(String(a["pisable_lleno"]), String(d["pisable_lleno"])))
+	_ok("6 Bosque_01: mismas alturas de pies con el estanque lleno", a["pies_lleno"] == d["pies_lleno"], _primera_distinta(String(a["pies_lleno"]), String(d["pies_lleno"])))
 	_ok("6 Bosque_01: con la orilla nueva se cruza andando por el tronco del estanque lleno", bool(d["cruza"]), "jugador en %s" % str(d["fin"]))
 	_ok("6 Bosque_01: y también sin ella (referencia)", bool(a["cruza"]), "jugador en %s" % str(a["fin"]))
 	# 7 · UN NIVEL POR BIOMA: mismas letras, bloqueadas, pisable y alturas de pies con el sistema general apagado y encendido
@@ -206,7 +233,7 @@ func _bosque_01() -> void:
 		OrillaNatural.activa = true
 		var despues: Dictionary = await _estado_nivel(String(caso[1]), bool(caso[2]))
 		_ok("7 %s (%s): mismas letras, bloqueadas, pisable y alturas con el sistema general" % [caso[0], caso[1].get_file()], antes["letras"] == despues["letras"] and antes["bloq"] == despues["bloq"] and antes["pisable"] == despues["pisable"] and antes["pies"] == despues["pies"],
-			"bordes de orilla %d, labio de cauce %d, bloqueadas %d" % [despues["orilla"], despues["labio"], despues["n_bloq"]])
+			"bordes de orilla %d, labio de cauce %d, bloqueadas %d%s" % [despues["orilla"], despues["labio"], despues["n_bloq"], _que_cambia(antes, despues)])
 	if maqueta != null and is_instance_valid(maqueta):
 		maqueta.queue_free()
 		maqueta = null

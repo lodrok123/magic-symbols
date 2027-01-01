@@ -1,4 +1,7 @@
 extends SceneTree
+## Ensaya cada tramo del Canouro desde el panel de revisión de la Fraga. El menú solo monta ese panel con el perfil de revisión (`-- --fraga`):
+##   powershell -NoProfile -ExecutionPolicy Bypass -File tools\gd_claude.ps1 prueba_ensayo_canouro -Extra "--fraga"
+## 01/01/2027: sin `--fraga` daba un error de script (panel nulo) y se quedaba colgada hasta que la cortaba el corredor; ahora sale SALTADA con el motivo.
 const T = preload("res://nucleo/tramos_fraga.gd")
 var errores := 0
 
@@ -6,6 +9,10 @@ func _initialize() -> void:
 	_prueba.call_deferred()
 
 func _prueba() -> void:
+	if not OS.get_cmdline_user_args().has("--fraga"):
+		print("SALTADA: prueba_ensayo_canouro necesita el perfil de revisión de la Fraga: tools\\gd_claude.ps1 prueba_ensayo_canouro -Extra \"--fraga\"")
+		quit(0)
+		return
 	Partida.carpeta="user://ensayo_antes/"
 	change_scene_to_file(MenuPausa.RUTA_MENU_PRINCIPAL)
 	await scene_changed

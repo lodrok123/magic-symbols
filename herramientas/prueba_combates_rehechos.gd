@@ -5,6 +5,8 @@ extends "res://herramientas/captura_salas_montados.gd"
 ##     fuera de su alcance, y tiene que acercarse (amenaza incipiente).
 ## NECESITA VENTANA (carga los niveles de verdad).
 ##   godot --path . --script res://herramientas/prueba_combates_rehechos.gd -- PtCombate1|PtCombate2
+## Sin ventana o sin nivel sale SALTADA (así la lanza la batería):
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_combates_rehechos.gd
 
 
 func _escenario() -> void:
@@ -13,6 +15,9 @@ func _escenario() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("Pt"):
 			nivel = a
+	if not ["PtCombate1", "PtCombate2"].has(nivel) or DisplayServer.get_name() == "headless":
+		_saltar_prueba("prueba_combates_rehechos pide el nivel y ventana (saca fotos): godot --path . --script res://herramientas/prueba_combates_rehechos.gd -- PtCombate1|PtCombate2")
+		return
 	root.get_window().size = Vector2i(1600, 900)
 	var salas: Array = _salas(nivel)
 	await cargar("res://escenas/Prueba%s.tscn" % nivel, true)

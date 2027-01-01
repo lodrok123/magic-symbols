@@ -64,6 +64,7 @@ func _correr() -> void:
 	var huerfanos: int = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	_ok("9.1 no quedan nodos huérfanos", huerfanos <= huerfanos_antes, "(antes %d, después %d)" % [huerfanos_antes, huerfanos])
 	print("RESULTADO: %d OK, %d FALLO" % [_oks, _fallos])
+	print("FALLOS: %d" % _fallos)        # 01/01/2027: la línea que lee el corredor; con la de arriba sola daba SIN RESULTADO aunque pasara
 	quit(1 if _fallos > 0 else 0)
 
 

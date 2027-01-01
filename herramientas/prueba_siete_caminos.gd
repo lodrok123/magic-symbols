@@ -67,7 +67,14 @@ func _escenario() -> void:
 					_ok("La carga choca con el fuego",lab.escolta.ultimo_choque=="fuego",lab.escolta.ultimo_choque)
 					_ok("Por el flanco",lanzar_a_celda("fuego",["flecha","buscar"],o+Vector2i(5,1),o+Vector2i(7,4)))
 				await avanzar_s(6)
-				_ok("Arquero derrotado",Flags.i().tiene("ptsietecaminos.cats3.arq"))
+				if not carga:
+					# 01/01/2027: desde el 30/12 la llama quita como mucho 12 por lanzamiento (R1, `Balance.LLAMA_CON_TOPE`): una flecha de fuego hace unos 41 y el
+					# arquero tiene 50. La sala pide una segunda flecha igual que la primera (con la carga del jabalí sigue cayendo de un golpe).
+					var arq: Combate3D = _arquero(lab)
+					_ok("Una flecha lo hiere y no lo mata",arq != null and not arq.muerto and arq.health < arq.vida_max,_vida_arquero(lab))
+					_ok("Segunda flecha",lanzar_a_celda("fuego",["flecha"] if manual else ["flecha","buscar"],o+Vector2i(5,1),o+Vector2i(7,4)))
+					await avanzar_s(6)
+				_ok("Arquero derrotado",Flags.i().tiene("ptsietecaminos.cats3.arq"),_vida_arquero(lab))
 			4:
 				if manual:
 					colocar_jugador(o+Vector2i(4,5))
@@ -91,7 +98,8 @@ func _escenario() -> void:
 				else:
 					_ok("Triple haz",await _lanzar_sostenido("agua",["linea_x","linea_x","linea_x"],o+Vector2i(7,4),o+Vector2i(7,6),2.8))
 				await avanzar_s(12)
-				_ok("Pozo lleno",z._cumple("cats5_nivel","alcanzado"))
+				var nv: Node = z.nodo("cats5_nivel")
+				_ok("Pozo lleno",z._cumple("cats5_nivel","alcanzado"),"pozo %.3f de %.2f · cubo %.2f · tirando %s" % [nv.profundidad,nv.objetivo,lab.cubo.nivel_agua,lab.cubo.tirando])
 			6:
 				if manual:
 					for i in range(2):
@@ -136,6 +144,27 @@ func _escenario() -> void:
 						break
 					await process_frame
 				_ok("Vuelta a la orilla inicial",celda_jugador()==lab.muelle and jugador.is_processing())
+
+## El arquero de la sala 3 según su vigía; null si ya no está.
+func _arquero(lab: Node) -> Combate3D:
+	for e in (lab.z.nodo("cats3_vg") as Node).get("vistos"):
+		if is_instance_valid(e) and (e as Combate3D).arquero:
+			return e as Combate3D
+	return null
+
+func _vida_arquero(lab: Node) -> String:
+	var a: Combate3D = _arquero(lab)
+	return "arquero retirado" if a == null else "arquero %.1f de %.1f, muerto %s" % [a.health, a.vida_max, a.muerto]
+
+## Pone el ratón sobre la casilla `c` (el punto de pantalla donde cae ahora con la cámara que hay).
+func _raton_en(c: Vector2i) -> void:
+	if lanzador.camara == null:
+		return
+	var p: Vector3 = Terreno3D.centro_de(c, 0.0)
+	var ev := InputEventMouseMotion.new()
+	ev.position = root.get_final_transform() * lanzador.camara.unproject_position(Vector3(p.x, float(jugador.call("y_pies_actual")), p.z))
+	ev.global_position = ev.position
+	Input.parse_input_event(ev)
 
 func _lastre(o: Vector2i) -> bool:
 	colocar_jugador(o+Vector2i(6,3))
@@ -186,6 +215,11 @@ func _lanzar_sostenido(elem: String, glifos: Array, objetivo: Vector2i, desde: V
 		n += 1
 	if lanzador._haz_sost.is_empty() or not lanzador._empezar_haz_sostenido():
 		return false
-	await avanzar_s(seg)
+	# 01/01/2027: desde el 31/12 el chorro sostenido gira hacia el ratón (`Hechizo.HAZ_GIRA`). Sin nadie que apunte, se iba del objetivo a medio sostén:
+	# el ratón se mantiene sobre él, como quien apunta.
+	var ini: float = reloj.t
+	while reloj.t - ini < seg - 1.0e-6:
+		_raton_en(objetivo)
+		await process_frame
 	lanzador._terminar_haz_sostenido("suelta")
 	return true
