@@ -105,6 +105,23 @@ static func base(cuerpo: String) -> Dictionary:
 	return c
 
 
+## Cambia en la complexión `c` el color de pelo o el tono de piel por los de nombre `pelo` / `piel` («» = se queda el que tenga). Para los vecinos con
+## nombre, que fijan lo que el sorteo dejaría al azar (la hilandera vieja es cana). false si algún nombre no existe; entonces no cambia ese.
+static func fijar(c: Dictionary, pelo: String, piel: String) -> bool:
+	var bien: bool = true
+	for par in [[pelo, PELOS, "pelo", "pelo_color"], [piel, PIELES, "piel", "piel_tinte"]]:
+		if String(par[0]) == "":
+			continue
+		var hallado: bool = false
+		for e in (par[1] as Array):
+			if String(e[0]) == String(par[0]):
+				c[par[2]] = String(e[0])
+				c[par[3]] = e[1]
+				hallado = true
+		bien = bien and hallado
+	return bien
+
+
 ## Pone la complexión `c` a un personaje ya cargado. `alto_base` es lo que mide en el juego un habitante de alto 1,0 (la jugadora mide 1,0).
 static func aplicar(pj: Pj3D, c: Dictionary, alto_base: float = 1.0) -> void:
 	if pj == null or c.is_empty():

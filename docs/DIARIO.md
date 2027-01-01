@@ -17968,3 +17968,11 @@ Pablo, al ver la lámina: «no me convence la silueta. Se nota que está modific
 - **En el juego:** `habitante_varon` y `FormaVaron` quedan como **provisionales**, marcados en el código. No hay ningún varón colocado en ningún nivel.
 - **Se queda:** el cuerpo de mujer, `Complexion`, el color por shader y `personaje` / `id` en `Pj3D`.
 - **Pendiente cuando llegue el GLB:** rig con el esqueleto de ella (Blender), cambiar `CUERPO_DE`, y la ropa: pasarla de un cuerpo a otro midiendo los dos (sin probar) o encajarla prenda a prenda.
+
+## 1/1/2027 · Vecinos por piezas: catálogo, recetas de oficio y ensamblador (Pablo, chat)
+Pablo: «quiero hacer un sistema modular por tanto creemos un sistema que nos permita crear varios personajes juntando las piezas». Documento: `docs/SISTEMA_VECINOS_2027-01-01.md`.
+- **Nuevo:** `nucleo/datos/vecinos.json` (ranuras, colores, piezas, oficios, vecinos con nombre), `jugador/vecinos.gd` (`Vecinos.ficha(oficio, semilla)`, `ficha_de(vecino)`, `montar(ficha)`, `pendientes()`, `errores()`), `herramientas/prueba_vecinos.gd` (31 comprobaciones) y `herramientas/captura_vecinos.gd` (láminas en `docs/capturas/vecinos/`).
+- **Sin arte nuevo:** cinco oficios con las ocho prendas de `jugadora_intermedia`, teñidas. Ocho piezas más están apuntadas como pendientes; el pedido, con las reglas para que una pieza sea combinable, en `arte/meshy/PROMPTS_KIT_VECINOS.md` (sustituye a `PROMPTS_CALDERERO.md`: el calderero pasa a ser una combinación del kit).
+- **Toca archivos del Juego y de Pipeline (avisado aquí):** `jugador/pj_3d.gd` gana `tenir_prenda(prenda, telas)` y apunta qué materiales son de cada prenda. `presentacion/material_personaje_3d.gd`: el shader de juguete gana el tinte por ventana de tono y valor (uniforms `tenir`, `tela1`, `tinte1`, `tela2`, `tinte2`), apagado por defecto. La lámina de la jugadora en pose fija es idéntica píxel a píxel con el shader de antes y con el nuevo.
+- **Para quien encaje ropa nueva (Pipeline):** una pieza se tiñe bien si su tela principal es de un solo tono y los ribetes de otro bien distinto. Al instalarla, medir el tono de la tela en la textura y apuntarlo en `vecinos.json`.
+- **Falta:** cabezas como pieza, el cuerpo de varón, herramientas en la mano y colocar vecinos en un nivel.

@@ -1,0 +1,200 @@
+extends SceneTree
+## PRUEBA DE LOS VECINOS POR PIEZAS (1/1/2027, encargo de Pablo: «un sistema que nos permita crear varios personajes juntando las piezas»):
+## `jugador/vecinos.gd`, `nucleo/datos/vecinos.json`, `Pj3D.tenir_prenda` y el tinte del shader de juguete. Sin ventana:
+##   godot --headless --path . --script res://herramientas/prueba_vecinos.gd
+## (1) el json: sin errores; cada pieza con modelo tiene su prenda y su .glb; las pendientes se listan y no se sortean.
+## (2) la ficha: la misma semilla da lo mismo; una pieza por ranura y en su ranura; solo piezas y colores de la receta; semillas distintas, gente distinta.
+## (3) las reglas: una capucha tapa el tocado; el cuerpo en espera no se sortea pero se puede pedir, y pedirlo no cambia el resto de la ficha.
+## (4) montar: el personaje lleva puestas las prendas de la ficha y solo esas, teñidas las que tocan y no las demás; la jugadora no lleva tinte.
+## (5) los vecinos con nombre: lo fijado a mano manda sobre el sorteo.
+## (6) los errores: un nombre mal escrito en el json se detecta.
+
+const N: int = 300
+
+var _fallos: int = 0
+
+
+func _initialize() -> void:
+	await _probar()
+	print("FALLOS: %d" % _fallos)
+	quit(0 if _fallos == 0 else 1)
+
+
+func _ok(nombre: String, bien: bool, info: String = "") -> void:
+	if not bien:
+		_fallos += 1
+	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
+
+
+## Los ShaderMaterial de juguete de una prenda puesta y cuántos llevan el tinte encendido.
+func _tenidos(pj: Pj3D, prenda: String) -> Vector2i:
+	var suyos: Array = (pj.get("_juguete_de_prenda") as Dictionary).get(prenda, [])
+	var n: int = 0
+	for m in suyos:
+		var v: Variant = (m as ShaderMaterial).get_shader_parameter("tenir")
+		if v != null and float(v) > 0.0:
+			n += 1
+	return Vector2i(suyos.size(), n)
+
+
+func _probar() -> void:
+	Estado.nuevo()
+	Flags.nuevo()
+	Vecinos.recargar()
+
+	# 1 · el json
+	_ok("1 vecinos.json se lee y no tiene errores", Vecinos.errores().is_empty(), str(Vecinos.errores()))
+	_ok("1 hay ranuras, piezas, oficios y vecinos", Vecinos.ranuras().size() >= 3 and Vecinos.piezas().size() >= 8 and Vecinos.oficios().size() >= 3
+		and Vecinos.vecinos().size() >= 1, "%d ranuras, %d piezas, %d oficios, %d vecinos" % [Vecinos.ranuras().size(), Vecinos.piezas().size(),
+		Vecinos.oficios().size(), Vecinos.vecinos().size()])
+	var con_modelo: int = 0
+	var malas: Array = []
+	for id in Vecinos.piezas():
+		if Vecinos.pendientes().has(id):
+			if Vecinos.disponible(String(id)):
+				malas.append("%s está pendiente y disponible a la vez" % id)
+			continue
+		con_modelo += 1
+		if not Vecinos.disponible(String(id)):
+			malas.append("%s no está disponible" % id)
+		if (Vecinos.pieza(String(id)).get("telas", {}) as Dictionary).is_empty():
+			malas.append("%s no tiene ninguna tela que teñir" % id)
+	_ok("1 cada pieza con modelo está disponible y tiene al menos una tela; las pendientes no lo están", malas.is_empty() and con_modelo >= 8,
+		"%d con modelo, %d pendientes %s" % [con_modelo, Vecinos.pendientes().size(), str(malas)])
+	_ok("1 la lista de lo que falta dice qué le falta a cada oficio", Vecinos.faltan_en("calderero").has("turbante")
+		and Vecinos.faltan_en("calderero").has("chaleco_bordado") and Vecinos.faltan_en("estudiante").is_empty(),
+		"calderero %s, estudiante %s" % [Vecinos.faltan_en("calderero"), Vecinos.faltan_en("estudiante")])
+	# estudiante: 2 túnicas × 3 abrigos = 6 atuendos, cada uno con 2 colores de pantalón × 2 de túnica × 2 de abrigo = 8.
+	_ok("1 atuendos posibles de estudiante: 48 (contado a mano)", Vecinos.atuendos_posibles("estudiante") == 48, str(Vecinos.atuendos_posibles("estudiante")))
+
+	# 2 · la ficha
+	var a: Dictionary = Vecinos.ficha("hilandera", 7)
+	var b: Dictionary = Vecinos.ficha("hilandera", 7)
+	_ok("2 la misma semilla da la misma ficha", not a.is_empty() and Vecinos.texto(a) == Vecinos.texto(b) and a["piezas"] == b["piezas"] and a["colores"] == b["colores"],
+		Vecinos.texto(a))
+	_ok("2 un oficio que no existe no da ficha", Vecinos.ficha("astronauta", 1).is_empty() and Vecinos.montar({}) == null)
+	var fuera: Array = []
+	var distintas: Dictionary = {}
+	var atuendos: Dictionary = {}
+	var usadas: Dictionary = {}
+	for o in Vecinos.oficios():
+		var receta: Dictionary = Vecinos.oficio(String(o))
+		for i in N:
+			var f: Dictionary = Vecinos.ficha(String(o), i)
+			distintas[Vecinos.texto(f)] = true
+			atuendos["%s %s %s" % [o, f["piezas"], f["colores"]]] = true
+			if Vecinos.CUERPOS_EN_ESPERA.has(f["cuerpo"]):
+				fuera.append("%s %d: cuerpo en espera %s" % [o, i, f["cuerpo"]])
+			for r in (f["piezas"] as Dictionary):
+				var p: String = String(f["piezas"][r])
+				usadas[p] = true
+				if not (receta["piezas"].get(r, {}) as Dictionary).has(p):
+					fuera.append("%s %d: %s no está en su receta de %s" % [o, i, p, r])
+				if String(Vecinos.pieza(p).get("ranura", "")) != String(r):
+					fuera.append("%s %d: %s puesta en %s" % [o, i, p, r])
+				if not Vecinos.disponible(p):
+					fuera.append("%s %d: lleva %s, que no tiene modelo" % [o, i, p])
+			for clave in (f["colores"] as Dictionary):
+				if not (f["piezas"] as Dictionary).values().has(String(clave).get_slice(".", 0)):
+					fuera.append("%s %d: color para %s, que no lleva" % [o, i, clave])
+				if not (receta.get("colores", {}).get(clave, {}) as Dictionary).has(f["colores"][clave]):
+					fuera.append("%s %d: %s en «%s», que su receta no admite" % [o, i, clave, f["colores"][clave]])
+			for r in (f["piezas"] as Dictionary):
+				for t in (Vecinos.pieza(String(f["piezas"][r])).get("tapa", []) as Array):
+					if (f["piezas"] as Dictionary).has(t):
+						fuera.append("%s %d: lleva %s bajo %s, que la tapa" % [o, i, f["piezas"][t], f["piezas"][r]])
+	_ok("2 en %d por oficio: solo piezas de su receta, en su ranura y con modelo; solo colores que la receta admite" % N, fuera.is_empty(), str(fuera.slice(0, 4)))
+	_ok("2 casi todos son personas distintas", distintas.size() > int(N * Vecinos.oficios().size() * 0.97), "%d de %d" % [distintas.size(), N * Vecinos.oficios().size()])
+	_ok("2 salen muchos atuendos distintos (más de 150)", atuendos.size() > 150, str(atuendos.size()))
+	var sin_usar: Array = []
+	for id in Vecinos.piezas():
+		if Vecinos.disponible(String(id)) and not usadas.has(id):
+			sin_usar.append(id)
+	_ok("2 toda pieza con modelo la lleva alguien", sin_usar.is_empty(), str(sin_usar))
+
+	# 3 · las reglas
+	# El turbante no tiene modelo: para probar que una capucha tapa el tocado se le presta en memoria la prenda de otra pieza.
+	var datos: Dictionary = Vecinos.datos()
+	datos["piezas"]["turbante"] = {"ranura": "tocado", "prenda": "capucha_verde_int", "telas": {}}
+	datos["oficios"]["estudiante"]["piezas"]["tocado"] = {"turbante": 1}
+	var con_capucha: int = 0
+	var tapados_mal: int = 0
+	for i in 60:
+		var f: Dictionary = Vecinos.ficha("estudiante", i)
+		if String(f["piezas"].get("abrigo", "")) != "":
+			con_capucha += 1
+			if (f["piezas"] as Dictionary).has("tocado"):
+				tapados_mal += 1
+	_ok("3 quien lleva capucha no lleva tocado (60 estudiantes, todos con capucha)", con_capucha == 60 and tapados_mal == 0, "%d con capucha, %d con tocado debajo" % [con_capucha, tapados_mal])
+	datos["oficios"]["calderero"]["piezas"]["tocado"] = {"turbante": 1}
+	var f_t: Dictionary = Vecinos.ficha("calderero", 1)
+	_ok("3 y quien no lleva capucha sí lo lleva", String(f_t["piezas"].get("tocado", "")) == "turbante", str(f_t["piezas"]))
+	Vecinos.recargar()
+	var sorteada: Dictionary = Vecinos.ficha("labradora", 5)
+	var pedida: Dictionary = Vecinos.ficha("labradora", 5, "varon")
+	_ok("3 el cuerpo en espera se puede pedir a mano, y pedirlo no cambia las piezas ni los colores", pedida["cuerpo"] == "varon" and sorteada["cuerpo"] == "mujer"
+		and pedida["piezas"] == sorteada["piezas"] and pedida["colores"] == sorteada["colores"], "%s / %s" % [Vecinos.texto(sorteada), Vecinos.texto(pedida)])
+	_ok("3 un cuerpo que no existe no da ficha", Vecinos.ficha("labradora", 5, "ogro").is_empty())
+
+	# 4 · montar
+	var f4: Dictionary = {}
+	for i in 100:
+		f4 = Vecinos.ficha("hilandera", i)
+		if (f4["piezas"] as Dictionary).size() == 3 and String(f4["colores"].get("conjunto.camisa", "x")) == "" and String(f4["colores"].get("conjunto.pantalon", "")) != "":
+			break
+	var pj: Pj3D = Vecinos.montar(f4)
+	_ok("4 una hilandera con tres piezas se monta", pj != null and (f4["piezas"] as Dictionary).size() == 3, Vecinos.texto(f4))
+	if pj == null:
+		return
+	root.add_child(pj)
+	var esperadas: Array = []
+	for r in Vecinos.ranuras():
+		if (f4["piezas"] as Dictionary).has(r):
+			esperadas.append(String(Vecinos.pieza(String(f4["piezas"][r]))["prenda"]))
+	_ok("4 lleva puestas las prendas de su ficha y solo esas", Array(pj.ropa_puesta()) == esperadas, "%s / %s" % [pj.ropa_puesta(), esperadas])
+	_ok("4 es un habitante (no la jugadora) y recuerda su ficha", pj.personaje == "habitante_mujer" and pj.rol_visual == "npc" and pj.get_meta("ficha", {}) == f4)
+	var tenidas: Array = []
+	for r in Vecinos.ranuras():
+		var id: String = String(f4["piezas"].get(r, ""))
+		if id == "":
+			continue
+		var quiere: bool = not Vecinos.telas_de(id, f4["colores"]).is_empty()
+		var t: Vector2i = _tenidos(pj, String(Vecinos.pieza(id)["prenda"]))
+		tenidas.append("%s %d/%d" % [id, t.y, t.x])
+		_ok("4 %s: %s" % [id, "teñida en todas sus superficies" if quiere else "sin teñir"], t.x > 0 and t.y == (t.x if quiere else 0), "%d de %d" % [t.y, t.x])
+	_ok("4 el conjunto se tiñe solo en el pantalón (una ventana), no en la camisa", Vecinos.telas_de("conjunto", f4["colores"]).size() == 1, str(tenidas))
+	var otra: Dictionary = Vecinos.ficha("viajera", 6)
+	var puestas: Array = Vecinos.vestir(pj, otra)
+	_ok("4 se puede volver a vestir con otra ficha: se quita lo anterior", Array(pj.ropa_puesta()) == puestas and not puestas.is_empty(), "%s" % [pj.ropa_puesta()])
+	var jug := Pj3D.new()
+	root.add_child(jug)
+	jug.cargar("jugadora_intermedia")
+	var con_tinte: int = 0
+	for e in (jug.get("_juguete") as Array):
+		var v: Variant = (e[1] as ShaderMaterial).get_shader_parameter("tenir")
+		if v != null and float(v) > 0.0:
+			con_tinte += 1
+	_ok("4 la jugadora no lleva tinte (su shader hace lo de siempre)", con_tinte == 0, str(con_tinte))
+	_ok("4 teñir una prenda que no lleva puesta no hace nada", jug.tenir_prenda("capa_larga_int", [{"tono": 0.0, "ancho": 0.04}]) == 0)
+
+	# 5 · con nombre
+	var h: Dictionary = Vecinos.ficha_de("hilandera_del_castano")
+	_ok("5 la hilandera del castaño: cana, de granate y sin abrigo, como está escrita", not h.is_empty() and h["complexion"]["pelo"] == "cano"
+		and h["piezas"].get("torso", "") == "tunica_corta" and not (h["piezas"] as Dictionary).has("abrigo")
+		and h["colores"].get("tunica_corta.tela", "") == "granate" and h["nombre"] == "La hilandera del castaño", Vecinos.texto(h))
+	_ok("5 sus colores son solo de piezas que lleva", h["colores"].keys().all(func(k): return (h["piezas"] as Dictionary).values().has(String(k).get_slice(".", 0))),
+		str(h["colores"]))
+	_ok("5 un vecino que no existe no da ficha", Vecinos.ficha_de("nadie").is_empty())
+	var pj5: Pj3D = Vecinos.montar(h)
+	_ok("5 y se monta", pj5 != null and Array(pj5.ropa_puesta()) == ["conjunto_int", "tunica_verde_int"], str(pj5.ropa_puesta() if pj5 != null else []))
+	if pj5 != null:
+		pj5.free()
+
+	# 6 · errores
+	Vecinos.datos()["oficios"]["hilandera"]["piezas"]["torso"]["tunica_korta"] = 1
+	Vecinos.datos()["oficios"]["hilandera"]["colores"]["capelina.tela"]["fucsia"] = 1
+	Vecinos.datos()["oficios"]["hilandera"]["piezas"]["abrigo"]["tunica_corta"] = 1
+	var errs: Array = Vecinos.errores()
+	_ok("6 una pieza mal escrita, un color que no existe y una pieza en otra ranura se detectan (3 errores)", errs.size() == 3, str(errs))
+	Vecinos.recargar()
+	_ok("6 y al recargar el json vuelve a estar bien", Vecinos.errores().is_empty())

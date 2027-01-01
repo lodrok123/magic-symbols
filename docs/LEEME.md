@@ -2,6 +2,8 @@
 
 - **[La ruta de la demo, vigente (16/12/2026)](RUTA_DEMO.md)**: cueva de Terra Fina → Bosque 01 → Bosque 02 → Monte Sumicio → Guardabosques y cabaña → Cueva del Canouro. Incluye los hechizos de cada nivel, el final, el encargo de Marimanta y la exportación. Los documentos de rutas y kits anteriores llevan el aviso «Superado».
 
+- [Vecinos por piezas (1/1/2027)](SISTEMA_VECINOS_2027-01-01.md): piezas, colores, oficios y vecinos en `nucleo/datos/vecinos.json`; `Vecinos.ficha(oficio, semilla)` sortea y `Vecinos.montar` devuelve el personaje. Cinco oficios y 42 vecinos de muestra con las ocho prendas de la jugadora, teñidas. Ocho piezas pendientes: [`arte/meshy/PROMPTS_KIT_VECINOS.md`](../arte/meshy/PROMPTS_KIT_VECINOS.md).
+
 - [Los cuerpos de los habitantes de Terra Fina (1/1/2027)](CUERPOS_HABITANTES_2027-01-01.md): el de mujer es `jugadora_intermedia`; el de varón derivado de ella no convence (Pablo: «se nota que está modificada») y queda provisional: se pide entero a Meshy (`arte/meshy/PROMPTS_HABITANTE_VARON.md`). Se quedan la varianza por semilla y el color de pelo y piel en el shader.
 
 - [Gamefeel del libro de hechizos (29/12/2026)](GAMEFEEL_LIBRO_2026-12-29.md): tinta en el trazo, pluma al escribir, relleno automático sello → glifos, raspador al borrar y color del elemento en los sellos; interruptores, capturas y lo que falta por oír. [Páginas: 4 en la demo y cómo llegar a 16](PAGINAS_LIBRO_ESCALADO_2026-12-29.md): capítulos de 4 ya hechos y cinco alternativas comparadas.

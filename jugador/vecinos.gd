@@ -1,0 +1,375 @@
+class_name Vecinos
+extends RefCounted
+
+## VECINOS POR PIEZAS (1/1/2027, Pablo: «quiero hacer un sistema modular… que nos permita crear varios personajes juntando las piezas»).
+##
+## Un vecino no es un modelo: es una FICHA, una lista de piezas elegidas. Con pocas piezas salen muchos vecinos, y una pieza nueva les sirve a todos los
+## oficios que la admitan. Todo sale de `nucleo/datos/vecinos.json`; aquí no hay nombres de prendas ni de oficios.
+##
+##   PIEZA   una prenda de Ropa3D con su RANURA (base, torso, abrigo, tocado: una pieza por ranura) y sus TELAS, las zonas que se pueden teñir.
+##   COLOR   un tinte con nombre (granate, pardo…): la misma túnica en cinco colores sin otra textura (Pj3D.tenir_prenda).
+##   OFICIO  una receta: qué piezas puede llevar en cada ranura y en qué colores, con pesos. Es lo que hace que una hilandera se lea como hilandera.
+##   VECINO  alguien con nombre: un oficio, una semilla y, si hace falta, piezas y colores fijados a mano.
+##
+## `ficha(oficio, semilla)` sortea; la misma semilla da siempre la misma ficha, así un vecino se guarda como un número. `montar(ficha)` devuelve el Pj3D.
+##
+## PIEZAS PENDIENTES: una pieza con `"pendiente": true` está pedida pero aún no tiene modelo. Las recetas ya pueden nombrarla; el sorteo la salta. Así el
+## json es también la lista de lo que falta por hacer (`pendientes()`, `faltan_en(oficio)`), y el día que llega el modelo basta con quitarle la marca.
+##
+## Cuerpo, estatura, proporciones, pelo y piel no son piezas: los pone Complexion con la misma semilla.
+
+const RUTA: String = "res://nucleo/datos/vecinos.json"
+## Cuerpos que el sorteo no elige: el varón derivado no convenció a Pablo («se nota que está modificada») y espera su modelo de Meshy
+## (arte/meshy/PROMPTS_HABITANTE_VARON.md). Pedido a mano (`ficha(oficio, semilla, "varon")`) sí sale. Vaciar cuando llegue.
+const CUERPOS_EN_ESPERA: Array = ["varon"]
+
+static var _datos: Dictionary = {}
+static var _leido: bool = false
+
+
+static func datos() -> Dictionary:
+	if not _leido:
+		_leido = true
+		var txt: String = FileAccess.get_file_as_string(RUTA)
+		var d: Variant = JSON.parse_string(txt)
+		if d is Dictionary:
+			_datos = d
+		else:
+			push_error("Vecinos: no se puede leer %s" % RUTA)
+	return _datos
+
+
+## Vuelve a leer el json (para la prueba y para herramientas que lo editan).
+static func recargar() -> void:
+	_leido = false
+	_datos = {}
+
+
+static func ranuras() -> Array:
+	return datos().get("ranuras", [])
+
+
+static func piezas() -> Dictionary:
+	return datos().get("piezas", {})
+
+
+static func oficios() -> Array:
+	return (datos().get("oficios", {}) as Dictionary).keys()
+
+
+static func oficio(id: String) -> Dictionary:
+	return (datos().get("oficios", {}) as Dictionary).get(id, {})
+
+
+static func vecinos() -> Array:
+	return (datos().get("vecinos", {}) as Dictionary).keys()
+
+
+static func pieza(id: String) -> Dictionary:
+	return piezas().get(id, {})
+
+
+## ¿Se puede poner ya esta pieza? (existe, no está pendiente y su prenda está en ropa.json)
+static func disponible(id: String) -> bool:
+	var p: Dictionary = pieza(id)
+	return not p.is_empty() and not bool(p.get("pendiente", false)) and Ropa3D.existe(String(p.get("prenda", "")))
+
+
+## Las piezas pedidas que aún no tienen modelo: la lista de arte por hacer.
+static func pendientes() -> Array:
+	var res: Array = []
+	for id in piezas():
+		if bool((piezas()[id] as Dictionary).get("pendiente", false)):
+			res.append(id)
+	return res
+
+
+## Las piezas pendientes que nombra la receta de un oficio: lo que le falta para verse como se ha pensado.
+static func faltan_en(id_oficio: String) -> Array:
+	var res: Array = []
+	for r in (oficio(id_oficio).get("piezas", {}) as Dictionary).values():
+		for p in (r as Dictionary):
+			if String(p) != "" and bool(pieza(String(p)).get("pendiente", false)) and not res.has(p):
+				res.append(p)
+	return res
+
+
+## LA FICHA del vecino `semilla` del oficio `id_oficio`: {oficio, cuerpo, semilla, piezas: {ranura: pieza}, colores: {"pieza.tela": color}, complexion}.
+## `cuerpo` «» = lo sortea la receta. La misma semilla da siempre la misma ficha. {} si el oficio no existe o no admite ese cuerpo.
+static func ficha(id_oficio: String, semilla: int, cuerpo: String = "") -> Dictionary:
+	var receta: Dictionary = oficio(id_oficio)
+	if receta.is_empty():
+		return {}
+	var dado := RandomNumberGenerator.new()
+	dado.seed = hash("vecino:%s:%d" % [id_oficio, semilla])
+	# El cuerpo se sortea SIEMPRE, aunque venga dado: así pedir el cuerpo a mano no cambia el resto de la ficha.
+	var pesos: Dictionary = {}
+	for c in (receta.get("cuerpos", {}) as Dictionary):
+		if Complexion.CUERPOS.has(c) and not CUERPOS_EN_ESPERA.has(c):
+			pesos[c] = receta["cuerpos"][c]
+	var sorteado: String = _sorteo(dado, pesos)
+	if cuerpo == "":
+		cuerpo = sorteado
+	if not Complexion.CUERPOS.has(cuerpo):
+		return {}
+	var f: Dictionary = {"oficio": id_oficio, "cuerpo": cuerpo, "semilla": semilla, "piezas": {}, "colores": {}}
+	var tapadas: Array = []
+	# Las ranuras se sortean por orden, y cada una gasta su tirada aunque no pueda llevar nada: quitar o añadir una pieza a una ranura no cambia las demás.
+	for r in ranuras():
+		var opciones: Dictionary = {}
+		for p in ((receta.get("piezas", {}) as Dictionary).get(r, {}) as Dictionary):
+			if String(p) == "" or (disponible(String(p)) and _admite(String(p), cuerpo)):
+				opciones[p] = receta["piezas"][r][p]
+		var elegida: String = _sorteo(dado, opciones)
+		if elegida == "" or tapadas.has(r):
+			continue
+		f["piezas"][r] = elegida
+		for t in (pieza(elegida).get("tapa", []) as Array):
+			tapadas.append(String(t))
+	_sortear_colores(f, receta, dado)
+	f["complexion"] = Complexion.de(cuerpo, hash("vecino:%s:%d" % [id_oficio, semilla]) & 0x7fffffff)
+	return f
+
+
+## La ficha de un vecino con nombre: la de su oficio y semilla, con lo que tenga fijado a mano encima. {} si no existe.
+static func ficha_de(id_vecino: String) -> Dictionary:
+	var v: Dictionary = (datos().get("vecinos", {}) as Dictionary).get(id_vecino, {})
+	if v.is_empty():
+		return {}
+	var f: Dictionary = ficha(String(v.get("oficio", "")), int(v.get("semilla", 0)), String(v.get("cuerpo", "")))
+	if f.is_empty():
+		return {}
+	f["vecino"] = id_vecino
+	f["nombre"] = String(v.get("nombre", id_vecino))
+	var cambia_pieza: bool = false
+	for r in (v.get("piezas", {}) as Dictionary):
+		var p: String = String(v["piezas"][r])
+		if p == "":
+			f["piezas"].erase(r)
+		elif disponible(p):
+			f["piezas"][r] = p
+		cambia_pieza = true
+	if cambia_pieza:
+		# Colores de las piezas que ya no lleva, fuera; las nuevas, en su color de origen salvo que el vecino diga otro.
+		for clave in (f["colores"] as Dictionary).keys():
+			if not (f["piezas"] as Dictionary).values().has(String(clave).get_slice(".", 0)):
+				f["colores"].erase(clave)
+	for clave in (v.get("colores", {}) as Dictionary):
+		f["colores"][clave] = String(v["colores"][clave])
+	Complexion.fijar(f["complexion"], String(v.get("pelo", "")), String(v.get("piel", "")))
+	return f
+
+
+## EL PERSONAJE de una ficha: Pj3D cargado, con su complexión, vestido y teñido. Quien llama lo añade al árbol y lo coloca. null si la ficha no vale.
+static func montar(f: Dictionary, alto_base: float = 1.0) -> Pj3D:
+	var c: Dictionary = f.get("complexion", {})
+	if c.is_empty():
+		return null
+	var pj := Pj3D.new()
+	if not pj.cargar(String(c["personaje"])):
+		pj.free()
+		return null
+	Complexion.aplicar(pj, c, alto_base)
+	vestir(pj, f)
+	pj.set_meta("ficha", f)
+	return pj
+
+
+## Viste a `pj` con las piezas y los colores de la ficha (quita antes lo que llevara). Devuelve las prendas puestas.
+static func vestir(pj: Pj3D, f: Dictionary) -> Array:
+	for p in pj.ropa_puesta().duplicate():
+		pj.quitar_ropa(String(p))
+	var puestas: Array = []
+	for r in ranuras():
+		var id: String = String((f.get("piezas", {}) as Dictionary).get(r, ""))
+		if id == "" or not disponible(id):
+			continue
+		var prenda: String = String(pieza(id)["prenda"])
+		if not pj.poner_ropa(prenda):
+			continue
+		puestas.append(prenda)
+		pj.tenir_prenda(prenda, telas_de(id, f.get("colores", {})))
+	return puestas
+
+
+## Las ventanas de tinte de la pieza `id` con los colores de una ficha, como las pide Pj3D.tenir_prenda. Vacío si va en su color de origen.
+static func telas_de(id: String, colores: Dictionary) -> Array:
+	var res: Array = []
+	var tabla: Dictionary = datos().get("colores", {})
+	for nombre in (pieza(id).get("telas", {}) as Dictionary):
+		var color: String = String(colores.get("%s.%s" % [id, nombre], ""))
+		if color == "" or not tabla.has(color):
+			continue
+		var tela: Dictionary = pieza(id)["telas"][nombre]
+		var c: Array = tabla[color]
+		res.append({"tono": tela["tono"], "ancho": tela["ancho"], "valor": tela.get("valor", [0.0, 1.0]),
+			"giro": float(c[0]) - float(tela["tono"]), "sat": float(c[1]), "val": float(c[2]) * float(tela.get("luz", 1.0))})
+	return res
+
+
+## La ficha en una línea, para láminas y registros: «hilandera 7 · mujer · torso: tunica_corta (granate) · …».
+static func texto(f: Dictionary) -> String:
+	if f.is_empty():
+		return ""
+	var partes: Array = ["%s %d" % [String(f.get("nombre", f["oficio"])), int(f["semilla"])], String(f["cuerpo"])]
+	for r in ranuras():
+		var id: String = String((f["piezas"] as Dictionary).get(r, ""))
+		if id == "":
+			continue
+		var tintes: Array = []
+		for clave in (f["colores"] as Dictionary):
+			if String(clave).get_slice(".", 0) == id and String(f["colores"][clave]) != "":
+				tintes.append(String(f["colores"][clave]))
+		partes.append("%s: %s%s" % [r, id, "" if tintes.is_empty() else " (%s)" % ", ".join(tintes)])
+	var c: Dictionary = f.get("complexion", {})
+	if not c.is_empty():
+		partes.append("pelo %s, piel %s" % [c["pelo"], c["piel"]])
+	return " · ".join(partes)
+
+
+## Cuántos atuendos distintos (piezas × colores, sin contar el cuerpo ni la complexión) puede dar hoy la receta de un oficio, con las piezas que ya existen.
+static func atuendos_posibles(id_oficio: String) -> int:
+	var receta: Dictionary = oficio(id_oficio)
+	var total: int = 0
+	var combos: Array = [{"piezas": [], "tapadas": []}]
+	for r in ranuras():
+		var nuevas: Array = []
+		for combo in combos:
+			var opciones: Array = []
+			for p in ((receta.get("piezas", {}) as Dictionary).get(r, {}) as Dictionary):
+				if String(p) == "" or disponible(String(p)):
+					opciones.append(String(p))
+			if opciones.is_empty() or (combo["tapadas"] as Array).has(r):
+				opciones = [""]
+			for p in opciones:
+				var n: Dictionary = {"piezas": (combo["piezas"] as Array).duplicate(), "tapadas": (combo["tapadas"] as Array).duplicate()}
+				if p != "":
+					n["piezas"].append(p)
+					n["tapadas"].append_array(pieza(p).get("tapa", []))
+				nuevas.append(n)
+		combos = nuevas
+	for combo in combos:
+		var n: int = 1
+		for p in combo["piezas"]:
+			for tela in (pieza(String(p)).get("telas", {}) as Dictionary):
+				n *= maxi(1, _colores_de(receta, String(p), String(tela)).size())
+		total += n
+	return total
+
+
+## Lo que está mal en el json (vacío = todo bien). Lo pasa `herramientas/prueba_vecinos.gd`: un nombre mal escrito en una receta no da error al jugar,
+## solo un vecino al que le falta una prenda.
+static func errores() -> Array:
+	var res: Array = []
+	var d: Dictionary = datos()
+	if d.is_empty():
+		return ["no se puede leer %s" % RUTA]
+	var tabla: Dictionary = d.get("colores", {})
+	for id in piezas():
+		var p: Dictionary = piezas()[id]
+		if not ranuras().has(String(p.get("ranura", ""))):
+			res.append("pieza %s: ranura «%s» desconocida" % [id, p.get("ranura", "")])
+		for t in (p.get("tapa", []) as Array):
+			if not ranuras().has(String(t)):
+				res.append("pieza %s: tapa una ranura desconocida «%s»" % [id, t])
+		if bool(p.get("pendiente", false)):
+			continue
+		if not Ropa3D.existe(String(p.get("prenda", ""))):
+			res.append("pieza %s: su prenda «%s» no está en ropa.json" % [id, p.get("prenda", "")])
+		elif not ResourceLoader.exists(Ropa3D.CARPETA_MODELOS + String(Ropa3D.datos_de(String(p["prenda"])).get("glb", "")) + ".glb"):
+			res.append("pieza %s: falta el .glb de «%s»" % [id, p["prenda"]])
+		for cuerpo in (p.get("cuerpos", []) as Array):
+			if not Complexion.CUERPOS.has(cuerpo):
+				res.append("pieza %s: cuerpo desconocido «%s»" % [id, cuerpo])
+	for id in oficios():
+		var receta: Dictionary = oficio(id)
+		var algun_cuerpo: bool = false
+		for c in (receta.get("cuerpos", {}) as Dictionary):
+			if not Complexion.CUERPOS.has(c):
+				res.append("oficio %s: cuerpo desconocido «%s»" % [id, c])
+			elif float(receta["cuerpos"][c]) > 0.0 and not CUERPOS_EN_ESPERA.has(c):
+				algun_cuerpo = true
+		if not algun_cuerpo:
+			res.append("oficio %s: ningún cuerpo que se pueda sortear" % id)
+		for r in (receta.get("piezas", {}) as Dictionary):
+			if not ranuras().has(r):
+				res.append("oficio %s: ranura desconocida «%s»" % [id, r])
+			for p in (receta["piezas"][r] as Dictionary):
+				if String(p) == "":
+					continue
+				if pieza(String(p)).is_empty():
+					res.append("oficio %s: pieza desconocida «%s»" % [id, p])
+				elif String(pieza(String(p)).get("ranura", "")) != String(r):
+					res.append("oficio %s: «%s» va en %s, no en %s" % [id, p, pieza(String(p)).get("ranura", ""), r])
+		for clave in (receta.get("colores", {}) as Dictionary):
+			res.append_array(_errores_de_clave("oficio %s" % id, String(clave), (receta["colores"][clave] as Dictionary).keys(), tabla))
+	for id in vecinos():
+		var v: Dictionary = d["vecinos"][id]
+		if oficio(String(v.get("oficio", ""))).is_empty():
+			res.append("vecino %s: oficio desconocido «%s»" % [id, v.get("oficio", "")])
+		if String(v.get("cuerpo", "")) != "" and not Complexion.CUERPOS.has(String(v["cuerpo"])):
+			res.append("vecino %s: cuerpo desconocido «%s»" % [id, v["cuerpo"]])
+		for r in (v.get("piezas", {}) as Dictionary):
+			var p: String = String(v["piezas"][r])
+			if not ranuras().has(r):
+				res.append("vecino %s: ranura desconocida «%s»" % [id, r])
+			elif p != "" and String(pieza(p).get("ranura", "")) != String(r):
+				res.append("vecino %s: «%s» no es una pieza de %s" % [id, p, r])
+		for clave in (v.get("colores", {}) as Dictionary):
+			res.append_array(_errores_de_clave("vecino %s" % id, String(clave), [v["colores"][clave]], tabla))
+		if not Complexion.fijar({}, String(v.get("pelo", "")), String(v.get("piel", ""))):
+			res.append("vecino %s: pelo «%s» o piel «%s» desconocidos" % [id, v.get("pelo", ""), v.get("piel", "")])
+	return res
+
+
+static func _errores_de_clave(quien: String, clave: String, colores: Array, tabla: Dictionary) -> Array:
+	var res: Array = []
+	var p: Dictionary = pieza(clave.get_slice(".", 0))
+	if p.is_empty() or clave.get_slice_count(".") != 2:
+		return ["%s: color para «%s», que no es pieza.tela" % [quien, clave]]
+	if not bool(p.get("pendiente", false)) and not (p.get("telas", {}) as Dictionary).has(clave.get_slice(".", 1)):
+		res.append("%s: «%s» no tiene la tela «%s»" % [quien, clave.get_slice(".", 0), clave.get_slice(".", 1)])
+	for c in colores:
+		if String(c) != "" and not tabla.has(String(c)):
+			res.append("%s: color desconocido «%s» en %s" % [quien, c, clave])
+	return res
+
+
+static func _admite(id: String, cuerpo: String) -> bool:
+	var cuerpos: Array = pieza(id).get("cuerpos", [])
+	return cuerpos.is_empty() or cuerpos.has(cuerpo)
+
+
+static func _colores_de(receta: Dictionary, id: String, tela: String) -> Dictionary:
+	return (receta.get("colores", {}) as Dictionary).get("%s.%s" % [id, tela], {})
+
+
+## Un color por tela de cada pieza de la ficha, de los que la receta admite para ella; sin receta para esa tela, su color de origen.
+static func _sortear_colores(f: Dictionary, receta: Dictionary, dado: RandomNumberGenerator) -> void:
+	for r in ranuras():
+		var id: String = String((f["piezas"] as Dictionary).get(r, ""))
+		if id == "":
+			continue
+		for tela in (pieza(id).get("telas", {}) as Dictionary):
+			var opciones: Dictionary = _colores_de(receta, id, String(tela))
+			if not opciones.is_empty():
+				f["colores"]["%s.%s" % [id, tela]] = _sorteo(dado, opciones)
+
+
+## Una clave del diccionario {opción: peso}, por peso. Gasta SIEMPRE una tirada (aunque no haya opciones) y recorre las claves ordenadas: el resultado no
+## depende del orden en que estén escritas en el json.
+static func _sorteo(dado: RandomNumberGenerator, pesos: Dictionary) -> String:
+	var r: float = dado.randf()
+	var claves: Array = pesos.keys()
+	claves.sort()
+	var total: float = 0.0
+	for k in claves:
+		total += maxf(0.0, float(pesos[k]))
+	if total <= 0.0:
+		return ""
+	r *= total
+	for k in claves:
+		r -= maxf(0.0, float(pesos[k]))
+		if r <= 0.0:
+			return String(k)
+	return String(claves[claves.size() - 1])

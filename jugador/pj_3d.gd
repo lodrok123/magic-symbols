@@ -349,6 +349,7 @@ static var pbr_juguete_activo: bool = true         ## rugosidad media-alta en ve
 ## (MATCAP_INTENSIDAD, PISO_SOMBRA, BRILLO_LUZ; el color de la sombra es el global `amb_sombra_pers` de Ambiente3D). Hay que fijarlo ANTES de cargar() el personaje.
 static var material_juguete: bool = true
 var _juguete: Array = []                           ## [material de control, ShaderMaterial, último estado copiado] por superficie opaca
+var _juguete_de_prenda: Dictionary = {}            ## id de prenda puesta -> sus ShaderMaterial de juguete (ver `tenir_prenda`)
 
 const ROUGHNESS_JUGUETE: float = 0.72              ## media-alta: un brillo ancho y suave, no un espejo (metalness sigue en 0)
 const RIM_POTENCIA: float = 7.0                    ## cuánto se pega el brillo a la arista (más = más fino). 21/10 (Pablo): con 1,8 / 1,1 rodeaba al personaje como un halo
@@ -556,7 +557,15 @@ func poner_ropa(prenda_id: String) -> bool:
 ## Lo que Ropa3D.poner hace con cada prenda antes de colgarla: darle la forma del cuerpo (FORMA_DE) y los materiales del personaje.
 func _preparar_prenda(nodo: Node3D) -> void:
 	_dar_forma(nodo)
+	var desde: int = _juguete.size()
 	_preparar_materiales(nodo)
+	# Qué materiales de juguete son de esta prenda (para teñirla: `tenir_prenda`). Ropa3D.poner ya le ha puesto `ropa_id` a la malla.
+	for mi in nodo.find_children("*", "MeshInstance3D", true, false):
+		if mi.has_meta("ropa_id"):
+			var suyos: Array = []
+			for i in range(desde, _juguete.size()):
+				suyos.append(_juguete[i][1])
+			_juguete_de_prenda[String(mi.get_meta("ropa_id"))] = suyos
 
 
 ## Da a las mallas con piel de `nodo` (el modelo recién cargado, o una prenda) la forma del cuerpo de este personaje. Antes de `_preparar_materiales`:
@@ -577,6 +586,18 @@ func colorear(pelo: Color, piel: Color) -> int:
 			MaterialPersonaje3D.recolorear(e[1] as ShaderMaterial, pelo, piel)
 			n += 1
 	return n
+
+
+## TIÑE LA TELA de una prenda puesta (1/1/2027, piezas de los habitantes): la misma túnica en verde, granate o azul sin otra textura. `telas` son hasta dos
+## ventanas de color con su cambio (MaterialPersonaje3D.tenir); vacío la deja como viene. Devuelve cuántas superficies tiñó (0 si no la lleva puesta).
+## Hay que llamarlo después de `poner_ropa`: una prenda que se quita y se vuelve a poner estrena materiales.
+func tenir_prenda(prenda_id: String, telas: Array) -> int:
+	if _modelo == null or Ropa3D.puesta(_modelo, prenda_id) == null:
+		return 0
+	var suyos: Array = _juguete_de_prenda.get(prenda_id, [])
+	for m in suyos:
+		MaterialPersonaje3D.tenir(m as ShaderMaterial, telas)
+	return suyos.size()
 
 
 ## Pone la ropa de serie del personaje (ROPA_POR_DEFECTO). La usa `cargar` y, al leer una partida, quien se quede sin nada puesto (3/12: una partida guardada
