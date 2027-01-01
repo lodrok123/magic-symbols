@@ -1,0 +1,122 @@
+{
+	"_notas": [
+		"La alternativa a laminas.json: una lámina POR OFICIO, seis piezas distintas cada una, como la del cantero (lo único que el modelo denso de Meshy ha dado separado). Trece generaciones. Sin componer ni generar: python3 arte/meshy/componer_lamina.py arte/meshy/entrada/mouras/laminas_por_oficio.json"
+	],
+	"origen": "piezas",
+	"salida": "laminas_oficio",
+	"columnas": 3,
+	"celda": 364,
+	"aumento": 3,
+	"fondo": [
+		254,
+		244,
+		236
+	],
+	"tolerancia": 12,
+	"laminas": {
+		"oficio_agricultora": [
+			"agricultora/blusa",
+			"agricultora/cesta",
+			"agricultora/delantal",
+			"agricultora/falda",
+			"agricultora/hoz",
+			"agricultora/zapatos"
+		],
+		"oficio_artista": [
+			"artista/blusa",
+			"artista/corpino",
+			"artista/fajin",
+			"artista/falda",
+			"artista/pandereta",
+			"artista/zapatos"
+		],
+		"oficio_cantera": [
+			"cantera/bolsa",
+			"cantera/botas",
+			"cantera/brazales",
+			"cantera/martillo",
+			"cantera/pantalones",
+			"cantera/vestido"
+		],
+		"oficio_cazadora": [
+			"cazadora/botas",
+			"cazadora/brazales",
+			"cazadora/capa",
+			"cazadora/carcaj",
+			"cazadora/cinturon",
+			"cazadora/vestido"
+		],
+		"oficio_constructora": [
+			"constructora/botas",
+			"constructora/escuadra",
+			"constructora/fajin",
+			"constructora/planos",
+			"constructora/sobrevestido",
+			"constructora/vestido_lino"
+		],
+		"oficio_custodia": [
+			"custodia/anilla",
+			"custodia/broche",
+			"custodia/capa",
+			"custodia/cinturon",
+			"custodia/vestido",
+			"custodia/xiganton"
+		],
+		"oficio_ganadera": [
+			"ganadera/bolsa",
+			"ganadera/botas",
+			"ganadera/capa_lana",
+			"ganadera/cayado",
+			"ganadera/panuelo",
+			"ganadera/vestido"
+		],
+		"oficio_herrera": [
+			"herrera/botas",
+			"herrera/brazales",
+			"herrera/camisa",
+			"herrera/falda",
+			"herrera/mandil",
+			"herrera/martillo"
+		],
+		"oficio_hilandera": [
+			"hilandera/delantal",
+			"hilandera/huso",
+			"hilandera/manton",
+			"hilandera/ovillo",
+			"hilandera/vestido",
+			"hilandera/zapatos"
+		],
+		"oficio_maestra": [
+			"maestra/estola",
+			"maestra/horquilla",
+			"maestra/libro",
+			"maestra/tunica",
+			"maestra/vestido",
+			"maestra/zapatos"
+		],
+		"oficio_minera": [
+			"minera/bandolera",
+			"minera/botas",
+			"minera/farol",
+			"minera/manton",
+			"minera/pantalones",
+			"minera/vestido"
+		],
+		"oficio_orfebre": [
+			"orfebre/blusa",
+			"orfebre/corpino",
+			"orfebre/delantal",
+			"orfebre/falda",
+			"orfebre/peineta",
+			"orfebre/zapatos"
+		],
+		"oficio_viajera": [
+			"viajera/bolsa",
+			"viajera/botas",
+			"viajera/capa",
+			"viajera/catalejo",
+			"viajera/mochila",
+			"viajera/vestido"
+		]
+	}
+}

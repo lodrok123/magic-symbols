@@ -286,10 +286,13 @@ Pablo trajo trece oficios con sus seis piezas ya recortadas: «agrupemos lo máx
 2. **Componer:** `arte/meshy/componer_lamina.py <laminas.json>` toma un recorte por pieza, le quita el fondo rellenando desde los bordes
    (una blusa clara no se confunde con el fondo) y las pega en cuadrícula sobre un fondo liso. Cuadrada (4×4): si Meshy encuadra la
    imagen en un cuadrado, una lámina apaisada desperdicia la mitad.
-3. **Agrupar por tipo, no por oficio:** las de un tipo se colocan con el mismo modo de `colocar_kit.py`, y lo que no es ropa (los
-   objetos de mano) queda en una lámina que puede esperar.
-4. **Textura a 4K** (`meshy_generar.py --textura 4k`): cuesta lo mismo que a 2K y es lo único que se reparte entre las piezas del lote.
+3. **NO agrupar por tipo con el modelo denso.** Lo hice (trece vestidos en una lámina) y Meshy devolvió UN vestido inventado: 30
+   créditos perdidos. El modelo denso (`latest`) toma los objetos parecidos por vistas del mismo y los funde; ya había pasado con las
+   caras y estaba apuntado. Con él, cada lámina lleva piezas DISTINTAS (un oficio: vestido, botas, bolsa… como el cantero). Para
+   objetos parecidos juntos, el otro modelo: `--inteligente 25000` (`meshy-t3`), con su tope de 25 000 caras para toda la lámina.
+4. **Textura a 4K** (`meshy_generar.py --textura 4k`): cuesta lo mismo que a 2K (probado) y es lo único que se reparte entre las piezas.
 5. **Los ids los escribe el compositor** (`<lámina>.ids.txt`) contando las cajas como `separar_lamina.py`: un par de botas separadas
    son dos (`_a`, `_b`); unos zapatos que se solapan en el dibujo, una.
-6. **Trece por lámina es lo probado** (la lámina del bosque, 13; las caras, 12). Antes de gastar en todas, una de prueba.
+6. **Antes de gastar en todas, una de prueba** (esta vez ahorró 150 créditos). Y antes de la prueba, releer qué falló en los lotes
+   anteriores: `arte/meshy/entrada/cabezas_varon/LEEME.md` y `arte/meshy/entrada/mouras/LEEME.md`.
 

@@ -18184,3 +18184,16 @@ lo máximo posible para ahorrar los créditos)». Un zip con trece oficios de mu
 - **Dudas abiertas:** si trece piezas por lámina aguantan el bordado (por eso la prueba); un lote denso con textura 4K puede pasar de
   los 100 MB que admite GitHub por archivo (el del cantero, a 2K, pesa 63).
 
+## 1/1/2027 (noche, 11) — La prueba de las mouras: trece vestidos fundidos en uno (30 créditos perdidos)
+
+Con permiso de Pablo para esa orden, lámina 1 (trece vestidos) con el modelo denso y textura 4K. Saldo: 428 → **398**.
+
+- **Resultado: un solo vestido, inventado** (`arte/meshy/entrada/mouras/lotes/1_vestidos_meshy.glb`, un trozo de 1,43 M de triángulos;
+  vistas en `1_vestidos_vistas.png`). Ninguno de los trece de Pablo.
+- **Fallo mío, evitable:** que el modelo denso funde los objetos parecidos estaba escrito en `cabezas_varon/LEEME.md` desde esta mañana,
+  y agrupé por tipo, que es juntar lo parecido. La propuesta de Pablo (seis por lámina, por oficio) era la que repetía lo que funcionó
+  con el cantero. Corregido en el encargo J de la guía y en el `LEEME.md` de las mouras.
+- **Sí probado:** `--textura 4k` da textura de 4096 por los mismos 30 créditos.
+- **Sin gastar más.** Dos salidas apuntadas en el `LEEME.md` (otro modelo, `meshy-t3`, 20 créditos por lámina; o el denso por oficio,
+  `laminas_por_oficio.json`, 390 créditos). Decide Pablo.
+

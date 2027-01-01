@@ -40,6 +40,22 @@ Los objetos de mano no son ropa: si hay que esperar con algo, es la lámina 6.
 Después, como el cantero (encargo E de `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`): colocar sobre `jugadora_intermedia`, instalar y dar de
 alta cada oficio. Se instalan una vez, sobre el cuerpo de serie: las cinco siluetas las llevan sin más.
 
-## Estado
+## Estado: la prueba falló (1/1/2027)
 
-**Nada generado todavía.** Láminas compuestas y miradas; la generación de prueba (la 1, 30 créditos) espera el permiso de Pablo.
+**Lámina 1 (trece vestidos), modelo denso `latest`, textura 4K: 30 créditos, y salió UN SOLO vestido**, inventado: largo, sin mangas,
+azul marino con bordado dorado; ninguno de los trece. `lotes/1_vestidos_meshy.glb` (1,43 M de triángulos, un solo trozo; tarea
+`01a2d3ac-16f0-76fe-9fd8-b33ff4d6fbd0`) y `lotes/1_vestidos_vistas.png`. Está bien hecho y hueco: puede servir de prenda, pero no es de Pablo.
+
+**Era un fallo ya apuntado** (`../cabezas_varon/LEEME.md`): el modelo denso toma varios objetos PARECIDOS por vistas del mismo y los
+funde. Pasó con cuatro caras, con ocho peinados y ahora con trece vestidos. Agrupar por tipo es justo lo que lo provoca: junta lo
+parecido. El lote del cantero salió separado porque eran seis piezas DISTINTAS.
+
+Lo que sí quedó probado: `--textura 4k` funciona y cuesta lo mismo (textura de 4096, 30 créditos).
+
+Dos salidas, ninguna probada con ropa:
+
+1. **`meshy-t3` (`--inteligente 25000 --textura 4k`, 20 créditos por lámina)**, con las mismas seis láminas por tipo: 120 créditos.
+   Es el modelo que dio las doce caras separadas. Su tope son 25 000 caras cuadradas PARA TODA LA LÁMINA: unos 3 800 triángulos por
+   pieza con trece, 8 000 con seis (las prendas del juego tienen hoy de 14 000 a 24 000). Y no se sabe si saca la ropa hueca.
+2. **Modelo denso, una lámina por oficio** (`laminas_por_oficio.json`: seis piezas distintas, como el cantero): 13 × 30 = 390 créditos.
+   Ojo: varios oficios llevan dos prendas parecidas (vestido y sobrevestido, túnica y vestido), que podrían fundirse.
