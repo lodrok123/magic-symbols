@@ -20909,3 +20909,15 @@ A la pregunta «¿El vakamulo se queda sin soltar carne?», Pablo: «Que vuelva 
 - **Qué cambia:** vuelven la tabla `verraco` (una carne segura y un 35 % de una segunda) y las dos líneas de `Verraco3D._morir` que la sueltan. La carne sale ahora del vakamulo y del cofre de provisiones; patata y zanahoria, solo del cofre. Los jarrones siguen en `botin=zona`.
 - **Pruebas:** 0 fallos en `prueba_cocina` (52; ahora pide que el vakamulo suelte una o dos carnes y las retira antes de contar el cofre), `prueba_botin` (81), `prueba_bd` (55) y `prueba_compila`.
 - **SIN JUGAR.** La carne suelta se ve como la esfera de color de los objetos sin pieza: no tiene modelo 3D.
+
+## 01/01/2027 · Cueva de Terra Fina: roca a los lados de las dos puertas y la reja
+
+Pablo: «Cerrar los tres. Pongo roca a los lados de las dos puertas y la reja, sin agrandarlas».
+
+- **Qué cambia:** `puerta_1` (19,41), `puerta_3` (49,25) y `cats10_verja` (40,20) llevan a cada lado dos `cv_pared_recta` espalda con espalda, metidas un poco tras la hoja o el marco. Regla por tipo de pieza en `presentacion/muros_piezas_cueva.gd`, sin tabla de casillas; el modelo, el mapa y el código de las puertas no se tocan. Las tres se hunden al abrirse, así que no chocan con la roca.
+- **Sólida, con un límite:** ese hueco es suelo por el que se anda, así que la roca frena a la jugadora (`Terreno3D.jambas`, lo mismo que en las ruinas). Los enemigos y los hechizos que pasen pegados al borde la atraviesan: su suelo va por casillas. Los postes del marco de la reja también son sólidos ahora. Con X se quitan roca y cuerpos a la vez.
+- **Paso abierto:** 1,04 u en las de madera (lo limita la hoja) y 0,98 u en la reja (las basas de su marco); la jugadora mide 0,5 u.
+- **Descartado:** tapar con un bloque liso de roca de fondo; asomaba como una tabla (1,2 % de la pantalla). Ahora 0,05 % o menos. Por lo mismo se cambian los `CierreMuro` de los dos muros que se rompen por la misma pareja de paredes.
+- **Ojo al medir:** `TriangleMesh` con las mallas de Meshy en sus medidas propias (diminutas) se salta triángulos; hay que pasarlas antes a unidades del juego. `medir_dientes_muros` no se ha revisado por esto.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_piezas_cueva` (79; con `romper`, 21 como debe), `prueba_guardado_cierre`, `prueba_colision_contorno`, `prueba_cueva_terra_fina_escena`, `prueba_materiales_cueva` y `prueba_nivel_ruta Cueva_Terrafina`. `prueba_colisiones_mapa` no acaba a tiempo (en cuarentena, MS-1068).
+- **SIN JUGAR.** Se ve en `tools\probar_piezas_cueva.cmd`. Sin tocar: la puerta del jefe (76,2) deja 0,52-0,60 u a cada lado.

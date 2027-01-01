@@ -4,6 +4,8 @@ extends "res://herramientas/escenario_base.gd"
 ## Opciones tras `--`: `vista=<trozo de nombre>` (se puede repetir) saca solo esas vistas; `coste` mide la gráfica; `base` mide la memoria de vídeo y
 ## lo que tarda en montarse TerrafinaC sin los muros. Sin `vista=` ni `coste`, saca todas las vistas.
 ## `rompibles`: los dos muros que se rompen (enteros, a medio golpear, rompiéndose y rotos) y las puertas y la reja (muro_*.jpg, puerta_*.jpg).
+## `puertas [solo=<nombre>]`: las puertas y la reja, cerradas, abiertas y a medio abrir, de frente y ±40° desde los dos lados (puertas_*.jpg).
+## `relleno`: cuánta pantalla ocupa el relleno liso (CierrePuerta_, ArcoPuerta_, CierreMuro_) en las vistas de la partida; no guarda fotos.
 ## `andar [sufijo=antes]` saca las tiras de la jugadora andando (andar_*.jpg) y de la cámara girando (andar_girar_*.jpg), con los muros nuevos.
 ## Salida en output/cueva_vestida/: <vista>_ahora.jpg, <vista>_nuevos.jpg y <vista>_hoja.jpg (antes | nuevos).
 
@@ -64,6 +66,12 @@ func _escenario() -> void:
 	_ocultar_ui(root)
 	if args.has("rompibles"):
 		await _rompibles()
+		return
+	if args.has("relleno"):
+		await _relleno()
+		return
+	if args.has("puertas"):
+		await _puertas(args)
 		return
 	if args.has("andar"):
 		await _andar(args)
@@ -174,6 +182,144 @@ func _rompibles() -> void:
 		_poner_jugadora(r[1])
 		await avanzar(50)
 		_rejilla([await _foto()], 1, "%s_roto_dentro" % r[0])
+
+
+## Cada puerta con roca a los lados: una hoja con las tres miradas de cada lado (arriba un lado, abajo el otro), cerrada y abierta, y una a medio abrir.
+func _puertas(args: PackedStringArray) -> void:
+	pz.poner(true)
+	var solo: String = ""
+	for a in args:
+		if a.begins_with("solo="):
+			solo = a.trim_prefix("solo=")
+	# De cerca y a la altura de la jugadora, con cámara propia; la de la arena solo así (ir hasta ella dispara la presentación o saca del nivel).
+	var juego: Camera3D = root.get_camera_3d()
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.fov = 45.0
+	var S: float = Terreno3D.casilla
+	for c in [Vector2i(19, 41), Vector2i(49, 25), Vector2i(40, 20), Vector2i(76, 2)]:
+		var nombre: String = "jefe1_puerta" if c == Vector2i(76, 2) else ("reja_cats10" if c == Vector2i(40, 20) else ("puerta_1" if c == Vector2i(19, 41) else "puerta_3"))
+		if solo != "" and not nombre.contains(solo):
+			continue
+		var ve: Vector3 = Vector3(1, 0, 0) if nombre.begins_with("puerta_") else Vector3(0, 0, -1)   # hacia dónde mira la cámara
+		var de: Vector3 = Vector3((c.x + 0.5) * S, Terreno3D.alto_suelo, (c.y + 0.5) * S)
+		var cerca: Array = []
+		for giro in [-30.0, 0.0, 30.0]:
+			cam.environment = _sin_niebla(juego)
+			cam.global_position = de - ve.rotated(Vector3.UP, deg_to_rad(giro)) * 4.6 + Vector3(0, 3.0, 0)
+			cam.look_at(de + Vector3(0, 0.9, 0))
+			cam.current = true
+			await avanzar(8)
+			cerca.append(await _foto())
+		_rejilla(cerca, 3, "puertas_cerca_%s" % nombre)
+	juego.current = true
+	await avanzar(5)
+	for d in muros.jambas_puertas:
+		var nombre: String = String(d.puerta.name)
+		if solo != "" and not nombre.contains(solo):
+			continue
+		var c: Vector2i = d.celda
+		var e := Vector2i(1, 0) if absf((d.eje as Vector3).x) > 0.5 else Vector2i(0, 1)
+		# [casilla de la jugadora, giro de frente]: en un paso de este a oeste, se mira a lo largo de él.
+		var lados: Array = [[c - e, 270.0], [c + e, 90.0]] if e.x == 1 else [[c + e, 0.0], [c - e, 180.0]]
+		for estado in ["cerrada", "abriendo", "abierta"]:
+			if estado == "abriendo":
+				d.puerta.poner(true)
+				await avanzar(12)
+				_rejilla([await _foto()], 1, "puertas_%s_%s" % [nombre, estado])
+				await avanzar(70)
+				continue
+			var fotos: Array = []
+			for lado in lados:
+				for giro in [-40.0, 0.0, 40.0]:
+					_girar(0.0)
+					_poner_jugadora(lado[0])
+					_girar(fposmod(lado[1] + giro, 360.0))
+					await avanzar(45)
+					fotos.append(await _foto())
+			_rejilla(fotos, 3, "puertas_%s_%s" % [nombre, estado])
+	_girar(0.0)
+
+
+## El % de pantalla que ocupa el relleno: la misma foto, quieta, con él pintado de un color plano y de otro; lo que cambia es él.
+func _pct_relleno(prefijos: Array) -> float:
+	var mallas: Array = muros.raiz.get_children().filter(func(n): return n is MeshInstance3D and prefijos.any(func(k): return String(n.name).begins_with(k)))
+	var antes: Array = mallas.map(func(m): return m.material_override)
+	_ocultar_ui(root)
+	paused = true
+	var fotos: Array = []
+	for color in [Color(1, 0, 1), Color(0, 1, 0)]:
+		var plano := StandardMaterial3D.new()
+		plano.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		plano.disable_fog = true
+		plano.albedo_color = color
+		for m in mallas:
+			m.material_override = plano
+		for i in 4:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var img: Image = root.get_texture().get_image()
+		img.convert(Image.FORMAT_RGB8)
+		fotos.append(img)
+	paused = false
+	for i in mallas.size():
+		mallas[i].material_override = antes[i]
+	var a: PackedByteArray = fotos[0].get_data()
+	var b: PackedByteArray = fotos[1].get_data()
+	var n: int = 0
+	for i in range(0, a.size(), 3):
+		if absi(a[i] - b[i]) + absi(a[i + 1] - b[i + 1]) + absi(a[i + 2] - b[i + 2]) > 150:
+			n += 1
+	return 100.0 * n / (a.size() / 3)
+
+
+func _relleno() -> void:
+	pz.poner(true)
+	for d in muros.jambas_puertas:
+		var c: Vector2i = d.celda
+		var e := Vector2i(1, 0) if absf((d.eje as Vector3).x) > 0.5 else Vector2i(0, 1)
+		var lados: Array = [[c - e, 270.0], [c + e, 90.0]] if e.x == 1 else [[c + e, 0.0], [c - e, 180.0]]
+		for estado in ["cerrada", "abierta"]:
+			d.puerta.poner(estado == "abierta")
+			await avanzar(90)
+			var l := ""
+			var peor: float = 0.0
+			for lado in lados:
+				for giro in [-40.0, 0.0, 40.0]:
+					_girar(0.0)
+					_poner_jugadora(lado[0])
+					_girar(fposmod(lado[1] + giro, 360.0))
+					await avanzar(45)
+					var v: float = await _pct_relleno(["CierrePuerta_", "ArcoPuerta_"])
+					peor = maxf(peor, v)
+					l += " %.3f" % v
+			print("RELLENO %s %s: peor %.3f %% ·%s" % [d.puerta.name, estado, peor, l])
+		d.puerta.poner(false)
+		await avanzar(60)
+	for r in ROTOS:
+		var muro: Node3D = null
+		for n in get_nodes_in_group("muro_agrietado3d"):
+			if n.celda == r[1]:
+				muro = n
+		for estado in ["entero", "roto"]:
+			if estado == "roto":
+				_girar(0.0)
+				_poner_jugadora(r[2])
+				muro.romper({"por": "otro"})
+				await avanzar(120)
+			var l := ""
+			var peor: float = 0.0
+			for m in MIRADAS:
+				_girar(0.0)
+				_poner_jugadora(r[2 + int(m[1])])
+				_girar(fposmod(m[2], 360.0))
+				await avanzar(45)
+				var v: float = await _pct_relleno(["CierreMuro_"])
+				peor = maxf(peor, v)
+				l += " %.3f" % v
+			print("RELLENO %s %s: peor %.3f %% ·%s" % [r[0], estado, peor, l])
+	_girar(0.0)
+	_ok("medido el relleno", muros.jambas_puertas.size() == 3)
 
 
 ## Recorridos de la opción `andar`: [nombre, desde (casilla), hasta (casilla)].

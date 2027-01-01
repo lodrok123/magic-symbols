@@ -205,6 +205,7 @@ func _escenario() -> void:
 	var huellas: Dictionary = nuevo.huellas_de_los_modelos()
 	var viejas: Array = GUION.IDS.filter(func(id): return huellas[id].size() != muros.huella(id).size())
 	_ok("las huellas guardadas son las de los modelos", viejas.is_empty(), str(viejas))
+	await _comprobar_puertas(muros, romper)
 	nuevo.free()
 	print("PIEZAS %d" % muros.puestas.size())
 
@@ -392,7 +393,6 @@ func _comprobar_rompibles_x(muros: Node) -> void:
 ## Enteros: ningún rayo de un lado al otro pasa. Quitados: queda un paso de 1,2 u o más a la altura del cuerpo. Y miden como la roca de al lado.
 func _comprobar_rompibles(muros: Node) -> void:
 	var S: float = Terreno3D.casilla
-	var mallas: Dictionary = {}
 	for mv in muros.muros_vestidos:
 		var n: Node3D = mv[0]
 		var nombre: String = "muro (%d,%d)" % [n.celda.x, n.celda.y]
@@ -408,20 +408,8 @@ func _comprobar_rompibles(muros: Node) -> void:
 		var lado := Vector3(eje.z, 0, eje.x)
 		var hondo: float = absf(caja_muro.size.dot(eje))
 		_ok(nombre + " no se sale de su casilla más de 0,15 u", hondo <= S + 0.3, "%.2f u de hondo, casilla %.2f" % [hondo, S])
-		var roca: Array = []
-		var muro: Array = []
-		var todas: Array = muros.raiz.find_children("*", "MeshInstance3D", true, false)
-		todas.append_array(cuerpo.find_children("*", "MeshInstance3D", true, false))
-		for h in todas:
-			var mi: MeshInstance3D = h
-			if mi.mesh == null:
-				continue
-			var c: AABB = mi.global_transform * mi.mesh.get_aabb()
-			if not c.intersects(AABB(centro - Vector3(S * 2.0, 0.5, S * 2.0), Vector3(S * 4.0, 5.0, S * 4.0))):
-				continue
-			if not mallas.has(mi.mesh):
-				mallas[mi.mesh] = mi.mesh.generate_triangle_mesh()
-			(muro if cuerpo.is_ancestor_of(mi) else roca).append([mi.global_transform.affine_inverse(), mallas[mi.mesh]])
+		var roca: Array = _mallas_cerca([muros.raiz], centro)
+		var muro: Array = _mallas_cerca([cuerpo], centro)
 		var pasan: Array = []
 		var tirados: int = 0
 		var libre: float = 99.0
@@ -692,3 +680,233 @@ func _comprobar_roca_de_fondo(muros: Node) -> void:
 				peor = maxf(peor, sobra)
 	_ok("la roca de fondo no tapa más de la cuenta desde ningún lado", altos == 0, "%d vértices, el peor %.2f u de más" % [altos, peor])
 
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Las puertas y la reja: selladas por los lados, sólidas, y con paso cuando se abren
+# ---------------------------------------------------------------------------------------------------------------------
+
+var volando: Array = []
+
+
+func _circulos() -> int:
+	var n: int = 0
+	for c in Terreno3D.jambas:
+		n += (Terreno3D.jambas[c] as Array).size()
+	return n
+
+
+## Las mallas a la vista de `raices` a menos de dos casillas y media de `centro`, juntas en una y en unidades del mundo: con cada malla en sus
+## medidas (las de Meshy vienen diminutas) `TriangleMesh` se salta triángulos. [[Transform3D, TriangleMesh]], como las pide `_toca_alguna`.
+func _mallas_cerca(raices: Array, centro: Vector3) -> Array:
+	var S: float = Terreno3D.casilla
+	var caras := PackedVector3Array()
+	for raiz_ in raices:
+		var todas: Array = (raiz_ as Node).find_children("*", "MeshInstance3D", true, false)
+		if raiz_ is MeshInstance3D:
+			todas.append(raiz_)
+		for h in todas:
+			var mi: MeshInstance3D = h
+			if mi.mesh == null or not mi.is_visible_in_tree() or mi.mesh is QuadMesh or mi.mesh is PlaneMesh or String(mi.name) == "sombra_contacto":
+				continue
+			var c: AABB = mi.global_transform * mi.mesh.get_aabb()
+			if not c.intersects(AABB(centro - Vector3(S * 1.6, 0.5, S * 1.6), Vector3(S * 3.2, 5.0, S * 3.2))):
+				continue
+			var tf: Transform3D = mi.global_transform
+			var v: PackedVector3Array = mi.mesh.get_faces()
+			for i in range(0, v.size(), 3):
+				var a: Vector3 = tf * v[i]
+				if absf(a.x - centro.x) < S * 1.6 and absf(a.z - centro.z) < S * 1.6:
+					caras.append(a)
+					caras.append(tf * v[i + 1])
+					caras.append(tf * v[i + 2])
+	var tm := TriangleMesh.new()
+	tm.create_from_faces(caras)
+	return [[Transform3D.IDENTITY, tm]]
+
+func _comprobar_puertas(muros: Node, romper: bool) -> void:
+	var S: float = Terreno3D.casilla
+	muros.poner(true)
+	await avanzar(3)
+	var celdas: Array = muros.jambas_puertas.map(func(d): return d.celda)
+	celdas.sort()
+	_ok("llevan roca las dos puertas y la reja, y la de la arena no", celdas == [Vector2i(19, 41), Vector2i(40, 20), Vector2i(49, 25)], str(celdas))
+	var con: int = _circulos()
+	muros.poner(false)
+	await avanzar(2)
+	var sin: int = _circulos()
+	muros.poner(true)
+	await avanzar(2)
+	_ok("con X no queda ningún cuerpo de las jambas, y vuelven al quitar X", sin == 0 and con > 20 and _circulos() == con, "%d con, %d sin, %d de vuelta" % [con, sin, _circulos()])
+	var bicho: Node3D = null
+	for n in get_nodes_in_group("combate3d"):
+		var guion: Script = n.get_script()
+		if guion != null and guion.resource_path.contains("gatopedro") and not n.muerto:
+			bicho = n
+			break
+	_ok("hay un gatopedro para cruzar", bicho != null)
+	for d in muros.jambas_puertas:
+		var puerta: Node3D = d.puerta
+		var nombre: String = String(puerta.name)
+		var c: Vector2i = d.celda
+		var lado: Vector3 = d.lado
+		var eje: Vector3 = d.eje
+		var centro := Vector3((c.x + 0.5) * S, Terreno3D.alto_suelo, (c.y + 0.5) * S)
+		var reja: bool = d.con_marco
+		if romper:                                    # la roca de un lado, apartada: tiene que verse a través
+			for i in 2:
+				(d.nodos[i] as Node3D).position += eje * 2.5
+		var partes: Array = [muros.raiz, puerta]
+		var mallas: Array = _mallas_cerca(partes, centro)
+		var pasan: Array = []
+		var tirados: int = 0
+		var desde: float = 0.72 if reja else 0.45          # solo los lados: ni los barrotes de la reja ni la rendija que trae la tabla de la hoja (a 0,39 u)
+		for y in [0.2, 0.6, 1.0, 1.4, float(d.tope) - 0.08]:
+			var s: float = -S * 0.55
+			while s <= S * 0.55:
+				if absf(s) >= desde:
+					for giro in [0.0, 30.0, -30.0]:
+						var dir: Vector3 = eje.rotated(Vector3.UP, deg_to_rad(giro))
+						var medio: Vector3 = centro + lado * s + Vector3(0, y, 0)
+						tirados += 1
+						if not _toca_alguna(mallas, medio - dir * 0.9, medio + dir * 0.9):
+							pasan.append([snappedf(s, 0.01), snappedf(y, 0.01), giro])
+				s += 0.05
+		_ok(nombre + " cerrada: ningún rayo pasa por los lados", pasan.is_empty() and tirados > 300, "%d de %d: %s" % [pasan.size(), tirados, pasan.slice(0, 8)])
+		# Abierta.
+		puerta.poner(true)
+		await avanzar_s(2.5)
+		mallas = _mallas_cerca(partes, centro)
+		var libre_mallas: float = 0.0
+		var tramo: float = 0.0
+		var s2: float = -S * 0.6
+		while s2 <= S * 0.6:
+			var libre: bool = true
+			for y in [0.25, 0.6, 1.0, 1.4]:
+				var o: Vector3 = centro + lado * s2 + Vector3(0, y, 0)
+				libre = libre and not _toca_alguna(mallas, o - eje * 0.9, o + eje * 0.9)
+			tramo = tramo + 0.02 if libre else 0.0
+			libre_mallas = maxf(libre_mallas, tramo)
+			s2 += 0.02
+		var minimo: float = INF
+		var maximo: float = -INF
+		var s3: float = -1.4
+		while s3 <= 1.4:
+			var toca: bool = false
+			var k: float = -S * 0.5
+			while k <= S * 0.5 and not toca:
+				toca = Terreno3D.choca_jamba(centro + lado * s3 + eje * k)
+				k += 0.04
+			if not toca:
+				minimo = minf(minimo, s3)
+				maximo = maxf(maximo, s3)
+			s3 += 0.02
+		var libre_cuerpos: float = maximo - minimo + 2.0 * Terreno3D.MARGEN_HUELLA
+		# 1,2 u o lo que den la hoja o los postes del marco (la reja: 1 u entre sus basas), con su cápsula (0,5) y 0,15 u por lado como mínimo.
+		var hoja_ancha: float = 1.13 if not reja else 1.1
+		var pide: float = maxf(0.8, minf(1.2, hoja_ancha - 0.15))
+		print("PASO %s: mallas %.2f u, cuerpos %.2f u (centro %.2f .. %.2f)" % [nombre, libre_mallas, libre_cuerpos, minimo, maximo])
+		_ok(nombre + " abierta: queda el paso que da la hoja (o 1,2 u)", libre_mallas >= pide and libre_cuerpos >= pide, "mallas %.2f, cuerpos %.2f, se pide %.2f" % [libre_mallas, libre_cuerpos, pide])
+		_ok(nombre + " sus cuerpos van con lo que se ve", absf(libre_cuerpos - libre_mallas) <= 0.25, "mallas %.2f, cuerpos %.2f" % [libre_mallas, libre_cuerpos])
+		_ok(nombre + " abierta: la casilla es transitable", not Terreno3D.bloqueada(c))
+		# La jugadora cruza andando, por el centro y pegada a cada lado, en los dos sentidos.
+		var atascos: Array = []
+		var hechos: int = 0
+		for sentido in [1.0, -1.0]:
+			for pegada in [0.0, minimo + 0.02, maximo - 0.02]:
+				var r: Array = await _cruzar(centro, lado, eje, float(sentido), float(pegada))
+				hechos += 1
+				if not r[0]:
+					atascos.append([int(sentido), snappedf(pegada, 0.01), r[1]])
+		_ok(nombre + " la jugadora cruza andando sin engancharse", atascos.is_empty() and hechos == 6, "%d, atascos %s" % [hechos, atascos])
+		if bicho != null:
+			var de: Vector3 = centro - eje * S
+			var a: Vector3 = centro + eje * S
+			bicho.position = de
+			bicho.quieto = true                       # sin decisiones propias: solo se le pide ir, con su búsqueda de camino y sus pasos
+			jugador.position = centro - eje * S * 2.0
+			maqueta._jugador.position = jugador.position
+			var llego: bool = false
+			var t0: float = reloj.t
+			while reloj.t - t0 < 10.0 and not llego:
+				await physics_frame
+				var dt: float = 1.0 / Engine.physics_ticks_per_second
+				var hacia: Vector3 = bicho._dir_hacia(a, dt)
+				bicho._mover_paso(hacia * bicho.v_base("run") * dt, false, true)
+				llego = Vector2(bicho.position.x - a.x, bicho.position.z - a.z).length() < 0.6
+			_ok(nombre + " el gatopedro cruza con su navegación", llego, "queda a %.2f u, en %s" % [Vector2(bicho.position.x - a.x, bicho.position.z - a.z).length(), bicho.position])
+			bicho.position = de - eje * S                 # fuera del camino de la flecha
+			var tira: Vector3 = centro - eje * 1.4
+			colocar_jugador(Terreno3D.celda_de(tira))
+			jugador.position = Vector3(tira.x, jugador.position.y, tira.z)
+			maqueta._jugador.position = jugador.position
+			await avanzar(5)
+			var antes_de: Array = root.find_children("*", "Node3D", true, false).filter(func(n): return n is HechizoVivo)
+			var salio: bool = lanzar("fuego", ["flecha"], eje)
+			var lejos_llega: float = -INF
+			for f in 60:
+				await process_frame
+				if f == 0 or f == 2:
+					for n in root.find_children("*", "Node3D", true, false):
+						if n is HechizoVivo and not antes_de.has(n):
+							antes_de.append(n)
+							volando.append(n)
+				for n in volando:
+					if is_instance_valid(n):
+						lejos_llega = maxf(lejos_llega, ((n as Node3D).global_position - centro).dot(eje))
+			volando.clear()
+			_ok(nombre + " una flecha recta por el centro pasa", salio and lejos_llega > 0.8, "salió %s, llega a %.2f u pasada la puerta" % [salio, lejos_llega])
+		puerta.poner(false)
+		await avanzar_s(2.0)
+		# El plan sale igual con la puerta ya abierta (partida guardada).
+		if nombre == "puerta_1":
+			puerta.poner(true)
+			await avanzar_s(2.0)
+			var otro: Node = GUION.new()
+			otro.cargar_mapa()
+			otro.puestas = muros.puestas
+			otro.raiz = Node3D.new()
+			root.add_child(otro.raiz)
+			otro._vestir_puertas(maqueta)
+			var iguales: bool = otro.jambas_puertas.size() == muros.jambas_puertas.size()
+			for e in otro.jambas_puertas:
+				for f in muros.jambas_puertas:
+					if e.celda == f.celda:
+						iguales = iguales and absf(e.borde - f.borde) < 0.01 and absf(e.alto - f.alto) < 0.01 and e.circulos.size() == f.circulos.size()
+			_ok("con una puerta ya abierta sale la misma roca", iguales)
+			otro.raiz.free()
+			otro.free()
+			puerta.poner(false)
+			await avanzar_s(2.0)
+
+
+## La jugadora, con la W, de un lado al otro de la puerta por `desvio` u a un lado del centro. [¿llega?, dónde se quedó].
+func _cruzar(centro: Vector3, lado: Vector3, eje: Vector3, sentido: float, desvio: float) -> Array:
+	var S: float = Terreno3D.casilla
+	var dir: Vector3 = eje * sentido
+	var giro: float = (270.0 if dir.x > 0.0 else 90.0) if absf(dir.x) > 0.5 else (0.0 if dir.z < 0.0 else 180.0)
+	maqueta._giro_cam = giro
+	var de: Vector3 = centro - dir * S * 0.75 + lado * desvio
+	de.y = jugador.position.y
+	jugador.position = de
+	maqueta._jugador.position = de
+	maqueta._camara_salto = true
+	await avanzar(20)
+	var giro_parado: bool = Jugador3D.MARCHA_GIRO_PARADO
+	var vuelta_curva: bool = Jugador3D.MARCHA_VUELTA_CURVA
+	Jugador3D.MARCHA_GIRO_PARADO = false
+	Jugador3D.MARCHA_VUELTA_CURVA = false
+	jugador.position = de
+	maqueta._jugador.position = de
+	_tecla(KEY_W, true)
+	var t0: float = reloj.t
+	var llega: bool = false
+	while reloj.t - t0 < 8.0 and not llega:
+		await process_frame
+		llega = (jugador.position - centro).dot(dir) > S * 0.6
+	_tecla(KEY_W, false)
+	Jugador3D.MARCHA_GIRO_PARADO = giro_parado
+	Jugador3D.MARCHA_VUELTA_CURVA = vuelta_curva
+	var queda := Vector2((jugador.position - centro).dot(dir), (jugador.position - centro).dot(lado))
+	maqueta._giro_cam = 0.0
+	return [llega, queda.snapped(Vector2(0.01, 0.01))]

@@ -175,8 +175,6 @@ const ROMPIBLE := "muro_agrietado"             ## el modelo de sillares (objetos
 const JAMBA_ASOMA := 0.15                      ## u que la jamba pasa de la cara de la roca, montada sobre el muro
 const JAMBA_SOBRE := 0.12                      ## u que la jamba pasa de la altura del muro
 const CIERRE_DESDE := 1.1                       ## u desde el centro del paso donde arranca la roca que cierra por dentro
-const CIERRE_LARGO := 0.85                      ## u que se mete en la roca
-const CIERRE_HONDO := 0.4                       ## u de grueso, a media hondura del muro
 const CARA_ROCA := 0.02                        ## casillas que las caras de la roca de un paso quedan dentro de la casilla
 const ALTO_MURO_MIN := 1.85
 const ALTO_MURO_MAX := 2.15
@@ -188,9 +186,25 @@ const MURO_COLOR := 0.08                      ## cuánto del color pardo de su t
 
 var rompibles: Array[Vector2i] = []             ## casillas con muro que se rompe
 var muros_vestidos: Array = []                  ## [muro, alto a la vista, escala]
+# Las puertas y la reja (01/01): roca a los lados, desde la pared hasta el canto del marco (o de la hoja si no tiene marco), y sólida para la
+# jugadora. Su modelo no se toca. Las de la arena quedan como están (la arena tiene su propia pared).
+const PUERTA_METE := 0.045                     ## u que la jamba se mete detrás del canto
+const PUERTA_CIERRE_HONDO := 0.1               ## u de grueso de la roca que cierra por dentro (cabe en el grueso de la hoja)
+const PUERTA_CIERRE_RETIRA := 0.15             ## u que ese relleno queda retirado del canto del paso
+const PUERTA_CIERRE_BAJA := 0.2                ## u que queda por debajo de la hoja
+const PUERTA_CARA := 0.14                      ## u desde el centro hasta la cara de las jambas de una puerta con marco
+const PUERTA_CORRE := 0.5                       ## u que se corre hacia la puerta el recorte de roca de las esquinas del arco
+const PUERTA_RELIEVE := 0.07                   ## u desde el centro del grueso hasta lo que más asoma ese recorte
+const PUERTA_SOMBRA := 0.2                    ## claridad de la roca del fondo de sus rendijas
+const PUERTA_BOLA := 0.1                       ## radio de los círculos de su cuerpo (`Terreno3D.jambas`)
+
+var puertas: Array[Vector2i] = []              ## casillas con una pieza `puerta` del mapa
+var _mat_hueco: ShaderMaterial = null
+var jambas_puertas: Array = []                 ## {puerta, celda, lado, eje, borde, alto, nodos, circulos, arco, y0}
+var _circulos_puestos: bool = false
+
 var _negro: ImageTexture = null
 var _grises: Dictionary = {}                    ## textura de los sillares -> su copia gris
-var _mat_cierre: ShaderMaterial = null
 
 var listo: bool = false
 var nuevos: bool = false
@@ -262,6 +276,7 @@ func _ready() -> void:
 	_apuntar_lo_de_antes(lugar, pas)
 	_tintar_rocas(lugar)
 	_vestir_rompibles(lugar)
+	_vestir_puertas(lugar)
 	poner(true)
 	ms_montaje = Time.get_ticks_msec() - t1
 	listo = true
@@ -305,6 +320,7 @@ func poner(v: bool) -> void:
 		if is_instance_valid(c[0]):
 			c[0].set(c[1], c[3] if v else c[2])
 	raiz.visible = v
+	_poner_cuerpos(v)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -317,6 +333,7 @@ func cargar_mapa(texto: String = "") -> void:
 	objetos.clear()
 	salas.clear()
 	rompibles.clear()
+	puertas.clear()
 	_anillo.clear()
 	_fondo.clear()
 	for linea in (texto if not texto.is_empty() else FileAccess.get_file_as_string(MAPA)).split("\n"):
@@ -336,6 +353,8 @@ func cargar_mapa(texto: String = "") -> void:
 			objetos[c] = t[1]
 			if t[2] == "muro":
 				rompibles.append(c)
+			elif t[2] == "puerta":
+				puertas.append(c)
 			for extra in t.slice(5):
 				if extra.begins_with("rieles="):
 					var e: PackedStringArray = extra.trim_prefix("rieles=").split("..")
@@ -1301,24 +1320,36 @@ func _jambas() -> void:
 func _cerrar_canto(c: Vector2i, alto: float) -> void:
 	var S: float = Terreno3D.casilla
 	var a := Vector2i(1, 0) if es_muro(c + Vector2i(1, 0)) or es_muro(c + Vector2i(-1, 0)) else Vector2i(0, 1)
+	var centro := Vector3((c.x + 0.5) * S, Terreno3D.alto_suelo, (c.y + 0.5) * S)
 	for lado in [a, -a]:
-		var nombre: String = "CierreMuro_%d_%d_%d" % [c.x, c.y, raiz.get_child_count()]
-		if not es_muro(c + lado):
-			continue
-		var caja_ := BoxMesh.new()
-		caja_.size = Vector3(CIERRE_LARGO if lado.x != 0 else CIERRE_HONDO, alto + 0.05, CIERRE_LARGO if lado.y != 0 else CIERRE_HONDO)
-		var mi := MeshInstance3D.new()
-		mi.name = nombre
-		mi.mesh = caja_
-		if _mat_cierre == null:
-			_mat_cierre = _material_de_fondo()
-		mi.material_override = _mat_cierre
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.set_layer_mask_value(CAPA_MUROS, true)
-		raiz.add_child(mi)
-		var medio: Vector2 = (Vector2(c) + Vector2(0.5, 0.5)) * S + Vector2(lado) * (CIERRE_DESDE + CIERRE_LARGO * 0.5)
-		mi.position = Vector3(medio.x, Terreno3D.alto_suelo + caja_.size.y * 0.5 - 0.02, medio.y)
+		if es_muro(c + lado):
+			_doble_pared(centro, Vector3(lado.x, 0, lado.y), Vector3(absi(lado.y), 0, absi(lado.x)), CIERRE_DESDE, alto, alto - 0.1)
 
+
+## Dos paredes espalda con espalda que arrancan a `desde` u del centro hacia `fuera`: cada cara del muro (a un lado y otro de `eje`) enseña la
+## cara buena de una (la de atrás del modelo, que sobresale por igual), y donde una se mete hacia dentro está la otra. Con `cara`, las dos caras
+## quedan a esas u del centro (detrás de un marco). Devuelve sus nodos.
+func _doble_pared(centro: Vector3, fuera: Vector3, eje: Vector3, desde: float, alto: float, tope: float, cara: float = INF) -> Array:
+	var r: Array = []
+	for sentido in [-1, 1]:
+		var p := _pieza("cv_pared_recta", Vector2(centro.x, centro.z), Vector2i(int(eje.x) * sentido, int(eje.z) * sentido), alto, -0.05)
+		if not _nodo_de_pieza(p):
+			continue
+		var nodo: Node3D = p.nodo
+		var hacia_cara: Vector3 = eje * -sentido
+		var dentro: float = INF
+		var asoma: float = -INF
+		for m in _mallas_de(nodo, Transform3D(Basis(), centro)):
+			for v in (m[1] as Mesh).get_faces():
+				var q: Vector3 = (m[0] as Transform3D) * v
+				if q.y > 0.1 and q.y < tope:
+					dentro = minf(dentro, q.dot(fuera))
+				asoma = maxf(asoma, q.dot(hacia_cara))
+		nodo.position += fuera * (desde - dentro)
+		if cara < INF:
+			nodo.position += hacia_cara * (cara - asoma)
+		r.append(nodo)
+	return r
 
 ## La altura de la roca que tiene al lado: la mediana de las paredes y pilares pegados a su casilla.
 func alto_de_vecinas(c: Vector2i) -> float:
@@ -1398,6 +1429,306 @@ func _cascotes_grises(muro: Node3D) -> void:
 			var m := (mi as MeshInstance3D).material_override as StandardMaterial3D
 			if m != null:
 				m.albedo_color = gris * (m.albedo_color.v / 0.46) * 0.8
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Las puertas y la reja: roca a los lados
+# ---------------------------------------------------------------------------------------------------------------------
+
+## Las mallas de `parte` (sin la sombra de contacto), cada una con su transformación respecto a `base`.
+func _mallas_de(parte: Node3D, base: Transform3D) -> Array:
+	var r: Array = []
+	var todas: Array = parte.find_children("*", "MeshInstance3D", true, false)
+	if parte is MeshInstance3D:
+		todas.append(parte)
+	for h in todas:
+		var mi: MeshInstance3D = h
+		if mi.mesh == null or mi.mesh is QuadMesh or mi.mesh is PlaneMesh or String(mi.name) == "sombra_contacto":
+			continue
+		r.append([base.affine_inverse() * mi.global_transform, mi.mesh])
+	return r
+
+
+func _vestir_puertas(lugar: Node) -> void:
+	jambas_puertas.clear()
+	var S: float = Terreno3D.casilla
+	for n in lugar.find_children("*", "Node3D", true, false):
+		if not (n.has_method("_poner_madera") and puertas.has(n.celda)) or ARENA.grow(1).has_point(n.celda) or n._losa == null:
+			continue
+		var c: Vector2i = n.celda
+		var a := Vector2i(1, 0) if es_muro(c + Vector2i(1, 0)) or es_muro(c + Vector2i(-1, 0)) else Vector2i(0, 1)
+		var lado := Vector3(a.x, 0, a.y)
+		var eje := Vector3(a.y, 0, a.x)
+		var centro := Vector3((c.x + 0.5) * S, Terreno3D.alto_suelo, (c.y + 0.5) * S)
+		var en_centro := Transform3D(Basis(), centro)
+		var losa: Node3D = n._losa
+		# La hoja, en su sitio de CERRADA: el nivel puede cargar con la puerta ya abierta.
+		var baja: float = losa.position.y - float(n._y0)
+		var hoja: Array = _mallas_de(losa, en_centro)
+		var marco: Node = n.find_child("marco", true, false)
+		var con_marco: bool = marco != null and (marco as Node3D).is_visible_in_tree()
+		var borde: float = 0.0
+		var tope: float = 0.0
+		var solido := TriangleMesh.new()
+		var caras := PackedVector3Array()
+		for m in hoja:
+			var tf: Transform3D = (m[0] as Transform3D).translated(Vector3(0, -baja, 0))
+			for v in (m[1] as Mesh).get_faces():
+				var q: Vector3 = tf * v
+				caras.append(q)
+				tope = maxf(tope, q.y)
+				if not con_marco:
+					borde = maxf(borde, absf(q.dot(lado)))
+		# Con marco de piedra (la reja), el canto es irregular: se mete hasta lo más estrecho que tiene a la altura del cuerpo, por detrás de su cara.
+		var bordes: Dictionary = {-1: borde, 1: borde}
+		if con_marco:
+			var piedra := PackedVector3Array()
+			for m in _mallas_de(marco as Node3D, en_centro):
+				for v in (m[1] as Mesh).get_faces():
+					piedra.append((m[0] as Transform3D) * v)
+			var tm := TriangleMesh.new()
+			tm.create_from_faces(piedra)
+			for sgn in [-1, 1]:
+				bordes[sgn] = _canto_de(tm, lado * sgn, eje)
+			borde = minf(bordes[-1], bordes[1])
+		if caras.is_empty() or borde < 0.2:
+			continue
+		solido.create_from_faces(caras)
+		var alto: float = maxf(alto_de_vecinas(c), tope + 0.11)
+		var d: Dictionary = {"puerta": n, "celda": c, "lado": lado, "eje": eje, "borde": borde, "bordes": bordes, "alto": alto, "tope": tope,
+			"con_marco": con_marco, "marco": marco, "nodos": [], "caras": {}, "circulos": [], "arco": null, "y0": float(n._y0)}
+		for sgn in [-1, 1]:
+			if es_muro(c + a * sgn):
+				_jamba_de_puerta(d, centro, sgn)
+		if not con_marco:
+			_relleno_de_arco(d, centro, solido)
+		jambas_puertas.append(d)
+
+
+## Hasta dónde llega la piedra del marco hacia `fuera` donde más estrecho es, entre el suelo y la altura de la cabeza.
+func _canto_de(tm: TriangleMesh, fuera: Vector3, eje: Vector3) -> float:
+	var canto: float = INF
+	var y: float = 0.15
+	while y < 1.8:
+		var s: float = Terreno3D.casilla * 0.5
+		while s > 0.3:
+			var o: Vector3 = fuera * s + Vector3(0, y, 0)
+			if not tm.intersect_segment(o - eje * 0.8, o + eje * 0.8).is_empty():
+				canto = minf(canto, s)
+				break
+			s -= 0.02
+		y += 0.1
+	return canto if canto < INF else 0.0
+
+
+## La jamba de una puerta: dos paredes espalda con espalda cuyo punto que más asoma queda PUERTA_METE detrás del canto; por dentro, un tajo de
+## roca de fondo, bajo y retirado del paso, que solo tapa rendijas. Su cuerpo (círculos que solo frenan a la jugadora) sale de lo que se ve.
+func _jamba_de_puerta(d: Dictionary, centro: Vector3, sgn: int) -> void:
+	var S: float = Terreno3D.casilla
+	var fuera: Vector3 = (d.lado as Vector3) * sgn
+	var eje: Vector3 = d.eje
+	var borde: float = d.bordes[sgn]
+	var paredes: Array = _doble_pared(centro, fuera, eje, borde - PUERTA_METE, d.alto, d.tope, PUERTA_CARA if d.con_marco else INF)
+	(d.nodos as Array).append_array(paredes)
+	d.caras[sgn] = paredes
+	var tajo := BoxMesh.new()
+	var desde: float = borde + PUERTA_CIERRE_RETIRA
+	var largo: float = S * 0.6 - desde
+	tajo.size = Vector3(largo if fuera.x != 0.0 else PUERTA_CIERRE_HONDO, float(d.tope) - PUERTA_CIERRE_BAJA, largo if fuera.z != 0.0 else PUERTA_CIERRE_HONDO)
+	var mi := _roca_de_relleno(tajo, "CierrePuerta_%d_%d_%d" % [d.celda.x, d.celda.y, sgn + 1])
+	mi.position = centro + fuera * (desde + largo * 0.5) + Vector3(0, tajo.size.y * 0.5 - 0.02, 0)
+	(d.nodos as Array).append(mi)	# El cuerpo: por cada franja a lo hondo del paso, desde la primera piedra que se ve a la altura del cuerpo hasta la pared. El marco de piedra
+	# (la reja) cuenta: si no, entre la roca y el hueco quedaría un poste que se atraviesa.
+	var de_la_jamba: Array = _mallas_de_una(mi, Transform3D(Basis(), centro))
+	for nodo in paredes:
+		de_la_jamba.append_array(_mallas_de(nodo, Transform3D(Basis(), centro)))
+	if d.con_marco:
+		de_la_jamba.append_array(_mallas_de(d.marco, Transform3D(Basis(), centro)))
+	var visto: TriangleMesh = _malla_junta(de_la_jamba, S * 1.4)
+	var hondo: float = -S * 0.5
+	while hondo <= S * 0.5:
+		var cara: float = INF
+		for y in [0.25, 0.55, 0.85, 1.15]:
+			var o: Vector3 = eje * hondo + Vector3(0, y, 0)
+			var toca: Dictionary = visto.intersect_segment(o, o + fuera * S * 0.65)
+			if not toca.is_empty():
+				cara = minf(cara, (toca.position as Vector3).dot(fuera))
+		if cara < S * 0.5:
+			var s: float = cara + PUERTA_BOLA
+			while s < S * 0.5 + PUERTA_BOLA:
+				var q: Vector3 = centro + eje * hondo + fuera * s
+				(d.circulos as Array).append(Vector3(q.x, q.z, PUERTA_BOLA))
+				s += 0.18
+		hondo += 0.115
+
+
+## Las mallas en una sola, en unidades del juego y solo lo que queda a menos de `radio` en planta. Los rayos van contra esta y no contra cada
+## malla en sus medidas: las de Meshy vienen diminutas y `TriangleMesh` se salta sus triángulos.
+func _malla_junta(mallas: Array, radio: float) -> TriangleMesh:
+	var caras := PackedVector3Array()
+	for m in mallas:
+		var tf: Transform3D = m[0]
+		var todas: PackedVector3Array = (m[1] as Mesh).get_faces()
+		for i in range(0, todas.size(), 3):
+			var a: Vector3 = tf * todas[i]
+			if absf(a.x) < radio and absf(a.z) < radio and a.y < 2.6:
+				caras.append(a)
+				caras.append(tf * todas[i + 1])
+				caras.append(tf * todas[i + 2])
+	var tm := TriangleMesh.new()
+	tm.create_from_faces(caras)
+	return tm
+
+
+func _mallas_de_una(mi: MeshInstance3D, base: Transform3D) -> Array:
+	return [[base.affine_inverse() * mi.global_transform, mi.mesh]]
+
+
+func _roca_de_relleno(malla: Mesh, nombre: String) -> MeshInstance3D:
+	# El fondo de las rendijas de las puertas va en sombra: a la luz de las piezas se leía como un tabique liso.
+	if _mat_hueco == null:
+		_mat_hueco = _material_de_fondo()
+		_mat_hueco.set_shader_parameter("claridad", PUERTA_SOMBRA)
+		_mat_hueco.set_shader_parameter("relleno", PUERTA_SOMBRA * 0.3)
+	var mi := MeshInstance3D.new()
+	mi.name = nombre
+	mi.mesh = malla
+	mi.material_override = _mat_hueco
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_layer_mask_value(CAPA_MUROS, true)
+	raiz.add_child(mi)
+	return mi
+
+
+## Lo que la hoja redondeada deja ver por las esquinas de arriba: roca fina dentro del grueso de la hoja, que BAJA con ella (no queda dintel).
+func _relleno_de_arco(d: Dictionary, centro: Vector3, hoja: TriangleMesh) -> void:
+	var lado: Vector3 = d.lado
+	var eje: Vector3 = d.eje
+	var borde: float = d.borde
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var fila: float = 0.04
+	var hay: bool = false
+	var y: float = fila * 0.5
+	while y < float(d.tope):
+		for sgn in [-1.0, 1.0]:
+			var s: float = borde - 0.01
+			while s > 0.05:
+				var o: Vector3 = lado * sgn * s + Vector3(0, y, 0)
+				if not hoja.intersect_segment(o - eje, o + eje).is_empty():
+					break
+				s -= 0.02
+			if s < borde - 0.04:
+				var b := BoxMesh.new()
+				var desde: float = maxf(s - 0.035, 0.0)
+				var ancho: float = borde + 0.03 - desde
+				b.size = Vector3(ancho if lado.x != 0.0 else 0.02, fila, ancho if lado.z != 0.0 else 0.02)
+				st.append_from(b, 0, Transform3D(Basis(), lado * sgn * (desde + ancho * 0.5) + Vector3(0, y, 0)))
+				hay = true
+		y += fila
+	if not hay:
+		return
+	# Delante del relleno, la roca: un recorte de la cara de la propia jamba, corrido hasta la esquina (sin escalar nada) y con la forma justa de
+	# lo que la hoja deja libre, así que no le tapa nada. Todo va junto y baja con ella.
+	var arco := Node3D.new()
+	arco.name = "ArcoPuerta_%d_%d" % [d.celda.x, d.celda.y]
+	raiz.add_child(arco)
+	var relleno := _roca_de_relleno(st.commit(), "ArcoFondo_%d_%d" % [d.celda.x, d.celda.y])
+	relleno.reparent(arco, false)
+	for sgn in d.caras:
+		var paredes: Array = d.caras[sgn]
+		for i in paredes.size():
+			_recorte_de_esquina(arco, paredes[i], d, centro, hoja, sgn, eje * (1.0 if i == 0 else -1.0))
+	arco.position = centro
+	d.arco = arco
+	(d.nodos as Array).append(arco)
+
+
+## Los triángulos de la cara de `pared` que mira a `hacia`, corridos PUERTA_CORRE u hacia el centro del paso y hasta el plano de la hoja, y de
+## ellos solo los que caen en la esquina que la hoja deja libre.
+func _recorte_de_esquina(arco: Node3D, pared: Node3D, d: Dictionary, centro: Vector3, hoja: TriangleMesh, sgn: int, hacia: Vector3) -> void:
+	var fuera: Vector3 = (d.lado as Vector3) * sgn
+	var eje: Vector3 = d.eje
+	for h in pared.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = h
+		var tf: Transform3D = Transform3D(Basis(), centro).affine_inverse() * mi.global_transform
+		var datos: Array = mi.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = datos[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = datos[Mesh.ARRAY_INDEX]
+		var hondo: float = 0.0                        # dónde queda la cara: lo que más asoma
+		for v in vertices:
+			hondo = maxf(hondo, (tf * v).dot(hacia))
+		var corre: Vector3 = fuera * -PUERTA_CORRE + hacia * (PUERTA_RELIEVE - hondo)
+		var quedan := PackedInt32Array()
+		var libre: Dictionary = {}                    # por altura, hasta dónde llega la hoja
+		for i in range(0, indices.size(), 3):
+			var a: Vector3 = tf * vertices[indices[i]]
+			var b: Vector3 = tf * vertices[indices[i + 1]]
+			var c: Vector3 = tf * vertices[indices[i + 2]]
+			var medio: Vector3 = (a + b + c) / 3.0 + corre
+			var s: float = medio.dot(fuera)
+			if medio.y > float(d.tope) - 0.01 or medio.y < float(d.tope) * 0.55 or s < 0.02 or s > float(d.borde) + 0.04:
+				continue
+			if medio.dot(hacia) < -0.06:              # la otra cara de la pared: no entra
+				continue
+			var fila: int = int(medio.y / 0.02)
+			if not libre.has(fila):
+				var x: float = float(d.borde)
+				while x > 0.0 and hoja.intersect_segment(fuera * x + Vector3(0, fila * 0.02, 0) - eje, fuera * x + Vector3(0, fila * 0.02, 0) + eje).is_empty():
+					x -= 0.01
+				libre[fila] = x
+			if s > float(libre[fila]) + 0.005:
+				quedan.append_array(PackedInt32Array([indices[i], indices[i + 1], indices[i + 2]]))
+		if quedan.is_empty():
+			continue
+		datos[Mesh.ARRAY_INDEX] = quedan
+		var malla := ArrayMesh.new()
+		malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, datos)
+		var trozo := MeshInstance3D.new()
+		trozo.name = "EsquinaRoca"
+		trozo.mesh = malla
+		trozo.material_override = mi.material_override
+		trozo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		trozo.set_layer_mask_value(CAPA_MUROS, true)
+		arco.add_child(trozo)
+		trozo.transform = tf.translated(corre)
+
+
+## El cuerpo de las jambas va y viene con la roca (con X no queda ninguna pared invisible). Son `Terreno3D.jambas`: solo frenan a la jugadora.
+func _poner_cuerpos(si: bool) -> void:
+	if si == _circulos_puestos:
+		return
+	_circulos_puestos = si
+	for d in jambas_puertas:
+		for circulo in d.circulos:
+			var q := Vector3(circulo.x, 0.0, circulo.y)
+			var alcance: float = circulo.z + Terreno3D.MARGEN_HUELLA
+			var vistas: Dictionary = {}
+			for dx: float in [-alcance, alcance]:
+				for dz: float in [-alcance, alcance]:
+					var cel: Vector2i = Terreno3D.celda_de(q + Vector3(dx, 0.0, dz))
+					if vistas.has(cel):
+						continue
+					vistas[cel] = true
+					if si:
+						if not Terreno3D.jambas.has(cel):
+							Terreno3D.jambas[cel] = []
+						(Terreno3D.jambas[cel] as Array).append(circulo)
+					elif Terreno3D.jambas.has(cel):
+						(Terreno3D.jambas[cel] as Array).erase(circulo)
+						if (Terreno3D.jambas[cel] as Array).is_empty():
+							Terreno3D.jambas.erase(cel)
+
+
+func _exit_tree() -> void:
+	_poner_cuerpos(false)
+
+
+func _process(_delta: float) -> void:
+	for d in jambas_puertas:
+		var arco: Node3D = d.arco
+		if arco != null and is_instance_valid(d.puerta) and d.puerta._losa != null:
+			arco.position.y = Terreno3D.alto_suelo + d.puerta._losa.position.y - float(d.y0)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
