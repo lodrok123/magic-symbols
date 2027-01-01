@@ -20824,3 +20824,10 @@ Pablo: «Con respecto a los puzzles crea varias alternativas y las mejores se qu
 - **Parecidos:** con las entradas y salidas propuestas quedan 5 parejas de 0,6 o más, ninguna con un puzle nuevo. Hoy son 13. Las cinco son de puzles ya montados.
 - **Pruebas:** `comprobar_puzles_agua` con las dos plantillas nuevas, 141 comprobaciones y 0 fallos; `comprobar_plantillas`, sin errores en ellas.
 - **SIN JUGAR.** Se revisa en `tools\revisar_conceptos_bosques_combinatoria.cmd`.
+
+## 01/01/2027 · Cierre del repaso de la demo por bloques
+
+- `tools\pruebas_ruta.cmd`: los trece niveles pasan. La cueva se probó con los muros de piezas a medio arreglar (otra sesión); esa sesión la repite con los definitivos.
+- `tools\pruebas_rapidas.cmd`: 23 bien y 2 mal, las dos de MS-1100 (`prueba_recetas_demo`, 9; `prueba_capas`, 5, una de ellas nueva: `PruebaLeccionAgua.tscn` usa un guion de `herramientas/`).
+- `docs/MEDICIONES_RUTA_2027-01-01.md`, regenerado: mismas cifras.
+- **Sin confirmar y sin dueño conocido:** unas líneas de aspecto en `objetos/muro_agrietado_3d.gd` (grietas más anchas y menos brillantes). Sus dos pruebas pasan; nadie las ha visto en captura.

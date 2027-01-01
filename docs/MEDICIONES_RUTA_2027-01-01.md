@@ -1,6 +1,6 @@
 # Mediciones de la ruta hasta Monte Sumicio
 
-> Generado el 01/01/2027 03:32 con `python herramientas\mediciones_ruta.py` (commit 712ff46ba). **No editar a mano: se reescribe entero.** Vuelve a pasarlo cuando cambien los mapas.
+> Generado el 01/01/2027 05:31 con `python herramientas\mediciones_ruta.py` (commit c46f0fb37). **No editar a mano: se reescribe entero.** Vuelve a pasarlo cuando cambien los mapas.
 
 | Nivel | Enemigos | Salas pz_ | Cofres | Hechizos medidos | Forma que domina |
 |---|---|---|---|---|---|
@@ -69,7 +69,7 @@ Salas que admiten cada cosa: flecha 3 · haz 1 · muro 0 · toque 0 · suelo 0 �
 
 ## Bosque01Prototipo01
 
-Leído de: mapa en el commit 00b36a227 del 31/12 22:54 **más cambios sin confirmar**.
+Leído de: mapa en el commit 9e314742f del 01/01 04:29.
 
 **Enemigos en el mapa: 9** (limo 3, guerrero 2, arquero 2, asesino 1, verraco 1).
 
@@ -133,7 +133,7 @@ Hechizo × enemigo (golpes que llegan; «sin dato» = registro anterior al 01/01
 
 ## BosqueProto02
 
-Leído de: mapa en el commit 3871b7df0 del 31/12 22:42 **más cambios sin confirmar**.
+Leído de: mapa en el commit 9e314742f del 01/01 04:29.
 
 **Enemigos en el mapa: 12** (guerrero 4, loberno 3, arquero 2, jabali_madera 2, goblin 1).
 
