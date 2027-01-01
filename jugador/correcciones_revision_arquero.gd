@@ -10,7 +10,7 @@ extends RefCounted
 ##     (CorreccionesRevisionNpc.mano_quemada, giros en ejes del modelo).
 ## Pj3D.cargar lo llega a llamar por correcciones_revision_npc.gd. Hace clips nuevos en una biblioteca duplicada: los demás goblins no cambian.
 
-const VERSION = 1
+const VERSION = 4
 const CLIPS = ["ArcheryShot", "Levantarse", "ManoQuemada", "Mixamo_Disparar", "Mixamo_TensarArco"]
 static var activo: bool = true
 
@@ -35,7 +35,7 @@ static func aplicar(ap: AnimationPlayer, sk: Skeleton3D) -> void:
 	if ap.has_animation("ManoQuemada") and ap.has_animation("Idle002"):
 		_poner(ap, "ManoQuemada", mano_quemada(ap.get_animation("Idle002"), sk, prefijo))
 	if ap.has_animation("Mixamo_TensarArco"):
-		_anadir(ap, CLIP_DISPARO, tensar_sostenido(ap.get_animation("Mixamo_TensarArco")))
+		_anadir(ap, CLIP_DISPARO, tensar_sostenido(ap.get_animation("Mixamo_TensarArco"), sk))
 	if (propuestas or QUEMANDOSE_CLIP != "") and ap.has_animation("Idle002"):
 		var hechas: Dictionary = {}
 		var idle: Animation = ap.get_animation("Idle002")
@@ -59,7 +59,22 @@ const SOSTENER: float = 0.5
 const TRAS_SOLTAR: float = 0.15
 const MOMENTO_SOLTAR: float = (APUNTA_EN + SOSTENER) / (APUNTA_EN + SOSTENER + TRAS_SOLTAR)
 
-static func tensar_sostenido(base: Animation) -> Animation:
+# Primero acerca la mano a la empuñadura. Después abre el codo hacia
+# atrás y arriba, sin desplazar los pies ni alargar el tiempo de apuntado.
+static func _tensar(bone: String, pose: Quaternion, tiempo: float) -> Quaternion:
+	var juntar := smoothstep(0.31, 0.56, tiempo) * (1.0 - smoothstep(0.56, 0.83, tiempo))
+	var tirar := smoothstep(0.56, APUNTA_EN, tiempo)
+	match bone:
+		"mixamorig_RightArm":
+			return pose * Quaternion.from_euler(Vector3(-0.16, 0.0, -0.06) * juntar + Vector3(-0.76, 0.0, -0.55) * tirar)
+		"mixamorig_RightForeArm":
+			return pose * Quaternion.from_euler(Vector3(0.15, 0.0, 0.0) * tirar)
+		"mixamorig_LeftArm":
+			return pose * Quaternion.from_euler(Vector3(0.06, 0.0, -0.06) * juntar + Vector3(0.08, 0.0, -0.04) * tirar)
+	return pose
+
+
+static func tensar_sostenido(base: Animation, sk: Skeleton3D) -> Animation:
 	var an := Animation.new()
 	an.length = APUNTA_EN + SOSTENER + TRAS_SOLTAR
 	an.loop_mode = Animation.LOOP_NONE
@@ -70,18 +85,69 @@ static func tensar_sostenido(base: Animation) -> Animation:
 			continue
 		var d: int = an.add_track(tipo)
 		an.track_set_path(d, base.track_get_path(t))
+		var hueso := String(base.track_get_path(t).get_subname(0))
 		for i in range(n_ida + 1):
 			var tiempo: float = APUNTA_EN * float(i) / float(n_ida)
 			if tipo == Animation.TYPE_ROTATION_3D:
-				an.rotation_track_insert_key(d, tiempo, base.rotation_track_interpolate(t, tiempo))
+				an.rotation_track_insert_key(d, tiempo, _tensar(hueso, base.rotation_track_interpolate(t, tiempo), tiempo))
 			else:
 				an.position_track_insert_key(d, tiempo, base.position_track_interpolate(t, tiempo))
-		# Sostiene la pose de apuntar hasta el final (una clave al final con el mismo valor).
+		# La mano de cuerda se recoge tras la suelta y el brazo del arco baja un poco.
+		var suelta := APUNTA_EN + SOSTENER
 		if tipo == Animation.TYPE_ROTATION_3D:
-			an.rotation_track_insert_key(d, an.length, base.rotation_track_interpolate(t, APUNTA_EN))
+			var pose := _tensar(hueso, base.rotation_track_interpolate(t, APUNTA_EN), APUNTA_EN)
+			var giro := Vector3.ZERO
+			match hueso:
+				"mixamorig_RightArm": giro = Vector3(-0.32, 0, 0.18)
+				"mixamorig_RightForeArm": giro = Vector3(-0.25, 0, 0)
+				"mixamorig_LeftArm": giro = Vector3(-0.13, 0, 0.09)
+			an.rotation_track_insert_key(d, suelta, pose)
+			if not giro.is_zero_approx():
+				an.rotation_track_insert_key(d, suelta + TRAS_SOLTAR * 0.48, pose * Quaternion.from_euler(giro))
+			an.rotation_track_insert_key(d, an.length, pose * Quaternion.from_euler(giro * 0.78))
 		else:
 			an.position_track_insert_key(d, an.length, base.position_track_interpolate(t, APUNTA_EN))
+	_orientar_pecho(an, base, sk)
 	return an
+
+
+# El clip original encara +Z con la flecha pero gira el pecho hacia -X.
+# Repartir el giro al crear el clip. Compensarlo en cuello y clavículas
+# preserva la dirección del arco y evita volver a girar las manos con el torso.
+static func _orientar_pecho(an: Animation, base: Animation, sk: Skeleton3D) -> void:
+	var pistas := {}
+	var originales := _pistas(base, Animation.TYPE_ROTATION_3D)
+	for nombre in originales:
+		var b := sk.find_bone(nombre)
+		if b >= 0:
+			pistas[b] = originales[nombre]
+	var pecho := sk.find_bone("mixamorig_Spine2")
+	var cabeza := sk.find_bone("mixamorig_Head")
+	var giros := _pistas(an, Animation.TYPE_ROTATION_3D)
+	var huesos := ["Hips", "Spine", "Spine1", "Spine2", "Neck", "LeftShoulder", "RightShoulder", "LeftArm", "RightArm"]
+	for nombre in huesos:
+		var id := "mixamorig_" + String(nombre)
+		if not giros.has(id):
+			continue
+		var pista: int = giros[id]
+		var padre := sk.get_bone_parent(sk.find_bone(id))
+		for k in an.track_get_key_count(pista):
+			var t := minf(an.track_get_key_time(pista, k), APUNTA_EN)
+			var frente := NPC._global(base, pistas, sk, pecho, t).z
+			var giro := -atan2(frente.x, frente.z)
+			var cadera := deg_to_rad(52.0)
+			var angulo := (giro - cadera) / 3.0
+			match nombre:
+				"Hips": angulo = cadera
+				"Neck":
+					var cara := NPC._global(base, pistas, sk, cabeza, t).z
+					angulo = -giro - atan2(cara.x, cara.z)
+				"LeftShoulder", "RightShoulder": angulo = -giro
+				"LeftArm", "RightArm":
+					angulo = (-0.10 if nombre == "LeftArm" else 0.11) * smoothstep(0.55, APUNTA_EN, t)
+			var eje := NPC._global(base, pistas, sk, padre, t).transposed() * Vector3.UP
+			var pose: Quaternion = an.track_get_key_value(pista, k)
+			an.track_set_key_value(pista, k, Quaternion(eje.normalized(), angulo) * pose)
 
 
 static func _anadir(ap: AnimationPlayer, nombre: String, nueva: Animation) -> void:

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Esquinas del agua y espuma de orilla (22/10), SIN ventana: la ESTRUCTURA de la malla (un vértice por trocito y uno de centro por cuadrito, abanico de 4 triángulos),
 ## que el sombreado reconoce los vértices de centro, y que las constantes nuevas llegan al material. Lo que se VE (esquinas, espuma, movimiento) va en las capturas
 ## (captura_agua_esquinas.gd, captura_llenado_cauce.gd, captura_agua_lab.gd): sin GPU no hay sombreado que ejecutar.
@@ -7,13 +7,6 @@ const ANCHO: int = 6
 const ALTO: int = 5
 const SUB: int = 3
 const LADO: float = 2.3
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _suelo(_c: Vector2i) -> float:
@@ -70,5 +63,4 @@ func _initialize() -> void:
 			and is_equal_approx(float(mat.get_shader_parameter("avance_flujo")), AguaRender3D.AVANCE_FLUJO) and is_equal_approx(float(mat.get_shader_parameter("filtro_franjas")), AguaRender3D.FILTRO_FRANJAS))
 	_ok("8 la zona de espuma (ORILLA_DIST_0 < ORILLA_DIST_1) cabe en un trocito de simulación (%.2f u)" % sim.l, AguaRender3D.ORILLA_DIST_0 < AguaRender3D.ORILLA_DIST_1 and AguaRender3D.ORILLA_DIST_1 <= sim.l)
 	print("Vértices del agua: %d (antes %d)  triángulos: %d (antes %d)" % [verts.size(), w * h, idx.size() / 3, (w - 1) * (h - 1) * 2])
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

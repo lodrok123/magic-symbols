@@ -250,6 +250,10 @@ func _escenario() -> void:
 				t_rafaga.append(reloj.t - t_ini)
 		vigilar += await avanzar_s(0.0334)
 	_ok("C2 (lanzar) ráfaga: salen 2 copias, no a la vez: separadas ≈ %.2f s" % Hechizo.INTERVALO_RAFAGA, t_rafaga.size() == 2 and (t_rafaga[1] - t_rafaga[0]) > 0.08 and (t_rafaga[1] - t_rafaga[0]) < 0.25, str(t_rafaga))
+	# 27/12/2026: una flecha vuela 4 casillas (18/12) y las de la ráfaga siguen en el aire: se espera a que no quede ninguna para no contarlas como copias del abanico.
+	var t_espera: float = 0.0
+	while not _vivos().is_empty() and t_espera < 8.0:
+		t_espera += await avanzar_s(0.1)
 	nacidos.clear()
 	var t_abanico: Array = []
 	_preparar("fuego", ["repeticion", "flecha"])

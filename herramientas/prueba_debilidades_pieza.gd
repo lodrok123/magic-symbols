@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 6/11 (bloque A2 de docs/PROPUESTAS_COMBATE_2026-11-06.md): DEBILIDADES POR PIEZA DE MAPA, NO POR DEFECTO. Decisión de Pablo: ningún elemento es más fuerte que otro; los goblins ya no son
 ## débiles al agua ni resisten el fuego salvo en el Bosque (nivel inicial, que se queda como estaba).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_debilidades_pieza.gd
@@ -16,17 +16,10 @@ const S: float = 2.3
 const LADO: int = 16
 const BOSQUE_FUENTE: String = "extends Mundo3D\nvar nivel: String = \"%s\"\n"
 
-var _fallos: int = 0
 var _jugador: Jugador3D = null
 var _lanz: FalsoLanzador = null
 var _cuerpo_jugador: Node3D = null
 var _mundo_neutro: Mundo3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -37,8 +30,7 @@ func _initialize() -> void:
 	await _pieza_fija()
 	_defecto_del_bosque()
 	await _pieza_sobrescribe_el_bosque()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar_terreno() -> void:

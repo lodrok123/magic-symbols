@@ -1,10 +1,9 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## ManoPluma3D (Pipeline, 16/10): misma interfaz que ManoPluma2D, la pluma se ve siempre (`pluma_siempre`) y el plumín cae en la punta del trazo.
 ##   xvfb-run -a godot --rendering-driver opengl3 --path . --script res://herramientas/prueba_mano_pluma_3d.gd
 ## NECESITA un renderizador (no vale --headless): mide la punta en la IMAGEN renderizada, no en la cuenta. Tarda ~1 min con llvmpipe.
 ## Las posiciones son las de `LIBROS["bosque"]` (spellbook.gd) y el encuadre es el de `spellbook._book_rect()` con su `bloque`.
 
-var _fallos: int = 0
 const BLOQUE: Rect2 = Rect2(107, 86, 1240, 760)       ## = LIBROS["bosque"]["bloque"]
 const LAMINA: Vector2 = Vector2(1470.0, 1070.0)       ## = spellbook.BOOK_SIZE
 ## Sitios donde cae la punta: los 3 huecos de glifo, el sello (centro del círculo exterior + nucleo_desp) y dos círculos de sello de la página derecha.
@@ -14,12 +13,6 @@ const SITIOS: Dictionary = {
 }
 
 
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
-
 func _initialize() -> void:
 	await process_frame
 	_basicas()
@@ -27,8 +20,7 @@ func _initialize() -> void:
 	await _recorte()
 	for tam in [Vector2i(1280, 720), Vector2i(960, 540)]:
 		await _punta(tam)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _basicas() -> void:

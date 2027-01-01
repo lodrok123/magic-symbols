@@ -1,0 +1,16 @@
+{
+  "tanda": "Cueva de Terra Fina: la sala del haz y la sala del muro",
+  "actualizado": "2026-12-28 17:39:09",
+  "puzles": {
+    "sala_haz": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-28 17:36:47"
+    },
+    "sala_muro": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-28 17:39:09"
+    }
+  }
+}

@@ -1,16 +1,8 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## D1 de PLAN_EOW (21/10): Terreno3D.ocupado(c, nivel) y Terreno3D.cabe(celdas, nivel_desde, alto, sobre_agua), sin mundo gráfico.
 ## El terreno se alimenta con cargar_datos + fuente de casillas (como el cargador del nivel), así que no hace falta maqueta.
 ## Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_ocupacion.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -35,8 +27,7 @@ func _initialize() -> void:
 	Terreno3D.activar_fuente_casillas()
 	_casos()
 	_tiempo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _casos() -> void:

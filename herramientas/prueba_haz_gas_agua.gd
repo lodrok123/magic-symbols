@@ -34,6 +34,7 @@ func _escenario() -> void:
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, true)
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE_ELEMENTOS, VfxToyJuego.ELEMENTOS_DEFECTO)
 	ProjectSettings.set_setting(HazGasJuego.AJUSTE, true)
+	ProjectSettings.set_setting(HazGasJuego.AJUSTE_REACCION, false)      # 26/12: esta prueba mide el choque ENTERO (reacción 1); la acotada va en prueba_haz_gas_reaccion.gd
 	ProjectSettings.set_setting(HazGasJuego.AJUSTE_AGUA, true)
 	FuegoToy.haz_ideas = true
 	if RenderingServer.get_rendering_device() == null:
@@ -78,9 +79,10 @@ func _config_y_parametros() -> void:
 	_ok("agua: sin flotación por calor y con peso (cae)", float(pa["buoyancy"]) == 0.0 and float(pa["weight"]) > 0.0)
 	var gf := HazGas.new()
 	var p: Dictionary = gf.params
-	_ok("fuego: los parámetros de la demo no cambian (burnRate 2,2 · heat 0,85 · hollín 1,3 · expansión 1,5 · cool 1,1 · flotación 2,8 · peso 0 · turbulencia 55)",
-		float(p["burnRate"]) == 2.2 and float(p["heat"]) == 0.85 and float(p["sootYield"]) == 1.3 and float(p["expansion"]) == 1.5 and float(p["cool"]) == 1.1 and float(p["buoyancy"]) == 2.8 \
-		and float(p["weight"]) == 0.0 and float(p["turbulence"]) == 55.0 and gf.elemento == "fuego")
+	# 26/12/2026: hollín 1,3 → 0,8 y turbulencia 55 → 43,5 son los mandos del «lanzallamas» que Pablo fijó en el lab (HazGas.params). El modo agua no los toca.
+	_ok("fuego: los parámetros del fuego no cambian con el modo agua (burnRate 2,2 · heat 0,85 · hollín 0,8 · expansión 1,5 · cool 1,1 · flotación 2,8 · peso 0 · turbulencia 43,5)",
+		float(p["burnRate"]) == 2.2 and float(p["heat"]) == 0.85 and float(p["sootYield"]) == 0.8 and float(p["expansion"]) == 1.5 and float(p["cool"]) == 1.1 and float(p["buoyancy"]) == 2.8 \
+		and float(p["weight"]) == 0.0 and float(p["turbulence"]) == 43.5 and gf.elemento == "fuego")
 	_ok("fuego: el UBO lleva el elemento 0 (key_pos.w)", gf.parametros_gpu(0.0)[55] == 0.0)
 	var ga := HazGas.new()
 	ga.elemento = "agua"

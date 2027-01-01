@@ -1,0 +1,26 @@
+{
+ "fecha": "2026-12-29",
+ "autor": "Claude",
+ "titulo": "El haz de 2 casillas: dos salas de Gondemunde",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Con el haz a 2 casillas, estas dos salas de la ruta se quedaban casi solo con el Muro de tres líneas. Cada una conserva su tamaño, su reja y su sitio. Plano de arriba en casillas; esquema, no el aspecto final. Medido en simulación, sin montar y sin jugar.",
+ "puzles": {
+  "tomas_cuenco": {
+   "existe": "Todo: el cuenco con su barra (el de los cerrojos de Gondemunde), la toma y la reja. Cabe en la misma sala, sin picar roca.",
+   "falta": "Nada por construir. El cuenco está hecho, pero aún no lo has validado: solo sale en el nivel de cerrojos, fuera de la ruta.",
+   "riesgo": "Medido: una descarga de Haz o de Muro deja 2,7 de agua y hacen falta 1,6; una Flecha suma 0,4. Lleno aguanta unos 8 s. A fuerza de Flechas también sale: tres al cuenco no bastan, cinco seguidas (una por segundo) sí. Es lento, pero vale. También vale al revés: primero la toma y luego el cuenco.",
+   "mejora": "Sustituye a las dos láminas anteriores de esta sala (tomas_deposito y tomas_espolon): no hay que ampliarla y no depende de tener el Rebote.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "pilas_grietas": {
+   "existe": "Las pilas, sus tiempos y la reja. Es mover una pila y cambiar lo que aguanta cada una. Cabe en la misma sala.",
+   "falta": "Que se distingan: una raja por la que se escape el agua en dos de ellas. Hoy las tres se ven iguales, y sin eso el orden no se deduce mirando.",
+   "riesgo": "Todo depende de que se vea qué pila pierde agua. Tres Flechas a 0,6 s una de otra no abren desde la misma distancia, pero sí tirando a la primera rajada desde más lejos, para que las dos lleguen casi juntas (medido). Es maña y pide varias páginas; yo la dejaría.",
+   "mejora": "Se parece en algo al tronco del Bosque 01 (mojar o encender dos de un golpe); lo nuevo es el orden.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  }
+ }
+}

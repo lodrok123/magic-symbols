@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/balcon_aspas.glb" id="1_k3ln8"]
+
+[node name="balcon_aspas" type="Node3D" unique_id=557337322]
+metadata/id = "balcon_aspas"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=420222738]
+
+[node name="balcon_aspas2" type="Node3D" parent="modelo" unique_id=377761225 instance=ExtResource("1_k3ln8")]
+transform = Transform3D(3.5224788, 0, 0, 0, 3.5224788, 0, 0, 0, 3.5224788, 0, 0, 0)

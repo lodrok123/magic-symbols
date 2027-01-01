@@ -1,40 +1,95 @@
 {"evento":"inicio_partida","partida":1,"t":0.0,"zona":""}
 {"evento":"medicion_3d_activa","partida":1,"t":0.0,"ventana":300,"zona":""}
-{"evento":"rotulo_zona","flag":"cueva.rotulo.1_11_visto","partida":1,"t":1.48,"texto":"La Cueva","zona":"cueva"}
-{"anterior":"cueva","evento":"zona","luz":"cueva_lava","partida":1,"segundos":3.3,"t":3.27,"zona":"cueva"}
-{"anterior":"fuego","evento":"zona","luz":"cueva_goblin","partida":1,"segundos":0.8,"t":4.1,"zona":"fuego"}
-{"evento":"vigia_sale","partida":1,"salen":0,"t":4.16,"vigia":"guardia","zona":"atardecer"}
-{"anterior":"atardecer","evento":"zona","luz":"cueva_hielo","partida":1,"segundos":0.5,"t":4.56,"zona":"atardecer"}
-{"anterior":"hielo","evento":"zona","luz":"cueva_ruinas","partida":1,"segundos":0.8,"t":5.37,"zona":"hielo"}
-{"anterior":"ruinas","evento":"zona","luz":"cueva","partida":1,"segundos":1.0,"t":6.36,"zona":"ruinas"}
-{"botin":"oro","evento":"rompible_roto","id":"jarron_c1a","partida":1,"soltado":[{"n":9,"que":"oro"}],"t":13.02,"tipo":"jarron","zona":"cueva","zona_botin":"cueva"}
+{"cofres":["cueva.c1.epico","cueva.c2.cofre","cueva.c3.cofre","cueva.c4.llave","cueva.c6.glifo"],"cofres_abiertos":[],"cofres_total":5,"evento":"nivel_info","glifos":["flecha"],"huecos":2,"kit":"demo_inicio","nivel":"Cueva","paginas":2,"partida":1,"sellos":["fuego"],"t":0.0,"version":"e54200255","zona":""}
+{"evento":"toy_recursos_sujetos","materiales":1690,"ms":1589,"partida":1,"t":1.74,"zona":""}
+{"anterior":"cueva","evento":"zona","luz":"cueva","partida":1,"segundos":2.2,"t":3.91,"zona":"cueva"}
+{"celda":[4,17],"evento":"flag","nombre":"cueva.rotulo.1_11_visto","partida":1,"t":3.91,"valor":true,"zona":"cueva"}
+{"evento":"rotulo_zona","flag":"cueva.rotulo.1_11_visto","partida":1,"t":3.91,"texto":"La Cueva","zona":"cueva"}
+{"anterior":"cueva","evento":"zona","luz":"cueva","partida":1,"rotulo":"La Cueva","segundos":1.5,"t":5.36,"zona":"cueva"}
+{"anterior":"cueva","evento":"zona","luz":"cueva_lava","partida":1,"segundos":0.9,"t":6.3,"zona":"cueva"}
+{"anterior":"fuego","evento":"zona","luz":"cueva_goblin","partida":1,"segundos":1.0,"t":7.34,"zona":"fuego"}
+{"evento":"vigia_sale","partida":1,"salen":0,"t":7.43,"vigia":"guardia","zona":"atardecer"}
+{"anterior":"atardecer","evento":"zona","luz":"cueva_hielo","partida":1,"segundos":0.7,"t":8.08,"zona":"atardecer"}
+{"anterior":"hielo","evento":"zona","luz":"cueva_ruinas","partida":1,"segundos":1.2,"t":9.27,"zona":"hielo"}
+{"celda":[13,18],"evento":"pos","partida":1,"t":9.79,"vida":-1.0,"zona":"ruinas"}
+{"anterior":"ruinas","evento":"zona","luz":"cueva","partida":1,"segundos":1.5,"t":10.77,"zona":"ruinas"}
+{"evento":"puzle_logro","nivel":"Cueva","partida":1,"pieza":"ante_cofre","repetido":false,"sala":"ruinas","senal":"paso_puzle","t":10.96,"zona":"cueva"}
+{"celda":[5,20],"evento":"flag","nombre":"cueva.c6.pulso","partida":1,"t":10.97,"valor":true,"zona":"cueva"}
+{"celda":[4,14],"evento":"pos","partida":1,"t":11.71,"vida":-1.0,"zona":"cueva"}
+{"celda":[3,17],"evento":"flag","nombre":"cueva.c1.geoda","partida":1,"t":12.12,"valor":true,"zona":"cueva"}
+{"celda":[3,17],"evento":"flag","nombre":"cueva.rompible.jarron_c1a","partida":1,"t":12.12,"valor":true,"zona":"cueva"}
+{"botin":"oro","evento":"rompible_roto","id":"jarron_c1a","partida":1,"soltado":[{"n":12,"que":"oro"}],"t":12.2,"tipo":"jarron","zona":"cueva","zona_botin":"cueva"}
+{"celda":[3,17],"evento":"pos","partida":1,"t":12.41,"vida":-1.0,"zona":"cueva"}
+{"celda":[2,17],"evento":"pos","partida":1,"t":13.21,"vida":-1.0,"zona":"cueva"}
+{"celda":[1,17],"evento":"pos","partida":1,"t":13.73,"vida":-1.0,"zona":"cueva"}
+{"celda":[1,17],"evento":"pos","partida":1,"t":14.2,"vida":-1.0,"zona":"cueva"}
+{"celda":[3,17],"evento":"pos","partida":1,"t":15.06,"vida":-1.0,"zona":"cueva"}
+{"celda":[2,17],"evento":"pos","partida":1,"t":15.77,"vida":-1.0,"zona":"cueva"}
+{"celda":[1,17],"evento":"pos","partida":1,"t":16.39,"vida":-1.0,"zona":"cueva"}
+{"celda":[1,17],"evento":"pos","partida":1,"t":17.22,"vida":-1.0,"zona":"cueva"}
+{"celda":[4,12],"evento":"pos","partida":1,"t":17.78,"vida":-1.0,"zona":"cueva"}
+{"celda":[4,11],"evento":"pos","partida":1,"t":18.43,"vida":-1.0,"zona":"cueva"}
+{"anterior":"cueva","evento":"zona","luz":"cueva","partida":1,"rotulo":"La Cueva","segundos":7.8,"t":18.59,"zona":"cueva"}
+{"celda":[4,10],"evento":"pos","partida":1,"t":19.23,"vida":-1.0,"zona":"cueva"}
+{"celda":[4,9],"evento":"pos","partida":1,"t":19.81,"vida":-1.0,"zona":"cueva"}
+{"celda":[4,8],"evento":"pos","partida":1,"t":20.46,"vida":-1.0,"zona":"cueva"}
+{"celda":[4,9],"evento":"pos","partida":1,"t":21.16,"vida":-1.0,"zona":"cueva"}
+{"celda":[4,10],"evento":"pos","partida":1,"t":21.96,"vida":-1.0,"zona":"cueva"}
+{"anterior":"cueva","evento":"zona","luz":"cueva","partida":1,"segundos":3.7,"t":22.27,"zona":"cueva"}
+{"celda":[4,11],"evento":"pos","partida":1,"t":22.96,"vida":-1.0,"zona":"cueva"}
+{"anterior":"cueva","evento":"zona","fin":true,"luz":"cueva","partida":1,"rotulo":"La Cueva","segundos":1.2,"t":23.49,"zona":"cueva"}
 {"evento":"inicio_partida","partida":2,"t":0.0,"zona":""}
 {"evento":"medicion_3d_activa","partida":2,"t":0.0,"ventana":300,"zona":""}
-{"anterior":"cueva","evento":"zona","luz":"hielo","partida":2,"segundos":1.3,"t":1.34,"zona":"cueva"}
-{"anterior":"hielo","evento":"zona","luz":"cueva","partida":2,"segundos":0.4,"t":1.76,"zona":"hielo"}
+{"cofres":[],"cofres_abiertos":[],"cofres_total":0,"evento":"nivel_info","glifos":["flecha","barrera","haz","muro","altura","levitacion","repeticion","rebote","pulso","perforar","retorno","buscar","retardo","suelo","raido","posicion"],"huecos":6,"kit":"pruebas","nivel":"CuevaAgua","paginas":3,"partida":2,"sellos":["fuego","agua","viento","tierra","rayo","hielo"],"t":0.0,"version":"e54200255","zona":""}
+{"evento":"toy_recursos_sujetos","materiales":1690,"ms":0,"partida":2,"t":0.01,"zona":""}
+{"anterior":"cueva","evento":"zona","luz":"hielo","partida":2,"segundos":2.1,"t":2.09,"zona":"cueva"}
+{"anterior":"hielo","evento":"zona","luz":"cueva","partida":2,"segundos":0.5,"t":2.63,"zona":"hielo"}
+{"celda":[4,5],"evento":"pos","partida":2,"t":3.29,"vida":-1.0,"zona":"cueva"}
+{"celda":[4,5],"evento":"pos","partida":2,"t":3.68,"vida":-1.0,"zona":"cueva"}
+{"anterior":"cueva","evento":"zona","fin":true,"luz":"cueva","partida":2,"segundos":1.1,"t":3.71,"zona":"cueva"}
 {"evento":"inicio_partida","partida":3,"t":0.0,"zona":""}
 {"evento":"medicion_3d_activa","partida":3,"t":0.0,"ventana":300,"zona":""}
-{"evento":"rotulo_zona","flag":"cuevaresonante.rotulo.1_11_visto","partida":3,"t":0.36,"texto":"La Cueva Resonante","zona":"cueva"}
-{"anterior":"cueva","evento":"zona","luz":"cueva_lava","partida":3,"segundos":2.2,"t":2.17,"zona":"cueva"}
-{"anterior":"fuego","evento":"zona","luz":"cueva_goblin","partida":3,"segundos":0.8,"t":2.94,"zona":"fuego"}
-{"evento":"vigia_sale","partida":3,"salen":0,"t":2.99,"vigia":"guardia","zona":"atardecer"}
-{"anterior":"atardecer","evento":"zona","luz":"cueva_hielo","partida":3,"segundos":0.5,"t":3.41,"zona":"atardecer"}
-{"anterior":"hielo","evento":"zona","luz":"cueva_ruinas","partida":3,"segundos":0.8,"t":4.21,"zona":"hielo"}
-{"anterior":"ruinas","evento":"zona","luz":"cueva","partida":3,"segundos":1.0,"t":5.16,"zona":"ruinas"}
+{"cofres":["cuevap.c1.epico","cuevap.c2.cofre","cuevap.c3.cofre","cuevap.c4.llave","cueva.c6.glifo"],"cofres_abiertos":[],"cofres_total":5,"evento":"nivel_info","glifos":["flecha"],"huecos":2,"kit":"demo_inicio","nivel":"CuevaResonante","paginas":2,"partida":3,"sellos":["fuego"],"t":0.0,"version":"e54200255","zona":""}
+{"evento":"toy_recursos_sujetos","materiales":1690,"ms":0,"partida":3,"t":0.1,"zona":""}
+{"anterior":"cueva","evento":"zona","luz":"cueva","partida":3,"segundos":0.7,"t":0.78,"zona":"cueva"}
+{"celda":[4,17],"evento":"flag","nombre":"cuevaresonante.rotulo.1_11_visto","partida":3,"t":0.78,"valor":true,"zona":"cueva"}
+{"evento":"rotulo_zona","flag":"cuevaresonante.rotulo.1_11_visto","partida":3,"t":0.78,"texto":"La Cueva Resonante","zona":"cueva"}
+{"anterior":"cueva","evento":"zona","luz":"cueva","partida":3,"rotulo":"La Cueva Resonante","segundos":1.4,"t":2.18,"zona":"cueva"}
+{"anterior":"cueva","evento":"zona","luz":"cueva_lava","partida":3,"segundos":0.8,"t":2.95,"zona":"cueva"}
+{"anterior":"fuego","evento":"zona","luz":"cueva_goblin","partida":3,"segundos":0.9,"t":3.85,"zona":"fuego"}
+{"evento":"vigia_sale","partida":3,"salen":0,"t":3.91,"vigia":"guardia","zona":"atardecer"}
+{"anterior":"atardecer","evento":"zona","luz":"cueva_hielo","partida":3,"segundos":0.7,"t":4.54,"zona":"atardecer"}
+{"anterior":"hielo","evento":"zona","luz":"cueva_ruinas","partida":3,"segundos":1.2,"t":5.74,"zona":"hielo"}
+{"celda":[17,14],"evento":"pos","partida":3,"t":5.98,"vida":-1.0,"zona":"ruinas"}
+{"anterior":"ruinas","evento":"zona","luz":"cueva","partida":3,"segundos":1.4,"t":7.13,"zona":"ruinas"}
+{"celda":[4,14],"evento":"pos","partida":3,"t":7.96,"vida":-1.0,"zona":"cueva"}
+{"anterior":"cueva","evento":"zona","fin":true,"luz":"cueva","partida":3,"rotulo":"La Cueva Resonante","segundos":1.1,"t":8.2,"zona":"cueva"}
 {"evento":"inicio_partida","partida":4,"t":0.0,"zona":""}
 {"evento":"medicion_3d_activa","partida":4,"t":0.0,"ventana":300,"zona":""}
-{"evento":"rotulo_zona","flag":"grutabatida.rotulo.1_11_visto","partida":4,"t":0.5,"texto":"La Gruta Batida","zona":"cueva"}
-{"evento":"rotulo_zona","flag":"grutabatida.rotulo.1_1_visto","partida":4,"t":1.31,"texto":"Las rejas","zona":"cueva"}
-{"anterior":"cueva","evento":"zona","luz":"cueva_goblin","partida":4,"segundos":1.8,"t":1.76,"zona":"cueva"}
-{"evento":"rotulo_zona","flag":"grutabatida.rotulo.9_1_visto","partida":4,"t":1.76,"texto":"La galería","zona":"cueva_goblin"}
-{"evento":"vigia_sale","partida":4,"salen":0,"t":1.81,"vigia":"arquero_g3","zona":"cueva_goblin"}
-{"anterior":"cueva_goblin","evento":"zona","luz":"cueva_hielo","partida":4,"segundos":0.6,"t":2.39,"zona":"cueva_goblin"}
-{"evento":"rotulo_zona","flag":"grutabatida.rotulo.17_1_visto","partida":4,"t":2.39,"texto":"La charca","zona":"cueva_hielo"}
-{"evento":"vigia_sale","partida":4,"salen":0,"t":2.53,"vigia":"arqueros_g5","zona":"cueva_hielo"}
-{"anterior":"cueva_hielo","evento":"zona","luz":"cueva_goblin","partida":4,"segundos":0.5,"t":2.84,"zona":"cueva_hielo"}
-{"evento":"rotulo_zona","flag":"grutabatida.rotulo.17_11_visto","partida":4,"t":2.84,"texto":"El paso batido","zona":"cueva_goblin"}
-{"anterior":"cueva_goblin","evento":"zona","luz":"cueva_ruinas","partida":4,"segundos":0.6,"t":3.43,"zona":"cueva_goblin"}
-{"evento":"rotulo_zona","flag":"grutabatida.rotulo.9_11_visto","partida":4,"t":3.43,"texto":"El santuario","zona":"cueva_ruinas"}
-{"evento":"vigia_sale","partida":4,"salen":0,"t":3.98,"vigia":"arquero_g6","zona":"cueva_ruinas"}
-{"anterior":"cueva_ruinas","evento":"zona","luz":"cueva","partida":4,"segundos":0.8,"t":4.22,"zona":"cueva_ruinas"}
-{"elemento":"fuego","evento":"golpe_objeto","objeto":"brasero","partida":4,"punto":[17.3,1.9,26.5],"reacciona":true,"t":4.51,"zona":"cueva"}
+{"cofres":["gruta.g6.glifo"],"cofres_abiertos":[],"cofres_total":1,"evento":"nivel_info","glifos":["flecha"],"huecos":2,"kit":"gruta","nivel":"GrutaBatida","paginas":1,"partida":4,"sellos":["fuego"],"t":0.0,"version":"e54200255","zona":""}
+{"evento":"toy_recursos_sujetos","materiales":1690,"ms":0,"partida":4,"t":0.02,"zona":""}
+{"anterior":"cueva","evento":"zona","luz":"cueva","partida":4,"segundos":1.0,"t":0.98,"zona":"cueva"}
+{"celda":[4,15],"evento":"flag","nombre":"grutabatida.rotulo.1_11_visto","partida":4,"t":0.98,"valor":true,"zona":"cueva"}
+{"evento":"rotulo_zona","flag":"grutabatida.rotulo.1_11_visto","partida":4,"t":0.98,"texto":"La Gruta Batida","zona":"cueva"}
+{"anterior":"cueva","evento":"zona","luz":"cueva","partida":4,"rotulo":"La Gruta Batida","segundos":1.0,"t":2.02,"zona":"cueva"}
+{"celda":[4,5],"evento":"flag","nombre":"grutabatida.rotulo.1_1_visto","partida":4,"t":2.02,"valor":true,"zona":"cueva"}
+{"evento":"rotulo_zona","flag":"grutabatida.rotulo.1_1_visto","partida":4,"t":2.02,"texto":"Las rejas","zona":"cueva"}
+{"anterior":"cueva","evento":"zona","luz":"cueva_goblin","partida":4,"rotulo":"Las rejas","segundos":0.6,"t":2.65,"zona":"cueva"}
+{"celda":[12,4],"evento":"flag","nombre":"grutabatida.rotulo.9_1_visto","partida":4,"t":2.66,"valor":true,"zona":"cueva_goblin"}
+{"evento":"rotulo_zona","flag":"grutabatida.rotulo.9_1_visto","partida":4,"t":2.66,"texto":"La galería","zona":"cueva_goblin"}
+{"evento":"vigia_sale","partida":4,"salen":0,"t":2.8,"vigia":"arquero_g3","zona":"cueva_goblin"}
+{"anterior":"cueva_goblin","evento":"zona","luz":"cueva_hielo","partida":4,"rotulo":"La galería","segundos":0.9,"t":3.54,"zona":"cueva_goblin"}
+{"celda":[20,4],"evento":"flag","nombre":"grutabatida.rotulo.17_1_visto","partida":4,"t":3.54,"valor":true,"zona":"cueva_hielo"}
+{"evento":"rotulo_zona","flag":"grutabatida.rotulo.17_1_visto","partida":4,"t":3.54,"texto":"La charca","zona":"cueva_hielo"}
+{"evento":"vigia_sale","partida":4,"salen":0,"t":3.76,"vigia":"arqueros_g5","zona":"cueva_hielo"}
+{"anterior":"cueva_hielo","evento":"zona","luz":"cueva_goblin","partida":4,"rotulo":"La charca","segundos":0.7,"t":4.19,"zona":"cueva_hielo"}
+{"celda":[20,15],"evento":"flag","nombre":"grutabatida.rotulo.17_11_visto","partida":4,"t":4.19,"valor":true,"zona":"cueva_goblin"}
+{"evento":"rotulo_zona","flag":"grutabatida.rotulo.17_11_visto","partida":4,"t":4.19,"texto":"El paso batido","zona":"cueva_goblin"}
+{"anterior":"cueva_goblin","evento":"zona","luz":"cueva_ruinas","partida":4,"rotulo":"El paso batido","segundos":0.7,"t":4.93,"zona":"cueva_goblin"}
+{"celda":[12,13],"evento":"flag","nombre":"grutabatida.rotulo.9_11_visto","partida":4,"t":4.93,"valor":true,"zona":"cueva_ruinas"}
+{"evento":"rotulo_zona","flag":"grutabatida.rotulo.9_11_visto","partida":4,"t":4.93,"texto":"El santuario","zona":"cueva_ruinas"}
+{"celda":[15,13],"evento":"pos","partida":4,"t":5.15,"vida":-1.0,"zona":"cueva_ruinas"}
+{"evento":"vigia_sale","partida":4,"salen":0,"t":5.15,"vigia":"arquero_g6","zona":"cueva_ruinas"}
+{"anterior":"cueva_ruinas","evento":"zona","luz":"cueva","partida":4,"rotulo":"El santuario","segundos":1.0,"t":5.95,"zona":"cueva_ruinas"}
+{"celda":[4,14],"evento":"pos","partida":4,"t":6.25,"vida":-1.0,"zona":"cueva"}
+{"anterior":"cueva","evento":"zona","fin":true,"luz":"cueva","partida":4,"rotulo":"La Gruta Batida","segundos":0.4,"t":6.36,"zona":"cueva"}

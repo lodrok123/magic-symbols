@@ -2,8 +2,8 @@
 ; titulo La antorcha escondida tras la ruina
 ; tipo premio
 ; necesita fuego+flecha+rebote
-; validacion pendiente
-; nota_playtest «No es resolvible» (17/12) arreglado ese mismo día; el concepto le vale a Pablo, falta su visto bueno a esta versión
+; validacion ajustes
+; nota_playtest No es resolvible
 ; pide fuego y rebote
 ; resuelto cofre.abierto
 ; bioma bosque

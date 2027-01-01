@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/zarcillos_extremo.glb" id="1_ttdli"]
+
+[node name="zarcillos_extremo" type="Node3D" unique_id=1701718043]
+metadata/id = "zarcillos_extremo"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=1355128854]
+
+[node name="zarcillos_extremo2" type="Node3D" parent="modelo" unique_id=2074039113 instance=ExtResource("1_ttdli")]
+transform = Transform3D(5.257841, 0, 0, 0, 5.257841, 0, 0, 0, 5.257841, 0, 0, 0)

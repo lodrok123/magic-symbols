@@ -16,6 +16,7 @@ extends Node
 
 const INDICE: String = "res://herramientas/matriz_reactivos/muestrario.json"
 const TANDA: String = "res://docs/conceptos/reactivos"
+const FORMAS: String = "res://herramientas/matriz_reactivos/formas.json"      ## `-- formas` (docs/PLAN_INTERACCIONES_POR_FORMA_2026-12-21.md)
 const DECISIONES: Dictionary = {"aceptado": "Aceptado", "cambiar": "A cambiar", "rechazado": "Rechazado"}
 const MARCAS: Dictionary = {"aceptado": "✔", "cambiar": "✎", "rechazado": "✖", "": "○"}
 const ELEMENTOS_LIBRO: Array = ["fuego", "agua", "tierra"]      ## páginas 1, 2 y 3
@@ -89,19 +90,37 @@ func _leer() -> void:
 	var a: Variant = JSON.parse_string(FileAccess.get_file_as_string(TANDA + "/analisis.json")) if FileAccess.file_exists(TANDA + "/analisis.json") else null
 	if a is Dictionary:
 		analisis = (a as Dictionary).get("puzles", {})
+	# 21/12: `-- solo=q_` enseña solo los sellos que empiezan así (una entrega nueva), sin tener que buscarlos entre los demás.
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.is_empty() and Engine.has_meta("revision_solo"):          # lo pone la prueba cuando se lanza sin argumentos
+		args = PackedStringArray(["solo=" + String(Engine.get_meta("revision_solo"))])
+	for a_solo in args:
+		if a_solo.begins_with("solo="):
+			fichas = []
+			analisis = {}
+			for n in sellos:
+				if String(n).begins_with(a_solo.trim_prefix("solo=")):
+					fichas.append({"id": n, "titulo": String(n).trim_prefix("q_").replace("_", " ").capitalize(), "antes": ""})
+		elif a_solo == "formas":          # 21/12: las variantes por FORMA del hechizo; sin demostración (hay que probar) y con veredicto propio (f_…)
+			var fj: Variant = JSON.parse_string(FileAccess.get_file_as_string(FORMAS))
+			if fj is Dictionary:
+				fichas = (fj as Dictionary).get("piezas", [])
+				analisis = {}
+				demo_activa = false
 	if fichas.is_empty():          # sin tanda generada: el orden del muestrario, sin textos
 		for n in sellos:
 			fichas.append({"id": n, "titulo": n, "antes": ""})
 	for f in fichas:
 		var id: String = String(f["id"])
-		if not sellos.has(id):
+		var sello: String = String(f.get("sello", id))
+		if not sellos.has(sello):
 			continue
-		var s: Dictionary = sellos[id]
+		var s: Dictionary = sellos[sello]
 		var an: Dictionary = analisis.get(id, {})
 		var origen: Array = s.get("origen", [0, 0])
 		piezas.append({"id": id, "titulo": String(f.get("titulo", id)), "medido": String(f.get("antes", "")), "propone": String(an.get("falta", "")),
 			"obj": Vector2i(int(s["obj"][0]), int(s["obj"][1])), "desde": Vector2i(int(s["desde"][0]), int(s["desde"][1])),
-			"origen": Vector2i(int(origen[0]), int(origen[1])), "probar": String(s.get("probar", "")), "demo": s.get("demo", []), "libro": s.get("libro", [])})
+			"origen": Vector2i(int(origen[0]), int(origen[1])), "probar": String(f.get("probar", s.get("probar", ""))), "demo": s.get("demo", []), "libro": f.get("libro", s.get("libro", []))})
 	_leer_revision()
 	# Lo aceptado está cerrado: sale de la lista. Quedan lo pendiente y lo marcado «A cambiar» o «Rechazado».
 	var quedan: Array = []
@@ -186,7 +205,7 @@ func estimulos_de(i: int) -> Array:
 
 ## Aplica SOLO un paso de demostración a la pieza actual, sin que Pablo toque nada. true si salió (una flecha puede no salir si la jugadora aún no pisa el suelo).
 ## `paso` = «nombre[:argumento[:argumento]]» (los de la cabecera de generar_muestrario.py): fuego | agua | tierra [:x,y] · toque_agua | toque_fuego [:x,y] ·
-## E · pulso · ir:x,y · empujar:<id>:n|e|s|o · accion:<id>.<acción> · esperar:<s>. Las casillas son relativas al sello.
+## E · pulso · ir:x,y · empujar:<id>:n|e|s|o · accion:<id>.<acción> · esperar:<s> · coger:<id> · lanzar:x,y (lo que lleva en brazos). Las casillas son relativas al sello.
 func demostrar(paso: String) -> bool:
 	var j: Node3D = _jugador()
 	var lz: Node = get_tree().get_first_node_in_group("spellcaster")
@@ -195,7 +214,7 @@ func demostrar(paso: String) -> bool:
 	var trozos: PackedStringArray = paso.split(":")
 	var estimulo: String = trozos[0]
 	var obj: Vector2i = piezas[actual]["obj"]
-	if estimulo in ["fuego", "agua", "tierra", "toque_agua", "toque_fuego", "ir"] and trozos.size() > 1:
+	if estimulo in ["fuego", "agua", "tierra", "toque_agua", "toque_fuego", "ir", "lanzar"] and trozos.size() > 1:
 		var xy: PackedStringArray = trozos[1].split(",")
 		obj = (piezas[actual]["origen"] as Vector2i) + Vector2i(int(xy[0]), int(xy[1]))
 	var hacia: Vector3 = Terreno3D.centro_de(obj, 0.0) - j.global_position
@@ -240,6 +259,17 @@ func demostrar(paso: String) -> bool:
 			ev.physical_keycode = KEY_E
 			ev.pressed = pulsada
 			Input.parse_input_event(ev)
+	elif estimulo in ["coger", "lanzar"]:
+		var brazos: Node = lz.get_tree().root.find_children("*", "CargarObjeto3D", true, false).front() as Node
+		if brazos == null:
+			return false
+		if estimulo == "coger":
+			if not bool(brazos.call("coger", _pieza_nodo(trozos[1] if trozos.size() > 1 else ""))):
+				return false
+		else:
+			j.call("mirar_hacia", hacia)
+			if not bool(brazos.call("lanzar")):
+				return false
 	elif estimulo == "pulso":
 		var origen: Vector2i = Terreno3D.celda_de(j.global_position)
 		var solo_origen: Callable = func(celda: Vector2i) -> bool: return celda == origen

@@ -1,0 +1,34 @@
+{
+ "fecha": "2026-12-28",
+ "autor": "Claude",
+ "titulo": "La distancia cuenta: tres puzles de Gondemunde",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Tres puzles que ya están en la ruta, sin validar, cambiados para que acercarse cueste algo: tiempo, un foso o peligro. Plano de arriba en casillas; esquema, no el aspecto final. Medido en simulación, sin jugar. Lo rechazado se queda como está hoy.",
+ "puzles": {
+  "forja_pila_al_fondo": {
+   "existe": "Todo: la pila que se vacía, la reja, el umbral y el martinete. Es mover una pieza, ensanchar la casa lo que marca el plano y bajar el tiempo de 5 a 3 s.",
+   "falta": "Que se vea bajar el agua de la pila, para saber cuánto queda.",
+   "riesgo": "Las tres soluciones llevan Flecha y son dos ideas, no tres: tirar y correr, o dejar el tiro esperando. Vale como sala donde manda el alcance, no para repetirla. Los 3 s están medidos con la simulación, que corre sin dudar; jugando pueden quedarse cortos.",
+   "mejora": "Sería el primer puzle de la ruta donde Carga ayuda de verdad.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "tomas_deposito": {
+   "existe": "Las tomas, la reja y el depósito de agua. Hay que ensanchar la sala cuatro casillas hacia el este, donde hoy el mapa solo tiene roca.",
+   "falta": "Que las dos tomas echen agua al depósito cuando la reja queda abierta.",
+   "riesgo": "Medido: ni el toque, ni la Flecha, ni el Haz, ni el Muro lo abren solos. Pero Flecha ×2 repetida, una a cada toma, sí: hace falta alcance, no dos hechizos distintos. Rebote llega porque alarga el tiro, no porque rebote en nada.",
+   "mejora": "Meter la toma cercana en un recodo, para que el tiro largo no sirva también ahí. Es una idea, sin medir. La historia encaja: las abrían dos personas a la vez y ahora solo estás tú.",
+   "coste": "medio",
+   "recomendacion": "cambiar"
+  },
+  "bocas_cuenco": {
+   "existe": "Todo: las bocas, la piedra, la reja y el cuenco, que es el de «La puerta de las dos lenguas». Es cambiar la pila por el cuenco y dar dos filas más a la sala.",
+   "falta": "Nada para probarlo.",
+   "riesgo": "El cuenco ya sale en «La puerta de las dos lenguas», también de Gondemunde y sin validar: si se quedan los dos, conviene separarlos. Y en el hueco entre las bocas el fuego no llega: el peligro es entrar, no quedarse.",
+   "mejora": "El cofre se ve tras la reja desde la entrada; hoy aparece de la nada al mojar la pila. No uso el cubo porque funciona por peso, y en la Prisión no quieres puzles de pesos.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  }
+ }
+}

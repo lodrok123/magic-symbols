@@ -12,7 +12,7 @@ extends RefCounted
 ##   · oro_ganado ← `Estado.cambiado`: cuando el oro SUBE respecto a la última vez que se miró (no hay señal de oro; gastar no resta)
 ## `segundos` es tiempo de pared desde `reiniciar()`/`desde_dic()` (el mismo criterio que `Partida.segundos_jugados`).
 ##
-## M1 · CIFRAS DEL LIBRO (22/11, docs/PLAN_HECHIZOS_2026-11-22.md §9; preguntas P1–P3 de docs/DIBUJAR_EN_GAMEPLAY_2026-11-21.md). Solo cuentan; ninguna regla cambia. Van en `d["libro"]`:
+## M1 · CIFRAS DEL LIBRO (22/11; preguntas P1–P3 de docs/DIBUJAR_EN_GAMEPLAY_2026-11-21.md). Solo cuentan; ninguna regla cambia. Van en `d["libro"]`:
 ##   · aperturas, seg_abierto            ← `libro_abierto()` / `libro_cerrado()` (Spellbook._open / _close)
 ##   · paginas_reescritas, seg_dibujando ← al cerrar, las páginas de `Repertoire.paginas` que cambiaron desde que se abrió; `seg_dibujando` suma lo que estuvo abierto en esas aperturas
 ##                                         (segundos por página = seg_dibujando / paginas_reescritas, `seg_por_pagina`)
@@ -149,6 +149,8 @@ static func libro_cerrado() -> void:
 	if cambiadas > 0:
 		_sumar_libro("paginas_reescritas", cambiadas)
 		_sumar_libro("seg_dibujando", seg)
+	# 30/12/2026 (I-7): al diario, para el resumen de la partida; sale una sola vez porque `_t_libro_ms` ya está a -1.
+	PlayLog.event("libro", {"segundos": snappedf(seg, 0.1), "paginas": cambiadas})
 
 
 ## Cuántas páginas tienen otra receta (elemento, elemento2 o glifos) entre dos listas como `Repertoire.paginas`. Una página que aparece o desaparece cuenta si no está vacía.

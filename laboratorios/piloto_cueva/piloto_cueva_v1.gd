@@ -1,4 +1,4 @@
-extends "res://laboratorios/lab_camara_perspectiva_3d.gd"
+extends "res://presentacion/camara_perspectiva_3d.gd"
 ## PILOTO DE ARTE DE LA CUEVA, V1 (6/12/2026). Lo mismo que se hizo con el bosque (pilotos V3 a V9), ahora en la cueva.
 ##
 ## BASE: la escena de prueba PruebaCuevaTerrafinaLuz tal como quedó aceptada (suelo de la prueba 59, luz «cálida y fría» con antorchas), vista
@@ -159,7 +159,7 @@ func poner_piloto(activo: bool) -> void:
 				(l2 as OmniLight3D).omni_range = float(d[2]) * (FUEGO_ALCANCE if fuego else FRIO_ALCANCE)
 	var hud: Node = _pc_reglas.get_node_or_null("HudLuzCueva")
 	if hud is CanvasLayer:
-		(hud as CanvasLayer).visible = not activo
+		(hud as CanvasLayer).visible = not activo and Repertoire.teclas_de_prueba()   # 22/12/2026: rótulo de laboratorio, no en la build
 	if _rotulo_pc != null:
 		_rotulo_pc.text = ("PILOTO DE CUEVA V1" if activo else "BASE (suelo 59, luz de antorchas)") + "\nCtrl+F1 piloto / base · Ctrl+1…7 salas · Ins cámara"
 
@@ -447,6 +447,7 @@ func _rotulo() -> void:
 	var capa := CanvasLayer.new()
 	capa.name = "HudPilotoCueva"
 	capa.layer = 50
+	capa.visible = Repertoire.teclas_de_prueba()   # 22/12/2026: rótulo de laboratorio, no en la build
 	add_child(capa)
 	_rotulo_pc = Label.new()
 	_rotulo_pc.position = Vector2(16, 12)
@@ -459,6 +460,8 @@ func _rotulo() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if _rotulo_pc != null:
+		_rotulo_pc.visible = Repertoire.teclas_de_prueba()          # 26/12: el texto del piloto no sale en la ruta de la demo
 	if _motas != null and _jugador != null:
 		_motas.global_position = _jugador.position + Vector3(0.0, 1.6, -2.0)
 

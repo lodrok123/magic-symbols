@@ -1,0 +1,167 @@
+{
+ "colmillo_goblin": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 57440,
+  "niveles": {
+   "57440": {
+    "archivo": "colmillo_goblin.glb",
+    "tris": 57440,
+    "kb": 2262
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "retocada: retocar_materiales_botin.py",
+  "seg": 1.3
+ },
+ "pelaje_loberno": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 159976,
+  "niveles": {
+   "159976": {
+    "archivo": "pelaje_loberno.glb",
+    "tris": 159976,
+    "kb": 7136
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "",
+  "seg": 2.0
+ },
+ "bejin": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 102796,
+  "niveles": {
+   "102796": {
+    "archivo": "bejin.glb",
+    "tris": 102796,
+    "kb": 4135
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "retocada: retocar_materiales_botin.py",
+  "seg": 1.8
+ },
+ "jiron_escudo": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 134192,
+  "niveles": {
+   "134192": {
+    "archivo": "jiron_escudo.glb",
+    "tris": 134192,
+    "kb": 6304
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "retocada: retocar_materiales_botin.py",
+  "seg": 1.7
+ },
+ "garra_canouro": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 118558,
+  "niveles": {
+   "118558": {
+    "archivo": "garra_canouro.glb",
+    "tris": 118558,
+    "kb": 5157
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "retocada: retocar_materiales_botin.py",
+  "seg": 1.6
+ },
+ "baya_suelta": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 110290,
+  "niveles": {
+   "110290": {
+    "archivo": "baya_suelta.glb",
+    "tris": 110290,
+    "kb": 4247
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "",
+  "seg": 1.7
+ },
+ "baba_limo": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 56116,
+  "niveles": {
+   "56116": {
+    "archivo": "baba_limo.glb",
+    "tris": 56116,
+    "kb": 2198
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "retocada: retocar_materiales_botin.py",
+  "seg": 1.5
+ },
+ "resina": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 86150,
+  "niveles": {
+   "86150": {
+    "archivo": "resina.glb",
+    "tris": 86150,
+    "kb": 3699
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "retocada: retocar_materiales_botin.py",
+  "seg": 1.6
+ },
+ "corteza": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 136984,
+  "niveles": {
+   "136984": {
+    "archivo": "corteza.glb",
+    "tris": 136984,
+    "kb": 6091
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "retocada: retocar_materiales_botin.py",
+  "seg": 1.7
+ },
+ "carbon": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 119036,
+  "niveles": {
+   "119036": {
+    "archivo": "carbon.glb",
+    "tris": 119036,
+    "kb": 4351
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "retocada: retocar_materiales_botin.py",
+  "seg": 1.6
+ },
+ "zanahoria": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 95414,
+  "niveles": {
+   "95414": {
+    "archivo": "zanahoria.glb",
+    "tris": 95414,
+    "kb": 3571
+   }
+  },
+  "origen": "materiales_botin.glb",
+  "nota": "",
+  "seg": 1.4
+ }
+}

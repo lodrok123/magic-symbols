@@ -50,9 +50,10 @@ func _escenario() -> void:
 	if rv_ok:
 		var e: Dictionary = rv.back()
 		var props: Dictionary = e.get("propiedades", {})
-		rv_ok = String(e.get("estado", "")) == "plasma" and String(e.get("nombre", "")) == "x_mano" and is_equal_approx(float(props.get("viaja", 0.0)), 2.0) \
+		# 27/12/2026: una flecha vuela 4 casillas (DECISIONES «Flecha», 18/12)
+		rv_ok = String(e.get("estado", "")) == "plasma" and String(e.get("nombre", "")) == "x_mano" and is_equal_approx(float(props.get("viaja", 0.0)), 4.0) \
 			and float(e.get("x", 0.0)) > 0.0 and float(e.get("coste_relativo", 0.0)) >= 1.0 and float(e.get("coste_tinta", 0.0)) >= Dano.tinta(0)
-	_ok("3 el diario anota `receta_v2` con dimensiones, propiedades (viaja 2: una flecha), estado (plasma) y coste", rv_ok, str(rv.back()) if not rv.is_empty() else "sin eventos")
+	_ok("3 el diario anota `receta_v2` con dimensiones, propiedades (viaja 4: una flecha), estado (plasma) y coste", rv_ok,str(rv.back()) if not rv.is_empty() else "sin eventos")
 
 	# --- Recarga ---
 	_ok("4 la página queda recargando", lanzador.cooldown_left[0] > 0.0, "%.2f s" % lanzador.cooldown_left[0])
@@ -94,14 +95,29 @@ func _escenario() -> void:
 		lanzador.place_element("fuego")
 		lanzador.add_sigil(Vector2.RIGHT, "linea_x", 1.0)
 		lanzador.add_sigil(Vector2.LEFT, "linea_x", 1.0)
-		lanzador.add_sigil(Vector2.UP, "levitacion", 1.0)
-		lanzador.add_sigil(Vector2.DOWN, "linea_z", 1.0)
+		# 27/12/2026: una sola forma por página (Haz o Muro, 10/12; DECISIONES «Una sola forma por hechizo», 22/12): cada eje se mira en su página
 		var cont: Dictionary = libro.call("_contadores_pagina")
-		_ok("7 los contadores de la página: ᛁ ancho ×2, ᛁ fondo ×1 y la levitación como altura ×1", cont == {"linea_x": 2, "linea_z": 1, "altura": 1}, str(cont))
+		_ok("7 los contadores de la página: ᛁ ancho ×2", cont == {"linea_x": 2}, str(cont))
 		var g: Dictionary = Hechizo.construir(null, cont).geo()      # 13/11 (T9): antes `Sigils.aplicar_v2` (retirada)
 		var dim: Vector3 = EjesRecetaUi.dimensiones(g)
 		var rb: float = Sigils.RADIO_BASE_V2
-		_ok("7 el cubo del núcleo sale de esos contadores (ᛁ ancho ×2, ᛁ fondo ×1, altura ×1: cada glifo suma el paso de su eje a RADIO_BASE_V2)", is_equal_approx(dim.x, 2.0 * Sigils.semieje_horizontal_v2(2)) and is_equal_approx(dim.y, 2.0 * (rb + Sigils.PASO_ALTURA_V2)) and is_equal_approx(dim.z, 2.0 * Sigils.semieje_horizontal_v2(1, Sigils.PASO_FONDO_V2)), str(dim))
+		_ok("7 el cubo del núcleo sale de esos contadores (ᛁ ancho ×2: cada glifo suma el paso de su eje a RADIO_BASE_V2)", is_equal_approx(dim.x, 2.0 * Sigils.semieje_horizontal_v2(2)) and is_equal_approx(dim.y, 2.0 * rb) and is_equal_approx(dim.z, 2.0 * rb), str(dim))
+		lanzador.clear_sequence()
+		lanzador.place_element("fuego")
+		lanzador.add_sigil(Vector2.DOWN, "linea_z", 1.0)
+		cont = libro.call("_contadores_pagina")
+		dim = EjesRecetaUi.dimensiones(Hechizo.construir(null, cont).geo())
+		_ok("7 ᛁ fondo ×1 cuenta en su contador y en el fondo del cubo", cont == {"linea_z": 1} and is_equal_approx(dim.z, 2.0 * Sigils.semieje_horizontal_v2(1, Sigils.PASO_FONDO_V2)) and is_equal_approx(dim.x, 2.0 * rb), "%s · %s" % [cont, dim])
+		lanzador.clear_sequence()
+		lanzador.place_element("fuego")
+		lanzador.add_sigil(Vector2.UP, "levitacion", 1.0)
+		cont = libro.call("_contadores_pagina")
+		dim = EjesRecetaUi.dimensiones(Hechizo.construir(null, cont).geo())
+		_ok("7 la levitación cuenta como altura ×1", cont == {"altura": 1} and is_equal_approx(dim.y, 2.0 * (rb + Sigils.PASO_ALTURA_V2)), "%s · %s" % [cont, dim])
+		lanzador.clear_sequence()
+		lanzador.place_element("fuego")
+		lanzador.add_sigil(Vector2.RIGHT, "linea_x", 1.0)
+		lanzador.add_sigil(Vector2.LEFT, "linea_x", 1.0)
 		_ok("7 el libro conoce las dos lecturas de ᛁ (mismo PNG, se gira al pintar)", Sigils.GLYPHS.has("linea_x") and Sigils.GLYPHS.has("linea_z") and Sigils.GLYPHS["linea_x"] == Sigils.GLYPHS["linea"])
 		_ok("7 ᛁ ancho se pinta a 90° y ᛁ fondo a 0° (exentas del giro hacia el centro)", EjesRecetaUi.exenta_del_giro("linea_x") and is_equal_approx(EjesRecetaUi.giro_linea("linea_x"), PI * 0.5) and is_equal_approx(EjesRecetaUi.giro_linea("linea_z"), 0.0))
 		# Se abre y se repinta con la página cargada: si la chuleta, el sello o el cubo fallaran, saldría un error de script y el escenario no acaba en 0.
@@ -117,14 +133,33 @@ func _escenario() -> void:
 		var raya_h: Array[Vector2] = [Vector2(0, 0), Vector2(40, 0), Vector2(80, 0)]
 		lanzador.stroke_points = raya_h
 		lanzador.call("_add_sigil_gesture", [raya_h], Vector2.RIGHT)
+		var nombres_h: Array = _nombres_de_la_pagina()
+		# 27/12/2026: las dos en la misma página se borran (10/12); cada raya se prueba en la suya
+		lanzador.clear_sequence()
 		var raya_v: Array[Vector2] = [Vector2(0, 0), Vector2(0, 40), Vector2(0, 80)]
 		lanzador.stroke_points = raya_v
 		lanzador.call("_add_sigil_gesture", [raya_v], Vector2.UP)
-		var nombres_raya: Array = []
-		for comp in lanzador.components():
-			nombres_raya.append_array(comp["sigils"] as Array)
+		var nombres_v: Array = _nombres_de_la_pagina()
 		if lanzador.gesture_library.has_any(GestureLibrary.SIGILS):
-			_ok("7 una raya horizontal y otra vertical entran como linea_x y linea_z", nombres_raya == ["linea_x", "linea_z"], str(nombres_raya))
+			_ok("7 una raya horizontal entra como linea_x y una vertical como linea_z", nombres_h == ["linea_x"] and nombres_v == ["linea_z"], "%s · %s" % [nombres_h, nombres_v])
+			lanzador.clear_sequence()
+			lanzador.feedback_text = ""
+			# (trazos nuevos: el libro vacía el `stroke_points` que se le dio, que es el mismo Array)
+			var otra_h: Array[Vector2] = [Vector2(0, 0), Vector2(40, 0), Vector2(80, 0)]
+			var otra_v: Array[Vector2] = [Vector2(0, 0), Vector2(0, 40), Vector2(0, 80)]
+			lanzador.stroke_points = otra_h
+			lanzador.call("_add_sigil_gesture", [otra_h], Vector2.RIGHT)
+			lanzador.stroke_points = otra_v
+			lanzador.call("_add_sigil_gesture", [otra_v], Vector2.UP)
+			_ok("7 las dos rayas en la misma página se borran, con aviso", _nombres_de_la_pagina().is_empty() and lanzador.feedback_text == Sigils.AVISO_LINEAS_SIN_MEZCLA, "%s · «%s»" % [_nombres_de_la_pagina(), lanzador.feedback_text])
 		else:
-			_aviso("raya recta", "la biblioteca de gestos de este equipo no tiene sellos grabados: la raya queda como componente sin sello (%s)" % str(nombres_raya))
+			_aviso("raya recta", "la biblioteca de gestos de este equipo no tiene sellos grabados: la raya queda como componente sin sello (%s)" % str(nombres_h + nombres_v))
 		lanzador.clear_sequence()
+
+
+## Los nombres de los sellos que lleva la página activa.
+func _nombres_de_la_pagina() -> Array:
+	var r: Array = []
+	for comp in lanzador.components():
+		r.append_array(comp["sigils"] as Array)
+	return r

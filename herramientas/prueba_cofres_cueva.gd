@@ -12,7 +12,7 @@ func _escenario() -> void:
 	var receptor := puzles.nodo("ante_cofre") as ReceptorPulso3D
 	receptor.activar()
 	colocar_jugador(Vector2i(13, 14))
-	await avanzar_s(0.2)
+	await avanzar_s(ReceptorPulso3D.T_DESTELLO + 0.2)      # 22/12: la referencia es la luz del receptor YA asentada; a los 0,2 s seguía en el destello de activarse y no podía «volver» a él
 	var tam: float = float(maqueta.get("_tam_camara"))
 	var estado_libro: String = jugador.pj.libro_estado()
 	_ok("arranca ceremonia real", tesoro.abrir())

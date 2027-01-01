@@ -1,0 +1,91 @@
+{
+ "titulo": "El molino: dónde va la soga",
+ "nota": "Dos maneras de arreglar gm_molino: se elige una. Hoy la soga está escrita dentro de la pared y el generador descarta la sala entera. Medido en simulación (31/12/2026), sin montar en el catálogo y sin jugar. El molino de la ruta es otro (las zarzas y la pila de Ruinas 01) y no cambia.",
+ "fecha": "2026-12-31",
+ "puzles": [
+  {
+   "id": "molino_hueco",
+   "titulo": "1 · La soga en un hueco del muro",
+   "nivel": "Catálogo, Gondemunde (fuera de la ruta)",
+   "etapa": "gondemunde",
+   "filas": ["#H#######", "#..#M#..#", "#..#W#..#", "#..#A#..#", "#..#Tc..#", "#..#D#..#", "#.......#", "....J...."],
+   "leyenda": {
+    "M": {"color": "#3d6f9c", "icono": "M", "texto": "manantial: siempre corre", "paso": "no"},
+    "A": {"color": "#4f86b8", "icono": "agua", "texto": "acequia llena, parada", "paso": "no"},
+    "W": {"color": "#a88c68", "icono": "W", "texto": "rueda del molino", "paso": "no"},
+    "T": {"color": "#7a5a3a", "icono": "T", "texto": "compuerta cerrada y atada", "paso": "no"},
+    "D": {"color": "#8d8674", "icono": "D", "texto": "desagüe", "paso": "no"},
+    "c": {"color": "#c9a36a", "icono": "cuerda", "texto": "soga de la compuerta"},
+    "H": {"color": "#66626e", "icono": "reja", "texto": "reja: abre al girar la rueda", "paso": "abrible"}
+   },
+   "textos": [
+    ["Qué cambia", ["Se quita un bloque del muro y la soga queda", "ahí, pegada a la compuerta. Nada más."]],
+    ["Cómo se resuelve", ["· Fuego a la soga desde el pasillo derecho", "· Flecha de agua a la rueda desde abajo"]],
+    ["Lo flojo", ["La rueda está dentro del agua y no gira:", "cuesta ver que lo que falta es corriente."]]
+   ],
+   "flechas": [
+    {"de": [7, 4], "a": [5.4, 4], "color": "naranja", "que": "fuego a la soga"},
+    {"de": [4, 6], "a": [4, 2.5], "color": "azul", "que": "agua a la rueda"}
+   ],
+   "objetivo": "El arreglo más pequeño: que la soga exista y se le pueda dar.",
+   "antes": "La acequia está llena y parada. La compuerta, abajo, sigue atada con una soga.",
+   "solucion": "Quemar la soga: la compuerta cae, el agua corre, la rueda gira y la reja se abre.",
+   "fallo": "Si disparas fuego desde abajo, por encima de la acequia, la flecha se apaga en el agua: hay que buscar el pasillo.",
+   "soluciones": [
+    {"sello": "fuego", "glifos": ["flecha"], "como": "a la soga, desde el pasillo derecho"},
+    {"sello": "agua", "glifos": ["flecha"], "como": "a la rueda, desde abajo"}
+   ],
+   "analisis": {
+    "existe": "Todo. Es la sala de hoy con un bloque de muro menos.",
+    "falta": "Nada por construir.",
+    "riesgo": "Medido: con fuego, la reja se abre a los 2,1 s y la jugadora llega andando a la salida. Una flecha de agua a la rueda también la abre, a los 0,3 s, sin tocar la soga.",
+    "mejora": "La versión 2 usa las mismas piezas y se lee mejor.",
+    "coste": "bajo",
+    "recomendacion": "rechazar"
+   }
+  },
+  {
+   "id": "molino_rueda_seca",
+   "titulo": "2 · La rueda en seco, bajo la compuerta",
+   "nivel": "Catálogo, Gondemunde (fuera de la ruta)",
+   "etapa": "gondemunde",
+   "filas": ["#H#######", "#..#M#..#", "#..#Tc..#", "#..#D...#", "#..#W#..#", "#..#D#..#", "#.......#", "....J...."],
+   "leyenda": {
+    "M": {"color": "#3d6f9c", "icono": "M", "texto": "manantial, retenido arriba", "paso": "no"},
+    "W": {"color": "#a88c68", "icono": "W", "texto": "rueda del molino, en seco", "paso": "no"},
+    "T": {"color": "#7a5a3a", "icono": "T", "texto": "compuerta cerrada y atada", "paso": "no"},
+    "D": {"color": "#8d8674", "icono": "D", "texto": "acequia seca y desagüe", "paso": "no"},
+    "c": {"color": "#c9a36a", "icono": "cuerda", "texto": "soga de la compuerta"},
+    "H": {"color": "#66626e", "icono": "reja", "texto": "reja: abre al girar la rueda", "paso": "abrible"}
+   },
+   "textos": [
+    ["Qué cambia", ["La compuerta sube y la rueda baja. El muro", "se abre dos casillas: la soga y la acequia."]],
+    ["Qué se ve", ["Agua retenida arriba, rueda seca abajo.", "Falta agua en la rueda."]],
+    ["Cómo se resuelve", ["· Fuego a la soga: vuelve el agua del pueblo", "· Agua tuya a la acequia seca, por el hueco", "· Agua tuya a la rueda, desde abajo"]],
+    ["Lo flojo", ["Sigue siendo fácil: un hechizo basta."]]
+   ],
+   "flechas": [
+    {"de": [7, 2], "a": [5.4, 2], "color": "naranja", "que": "fuego a la soga"},
+    {"de": [6, 3], "a": [4.4, 3], "color": "azul", "que": "agua a la acequia"},
+    {"de": [4, 6], "a": [4, 4.5], "color": "verde", "que": "agua a la rueda"}
+   ],
+   "objetivo": "Que se entienda mirando que a la rueda le falta agua, y que haya dos ideas: soltar la del pueblo o echar la tuya.",
+   "antes": "Arriba, el manantial choca con una compuerta atada. Debajo, la rueda está parada en una acequia seca.",
+   "solucion": "Quemar la soga para soltar el agua, o echar agua propia a la acequia. La rueda gira y la reja se abre.",
+   "fallo": "El fuego a la rueda no hace nada. Con agua propia la rueda se para a los pocos segundos; con la soga quemada, no para.",
+   "soluciones": [
+    {"sello": "fuego", "glifos": ["flecha"], "como": "a la soga, desde el pasillo derecho"},
+    {"sello": "agua", "glifos": ["haz"], "como": "a la acequia seca, por el hueco, o a la rueda desde abajo"},
+    {"sello": "agua", "glifos": ["flecha"], "como": "a la acequia seca o a la rueda"}
+   ],
+   "analisis": {
+    "existe": "Todo: son las mismas piezas en otro orden, con dos bloques de muro menos.",
+    "falta": "Nada por construir.",
+    "riesgo": "Medido: con la soga quemada la reja se abre a los 3,8 s y la rueda ya no para. Con Haz de agua, a los 0,3 s; con una flecha de agua, a los 2,3 s, y la rueda se para a los 6 a 10 s, pero la reja se queda abierta. Es una sala fácil, de un hechizo.",
+    "mejora": "Si la quieres más exigente, la reja podría pedir que la rueda gire un rato seguido. No está medido.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  }
+ ]
+}

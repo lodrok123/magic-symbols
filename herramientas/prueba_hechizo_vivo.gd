@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba de HC4 (18/10; docs/HECHIZO_CLASE.md §2.2 ◇ y §2.3): los campos nuevos del Hechizo y el catálogo de acciones de sus eventos, EJECUTADOS por el HechizoVivo.
 ##   godot --headless --fixed-fps 60 --path . --script res://herramientas/prueba_hechizo_vivo.gd
 ## Una comprobación por campo (velocidad, aceleración, gravedad, rebotes, retorna, busca, perfora, veneno, golpea_lanzador, choca_con, estela, efecto_impacto,
@@ -30,17 +30,10 @@ const DT: float = 1.0 / 60.0
 const LADO: int = 20
 const SALIDA: Vector2i = Vector2i(5, 8)
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
 var _vfx: Array = []                              ## [nombre, posición, elemento] de la señal vfx_hechizo
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -56,8 +49,7 @@ func _initialize() -> void:
 	await _en_punto_y_areas()
 	await _unidades()
 	await _vida()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

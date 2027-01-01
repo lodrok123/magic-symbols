@@ -1,0 +1,55 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Química: cueva"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "qe_aliento_seta"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "qe_galeria_cortada"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "qe_pasillo_setas"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "qe_barril_goteras"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "tesoro"
+    }
+  ]
+}

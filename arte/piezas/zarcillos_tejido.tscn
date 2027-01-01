@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/zarcillos_tejido.glb" id="1_kyqt8"]
+
+[node name="zarcillos_tejido" type="Node3D" unique_id=2032494638]
+metadata/id = "zarcillos_tejido"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=1034973471]
+
+[node name="zarcillos_tejido2" type="Node3D" parent="modelo" unique_id=1357673416 instance=ExtResource("1_kyqt8")]
+transform = Transform3D(5.1907477, 0, 0, 0, 5.1907477, 0, 0, 0, 5.1907477, 0, 0, 0)

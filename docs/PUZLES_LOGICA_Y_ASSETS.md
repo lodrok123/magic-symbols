@@ -1,5 +1,7 @@
 # Puzles de Magic Symbols
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Las ubicaciones de las variantes son propuestas. El pantano requiere su propio mapa. Antes de situar un puzle, comprobar que la jugadora ya dispone de sus sellos y glifos y que los objetivos se ven desde la cámara del juego.
 
 ## Lógica de montaje

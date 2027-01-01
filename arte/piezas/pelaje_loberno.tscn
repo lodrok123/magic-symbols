@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/pelaje_loberno.glb" id="1_vjhmd"]
+
+[node name="pelaje_loberno" type="Node3D" unique_id=1926357581]
+metadata/id = "pelaje_loberno"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=411216575]
+
+[node name="pelaje_loberno2" type="Node3D" parent="modelo" unique_id=923201435 instance=ExtResource("1_vjhmd")]
+transform = Transform3D(0.97787786, 0, 0, 0, 0.97787786, 0, 0, 0, 0.97787786, 0, 0, 0)

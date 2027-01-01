@@ -4,10 +4,13 @@ extends "res://herramientas/escenario_base.gd"
 ##   2  movimiento (29/10, «más pausado»): el avance NO lleva el ritmo: es PASO_GOBLIN (1,1) · zancada / duración del clip, por modelo (patrulla = andar, persecución y retroceso = correr); el elemental conserva sus velocidades.
 ##   3  sin patinar: el clip de andar/correr va a ×1,1 (= u/s reales · duración / ZANCADA_GOBLIN) sin mojar; mojado (×0,75) baja el clip a ×0,83 y sigue con `run` si persigue.
 ##   4  animaciones: el idle va × ritmo; el empujado y el congelado NO (física/mundo).
-##   5  tiempos contra el clip: el golpe del guerrero cae en el mismo fotograma del clip que antes (MOMENTO_GOLPE_GUERRERO) y el aviso dura 1/0,8 más; la flecha sale en
+##   5  tiempos contra el clip: el golpe del guerrero cae en el mismo fotograma del clip que antes (el `momento` de su arma, CORTE_ARMA) y el aviso dura 1/0,8 más; la flecha sale en
 ##      momento_golpe del clip; la bola del chamán, a INSTANTE_LANZAR s de clip. (El aviso C3 y el tiempo bruja C4 con ritmo los cubre prueba_ataques_avisados.)
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_ritmo_goblin.gd
 
+# Claro seco, fuera del radio de detección pero dentro del radio de simulación.
+const PATRULLA := Vector2i(6, 23)
+const OBSERVADORA := Vector2i(10, 23)
 const FILA: int = 33
 const R: float = 0.8
 var _comprobaciones: int = 0
@@ -123,13 +126,17 @@ func _caso_quien() -> void:
 
 # --- 2 · movimiento ----------------------------------------------------------------------------------------------------
 
-## 29/10: el avance de un goblin con `clip` («walk»/«run»), escrito otra vez a mano: PASO_GOBLIN · zancada medida / duración del clip.
+func _sigilo(g: Combate3D) -> float:
+	return AsesinoSigilo.VEL_ACECHO if g._sigilo != null and g._sigilo.oculto() else 1.0
+
+
+## Velocidad esperada según la zancada, el ritmo del clip y el sigilo.
 func _vb(g: Combate3D, clip: String) -> float:
 	# 5/12: correr lleva además CARRERA_GOBLIN (salvo el chamán); el valor esperado cambia A PROPÓSITO
 	if g.arquero and clip == "run":
 		return _vb(g, "walk") * Combate3D.ARQUERO_PASO_MAX       # 6/12 (Pablo): el arquero no corre, anda algo más deprisa
 	var carrera: float = Combate3D.CARRERA_GOBLIN if clip == "run" and g.pj.id != "goblin_chaman" else 1.0
-	return Combate3D.PASO_GOBLIN * float(Combate3D.ZANCADA_GOBLIN[g.pj.id][clip]) / g.pj.duracion(clip) * carrera
+	return Combate3D.PASO_GOBLIN * float(Combate3D.ZANCADA_GOBLIN[g.pj.id][clip]) / g.pj.duracion(clip) * carrera * _sigilo(g)
 
 
 ## Avanza `n` fotogramas y devuelve los u/s que de verdad recorrió el cuerpo (en el plano).
@@ -142,23 +149,25 @@ func _velocidad_medida(g: Combate3D, n: int) -> float:
 
 
 func _caso_movimiento() -> void:
-	# Patrulla (jugadora lejos): VEL_PATRULLA × ritmo.
-	_jugadora_lista(Vector2i(10, FILA))
+	# Patrulla a distancia de simulación.
+	_jugadora_lista(OBSERVADORA)
 	for ids in [["goblin_warrior_chibi"], ["goblin_archer_chibi"], ["goblin_asesino", "goblin_warrior_chibi"]]:
-		var g: Combate3D = _enemigo(ids, Vector2i(30, FILA))
+		var g: Combate3D = _enemigo(ids, PATRULLA)
 		await avanzar(4)
 		var v: float = await _velocidad_medida(g, 12)
 		_ok("2 %s patrulla a %.2f u/s (1,1 · zancada / duración = %.2f)" % [ids[0], v, _vb(g, "walk")], _cerca(g._v_avance, _vb(g, "walk"), 0.001) and _cerca(v, _vb(g, "walk"), 0.06))
 		g.queue_free()
 	_limpiar()
 	await avanzar(2)
-	# Persecución (guerrero a 2 casillas): VEL_PERSEGUIR × ritmo.
+	# Persecución con la marcha propia del guerrero y el sigilo del asesino.
 	for ids in [["goblin_warrior_chibi"], ["goblin_asesino", "goblin_warrior_chibi"]]:
 		_jugadora_lista(Vector2i(10, FILA))
 		var g: Combate3D = _enemigo(ids, Vector2i(12, FILA))
-		await avanzar(5)
+		await avanzar(7)
 		var v: float = await _velocidad_medida(g, 6)
-		_ok("2 %s persigue a %.2f u/s (1,1 · zancada / duración = %.2f)" % [ids[0], v, _vb(g, "run")], g.estado == "persigue" and _cerca(g._v_avance, _vb(g, "run"), 0.001) and _cerca(v, _vb(g, "run"), 0.15))
+		var clip := "walk02" if ids[0] == "goblin_warrior_chibi" else "run"
+		var esperada := _vb(g, clip)
+		_ok("2 %s persigue a %.2f u/s (%.2f)" % [ids[0], v, esperada], g.estado == "persigue" and _cerca(g._v_avance, esperada, 0.001) and _cerca(v, esperada, 0.15))
 		_limpiar()
 		await avanzar(2)
 	# Retroceso del arquero (acorralado de cerca): 1,6 · VEL_PATRULLA × ritmo.
@@ -166,7 +175,7 @@ func _caso_movimiento() -> void:
 	var a: Combate3D = _enemigo(["goblin_archer_chibi"], Vector2i(11, FILA))
 	await avanzar(4)
 	_ok("2 el arquero retrocede a %.2f u/s (a su velocidad de correr)" % a._v_avance, _cerca(a._v_avance, _vb(a, "run"), 0.001))
-	_ok("2 y retrocede ANDANDO (clip %s): el arquero no corre (Pablo, 6/12)" % a.pj.animacion_actual, a.pj.animacion_actual == "walk")
+	_ok("2 y retrocede ANDANDO de espaldas (clip %s): el arquero no corre (Pablo, 6/12)" % a.pj.animacion_actual, a.pj.animacion_actual == "walk_back")
 	_limpiar()
 	await avanzar(2)
 	# El elemental conserva su velocidad (VEL_PERSEGUIR · ELEM_VEL, sin 0,8).
@@ -175,7 +184,7 @@ func _caso_movimiento() -> void:
 	if e != null:
 		_creados.append(e)
 		_creados.append(e.pj)
-		await avanzar(5)
+		await avanzar(7)
 		_ok("2 el elemental persigue a %.2f u/s: igual que antes (VEL_PERSEGUIR · ELEM_VEL = 1,68)" % e._v_avance, e.estado == "persigue" and _cerca(e._v_avance, Combate3D.VEL_PERSEGUIR * Combate3D.ELEM_VEL, 0.001))
 	_limpiar()
 	await avanzar(2)
@@ -185,9 +194,9 @@ func _caso_movimiento() -> void:
 
 func _caso_sin_patinar() -> void:
 	for ids in [["goblin_warrior_chibi"], ["goblin_archer_chibi"], ["goblin_asesino", "goblin_warrior_chibi"]]:
-		_jugadora_lista(Vector2i(10, FILA))
-		var g: Combate3D = _enemigo(ids, Vector2i(30, FILA))
-		await avanzar(5)
+		_jugadora_lista(OBSERVADORA)
+		var g: Combate3D = _enemigo(ids, PATRULLA)
+		await avanzar(7)
 		var esp: Array = _clip_esperado(g, g._v_avance)
 		_ok("3 %s · patrulla: clip %s a ×%.2f (= %.2f u/s · %.2f s / zancada)" % [ids[0], g.pj.animacion_actual, g.pj.velocidad_animacion(), g._v_avance, g.pj.duracion("walk")],
 			g.pj.animacion_actual == "walk" and _cerca(g.pj.velocidad_animacion(), float(esp[1]), 0.01))
@@ -195,7 +204,7 @@ func _caso_sin_patinar() -> void:
 		var z: float = float(Combate3D.ZANCADA_GOBLIN[g.pj.id]["walk"])
 		_ok("3 %s · los pies hacen %.2f u/s y el cuerpo %.2f u/s (±3 %%)" % [ids[0], z * g.pj.velocidad_animacion() / g.pj.duracion("walk"), g._v_avance],
 			_cerca(z * g.pj.velocidad_animacion() / g.pj.duracion("walk"), g._v_avance, 0.03 * g._v_avance))
-		_ok("3 %s · sin mojar el clip de andar va a ×%.2f (≈ ×1,1)" % [ids[0], g.pj.velocidad_animacion()], _cerca(g.pj.velocidad_animacion(), Combate3D.PASO_GOBLIN, 0.02))
+		_ok("3 %s · sin mojar el clip de andar va a ×%.2f (según sigilo)" % [ids[0], g.pj.velocidad_animacion()], _cerca(g.pj.velocidad_animacion(), Combate3D.PASO_GOBLIN * _sigilo(g), 0.02))
 		g.mojado = 30.0
 		await avanzar(3)
 		var esp2: Array = _clip_esperado(g, g._v_avance)
@@ -203,20 +212,19 @@ func _caso_sin_patinar() -> void:
 			_cerca(g._v_avance, _vb(g, "walk") * 0.75, 0.001) and _cerca(g.pj.velocidad_animacion(), float(esp2[1]), 0.01) and g.pj.animacion_actual == "walk")
 		_limpiar()
 		await avanzar(2)
-	# Persecución: `run`; mojado (1,44 u/s) pasa a `run` también y a su velocidad.
+	# 30/12/2026: Walk002 es un andar de espaldas (zancada −0,386 por ciclo, `medir_patinaje_goblin`): el guerrero se acerca a la velocidad de siempre (la de `walk02`), pero con el clip de
+	# andar hacia delante, y sus pies hacen lo que avanza el cuerpo. También mojado.
 	for mojado in [false, true]:
 		_jugadora_lista(Vector2i(10, FILA))
 		var g: Combate3D = _enemigo(["goblin_warrior_chibi"], Vector2i(12, FILA))
 		if mojado:
 			g.mojado = 30.0
-		await avanzar(5)
-		var esp: Array = _clip_esperado(g, g._v_avance)
-		if not mojado:
-			# 5/12: antes ×1,1; ahora PASO_GOBLIN · CARRERA_GOBLIN limitado a CLIP_ANDAR_MAX
-			_ok("3 guerrero persiguiendo: el clip de correr va a ×%.2f (≈ ×%.2f)" % [g.pj.velocidad_animacion(), minf(Combate3D.PASO_GOBLIN * Combate3D.CARRERA_GOBLIN, Combate3D.CLIP_ANDAR_MAX)],
-				_cerca(g.pj.velocidad_animacion(), minf(Combate3D.PASO_GOBLIN * Combate3D.CARRERA_GOBLIN, Combate3D.CLIP_ANDAR_MAX), 0.02))
-		_ok("3 guerrero persiguiendo%s: %.2f u/s, clip %s a ×%.2f" % [" mojado" if mojado else "", g._v_avance, g.pj.animacion_actual, g.pj.velocidad_animacion()],
-			g.estado == "persigue" and g.pj.animacion_actual == esp[0] and esp[0] == "run" and _cerca(g.pj.velocidad_animacion(), float(esp[1]), 0.01))
+		await avanzar(7)
+		var factor := 0.75 if mojado else 1.0
+		var esp_p: Array = _clip_esperado(g, g._v_avance)
+		_ok("3 guerrero persiguiendo%s: clip %s a ×%.2f y %.2f u/s" % [" mojado" if mojado else "", g.pj.animacion_actual, g.pj.velocidad_animacion(), g._v_avance],
+			g.estado == "persigue" and g.pj.animacion_actual == "walk" and _cerca(g.pj.velocidad_animacion(), float(esp_p[1]), 0.01)
+			and _cerca(g._v_avance, _vb(g, "walk02") * factor, 0.001))
 		_limpiar()
 		await avanzar(2)
 
@@ -224,8 +232,8 @@ func _caso_sin_patinar() -> void:
 # --- 4 · animaciones ---------------------------------------------------------------------------------------------------
 
 func _caso_animaciones() -> void:
-	_jugadora_lista(Vector2i(10, FILA))
-	var g: Combate3D = _enemigo(["goblin_warrior_chibi"], Vector2i(30, FILA))
+	_jugadora_lista(OBSERVADORA)
+	var g: Combate3D = _enemigo(["goblin_warrior_chibi"], PATRULLA)
 	g.quieto = true
 	await avanzar(4)
 	_ok("4 idle del goblin a ×0,8 (%.2f)" % g.pj.velocidad_animacion(), g.pj.animacion_actual == "idle" and _cerca(g.pj.velocidad_animacion(), R, 0.001))
@@ -263,12 +271,13 @@ func _caso_golpe_guerrero() -> void:
 	if a == null:
 		_limpiar()
 		return
-	var esperado: float = dur * Combate3D.MOMENTO_GOLPE_GUERRERO / R
+	var momento: float = float(Combate3D.CORTE_ARMA["garrote"]["momento"])      # 28/12: el contacto del garrote
+	var esperado: float = dur * momento / R
 	# 23/11: con el GOLPE SECO (A5, Pablo 22/11) el guerrero ya no reparte la espera por el clip: sostiene la pose de carga hasta PREPARAR_GOLPE y golpea en
 	# GOLPE_SECO_EJECUTA s. El aviso dura eso (no depende del ritmo). El golpe sigue cayendo en el mismo fotograma del clip (lo mira la comprobación de abajo).
 	if Combate3D.GOLPE_SECO:
 		esperado = Combate3D.PREPARAR_GOLPE + Combate3D.GOLPE_SECO_EJECUTA
-	_ok("5 el aviso dura %.2f s (esperado %.2f; sin golpe seco sería clip %.2f · %.2f / 0,8)" % [a.t_impacto, esperado, dur, Combate3D.MOMENTO_GOLPE_GUERRERO],
+	_ok("5 el aviso dura %.2f s (esperado %.2f; sin golpe seco sería clip %.2f · %.2f / 0,8)" % [a.t_impacto, esperado, dur, momento],
 		_cerca(a.t_impacto, esperado, 0.02))
 	var v0: float = j.vida
 	var pos_clip: float = -1.0
@@ -280,14 +289,20 @@ func _caso_golpe_guerrero() -> void:
 		t_dano += await avanzar_s(1.0 / 30.0)
 		if j.vida < v0:
 			pos_clip = g.pj.arbol().posicion()
-	_ok("5 el golpe cae en el mismo fotograma del clip que antes: a %.2f s de clip (%.2f = %.2f del clip de %.2f s)" % [pos_clip, dur * Combate3D.MOMENTO_GOLPE_GUERRERO, Combate3D.MOMENTO_GOLPE_GUERRERO, dur],
-		pos_clip >= 0.0 and _cerca(pos_clip, dur * Combate3D.MOMENTO_GOLPE_GUERRERO, 0.1))
+	_ok("5 el golpe cae en el mismo fotograma del clip que antes: a %.2f s de clip (%.2f = %.2f del clip de %.2f s)" % [pos_clip, dur * momento, momento, dur],
+		pos_clip >= 0.0 and _cerca(pos_clip, dur * momento, 0.1))
 	_ok("5 y a los %.2f s de salir el aviso (aviso %.2f s)" % [t_aviso + 1.0 / 30.0, a.t_impacto], _cerca(t_aviso + 1.0 / 30.0, a.t_impacto, 0.1))
 	_limpiar()
 	await avanzar(3)
 
 
 func _caso_flecha() -> void:
+	# 30/12: la táctica del arquero viene de serie y el brinco tras disparar cambia el clip antes de leerlo; aquí se mide el recorte del clip de disparo (la táctica: `prueba_ia_goblin_arquero`).
+	var tactica_antes: Array = [ArqueroTactica.RECOLOCA, ArqueroTactica.HUIDA, ArqueroTactica.ESCAPE, ArqueroTactica.ADELANTO]
+	ArqueroTactica.RECOLOCA = false
+	ArqueroTactica.HUIDA = false
+	ArqueroTactica.ESCAPE = false
+	ArqueroTactica.ADELANTO = false
 	_jugadora_lista(Vector2i(10, FILA))
 	var g: Combate3D = _enemigo(["goblin_archer_chibi"], Vector2i(12, FILA))
 	var dur: float = g.pj.duracion("attack")
@@ -310,6 +325,10 @@ func _caso_flecha() -> void:
 	_ok("5 y en el fotograma %.2f s del recorte del clip (esperado %.2f)" % [pos_clip, dur * (m - ini)], _cerca(pos_clip, dur * (m - ini), 0.15))
 	_limpiar()
 	await avanzar(3)
+	ArqueroTactica.RECOLOCA = tactica_antes[0]
+	ArqueroTactica.HUIDA = tactica_antes[1]
+	ArqueroTactica.ESCAPE = tactica_antes[2]
+	ArqueroTactica.ADELANTO = tactica_antes[3]
 
 
 func _caso_chaman() -> void:
@@ -319,11 +338,14 @@ func _caso_chaman() -> void:
 	# clip de andar, correr y lanzar), así que corre con el chamán de entonces (`CHAMAN_V2` es static var para esto); el v2 lo prueba prueba_chaman_v2.
 	var v2_antes: bool = Chaman3D.CHAMAN_V2
 	Chaman3D.CHAMAN_V2 = false
+	var apoyo_antes: bool = Chaman3D.CHAMAN_APOYO		# 27/12: ídem con el apoyo: de serie ya no mantiene la distancia ni lanza
+	Chaman3D.CHAMAN_APOYO = false
 	_jugadora_lista(Vector2i(10, FILA))
 	var ch: Chaman3D = Chaman3D.invocar_chaman(maqueta, _pos(Vector2i(6, FILA)), jugador as Jugador3D, lanzador)
 	if ch == null:
 		_aviso("5 chamán: no hay modelo; caso saltado")
 		Chaman3D.CHAMAN_V2 = v2_antes
+		Chaman3D.CHAMAN_APOYO = apoyo_antes
 		return
 	_creados.append(ch)
 	_creados.append(ch.pj)
@@ -366,3 +388,4 @@ func _caso_chaman() -> void:
 	_limpiar()
 	await avanzar(3)
 	Chaman3D.CHAMAN_V2 = v2_antes
+	Chaman3D.CHAMAN_APOYO = apoyo_antes

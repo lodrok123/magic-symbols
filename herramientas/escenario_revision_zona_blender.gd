@@ -67,6 +67,7 @@ func _escenario() -> void:
 	await foto("06 · Paso abierto","Ocho fragmentos de piedra asentados",roca.global_position,5.5)
 	var caldera=piezas.caldera
 	caldera.on_spell_hit(fuego); caldera.on_spell_hit(tierra)
+	await avanzar_s(0.5)	# 27/12/2026: la caldera ya no se calienta de golpe (T_CALIENTA 0,45 s, interaccion_blender_3d.gd; tanda de reactivos 14-15/12)
 	_ok("Caldera abollada mantiene el calor",caldera.abollada and caldera.calor>0.9)
 	await foto("07 · Caldera dañada y caliente","Abolladura permanente · emisión térmica",caldera.global_position,5.0)
 	caldera.on_spell_hit(agua)

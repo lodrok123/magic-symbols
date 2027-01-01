@@ -320,13 +320,16 @@ func _escenario() -> void:
 	var tapa: bool = _lanzar_ya("tierra", ["suelo", "flecha"], Terreno3D.centro_de(HUECOS[1], Terreno3D.alto_suelo), NORTE)
 	await avanzar_s(0.6)
 	_ok("6 tierra + suelo + flecha real desde la casilla de al lado TAPA el hueco (7,9) con una losa", tapa and co.hueco_tapado(HUECOS[1]), "salió %s · losas %s" % [str(tapa), str(Terreno3D.plataformas_tierra.keys())])
-	# 28/11 (playtest de Pablo): tierra + suelo SIN flecha, de pie junto al hueco y mirándolo, también lo tapa; mirando a otro lado sigue plantando la capa a los pies.
+	# 28/11 (playtest de Pablo): tierra + suelo SIN flecha, de pie junto al hueco y mirándolo, también lo tapa. Mirando a suelo firme, desde el 7/12 crea el suelo (el escalón pisable) en la casilla de DELANTE.
 	await _limpiar()
 	_poner_jugadora(Vector2i(7, 10))
 	await avanzar_s(0.3)
 	var capa: bool = _lanzar_ya("tierra", ["suelo"], Terreno3D.centro_de(Vector2i(7, 10), Terreno3D.alto_suelo), Vector3(1, 0, 0))
 	await avanzar_s(0.6)
-	_ok("6 tierra + suelo sin flecha mirando a suelo firme (al este) planta la capa a los pies, como siempre, y no tapa el hueco", capa and not co.hueco_tapado(HUECOS[1]) and Terreno3D.plataformas_tierra.is_empty())
+	_ok("6 tierra + suelo sin flecha mirando a suelo firme (al este) crea el suelo en la casilla de delante (8,10), no a los pies, y no tapa el hueco",
+		capa and not co.hueco_tapado(HUECOS[1]) and Terreno3D.plataformas_tierra.size() == 1 and Terreno3D.plataformas_tierra.has(Vector2i(8, 10)),
+		"salió %s · losas %s" % [str(capa), str(Terreno3D.plataformas_tierra.keys())])
+	await _limpiar()
 	var tapa_sola: bool = _lanzar_ya("tierra", ["suelo"], Terreno3D.centro_de(HUECOS[1], Terreno3D.alto_suelo), NORTE)
 	await avanzar_s(0.6)
 	_ok("6 tierra + suelo SIN flecha, de pie junto al hueco (7,9) y mirándolo, lo TAPA con una losa", tapa_sola and co.hueco_tapado(HUECOS[1]), "salió %s · losas %s" % [str(tapa_sola), str(Terreno3D.plataformas_tierra.keys())])
@@ -611,8 +614,11 @@ func _escenario() -> void:
 	await avanzar_s(2.0)                                         # el agua acaba de subir en su casilla
 	var vida_j: float = j.vida
 	_ok("9 si no se sale, la crecida la deja NADANDO: no pierde vida (%.0f) y no puede lanzar" % vida_j, j.nadando and not j.muerto and is_equal_approx(vida_j, 100.0) and not j.puede_lanzar())
-	var sale: bool = await mover_hacia(Vector2i(5, 9), 6.0)
-	_ok("9 … y sale andando hacia tierra: en (5,9) ya no nada y puede lanzar", sale and not j.nadando and j.puede_lanzar())
+	var t_sale: float = reloj.t
+	var tope_sale: float = s_andando(6.0)                        # el tope de 6 s era del andar de 1,6 u/s: mismo margen al andar de hoy
+	var sale: bool = await mover_hacia(Vector2i(5, 9), tope_sale)
+	_ok("9 … y sale andando hacia tierra: en (5,9) ya no nada y puede lanzar", sale and not j.nadando and j.puede_lanzar(),
+		"llegó %s en %.1f s (tope %.1f) · celda %s · nadando %s · puede lanzar %s" % [str(sale), reloj.t - t_sale, tope_sale, str(celda_jugador()), str(j.nadando), str(j.puede_lanzar())])
 	await avanzar_s(0.35 * 9.0 + 3.0)                             # lo que tarda la crecida entera, y el relleno del lago
 	var lago: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(5, 4)) if Terreno3D.agua_sim != null else -1.0
 	var orilla_h: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(5, 7)) if Terreno3D.agua_sim != null else -1.0

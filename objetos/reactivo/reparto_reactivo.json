@@ -1,0 +1,125 @@
+{
+ "original": "objetos/objetos_3d.gd",
+ "indice": [
+  "",
+  "## ---------------------------------------------------------------------------------------------------------------------",
+  "## ESTRUCTURA DEL ARCHIVO (27/12/2026): este script se partió en una cadena de herencia (tools/trocear_gd.py), sin cambiar nada de lo que hace.",
+  "## Cada capa extiende la anterior; este archivo es la última: conserva el ciclo de vida (`preparar`, `_ready`, `_process`, `_physics_process`,",
+  "## `_unhandled_input`, `_exit_tree`), el impacto (`on_spell_hit`) y el punto de activación, y es el que se usa (`class_name Reactivo3D`).",
+  "##   objetos/reactivo/reactivo_datos.gd         datos: señales, grupos, medidas, combustibles y fuentes, estado y variables comunes.",
+  "##   objetos/reactivo/reactivo_papeles.gd       papeles y material de cada tipo: qué es la pieza y qué puede hacer.",
+  "##   objetos/reactivo/reactivo_aspecto.gd       aspecto y cuerpo: materiales, tintes, quemado, luz, caja de acierto y cambio de modelo.",
+  "##   objetos/reactivo/reactivo_reaccion.gd      decisión: qué le hace un hechizo (`reaccion_a`, `spell_reacts`), partes e inspector.",
+  "##   objetos/reactivo/reactivo_estados.gd       estados con reloj (mojado, congelado, enredado, conducción) y lo que se recoge (sacudir, helar).",
+  "##   objetos/reactivo/reactivo_arder.gd         combustión: prender, contagiar, apagar, consumir, rebrotar y derrumbar.",
+  "##   objetos/reactivo/reactivo_fuentes.gd       fogatas y braseros: encender y apagar, calor del haz, relé y brasero que va y viene.",
+  "##   objetos/reactivo/reactivo_mecanismos.gd    tótem, cristal emisor de rayo, puente, placa de peso, surtidor, cuenco y la nube de vapor.",
+  "##   objetos/reactivo/reactivo_tinaja.gd        tinaja: llenarse, inclinarse, verter, volcar y el material del agua que corre.",
+  "## OJO: `get_script_constant_map()`, `get_script_method_list()` y `source_code` de ESTE script solo devuelven lo suyo, no lo heredado:",
+  "## usa `ConstantesGuion.de(script)` / `ConstantesGuion.fuente(script)` (nucleo/constantes_guion.gd), que recorren toda la cadena."
+ ],
+ "ignorar": ["lado"],
+ "original_miembros": [
+  "preparar", "_ready", "_process", "_physics_process", "_unhandled_input", "_exit_tree", "on_spell_hit", "punto_activacion"
+ ],
+ "capas": [
+  {
+   "archivo": "objetos/reactivo/reactivo_datos.gd",
+   "cabecera": "Reactivo3D · datos: señales, grupos, medidas, tabla de combustibles y fuentes, estado de la pieza y variables comunes.",
+   "miembros": [
+    "flag_consumido", "clave_carbonizacion", "consumido", "chamuscado", "agotado", "botin_helado", "productos_dados",
+    "re:^(activado|agua_llega|volcada|llama|hoguera_abierta|conduce_cambio|congelado_cambio|enredado_cambio)$",
+    "re:^GRUPO_", "S", "CONTAGIO", "CONTAGIO_VIENTO", "PUNTO_VIENTO", "INTERVALO_CONTAGIO", "FUNDIDO", "CHAMUSCADO", "T_DISOLVER", "APAGADO", "COLOR_ELEMENTO",
+    "COMBUSTIBLES", "ANCHO_CUERPO", "FONDO_CUERPO", "FUENTES", "ALTO_TOTEM", "COMBUSTIBLE_BASE", "FUENTE_BASE",
+    "radio_impacto", "ALCANCE_HOGUERA", "ALCANCE_RECOGER", "TABLA_QUEMADO", "TABLA_SACUDIR", "QUIMICA",
+    "EstadoObj", "tipo", "elemento", "celda", "fx", "visual", "start_lit", "mult_luz", "enciende_por_hierba", "solo_mecha", "mult_emision", "datos_fuente", "hierba_cerca",
+    "estado", "helada", "cogida", "sacudidas", "_ultima_sacudida", "soltado", "is_lit", "activo", "ultima_parte", "impactos_por_parte", "impactos_descartados", "usado",
+    "re:^T_RELE_", "re:^rele_", "_t_rele", "_rele_contagiado",
+    "rebrote_familia", "REBROTE_VENTANA", "rebrote_ventana", "rebrotado",
+    "T_MOJADO", "_mojado_s", "_dosis_calor", "_conduce_s", "_congelado_s", "_enredado_s", "_escarcha_s", "_caliente_s", "astillado", "_lleno_agua", "_humedad_visual", "_vapor_faltan", "_vapor_s", "_conduciendo",
+    "_quemado_v", "_disolver_v", "_mats", "_sprites", "_llama", "_combustion", "_feedback_materia", "_snd_fuego", "_luz", "_t", "_t_contagio", "_k", "_tween", "_disco", "_motas", "_plegado", "_forma_cuerpo",
+    "_es_tinaja", "_llenando", "_pivote", "_agua_pila", "vuelca"
+   ]
+  },
+  {
+   "archivo": "objetos/reactivo/reactivo_papeles.gd",
+   "cabecera": "Reactivo3D · papeles y material: qué papeles trae cada tipo, los retoques de cada pieza y sus números de combustible y de fuente.",
+   "miembros": [
+    "re:^P_", "PAPELES_VALIDOS", "REACCIONES", "PARTES_POR_TIPO", "PAPELES_POR_TIPO", "MATERIAL_POR_TIPO",
+    "mojable", "papeles", "_papeles_ok", "_papeles_tipo", "_papeles_vale",
+    "tiene_papel", "papeles_efectivos", "_recalcular_papeles", "_recalcular_retoques", "_fijar_papel", "_num_combustible", "_num_fuente", "material"
+   ]
+  },
+  {
+   "archivo": "objetos/reactivo/reactivo_aspecto.gd",
+   "cabecera": "Reactivo3D · aspecto y cuerpo: materiales propios, tintes, quemado y disolución, luces, caja de acierto y cambio de modelo.",
+   "miembros": [
+    "cambiar_visual", "_alto_cuerpo", "TIPOS_SIN_AJUSTE", "MARGEN_CUERPO", "MIN_CUERPO", "PUNTO_BAJO_TECHO", "TIPOS_PUNTO_ALTO", "_ajustar_cuerpo", "_aabb_visual", "toca_punto",
+    "_reaccionar", "_feedback_visual", "_tinte_estado", "COLOR_HIELO", "COLOR_ENREDO", "COLOR_AL_ROJO", "COLOR_ASTILLA",
+    "PAJIZO", "HOJARASCA", "_hojarasca", "_montar_hojarasca",
+    "_recoger_materiales", "_pintar_tinte", "_pintar_emision", "_animar_k", "_poner_k", "_hay_comun", "_poner_quemado", "_poner_disolver", "_crear_luz"
+   ]
+  },
+  {
+   "archivo": "objetos/reactivo/reactivo_reaccion.gd",
+   "cabecera": "Reactivo3D · decisión: qué le haría un hechizo a la pieza (estado, tabla del material, papeles, respaldo), por partes, y el inspector.",
+   "miembros": [
+    "TABLA_MANDA", "DOSIS_CALOR_MOJADO", "CHAMUSCA_K",
+    "inspeccion", "inspeccion_texto", "reaccion_a", "_reaccion_previa", "_tabla_manda", "_material_dice", "_respaldo_material", "_reaccion_papeles", "_trabado",
+    "esta_congelado", "esta_enredado", "conduce_ahora", "partes", "_reaccion_por_parte", "reaccion_material", "spell_reacts", "_spell_reacts_papeles",
+    "carried_element", "nivel_altura", "_runa_fuego", "_le_toca"
+   ]
+  },
+  {
+   "archivo": "objetos/reactivo/reactivo_estados.gd",
+   "cabecera": "Reactivo3D · estados con reloj (mojado, congelado, enredado, conducción, al rojo) y lo que da al reaccionar (sacudir, helar, recoger).",
+   "miembros": [
+    "T_SACUDIR", "T_CONDUCE", "CONGELADO_S", "ENREDADO_S", "ESCARCHA_S", "CALIENTE_S", "CONGELADO_VFX_ALTO", "CONGELADO_VFX_RADIO",
+    "_soltar", "sacudir", "_helar", "_jugadora_junto", "recoger_helado",
+    "_mojar_lena", "_reverdecer", "_secar_lena", "_poner_congelado", "_poner_enredado", "_actualizar_conductor", "esta_mojado", "_hay_relojes", "_avanzar_relojes"
+   ]
+  },
+  {
+   "archivo": "objetos/reactivo/reactivo_arder.gd",
+   "cabecera": "Reactivo3D · combustión: prender, carbonizar, contagiar por contacto, apagar, consumir, rebrotar y derrumbar la torre.",
+   "miembros": [
+    "ARDE_ASTILLADO_X", "_calor_extra",
+    "can_burn", "t_arder", "_montar_combustion", "_clave_carbonizacion", "_guardar_carbonizacion", "ignite",
+    "_familia_prendio_junta", "_quedar_chamuscado", "_rebrotar", "_apagar", "_consumir", "re:^T_TORRE_", "_derrumbar_torre", "_ver_ardiendo", "_quitar_fuego",
+    "esta_ardiendo", "emite_fuego_por_contacto", "_contagiar"
+   ]
+  },
+  {
+   "archivo": "objetos/reactivo/reactivo_fuentes.gd",
+   "cabecera": "Reactivo3D · fogatas y braseros: encender y apagar la llama, el calor del haz sostenido, el relé y el brasero que va y viene.",
+   "miembros": [
+    "on_pulso", "T_AVIVA", "re:^AVIVADO_", "T_SECA", "CALOR_LENA", "avivado", "_calor_haz", "_tw_aviva", "_rango_luz", "calentar", "_avivar", "_fin_avivado",
+    "_boca_brasero", "_montar_fuente", "_encender", "_apagar_fuente",
+    "re:^VAIVEN_", "re:^_vaiven", "configurar_vaiven", "reiniciar_vaiven", "siguiente_vaiven", "PrevisionVaiven", "_mover_vaiven",
+    "configurar_rele", "_avanzar_rele", "encender_llama", "apagar_llama"
+   ]
+  },
+  {
+   "archivo": "objetos/reactivo/reactivo_mecanismos.gd",
+   "cabecera": "Reactivo3D · mecanismos: tótem, cristal emisor de rayo, puente, placa de peso, surtidor y cuenco (brotar) y la nube de vapor.",
+   "miembros": [
+    "_montar_totem", "_activar_totem", "COLOR_RAYO", "_t_chispa", "_tinte_amarillo", "_montar_emisor", "_chispa_grande", "BRILLO_CHISPAS_CRISTAL", "LUZ_CRISTAL",
+    "tender", "pesar", "re:^(ALZA|CEDE|HUNDE)_PLACA$", "_y_placa", "_cedida", "cedida", "_ceder_placa", "_jugadora_encima",
+    "re:^VAPOR_", "ARTE_ENTORNO", "_montar_surtidor", "re:^CUENCO_", "LAMINA_HUECO", "_montar_cuenco", "_vaporizar", "_num_vapor", "_marcar_vapor", "brotar"
+   ]
+  },
+  {
+   "archivo": "objetos/reactivo/reactivo_tinaja.gd",
+   "cabecera": "Reactivo3D · tinaja: llenarse, inclinarse y verter (chorro, charco, arroyo, gotas), volcarla con tierra y el material del agua que corre.",
+   "miembros": [
+    "re:^BOCA_", "re:^AGUA_", "VUELO_Z", "GRAVEDAD_CHORRO", "SUELO_CHORRO", "T_LLENADO", "re:^INCLINA_", "T_INCLINA", "PIVOTE_TINAJA", "T_CAUDAL", "re:^ARROYO_", "VEL_ARROYO",
+    "COLOR_AGUA", "COLOR_BRILLO", "re:^BRILLO_(PICO|REPOSO)$", "T_BRILLO", "T_BRILLO_FIN", "CODIGO_CAUDAL",
+    "_gotas", "_chorro", "_chorro_gotas", "_snd_agua_cae", "_charco", "_chorro_sustituido", "_vertido_parado", "R_GOTAS_TINAJA", "re:^CHARCO_", "_punto_caida", "_arroyo", "_tira", "_tira_mi", "_dist_arroyo", "_t_salp", "_sombreado_caudal",
+    "re:^ENTRADA_", "ALTO_ENTRADA_CHORRO",
+    "material_caudal", "_cilindro_chorro", "punto_chorro", "dir_vertido", "eje_inclina", "boca_vertido", "pico_inclinado", "_montar_tinaja", "punto_caida_global", "vierte_en", "sin_arroyo", "_salpicar_caida",
+    "_brotar_tinaja", "_inclinar", "_poner_pila", "_brillar", "_poner_brillo", "_empezar_a_verter", "dejar_de_verter", "_ver_tramo", "_chorro_de_gotas", "_abrir_caudal",
+    "LADOS", "lado", "lados_vertido", "vuelcos", "vuelcos_rechazados", "nombre_lado", "lado_de_vertido", "fijar_lado", "MOJA_ENEMIGO_S", "mojados", "apagados", "_mojar_lado", "_giraria", "volcar_hacia"
+   ]
+  }
+ ]
+}

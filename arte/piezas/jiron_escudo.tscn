@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/jiron_escudo.glb" id="1_d5w66"]
+
+[node name="jiron_escudo" type="Node3D" unique_id=637468200]
+metadata/id = "jiron_escudo"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=629772259]
+
+[node name="jiron_escudo2" type="Node3D" parent="modelo" unique_id=674090269 instance=ExtResource("1_d5w66")]
+transform = Transform3D(1.0828769, 0, 0, 0, 1.0828769, 0, 0, 0, 1.0828769, 0, 0, 0)

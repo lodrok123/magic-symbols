@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## R2 de docs/REACCIONES_ENTORNO_2026-11-06.md: los objetos (`Reactivo3D`, `Cuerda3D`) reaccionan a lo que antes solo estaba declarado. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_reacciones_entorno_objetos.gd
 ## 1 conduce: un emisor mojado entra en Terreno3D.conductores T_CONDUCE s (30) y el fuego lo seca; la escarcha lo corta.
@@ -9,18 +9,11 @@ extends SceneTree
 
 const MundoFalso = preload("res://herramientas/prueba_puzle.gd").MundoFalso
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _fx: Vfx3D = null
 var _x: float = 100.0
 var _celda_n: int = 40
 var _senales: Dictionary = {}
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -44,8 +37,7 @@ func _initialize() -> void:
 	_cuenco()
 	_controles_r0()
 	Terreno3D.conductores.clear()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _controles_r0() -> void:
@@ -64,9 +56,10 @@ func _controles_r0() -> void:
 	var normal := _pieza("seto")
 	var mojable := _pieza("seto")
 	mojable.mojable = true
-	_ok("RM04 la previsión distingue la variante", not normal.spell_reacts(agua) and mojable.reaccion_a(agua) == "moja" and not mojable.esta_mojado())
+	# 21/12 (R2): el seto de serie también se moja; la previsión los distingue por el nombre («crece» / «moja»).
+	_ok("RM04 la previsión distingue la variante", normal.reaccion_a(agua) == "crece" and mojable.reaccion_a(agua) == "moja" and not mojable.esta_mojado())
 	mojable.on_spell_hit(agua)
-	_ok("RM04 solo la variante necesita secarse", normal.reaccion_a(fuego) == "prende" and mojable.reaccion_a(fuego) == "seca")
+	_ok("RM04 solo el que se ha regado necesita secarse", normal.reaccion_a(fuego) == "prende" and mojable.reaccion_a(fuego) == "seca")
 
 func _rune(id: String) -> RuneData:
 	return load("res://nucleo/%s_rune.tres" % id) as RuneData
@@ -166,7 +159,7 @@ func _congelable() -> void:
 	_ok("2 descongelado por el fuego se sacude (sacudidas = 1)", not a.esta_congelado() and a.sacudidas == 1)
 
 	var s: Reactivo3D = _pieza("seto")
-	_ok("2 el seto NO es congelable: el hielo no le hace nada sano", s.reaccion_a(_rune("ice")) == "" and not s.spell_reacts(_rune("ice")))
+	_ok("2 el seto sano se congela sin el papel `congelable`: lo dice la tabla de lo vegetal (21/12, R2)", s.reaccion_a(_rune("ice")) == "congela" and s.spell_reacts(_rune("ice")))
 
 
 func _arde_y_hielo() -> bool:

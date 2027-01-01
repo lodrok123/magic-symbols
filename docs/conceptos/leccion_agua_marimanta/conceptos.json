@@ -1,0 +1,52 @@
+{
+ "puzzles": [
+  {
+   "id": "apagar",
+   "titulo": "1 · Apagar: tres lumbres y un tintero",
+   "nivel": "Monte Sumicio, al salir de la torre",
+   "sala": 0,
+   "receta": "Agua + Flecha · Agua + Muro ×3 · Agua + Haz.",
+   "objetivo": "Estrenar el agua en algo que Mid ya entiende: el fuego.",
+   "antes": "Tres lumbres encendidas en fila delante de la torre.",
+   "solucion": "Apagar las tres, juntas o de una en una.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Marimanta fuera de la torre: que ande, espere y hable en cada parada.",
+   "huella": "dbec5b3290ec"
+  },
+  {
+   "id": "llenar",
+   "titulo": "2 · Llenar: el abrevadero seco",
+   "nivel": "Monte Sumicio, corral grande",
+   "sala": 0,
+   "receta": "Agua + Haz · Agua + Flecha · Agua.",
+   "objetivo": "Que el agua sirva para algo más que apagar.",
+   "antes": "Un abrevadero seco en la línea de la cerca, con dos animales esperando.",
+   "solucion": "Echar agua hasta que rebose.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: El abrevadero que se llena (hoy es solo decorado, tras la cerca) y que los animales vayan a beber. Sin medir.",
+   "huella": "15090e97b351"
+  },
+  {
+   "id": "partir",
+   "titulo": "3 · Fuego y agua: la piedra del camino",
+   "nivel": "Monte Sumicio, camino de Gondemunde",
+   "sala": 0,
+   "receta": "Fuego + Flecha, y después Agua + Flecha · Fuego + Haz, y después Agua + Haz · Fuego + Haz, y después Agua + Flecha.",
+   "objetivo": "Cerrar la lección usando el fuego y el agua a la vez, camino de Gondemunde.",
+   "antes": "El camino de Gondemunde cortado por una peña.",
+   "solucion": "Calentarla con fuego y echarle agua antes de que se enfríe.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Ponerla en el camino, y que también la partan el toque y el muro: hoy no le hacen nada, y de cerca parecería un fallo.",
+   "huella": "eb991144edf9"
+  },
+  {
+   "id": "la_hoja",
+   "titulo": "4 · Opcional: la hoja cosida (cuarta página)",
+   "nivel": "Despacho de Marimanta, al volver con el trabajo de campo",
+   "sala": 0,
+   "receta": "sin hechizo.",
+   "objetivo": "Que el premio del encargo se vea, en vez de leerse en una frase.",
+   "antes": "Hoy Marimanta lo da con una línea de diálogo.",
+   "solucion": "Entregar el trabajo de campo, que es opcional.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: La hoja que se cose y enseñar en la mesa lo que ha apuntado.",
+   "huella": "f62808ee42b6"
+  }
+ ]
+}

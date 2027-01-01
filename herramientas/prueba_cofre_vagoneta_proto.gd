@@ -5,6 +5,10 @@ extends "res://herramientas/escenario_base.gd"
 
 
 func _foto(ruta: String) -> void:
+	# 27/12/2026: sin ventana no llega `frame_post_draw` (la prueba se cortaba): se salta la foto, las comprobaciones siguen.
+	if DisplayServer.get_name() == "headless":
+		_aviso("sin ventana: no se hace la foto", ruta)
+		return
 	await RenderingServer.frame_post_draw
 	root.get_viewport().get_texture().get_image().save_jpg(ProjectSettings.globalize_path(ruta), 0.9)
 

@@ -1,0 +1,37 @@
+############################
+############################
+###########T###....#########
+##...#####.........#########
+##.........####....#########
+##...##g####################
+######....##################
+######....##################
+######.S..##################
+############################
+############################
+; ======================================================================================================================
+;  PtCebo (28/12/2026) · SALA DE PRUEBA HECHA A MANO: «El cebo», del laboratorio de conceptos (docs/PROPUESTA_SUELO_Y_CARGA_2026-12-28.md, sala 4).
+;  Un pasillo de una casilla: a un lado la reja, en medio el brasero (dura 2 s) junto al recodo y al otro lado un goblin. La reja solo está abierta mientras arde el brasero.
+;  La idea: fuego + Suelo junto al brasero, dejarse ver por el goblin y correr a la reja; al pisar el fuego, la explosión enciende el brasero.
+;  Sin reglas nuevas. No está en la ruta. Escena: escenas/PruebaPtCebo.tscn · tools\probar_cebo.cmd
+; ======================================================================================================================
+; # pared · . suelo · g tierra pisada · T brasero · S inicio
+;
+; zona 1,1..26,9 ruinas mezcla=0.8 rotulo=PtCebo
+;
+; pieza inicio entrada 7 8 mira=n
+;
+; a una casilla del recodo: más lejos, da tiempo a encenderlo de un disparo y correr; en el mismo recodo, el goblin recorta la esquina y se salta la casilla del fuego
+; pieza cebo_br brasero 11 2 dura=2
+; a esta distancia llega al fuego salga de donde salga en su patrulla (2 u a cada lado); dos casillas más lejos se rinde por el camino
+; pieza cebo_goblin goblin 17 3
+; el vigía lo lanza a por ella en cuanto llega al brasero (11,3): va a donde la vio, y por eso pisa el fuego
+; pieza cebo_vg vigia 0 0 de=11,3..18,3 carga=si sale=no
+; pieza cebo_rj puerta 5 4 modelo=reja
+; pieza cebo_cofre cofre 3 4 modelo=raro da=oro:20
+;
+; puzle cebo_abre cuando=cebo_br.encendido hace=cebo_rj.abrir
+; puzle cebo_cierra cuando=cebo_br.apagado si=!cebo_cofre.abierto hace=cebo_rj.cerrar
+; puzle cebo_queda cuando=cebo_cofre.abierto hace=cebo_rj.abrir
+;
+; zona 2,2..18,8 ruinas mezcla=0.5 nombre=pt_cebo rotulo=1._El_cebo

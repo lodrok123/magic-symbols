@@ -359,7 +359,7 @@ func mostrar(i: int) -> void:
 	var rec: String = String(a.get("recomendacion", ""))
 	var col: Color = COLORES.get(REC.get(rec, ""), CREMA)
 	_analisis.text = "[b]" + etiqueta_rec + ":[/b] [color=#%s][b]%s[/b][/color]   ·   coste %s\n\n[b]Ya existe[/b]\n%s\n\n[b]Falta[/b]\n%s\n\n[b]Riesgos y atajos[/b]\n%s\n\n[b]Mejora propuesta[/b]\n%s" % [
-		col.to_html(false), NOMBRES.get(REC.get(rec, ""), "—"), String(a.get("coste", "?")), String(a.get("existe", "—")), String(a.get("falta", "—")),
+		col.to_html(false), NOMBRES[REC[rec]] if REC.has(rec) else (rec.capitalize() if rec != "" else "—"), String(a.get("coste", "?")), String(a.get("existe", "—")), String(a.get("falta", "—")),
 		String(a.get("riesgo", "—")), String(a.get("mejora", "—"))]
 	if nivel_revision == 2:
 		var r1: Dictionary = (revisiones[1] as Dictionary).get(id, {})

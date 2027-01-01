@@ -1,0 +1,15 @@
+{
+  "puzzles": [
+    {
+      "id": "b2_gotera_viajera",
+      "titulo": "La gotera",
+      "nivel": "Bosque 02",
+      "sala": 1,
+      "receta": "Fuego + Flecha + Muro ×2",
+      "objetivo": "Abre el cofre mientras el brasero está encendido.",
+      "antes": "Una Flecha durante la pausa permite abrir el cofre a tiempo. Si quemas primero la cuerda, cierras la válvula y puedes encender el brasero sin prisas.",
+      "solucion": "Alinea el frente de fuego con el cabo y el brasero para intentar resolverlos de una pasada.",
+      "reutilizacion_y_trabajo_pendiente": "Comparar las tres opciones en PtGotera. Alt + 1, 2 y 3 llevan a copias independientes. Intro guarda la valoración."
+    }
+  ]
+}

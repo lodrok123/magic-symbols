@@ -1,20 +1,13 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## GLIFO EQUIPADO AL MOMENTO + PISTA DE USO INMEDIATO (23/11, sesión HECHIZOS; PLAN_HECHIZOS §4.5 H6) sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_glifo_equipado.gd
 ## Comprueba: `Grimorio.equipar_glifo_nuevo` (la página activa con sello y hueco; si no, la primera que cabe; con todas llenas no toca nada; el nombre automático se rehace y la partida lo guarda;
 ## el libro sigue anotando el glifo en `_por_escribir`); `PistaGlifo` (el texto del HUD con la tecla y el nombre, se va al lanzar un hechizo CON el glifo y no con uno sin él, con `reto=` solo con la
 ## flag, el marcador de `reto_en`, el destello, el registro `glifo_primer_uso`, que no sale en `modo_prueba`); la ceremonia (`_confirmar` + `_mostrar_pista`); y las claves `reto`/`reto_en` del parser de Puzle3D.
 
-var _fallos: int = 0
 
 ## Un Grimorio con la señal que oye la pista y un `avisar` que apunta lo que se avisa (el Lanzador3D real las tiene; aquí no hace falta montar un nivel).
 const FUENTE_LANZADOR: String = "extends Grimorio\nsignal glifos_lanzados(glifos: Array)\nvar avisos: Array = []\nfunc avisar(texto: String, _color: Color = Color.WHITE) -> void:\n\tavisos.append(texto)\n"
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _lanzador(paginas: Array, activa: int = 0) -> Grimorio:
@@ -274,7 +267,7 @@ func _initialize() -> void:
 
 	# 9 · El parser de Puzle3D conoce reto / reto_en, y el Lanzador3D real tiene la señal que oye la pista.
 	var claves: Variant = null
-	var mapa_const: Dictionary = (load("res://escenas/puzle.gd") as GDScript).get_script_constant_map()
+	var mapa_const: Dictionary = ConstantesGuion.de(load("res://escenas/puzle.gd") as GDScript)   # 21/12/2026: puzle.gd hereda sus constantes de escenas/puzle/*.gd
 	for k in mapa_const:
 		var v: Variant = mapa_const[k]
 		if v is Dictionary and (v as Dictionary).has("brasero") and (v as Dictionary).has("cofre"):
@@ -287,8 +280,7 @@ func _initialize() -> void:
 	Repertoire.paginas = paginas0
 	Terreno3D.mapa = mapa0
 	Terreno3D.datos_propios = propios0
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Las claves nuevas del cofre pasan por `Puzle3D._valor` como una flag y una lista de casillas.

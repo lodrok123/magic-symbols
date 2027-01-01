@@ -1,5 +1,5 @@
 class_name ImpactoTierraToy
-extends Node3D
+extends "res://presentacion/vfx/toy/impacto_toy_variantes.gd"
 
 ## IMPACTO DE LA TIERRA «TOY» (6/11/2026; el equivalente de ImpactoHieloToy). Misma API: `crear(variante, normal, radio)`, `tiempo()`, `duracion()`, `avanzar_a(t)`, `lanzar()` / `morir()`.
 ## Es TIERRA: PIEDRECITAS (MultiMesh de piedra_est_1, la piedra pequeña del mapa, con tierra_roca.gdshader: textura gris de las rocas + luz de la escena) que salen del punto HACIA FUERA en el
@@ -24,15 +24,12 @@ const MARCA_PESO: float = 0.55                       ## cuanto pinta la marca de
 const ALTO_DECAL: float = 1.6                         ## m de alto de la caja del decal: lo que puede subir o bajar el suelo dentro de la marca
 var _marca: MeshInstance3D = null                     ## la marca de suelo, como decal pegado al relieve
 
-enum Variante { GOLPE, FIN, REBOTE, AREA }
 
 const PARAMS: Dictionary = {
 	Variante.GOLPE: {"piedras": 12, "debris": 14, "polvo": 10, "dur": 1.3, "anillo": true, "centro": 0},
 	Variante.FIN: {"piedras": 18, "polvo": 5, "dur": 1.1, "anillo": false, "centro": 0},
 	Variante.REBOTE: {"piedras": 10, "polvo": 6, "dur": 0.9, "anillo": false, "centro": 0},
 	Variante.AREA: {"piedras": 30, "polvo": 20, "dur": 1.8, "anillo": false, "centro": 8}}
-const COS_SUELO: float = 0.7
-const GRAVEDAD: float = 9.8
 const N_PUAS: int = 3
 const T_ANILLO_ABRE: float = 0.15
 const T_ANILLO_VA: float = 0.6                       ## se desvanece entre T_PUAS_FUERA y T_PUAS_FUERA + T_ANILLO_VA
@@ -45,15 +42,10 @@ const CENTRO_CLARO: Color = Color(0.86, 0.72, 0.55)
 const CENTRO_SOMBRA: Color = Color(0.70, 0.54, 0.37)
 const CENTRO_VIEJO: Color = Color(0.60, 0.48, 0.36)
 
-@export var variante: Variante = Variante.GOLPE
-@export var normal: Vector3 = Vector3.UP
-@export_range(0.05, 4.0, 0.01, "or_greater") var radio: float = 0.4
 @export var altura_suelo: float = 0.7
 
-var _t: float = -1.0
 var _p: Dictionary = {}
 var _dur: float = 0.8
-var _plano: Node3D = null
 var _mm: MultiMeshInstance3D = null
 var _polvo: Node3D = null
 var _pie: Array = []                       ## [{p0, v0, vida, tam, eje, vel_ang, rot0, tono}] en el espacio local del plano
@@ -71,12 +63,6 @@ static func crear(var_: Variante, normal_: Vector3, radio_: float) -> ImpactoTie
 	return i
 
 
-func configurar(var_: Variante, normal_: Vector3, radio_: float) -> void:
-	variante = var_
-	normal = Vector3.UP if var_ == Variante.FIN or var_ == Variante.AREA or normal_.length() < 0.001 else normal_.normalized()
-	radio = maxf(radio_, 0.05)
-
-
 func _ready() -> void:
 	_p = PARAMS[variante]
 	_dur = float(_p["dur"])
@@ -85,38 +71,10 @@ func _ready() -> void:
 	_construir()
 
 
-func lanzar(_v: float = -1.0) -> void:
-	pass
-
-
-func morir() -> void:
-	queue_free()
-
-
-func tiempo() -> float:
-	return maxf(_t, 0.0)
-
-
 func duracion() -> float:
 	if not _p.is_empty():
 		return _dur
 	return float(PARAMS[variante]["dur"])
-
-
-func es_suelo() -> bool:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	return variante != Variante.FIN and n.dot(Vector3.UP) >= COS_SUELO
-
-
-func es_pared() -> bool:
-	return variante != Variante.FIN and not es_suelo()
-
-
-func _base_normal() -> Basis:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	if n.dot(Vector3.UP) < -0.999:
-		return Basis(Quaternion(Vector3.RIGHT, PI))
-	return Basis(Quaternion(Vector3.UP, n))
 
 
 func _construir() -> void:
@@ -249,13 +207,6 @@ func anillo_estado() -> Dictionary:
 		return {"hay": false}
 	var m: ShaderMaterial = _anillo.material_override as ShaderMaterial
 	return {"hay": true, "apertura": float(m.get_shader_parameter("apertura")), "vida": float(m.get_shader_parameter("vida")), "radio": (_anillo.mesh as PlaneMesh).size.x * 0.5}
-
-
-func _gravedad_local() -> Vector3:
-	var b: Basis = _plano.basis if _plano != null else _base_normal()
-	if is_inside_tree():
-		b = global_transform.basis * b
-	return b.inverse() * Vector3(0, -GRAVEDAD, 0)
 
 
 ## Estado de la piedra `d` en el instante `t`: cae con la gravedad; al tocar la superficie (o el suelo del mundo) se queda quieta.

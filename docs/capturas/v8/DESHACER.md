@@ -1,5 +1,7 @@
 # V8 · cómo DESHACER lo aplicado (21/10/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Todo está en copia en carpetas con `.gdignore` (Godot no las importa). Los comandos son de PowerShell, desde la raíz del proyecto, con Godot **cerrado**.
 `$g` = ruta de `tools/godot_local.txt`:  `$g = (Get-Content tools/godot_local.txt).Trim()`
 

@@ -1,0 +1,75 @@
+####################
+####################
+##RRRRRRRR##########
+##RRRRRRRR##########
+##RRRRRRRR##########
+##RRRRRRRR##########
+##RRRRRRRR##########
+##RRRRRRRR##########
+##RRRRRRRR##########
+##RRRRRRRR##########
+##RRRRRRRR##########
+##RRRRRRRR##########
+##RRRRRRRR##########
+######g#############
+######R#############
+######..#c#..#######
+######..#c...#######
+######..#c...#######
+######..#c#..#######
+######..#c#..#######
+######.......#######
+#####.........######
+###########g########
+#######...........##
+#######...........##
+#######...........##
+#######...........##
+#######.....S.....##
+#######...........##
+#######...........##
+#######...........##
+#######...........##
+#######...........##
+####################
+####################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-31. Nivel «PtMolino», 20 × 35, algoritmo «recorrido», semilla 3.
+;  3 salas, 2 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtMolino.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"proto_bosques","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"ruinas","metodo":"fractal","n_salas":3,"nombre":"PtMolino","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"El molino de la rueda seca"},{"id":"s1","plantilla":"gm_molino","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"tesoro","de":"s1"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,agua,flecha,haz,muro","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: El molino de la rueda seca","titulos_claros":"","v":2}
+;
+; zona 1,1..18,33 ruinas mezcla=0.8 rotulo=Revisión:_El_molino_de_la_rueda_seca
+;
+; camara 7,23..17,32
+; camara 5,14..13,21
+; camara 2,2..9,12
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 19 34
+; boquete 17.1 25.2 0.87
+; boquete 8.2 24.0 0.53
+; boquete 8.3 3.2 0.59
+; boquete 8.3 28.7 0.89
+; boquete 8.6 20.2 0.71
+; boquete 12.3 17.3 0.53
+; boquete 12.8 23.8 0.93
+; boquete 4.7 12.0 0.90
+; boquete 3.0 9.0 0.60
+; boquete 11.6 27.4 1.01
+; boquete 6.4 7.8 0.92
+;
+; pieza inicio entrada 12 27
+; pieza cats1_rj puerta 6 14 modelo=reja
+; pieza cats1_manantial manantial 9 15 caudal=1.5 rampa=no
+; pieza cats1_compuerta compuerta 9 16 vertical=no
+; pieza cats1_canal cuenca 9 17 celdas=9,17..9,18
+; pieza cats1_molino molino 9 18 umbral=0.3 hechizo=no
+; pieza cats1_desague cuenca 9 19 fijo=0.02
+; pieza cats1_soga cuerda 10 16
+; puzle cats1_suelta cuando=cats1_soga.rota hace=cats1_compuerta.abrir
+; puzle cats1_abre cuando=cats1_molino.girando hace=cats1_rj.abrir
+; pieza tesoro cofre 5 7 abierto=ptmolino.tesoro.cofre da=oro:60+pocion:1
+; zona 5,14..13,21 ruinas mezcla=0.5 nombre=pt_gm_molino rotulo=1._El_molino_la_compuerta_atada

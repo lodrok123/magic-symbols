@@ -154,16 +154,27 @@ func _caso_barrera() -> void:
 
 
 func _caso_haz() -> void:
-	_goblin(Vector2i(9, 32))
+	var g: Combate3D = _goblin(Vector2i(9, 32))
 	await avanzar(3)
-	await _apuntar(Vector2i(12, 32), "rayo", ["linea_x"], Vector3(-1, 0, 0), 3.0)
+	await _apuntar(Vector2i(11, 32), "rayo", ["linea_x"], Vector3(-1, 0, 0), 3.0)      # 29/12/2026: a 2 casillas, el alcance del haz
 	var ap: Apuntado3D = _ap()
 	_ok("6 haz: un recorrido (de la mano a la punta) y sin cajas", ap.caminos_dibujados.size() == 1 and ap.caminos_dibujados[0].size() == 2 and _cajas_visibles() == 0,
 		"%d recorridos · %d cajas" % [ap.caminos_dibujados.size(), _cajas_visibles()])
 	if ap.caminos_dibujados.size() == 1:
 		var c: PackedVector3Array = ap.caminos_dibujados[0]
 		_ok("6 sale a la altura de la mano y acaba a ras del suelo", c[0].y > c[1].y + 0.3, str(c))
-		_ok("6 llega al goblin (la punta pasa de su casilla hacia el oeste)", c[1].x <= (9.5) * Terreno3D.casilla + 0.1, str(c[1]))
+		# 27/12/2026: desde el 21/11 el rayo (y el agua) se cortan en la CARA del primer enemigo (`HAZ_CORTA_EN_ENEMIGO`, DIARIO 21/11, entrada 546): la punta queda en su centro más su radio de contacto
+		var radio: float = Combate3D.RADIO_CUERPO_ENEMIGO
+		if is_instance_valid(g._col) and g._col.shape is CapsuleShape3D:
+			radio = (g._col.shape as CapsuleShape3D).radius * g._col.global_basis.x.length()
+		var cara: float = g.global_position.x + radio
+		_ok("6 llega al goblin (la punta del rayo queda en la cara de su cuerpo)", absf(c[1].x - cara) <= 0.1, "%s · cara %.2f (radio %.2f)" % [str(c[1]), cara, radio])
+	await _soltar_sin_lanzar()
+	# 27/12/2026: el fuego atraviesa (`HAZ_ATRAVIESA_ENEMIGOS`): se conserva con él la medida antigua, la punta pasa de la casilla del goblin
+	await _apuntar(Vector2i(11, 32), "fuego", ["linea_x"], Vector3(-1, 0, 0), 3.0)
+	ap = _ap()
+	_ok("6 haz de fuego: atraviesa al goblin (la punta pasa de su casilla hacia el oeste)", ap.caminos_dibujados.size() == 1 and ap.caminos_dibujados[0][1].x <= (9.5) * Terreno3D.casilla + 0.1,
+		str(ap.caminos_dibujados[0]) if ap.caminos_dibujados.size() == 1 else "%d recorridos" % ap.caminos_dibujados.size())
 	await _soltar_sin_lanzar()
 	_limpiar()
 	await avanzar(3)

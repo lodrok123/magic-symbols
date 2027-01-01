@@ -37,13 +37,13 @@ extends RefCounted
 ## (fuego era un Λ) y Pablo, con razón, dibujaba la runa del libro (ᚲ, «<»): el log lo leía «DL,DR» una y otra vez y lo rechazaba. Todas
 ## las runas de la lámina son ya tramos rectos, así que cada entrada es la runa tal cual: un palo es un trazo aparte («D», da igual el
 ## sentido) y las ramas, otro. Un gesto de varios trazos admite cualquier orden; hay GESTURE_PAUSE (0,75 s) entre trazo y trazo.
-## Una figura CERRADA (el rombo de la barrera) vale empezada en cualquier esquina (ver `_cerrada`).
+## Una figura CERRADA (el rombo de Posición) vale empezada en cualquier esquina (ver `_cerrada`).
 
 ## Elementos (se dibujan sobre el NÚCLEO). Las claves son las de GestureLibrary.ELEMENTS.
 const ELEMENTOS: Dictionary = {
 	"fuego": "DL,DR",        # ᚲ  «<»
 	"agua": "U,DR",          # ᛚ  palo y brazo que baja a la derecha (de abajo arriba y bajando)
-	"tierra": "U,DR,UR,D",   # ᛗ  una M
+	"tierra": "U,DR,UR,D",   # ᛖ  Ehwaz, una M (26/12: la oficial es la que ya se dibujaba; ᛗ Mannaz queda reservada)
 	"rayo": "DR,UR,DR",      # ᛊ  el zigzag
 	"hielo": "D|DR",         # ᚾ  palo y la diagonal que lo cruza
 	"viento": "U,DR,D",      # ᚢ  la ∩ con el techo inclinado
@@ -53,10 +53,12 @@ const ELEMENTOS: Dictionary = {
 ## (Grimorio._is_straight), que se resuelve antes de llegar aquí.
 const SELLOS: Dictionary = {
 	"flecha": "UL,D,UL",          # ᛇ  gancho arriba, palo, gancho abajo (de una vez)
-	"retorno": "DL,DR",           # ᛃ  no tiene PNG todavía: «<» hasta que lo tenga
+	"retorno": "DL,DR|DR,DL",     # ᛃ  Jera (26/12, Pablo): dos ganchos, «<» arriba a la izquierda y «>» abajo a la derecha (antes un «<» provisional, igual que ᚲ fuego); sin PNG todavía
 	"altura": "D|UR,DR",          # ᛏ  palo y el tejado Λ
 	"rebote": "D,UR,D,UL",        # ᛞ  dagaz (24/11, Pablo): |X| de un solo trazo: baja el palo, sube en diagonal, baja el otro palo y vuelve (cerrado)
-	"barrera": "DL,DR,UR,UL",     # ◇  el rombo (cerrado: cualquier esquina vale)
+	# 26/12/2026 (Pablo, MS-1026): el rombo ᛜ Ingwaz pasa de Barrera (retirada del juego el 8/12; su código sigue para laboratorios, sin runa ni trazo) a Posición.
+	# Para deshacerlo: devolver esta clave a `barrera`.
+	"posicion": "DL,DR,UR,UL",    # ᛜ  el rombo (cerrado: cualquier esquina vale)
 	"repeticion": "D|UR|UR",      # ᚠ  palo y dos ramas que suben
 	"pulso": "DR|DL",             # ᚷ  la X
 	"raido": "U,DR,DL,DR",        # ᚱ  palo, el ojo y la pata (como una R)
@@ -64,17 +66,47 @@ const SELLOS: Dictionary = {
 	"perforar": "D|DR,DL",        # ᚦ  palo y el pico «>»
 	"buscar": "D|DR|DR",          # ᚨ  palo y dos ramas que bajan
 	"suelo": "D|DR,DL,DR,DL",     # ᛒ  palo y los dos picos «>» seguidos (como una B de lados rectos)
+	# 26/12/2026 (MS-1025): se midió Ear (ᛠ) para Carga y con ganchos cortos se lee como Altura (ᛏ) un 32 % de las veces; Carga sigue siendo la Z.
+	"retardo": "R,DL,R",          # ⧖  Carga (20/12, Pablo): una Z de un solo trazo; el icono art/ui/glyphs/retardo.png es esa Z
 }
 
 ## OTRAS FORMAS que también valen para una entrada, además de la de la tabla (que es la que se enseña en la guía). Mismo formato.
 ## Solo para runas que se dibujan, con naturalidad, de dos maneras; cada una pasa el mismo control de choques que la tabla.
 ##   rayo (5/11, segundo playtest de Pablo): el log lo leía «DL,DR,DL» tres veces de tres: el zigzag VERTICAL de un relámpago (ϟ),
 ##   mientras que ᛊ en el libro está tumbada («DR,UR,DR»). Valen las dos.
+##   fuego (21/12/2026, Pablo aceptó las tres tandas de PROPUESTA_DIBUJO_SATISFACTORIO): la ᚲ redondeada, como una «C»: la curva mete un tramo recto entre las dos ramas.
+##   flecha (21/12/2026): la ᛇ con UN gancho en vez de dos. En los registros, 3 de cada 10 glifos rechazados eran flechas a las que solo les faltaba un gancho. Las dos salen
+##   de quitar un gancho o el otro. La runa de la guía sigue siendo la entera.
 const OTRAS_FORMAS_ELEMENTOS: Dictionary = {
 	"rayo": ["DL,DR,DL"],
+	"fuego": ["DL,D,DR"],
 }
-const OTRAS_FORMAS_SELLOS: Dictionary = {}
+##   raido (22/12/2026, playtest «primeros minutos» + contraste): la ᚱ de la guía es de UN trazo con cuatro tramos exactos y fallaba por cómo se dibuja la R de verdad: el palo aparte
+##   y luego el ojo y la pata («D|DR,DL,DR», dos trazos), o un ojo que mete un tramo vertical antes de volver («U,DR,D,DL,DR»). Medido con dibujos simulados: sin estas dos, ᚱ salía entre
+##   el 0 y el 40 % con esas dos maneras de dibujarla. Ninguna choca con las demás (`herramientas/prueba_trazos_rectos.gd`).
+##   posicion, retorno, altura (27/12/2026, MS-1035): la ESQUINA APLANADA, como la «C» del fuego: una esquina redondeada mete un tramo recto entre las dos diagonales. Medido con 400 dibujos
+##   simulados por runa: Posición 67 → 98 %, Vuelve (retorno) 90 → 100 %, Altura 93 → 100 %. El rombo aplanado ya no «cierra» para `_cerrada`, así que van los 5 arranques de cada una
+##   de las 4 esquinas (el sentido contrario lo prueba el lector al invertir el trazo). Para deshacerlo: quitar esas tres entradas.
+##   raido (27/12/2026, MS-1035): además, «U,DL,DR», la R a la que se le pierde el primer tramo del ojo. Es una forma EXACTA (`FORMA_EXACTA`, el «=» delante): vale solo si se lee
+##   tal cual, sin el margen de un paso. Con el margen, una flecha con el último gancho torcido («UL,D,R») entraba como Pulso el 96 % de las veces (medido); exacta, se sigue rechazando.
+##   Con pulso descuidado, Pulso de un trazo 68 → 80 %. Para deshacerlo: quitar esa forma.
+const OTRAS_FORMAS_SELLOS: Dictionary = {
+	"flecha": ["DR,U", "U,DR"],
+	"raido": ["D|DR,DL,DR", "U,DR,D,DL,DR", "=U,DL,DR"],
+	"posicion": [
+		"DL,D,DR,UR,UL", "D,DR,UR,UL,DL", "DR,UR,UL,DL,D", "UR,UL,DL,D,DR", "UL,DL,D,DR,UR",   # esquina de abajo a la izquierda (entra D)
+		"DL,DR,R,UR,UL", "DR,R,UR,UL,DL", "R,UR,UL,DL,DR", "UR,UL,DL,DR,R", "UL,DL,DR,R,UR",   # abajo a la derecha (entra R)
+		"DL,DR,UR,U,UL", "DR,UR,U,UL,DL", "UR,U,UL,DL,DR", "U,UL,DL,DR,UR", "UL,DL,DR,UR,U",   # arriba a la derecha (entra U)
+		"DL,DR,UR,UL,L", "DR,UR,UL,L,DL", "UR,UL,L,DL,DR", "UL,L,DL,DR,UR", "L,DL,DR,UR,UL",   # arriba a la izquierda (entra L)
+	],
+	"retorno": ["DL,D,DR|DR,DL", "DL,DR|DR,D,DL"],
+	"altura": ["D|UR,R,DR"],
+}
 
+
+## 27/12/2026: una forma que empieza por esta marca solo vale si lo leído coincide tramo a tramo (desviación 0), sin TOLERANCIA. Para formas cortas que, con margen, se
+## comerían dibujos mal hechos de otra runa. `texto_a_gesto` ignora la marca; quien la aplica es `reconocer`.
+const FORMA_EXACTA: String = "="
 
 ## Todas las formas de una entrada del vocabulario (la de la tabla primero), como textos.
 static func formas(vocabulario: Dictionary, nombre: String) -> PackedStringArray:
@@ -113,6 +145,15 @@ const CALIDAD_MIN: float = 0.25
 
 ## Un trazo (Array de Vector2, y hacia abajo) -> los índices de dirección de sus tramos (0=R, 1=UR, 2=U… ver NOMBRES_DIR).
 static func secuencia(trazo: Array) -> Array:
+	var res: Array = []
+	for t in tramos_de(trazo):
+		res.append(int(t[0]))
+	return res
+
+
+## Los tramos de un trazo con su SITIO (21/12/2026: para señalar en el libro cuál está mal): [dirección, longitud, desde, hasta], con `desde` y `hasta` como fracción (0..1) del recorrido.
+## En un trazo cerrado empezado a mitad de un lado, el primer tramo da la vuelta: `desde` > `hasta`. Un garabato es un solo tramo ILEGIBLE.
+static func tramos_de(trazo: Array) -> Array:
 	var puntos: Array = []
 	for p in trazo:
 		if puntos.is_empty() or (puntos[puntos.size() - 1] as Vector2).distance_to(p) > 0.001:
@@ -128,18 +169,24 @@ static func secuencia(trazo: Array) -> Array:
 	var remuestreados: Array = _remuestrear(puntos, maxf(recorrido / PASOS_POR_TRAZO, PASO_MIN_PX))
 	# Tramos como [dirección, longitud]; los pasos iguales seguidos se funden.
 	var tramos: Array = []
+	var s: float = 0.0
 	for i in range(remuestreados.size() - 1):
 		var v: Vector2 = (remuestreados[i + 1] as Vector2) - (remuestreados[i] as Vector2)
 		var l: float = v.length()
 		if l < 0.001:
 			continue
-		tramos.append([direccion_de(v), l])
+		tramos.append([direccion_de(v), l, s, s + l])
+		s += l
+	for t in tramos:
+		t[2] = float(t[2]) / maxf(s, 0.001)
+		t[3] = float(t[3]) / maxf(s, 0.001)
 	tramos = _fundir(tramos)
 	# Trazo cerrado empezado a mitad de un lado: el primer y el último tramo son el MISMO lado partido en dos; se juntan antes de quitar
 	# los cortos (cada mitad sola podría quedarse por debajo de MIN_TRAMO y perderse).
 	var cierre: float = (puntos[0] as Vector2).distance_to(puntos[puntos.size() - 1])
 	if tramos.size() > 2 and int(tramos[0][0]) == int(tramos[tramos.size() - 1][0]) and cierre < MIN_TRAMO * recorrido:
 		tramos[0][1] = float(tramos[0][1]) + float(tramos[tramos.size() - 1][1])
+		tramos[0][2] = tramos[tramos.size() - 1][2]
 		tramos.remove_at(tramos.size() - 1)
 
 	# Los tramos cortos se quitan de una vez (no uno a uno: quitar de uno en uno encadena, y un garabato de muchos tramos pequeños
@@ -166,13 +213,8 @@ static func secuencia(trazo: Array) -> Array:
 	# Si lo descartado es una parte grande del trazo, no era un trazo con esquinas sino un garabato (espiral, sierra fina…): no se
 	# reduce a lo poco que quede, se marca como ilegible y no coincide con nada.
 	if descartado > MAX_DESCARTADO * recorrido:
-		return [ILEGIBLE]
-	tramos = _fundir(firmes)
-
-	var res: Array = []
-	for t in tramos:
-		res.append(int(t[0]))
-	return res
+		return [[ILEGIBLE, recorrido, 0.0, 1.0]]
+	return _fundir(firmes)
 
 
 ## Dirección de pantalla (0..7) de un vector. La y de pantalla crece hacia abajo, así que «arriba» es y negativa.
@@ -221,6 +263,8 @@ static func reconocer(trazos: Array, vocabulario: Dictionary) -> Dictionary:
 		var d: Dictionary = {}
 		for texto in formas(vocabulario, String(nombre)):
 			var df: Dictionary = distancia(leidas, texto_a_gesto(texto))
+			if texto.begins_with(FORMA_EXACTA) and int(df["coste"]) != 0:
+				df["dentro"] = false          # forma exacta: un solo paso de desviación ya no vale
 			if d.is_empty() or (bool(df["dentro"]) and not bool(d["dentro"])) or (bool(df["dentro"]) == bool(d["dentro"]) and int(df["coste"]) < int(d["coste"])):
 				d = df
 		filas.append([int(d["coste"]), bool(d["dentro"]), String(nombre)])
@@ -248,11 +292,14 @@ static func reconocer(trazos: Array, vocabulario: Dictionary) -> Dictionary:
 ## ¿Podría lo dibujado hasta ahora ser el principio de un gesto del vocabulario con MÁS trazos? Sirve para que el libro cierre el
 ## gesto al soltar en cuanto nada puede añadirse, en vez de esperar la pausa. Cada trazo ya dibujado debe caber (con tolerancia, en
 ## cualquiera de los dos sentidos) en un trazo distinto de alguna plantilla con más trazos.
-static func puede_completarse(trazos: Array, vocabulario: Dictionary) -> bool:
+## `solo` (21/12/2026): los nombres que cuentan (los que la jugadora conoce); null = todos. Se pasa aparte, sin recortar el diccionario: `formas` reconoce los dos vocabularios enteros.
+static func puede_completarse(trazos: Array, vocabulario: Dictionary, solo: Variant = null) -> bool:
 	var leidas: Array = secuencias(trazos)
 	if leidas.is_empty():
 		return false
 	for nombre in vocabulario:
+		if solo is Array and not (solo as Array).has(String(nombre)):
+			continue
 		for texto in formas(vocabulario, String(nombre)):
 			var plantilla: Array = texto_a_gesto(texto)
 			if plantilla.size() > leidas.size() and _cabe_en(leidas, 0, plantilla, []):
@@ -312,7 +359,7 @@ static func invertir(sec: Array) -> Array:
 ## «UR,DR|DL» -> [[1, 7], [5]].
 static func texto_a_gesto(texto: String) -> Array:
 	var res: Array = []
-	for parte in texto.split("|", false):
+	for parte in texto.trim_prefix(FORMA_EXACTA).split("|", false):
 		var sec: Array = []
 		for nombre in parte.split(",", false):
 			var i: int = NOMBRES_DIR.find(nombre.strip_edges())
@@ -412,9 +459,148 @@ static func _fundir(tramos: Array) -> Array:
 	for t in tramos:
 		if not res.is_empty() and int((res[res.size() - 1] as Array)[0]) == int(t[0]):
 			(res[res.size() - 1] as Array)[1] = float((res[res.size() - 1] as Array)[1]) + float(t[1])
+			if (t as Array).size() > 3:
+				(res[res.size() - 1] as Array)[3] = t[3]
 		else:
-			res.append([int(t[0]), float(t[1])])
+			res.append((t as Array).duplicate())
 	return res
+
+
+## --- EXPLICAR UN RECHAZO (21/12/2026, tanda 2 de PROPUESTA_DIBUJO_SATISFACTORIO) ---
+
+## Lo que cuesta un tramo que sobra o que falta al comparar (un tramo torcido cuesta algo más de 1, para que «está torcido» no se cuente como «sobra uno y falta otro»).
+const COSTE_HUECO: float = 1.0
+const EXPLICA_TRAZOS_MAX: int = 4
+
+## Qué le pasa a un gesto que no se reconoció: la runa más cercana de `vocabulario` (de las que están en `solo`, si se da) y, tramo a tramo, si está bien, torcido o de más, y los que
+## faltan. {nombre, coste, tramos: [{trazo, desde, hasta, estado: "bien"|"mal"|"sobra", de: [trazo, tramo] de la plantilla o [], al_reves}], faltan: [[trazo, tramo]]}; {} si no se puede
+## decir nada (garabato, demasiados trazos). `preferida`: gana los casi empates (la que ya dijo `reconocer`). Solo explica: no cambia qué se acepta.
+static func explicar(trazos: Array, vocabulario: Dictionary, solo: Variant = null, preferida: String = "") -> Dictionary:
+	var leidos: Array = []                       # [índice del trazo, tramos]
+	for i in range(trazos.size()):
+		var ts: Array = tramos_de(trazos[i])
+		if ts.is_empty():
+			continue
+		if int(ts[0][0]) == ILEGIBLE:
+			return {}
+		leidos.append([i, ts])
+	if leidos.is_empty() or leidos.size() > EXPLICA_TRAZOS_MAX:
+		return {}
+	var mejor: Dictionary = {}
+	for nombre in vocabulario:
+		if solo is Array and not (solo as Array).has(String(nombre)):
+			continue
+		var plantilla: Array = texto_a_gesto(String(vocabulario[nombre]))
+		var r: Dictionary = _emparejar(leidos, plantilla)
+		r["nombre"] = String(nombre)
+		var gana: float = 0.25 if String(nombre) == preferida else (-0.25 if String(mejor.get("nombre", "")) == preferida else 0.0)
+		if mejor.is_empty() or float(r["coste"]) - gana < float(mejor["coste"]) - 0.0001:
+			mejor = r
+	return mejor
+
+
+## El mejor reparto de los trazos leídos entre los de la plantilla.
+static func _emparejar(leidos: Array, plantilla: Array) -> Dictionary:
+	var pares: Array = []
+	for k in range(leidos.size()):
+		var fila: Array = []
+		for j in range(plantilla.size()):
+			fila.append(_alinear(leidos[k][1], plantilla[j]))
+		pares.append(fila)
+	var n: int = maxi(leidos.size(), plantilla.size())
+	var mejor_coste: float = INF
+	var mejor_orden: Array = []
+	for orden in _permutaciones(n):
+		var coste: float = 0.0
+		for k in range(n):
+			var j: int = int(orden[k])
+			if k < leidos.size() and j < plantilla.size():
+				coste += float(pares[k][j]["coste"])
+			elif k < leidos.size():
+				coste += COSTE_HUECO * float((leidos[k][1] as Array).size())
+			elif j < plantilla.size():
+				coste += COSTE_HUECO * float((plantilla[j] as Array).size())
+		if coste < mejor_coste - 0.0001:
+			mejor_coste = coste
+			mejor_orden = orden
+	var res: Dictionary = {"coste": mejor_coste, "tramos": [], "faltan": []}
+	for k in range(n):
+		var j: int = int(mejor_orden[k])
+		if k < leidos.size():
+			var ts: Array = leidos[k][1]
+			for i in range(ts.size()):
+				var marca: Array = pares[k][j]["marcas"][i] if j < plantilla.size() else ["sobra", -1]
+				(res["tramos"] as Array).append({"trazo": int(leidos[k][0]), "desde": float(ts[i][2]), "hasta": float(ts[i][3]), "estado": String(marca[0]),
+					"de": [j, int(marca[1])] if int(marca[1]) >= 0 else [], "al_reves": bool(pares[k][j]["al_reves"]) if j < plantilla.size() else false})
+			if j < plantilla.size():
+				for t in (pares[k][j]["faltan"] as Array):
+					(res["faltan"] as Array).append([j, int(t)])
+		elif j < plantilla.size():
+			for t in range((plantilla[j] as Array).size()):
+				(res["faltan"] as Array).append([j, t])
+	return res
+
+
+## Un trazo leído contra uno de la plantilla, tramo a tramo (distancia de edición), en los dos sentidos y, si la figura es cerrada, desde cualquier esquina:
+## {coste, marcas: [[estado, tramo de la plantilla o -1]] una por tramo leído, faltan: [tramo], al_reves}.
+static func _alinear(tramos: Array, sec: Array) -> Dictionary:
+	var mejor: Dictionary = {}
+	var giros: int = sec.size() if _cerrada(sec) else 1
+	for reves in [false, true]:
+		for g in range(giros):
+			var dirs: Array = []
+			var idx: Array = []
+			for k in range(sec.size()):
+				var i: int = (k + g) % sec.size()
+				if reves:
+					i = sec.size() - 1 - i
+				idx.append(i)
+				dirs.append((int(sec[i]) + PASOS / 2) % PASOS if reves else int(sec[i]))
+			var r: Dictionary = _editar(tramos, dirs, idx)
+			r["al_reves"] = reves
+			if mejor.is_empty() or float(r["coste"]) < float(mejor["coste"]) - 0.0001:
+				mejor = r
+	return mejor
+
+
+static func _editar(tramos: Array, dirs: Array, idx: Array) -> Dictionary:
+	var n: int = tramos.size()
+	var m: int = dirs.size()
+	var tabla: Array = []
+	for i in range(n + 1):
+		var fila: Array = []
+		for j in range(m + 1):
+			if i == 0 or j == 0:
+				fila.append(COSTE_HUECO * float(i + j))
+				continue
+			fila.append(minf(float(tabla[i - 1][j - 1]) + _coste_giro(int(tramos[i - 1][0]), int(dirs[j - 1])), minf(float(tabla[i - 1][j]), float(fila[j - 1])) + COSTE_HUECO))
+		tabla.append(fila)
+	var marcas: Array = []
+	var faltan: Array = []
+	var a: int = n
+	var b: int = m
+	while a > 0 or b > 0:
+		if a > 0 and b > 0:
+			var giro: float = _coste_giro(int(tramos[a - 1][0]), int(dirs[b - 1]))
+			if is_equal_approx(float(tabla[a][b]), float(tabla[a - 1][b - 1]) + giro):
+				marcas.push_front(["bien" if giro < 1.0 else "mal", int(idx[b - 1])])
+				a -= 1
+				b -= 1
+				continue
+		if a > 0 and is_equal_approx(float(tabla[a][b]), float(tabla[a - 1][b]) + COSTE_HUECO):
+			marcas.push_front(["sobra", -1])
+			a -= 1
+		else:
+			faltan.push_front(int(idx[b - 1]))
+			b -= 1
+	return {"coste": float(tabla[n][m]), "marcas": marcas, "faltan": faltan}
+
+
+## Lo torcido que está un tramo: casi gratis dentro de la tolerancia, algo más que un hueco fuera de ella.
+static func _coste_giro(a: int, b: int) -> float:
+	var d: int = absi(a - b) % PASOS
+	d = mini(d, PASOS - d)
+	return 0.1 * float(d) if d <= TOLERANCIA else COSTE_HUECO + 0.1 * float(d - TOLERANCIA)
 
 
 ## Puntos a intervalos iguales de `paso` px por el recorrido (el último punto se conserva).
@@ -442,16 +628,58 @@ static func _remuestrear(puntos: Array, paso: float) -> Array:
 
 ## --- GUÍA VISIBLE (para el libro) ---
 
+## LA RUNA TAL COMO SE VE (19/12/2026, Pablo: «revisa que la chuleta se corresponde con los trazos reales»; docs/revision_glifos_2026-12-19).
+## La guía genérica de abajo centraba cada trazo en el medio: en los de varios trazos las ramas se amontonaban (ᚨ buscar salía igual que
+## ᚾ hielo, ᚠ copias con una sola rama, los picos de ᛒ y ᚦ cruzando el palo, el tejado de ᛏ y la V de ᛉ a media altura) y los diagonales
+## medían lo mismo que los rectos (ᛞ no cerraba). Aquí va la geometría de cada runa, copiada de su PNG (art/ui/glyphs), en una caja de
+## 32×32 (y hacia abajo), cada trazo en el ORDEN y el SENTIDO de la tabla (de ahí salen el punto de inicio y la flecha de la guía).
+## La clave es el TEXTO del trazo, no el id: si un trazo de la tabla cambia, deja de encontrar su runa y vuelve a la guía genérica.
+## `prueba_trazos_rectos.gd` comprueba que cada polilínea, leída tramo a tramo, da exactamente su clave.
+const GUIA_RUNAS: Dictionary = {
+	# Elementos
+	"DL,DR": [[Vector2(20, 4), Vector2(8, 16), Vector2(20, 28)]],                                    # ᚲ fuego
+	"U,DR": [[Vector2(10, 28), Vector2(10, 4), Vector2(19, 13)]],                                    # ᛚ agua: brazo corto
+	# 27/12/2026 (MS-1035): la M con la V más honda (antes bajaba solo a (14,14), con el palo derecho en x=24). Medido con 400 dibujos simulados: Tierra 71 → 98 % y el «sale Viento» de 15 a 1 %.
+	# La plantilla no cambia. Para deshacerlo: [(4,28), (4,4), (14,14), (24,4), (24,28)].
+	"U,DR,UR,D": [[Vector2(4, 28), Vector2(4, 4), Vector2(16, 16), Vector2(28, 4), Vector2(28, 28)]],  # ᛖ tierra
+	"DR,UR,DR": [[Vector2(2, 10), Vector2(10, 18), Vector2(18, 10), Vector2(26, 18)]],               # ᛊ rayo
+	"D|DR": [[Vector2(14, 2), Vector2(14, 30)], [Vector2(8, 8), Vector2(20, 22)]],                    # ᚾ hielo
+	"U,DR,D": [[Vector2(6, 28), Vector2(6, 4), Vector2(22, 14), Vector2(22, 28)]],                   # ᚢ viento
+	# Sellos
+	"UL,D,UL": [[Vector2(21, 11), Vector2(15, 3), Vector2(15, 28), Vector2(7, 20)]],                 # ᛇ flecha: gancho, palo, gancho
+	"D|UR,DR": [[Vector2(16, 4), Vector2(16, 30)], [Vector2(6, 14), Vector2(16, 4), Vector2(26, 14)]],  # ᛏ altura: tejado arriba
+	"D,UR,D,UL": [[Vector2(4, 2), Vector2(4, 30), Vector2(26, 2), Vector2(26, 30), Vector2(4, 2)]],  # ᛞ rebote: cerrado
+	"DL,DR,UR,UL": [[Vector2(16, 2), Vector2(4, 16), Vector2(16, 30), Vector2(28, 16), Vector2(16, 2)]],  # ᛜ posición
+	"DL,DR|DR,DL": [[Vector2(16, 5), Vector2(8, 13), Vector2(15, 20)], [Vector2(17, 12), Vector2(24, 19), Vector2(16, 27)]],  # ᛃ retorno: los dos ganchos
+	"D|UR|UR": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 11), Vector2(19, 2)], [Vector2(8, 19), Vector2(19, 10)]],  # ᚠ copias
+	"DR|DL": [[Vector2(4, 2), Vector2(24, 30)], [Vector2(24, 2), Vector2(4, 30)]],                   # ᚷ crecer
+	"U,DR,DL,DR": [[Vector2(6, 30), Vector2(6, 2), Vector2(20, 9), Vector2(6, 16), Vector2(20, 30)]],  # ᚱ pulso (raido)
+	"D|DR,UR": [[Vector2(16, 2), Vector2(16, 30)], [Vector2(6, 2), Vector2(16, 14), Vector2(26, 2)]],  # ᛉ permanencia: V arriba
+	"D|DR,DL": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 8), Vector2(20, 16), Vector2(8, 24)]],   # ᚦ perforar: pico pegado al palo
+	"D|DR|DR": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 4), Vector2(18, 12)], [Vector2(8, 14), Vector2(18, 22)]],  # ᚨ buscar
+	"D|DR,DL,DR,DL": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 2), Vector2(18, 9), Vector2(8, 16), Vector2(18, 23), Vector2(8, 30)]],  # ᛒ suelo
+	"R,DL,R": [[Vector2(5, 4), Vector2(27, 4), Vector2(5, 28), Vector2(27, 28)]],                    # ⧖ carga: la Z
+}
+
+
 ## Los trazos de un texto de la tabla como polilíneas en una caja de 1×1 (y hacia abajo), centradas y a escala común. Cada trazo
-## se dibuja en el sentido de la tabla. Dos trazos paralelos (viento) se separan; si no, se cruzan en el centro (X, +).
+## se dibuja en el sentido de la tabla. Si el texto tiene runa en GUIA_RUNAS, es esa geometría; si no, la genérica: cada tramo un
+## paso de rejilla (los diagonales avanzan uno en x y uno en y, para que las figuras cerradas cierren), cada trazo centrado; dos
+## trazos paralelos se separan; si no, se cruzan en el centro (X, +).
 static func guia_polilineas(texto: String) -> Array:
+	if GUIA_RUNAS.has(texto):
+		var propias: Array = []
+		for trazo in GUIA_RUNAS[texto]:
+			propias.append(PackedVector2Array(trazo))
+		return _encajar(propias)
 	var gesto: Array = texto_a_gesto(texto)
 	var lineas: Array = []
 	for sec in gesto:
 		var pts := PackedVector2Array([Vector2.ZERO])
 		var pos := Vector2.ZERO
 		for d in sec:
-			pos += vector_de(int(d))
+			var v: Vector2 = vector_de(int(d))
+			pos += Vector2(signf(v.x) if absf(v.x) > 0.3 else 0.0, signf(v.y) if absf(v.y) > 0.3 else 0.0)
 			pts.append(pos)
 		lineas.append(pts)
 	# Cada trazo se centra en su propia caja.
@@ -477,6 +705,11 @@ static func guia_polilineas(texto: String) -> Array:
 				for j in range(pts.size()):
 					pts[j] += desp
 				lineas[i] = pts
+	return _encajar(lineas)
+
+
+## Polilíneas en cualquier escala -> en la caja de 1×1, centradas, a escala común (se conserva la proporción).
+static func _encajar(lineas: Array) -> Array:
 	var todo := Rect2()
 	for i in range(lineas.size()):
 		var caja: Rect2 = _caja(lineas[i])
@@ -507,7 +740,11 @@ static func dibujar_guia(lienzo: CanvasItem, texto: String, caja: Rect2, color: 
 		lienzo.draw_circle(pts[0], maxf(grosor * 1.3, 2.0), color)
 		var fin: Vector2 = pts[pts.size() - 1]
 		var rumbo: Vector2 = (fin - pts[pts.size() - 2]).normalized()
-		var punta: float = maxf(lado * 0.2, 3.0)
+		# 19/12: la punta no pasa de un tercio del trazo: en las ramas cortas (ᚨ, ᚠ) una punta de tamaño fijo tapaba la rama.
+		var largo: float = 0.0
+		for k in range(pts.size() - 1):
+			largo += pts[k].distance_to(pts[k + 1])
+		var punta: float = maxf(minf(lado * 0.2, largo * 0.3), 3.0)
 		lienzo.draw_line(fin, fin - rumbo.rotated(0.55) * punta, color, grosor, true)
 		lienzo.draw_line(fin, fin - rumbo.rotated(-0.55) * punta, color, grosor, true)
 

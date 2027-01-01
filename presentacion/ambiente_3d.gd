@@ -1,7 +1,7 @@
 class_name Ambiente3D
 extends RefCounted
 
-## BLOQUE DE AMBIENTE: la sombra del mundo, en UN sitio (7/11, docs/estudios/BLOQUE_AMBIENTE_COMPARACION_2026-11-07.md).
+## BLOQUE DE AMBIENTE: la sombra del mundo, en UN sitio (7/11).
 ##
 ## Antes, el color que llega a la sombra (`sombra_tinte`) estaba copiado literalmente en seis shaders (suelo, agua, lecho).
 ## Ahora son uniforms globales que leen todos los shaders con rampa toon (y `amb_rampa`, el interruptor de la rampa del decorado):

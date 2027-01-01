@@ -37,6 +37,7 @@ func _ticks(g: Combate3D, segundos: float) -> void:
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	Estado.nuevo()
 	await process_frame
 	var filas: PackedStringArray = []

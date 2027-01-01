@@ -1,7 +1,7 @@
 class_name Cuerda3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
-## CUERDA (Fase 14.6 · laboratorio de fuego, F3 «quema la cuerda», 16/10, Juego; es la pieza 12.5 de FASE14_PRESENTACION.md). Una cuerda
+## CUERDA (Fase 14.6 · laboratorio de fuego, F3 «quema la cuerda», 16/10, Juego; es la pieza 12.5 del plan de la Fase 14). Una cuerda
 ## SOSTIENE algo: una compuerta levantada o un puente plegado. El fuego la quema: arde `T_ARDE` s (1 s) y se rompe. Al romperse emite
 ## `rota` y lo que sostenía CAE:
 ##   · una Compuerta3D (`cerrar`): la compuerta que estaba levantada (abierta, dejando pasar el agua) cae y cierra el paso;
@@ -59,16 +59,8 @@ func preparar(p_celda: Vector2i, p_sostiene: Node = null) -> void:
 
 func _ready() -> void:
 	add_to_group(Reactivo3D.GRUPO_ARDE)
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(0.7, ALTO, 0.7)
-	forma.shape = caja
-	forma.position = Vector3(0.0, ALTO * 0.5, 0.0)
-	add_child(forma)
+	_hacerse_blanco()
+	_poner_caja_de_golpe(Vector3(0.7, ALTO, 0.7), Vector3(0.0, ALTO * 0.5, 0.0))
 	_mat = StandardMaterial3D.new()
 	_mat.albedo_color = COLOR_ENTERA
 	# Con los modelos del Pipeline (ARTE §14) se usan los tres; si falta alguno, las primitivas de siempre (el comportamiento no cambia).
@@ -243,14 +235,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if (Materia.riega(m) or Materia.enfria(m)) and estado == EstadoCuerda.ARDIENDO:
 		return true
 	return estado == EstadoCuerda.ENTERA and Materia.reaccion(m, "tela", {}) == "rigida"
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

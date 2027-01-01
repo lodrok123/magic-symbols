@@ -1,0 +1,28 @@
+{
+ "puzzles": [
+  {
+   "id": "tronco_hueco",
+   "titulo": "1 · Las cuatro antorchas: un hueco en medio",
+   "nivel": "Bosque 01, Las cuatro antorchas del tronco",
+   "sala": 0,
+   "receta": "Fuego + Haz, y después Fuego + Haz · Fuego + Flecha + Pulso, y después Fuego + Flecha + Pulso · Fuego + Haz, y después Fuego + Flecha + Pulso.",
+   "objetivo": "Que el examen del haz siga siéndolo con 2 casillas: elegir bien dónde te pones.",
+   "antes": "Cuatro antorchas en la pared con un hueco en medio y un tótem que marca cuántas arden.",
+   "solucion": "Ponerse en el hueco, encender las dos de un lado y girarse a por las otras dos antes de que se apaguen.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Nada por construir.",
+   "huella": "7aee7b5407a3"
+  },
+  {
+   "id": "esquina_nicho",
+   "titulo": "2 · Las antorchas de la esquina: un nicho con dos",
+   "nivel": "Bosque 01, Las tres antorchas de la esquina (opcional)",
+   "sala": 0,
+   "receta": "Fuego + Haz + Rebote · Fuego + Haz + Pulso · Fuego + Flecha + Pulso.",
+   "objetivo": "Enseñar que una forma hereda los glifos que le escribes: el haz también rebota.",
+   "antes": "Un nicho tras un murete, con dos antorchas en fila, y un tótem a la entrada. La nota de hoy se queda.",
+   "solucion": "Desde la ventana, lanzar el haz torcido contra la pared del nicho para que rebote y pase por las dos.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Nada por construir.",
+   "huella": "2ec20e18bc06"
+  }
+ ]
+}

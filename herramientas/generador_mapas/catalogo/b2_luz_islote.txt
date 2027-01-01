@@ -1,0 +1,37 @@
+; catalogo b2_luz_islote
+; titulo La luz del islote
+; tipo premio
+; necesita fuego+raido
+; validacion pendiente
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+;  01/01/2027: una poza a la vista y el brasero en un islote a 7 casillas. Un Pulso llega a 4 y tres flechas a 6; valen dos Pulsos, o Flecha + Pulso. Con muros el brasero no se veia desde donde se lanza. Espera la revision de Pablo.
+; prueba mapa ancho=70 alto=60 sala_min=9 sala_max=14 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A_toque_2pulsos: golpe fuego 4:7 con raido+raido desde 4:8 | espera br encendido | max 6 | abre cofre
+; prueba solucion B_haz_2pulsos: golpe fuego 4:7 con linea_x+raido+raido desde 4:8 | espera br encendido | max 6
+; prueba solucion C_flecha_2pulsos: golpe fuego 4:7 con flecha+raido+raido desde 4:8 | espera br encendido | max 6
+; prueba n1_raido: golpe fuego 4:7 con raido desde 4:8 | nunca br encendido | durante 5
+; prueba solucion D_flecha_pulso: golpe fuego 4:7 con flecha+raido desde 4:8 | espera br encendido | max 6
+; prueba n3_linea_x_raido: golpe fuego 4:7 con linea_x+raido desde 4:8 | nunca br encendido | durante 5
+; prueba solucion E_flecha_flecha_pulso: golpe fuego 4:7 con flecha+flecha+raido desde 4:8 | espera br encendido | max 6
+; prueba n5_flecha: golpe fuego 4:7 con flecha desde 4:8 | nunca br encendido | durante 5
+; prueba n6_flecha_flecha_flecha: golpe fuego 4:7 con flecha+flecha+flecha desde 4:8 | nunca br encendido | durante 5
+; prueba n7_linea_x: golpe fuego 4:7 con linea_x desde 4:8 | nunca br encendido | durante 5
+; prueba n8_flecha_rebote: golpe fuego 4:7 con flecha+rebote desde 4:8 | nunca br encendido | durante 5
+; prueba n9_flecha_rebote: golpe fuego 3:7 con flecha+rebote desde 4:8 | nunca br encendido | durante 5
+; prueba nada_cruza: no_cruza 4:8 a 4:1
+##########
+#~~~T~~~~#
+#~~~~~~~~#
+#~~~~~~~~#
+#~~~~~~~~#
+#~~~~~~~~#
+#~~~~~~~~#
+#~~~~~~~~#
+#........#
+#........#
+..........
+; pieza br brasero 4 1
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 8 9 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

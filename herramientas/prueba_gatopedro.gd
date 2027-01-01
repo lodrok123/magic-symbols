@@ -1,9 +1,9 @@
-extends SceneTree
-## Gatopedro (14/10): el enemigo que huye. Sin ventana y sin modelo: usa los Combate3D/Terreno3D de verdad sobre una maqueta falsa
+extends "res://herramientas/base_prueba.gd"
+## Gatipedro (clase Gatopedro3D, 27/12: SOLO CAPTURA). Sin ventana y sin modelo: usa los Combate3D/Terreno3D de verdad sobre una maqueta falsa
 ## de 20×20 con un muro y un callejón, y un Jugador3D sin montar que se mueve a mano. Mide lo que el diseño promete:
-##   1) cae con 2 flechas de fuego y NO con 1 (ni con 1 + toda su quemadura); 2) huye al detectarte y no antes; 3) corre a
-##   tramos y se para a mirar solo si estás lejos; 4) no ataca; 5) no pisa lo que no se pisa y no se va del tutorial;
-##   6) acorralado, no revienta; 7) se calma y vuelve a casa; 8) los goblins siguen con sus sonidos de siempre.
+##   1) no hace daño ni muere: el fuego le sube el miedo; 2) te ve, se alerta y solo huye con miedo; 3) huyendo corre a
+##   tramos y se para solo si estás lejos; 4) no ataca; 5) no pisa lo que no se pisa y no se va del tutorial;
+##   6) acorralado, se le puede capturar; 7) se calma y vuelve a casa; 8) los goblins siguen con sus sonidos de siempre.
 ## Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_gatopedro.gd
 
@@ -21,14 +21,7 @@ class MundoFalso extends Node3D:
 
 const DT: float = 1.0 / 60.0
 
-var _fallos: int = 0
 var _mundo: MundoFalso = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _construir_mapa() -> void:
@@ -103,49 +96,41 @@ func _initialize() -> void:
 	_acorralado()
 	_vuelta()
 	_goblins_igual()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _vida() -> void:
 	var fuego: RuneData = load("res://nucleo/fire_rune.tres")
 	var agua: RuneData = load("res://nucleo/water_rune.tres")
-	# 23/11: desde B9a (P9, 22/11) ᛇ flecha ya NO cuenta para el daño (es de transporte). La «flecha MEDIA» de esta prueba lleva una flecha y tres ᚦ perforar
-	# (de potencia), para seguir siendo un hechizo MEDIO de 3 glifos ofensivos, que es lo que se quiere medir.
-	# Una flecha de fuego y se queda mirando cómo arde hasta que se apaga: vivo.
+	# 27/12 (Pablo, «solo captura»): antes «cae con dos flechas de fuego»; ahora ningún hechizo le quita vida.
 	var e: Array = _escena(5, 5, 15, 15)
 	var g: Gatopedro3D = e[0]
 	g.golpe(Hechizo.construir(fuego, {"flecha": 1, "perforar": 3}), Vector3.ZERO)
-	_ok("1 un hechizo de fuego MEDIO (3 glifos ofensivos; H3) quita %.1f" % Dano.base_elemental(3, "fuego"), absf((g.vida_max - g.health) - Dano.base_elemental(3, "fuego")) < 0.5, "vida %.1f de %.0f" % [g.health, g.vida_max])
+	_ok("1 un hechizo de fuego MEDIO no le quita vida", g.health == g.vida_max, "vida %.1f de %.0f" % [g.health, g.vida_max])
+	_ok("1 el fuego le sube el miedo (+90, pánico)", g.miedo >= 89.0, "miedo %.1f" % g.miedo)
+	_ok("1 y huye con la prioridad del impacto de fuego", g.estado == "huye" and g.arbitro.actual == "fuego", "%s / %s" % [g.estado, g.arbitro.actual])
+	for i in range(3):
+		g.golpe(Hechizo.construir(fuego, {"flecha": 1, "perforar": 3}), Vector3.ZERO)
 	_avanzar(g, 6.0)
-	_ok("1 una flecha + TODA su quemadura no lo mata", not g.muerto and g.health > 0.0, "vida %.1f" % g.health)
-	g.golpe(Hechizo.construir(fuego, {"flecha": 1, "perforar": 3}), Vector3.ZERO)
-	_ok("1 la segunda flecha de fuego lo tumba", g.muerto and g.health <= 0.0, "vida %.1f" % g.health)
-	# Dos flechas seguidas, sin esperar a la quemadura: cae igual.
-	e = _escena(5, 5, 15, 15)
-	g = e[0]
-	g.golpe(Hechizo.construir(fuego, {"flecha": 1, "perforar": 3}), Vector3.ZERO)
-	g.golpe(Hechizo.construir(fuego, {"flecha": 1, "perforar": 3}), Vector3.ZERO)
-	_ok("1 dos flechas seguidas lo tumban", g.muerto)
-	# Sin debilidad ni resistencia: el fuego no se multiplica.
+	_ok("1 cuatro flechas y toda la quemadura: no muere", not g.muerto and g.health == g.vida_max, "vida %.1f" % g.health)
 	e = _escena(5, 5, 15, 15)
 	g = e[0]
 	_ok("1 sin debilidad ni resistencia al fuego", g.multiplicador("fuego") == 1.0 and g.multiplicador("agua") == 1.0 and g.debil == "" and g.resiste == "")
-	_ok("1 se llama Gatopedro y maúlla en vez de gritar", g.nombre == "Gatopedro" and g.snd_alerta == "gato_maullido" and g.snd_muere == "gato_maullido")
-	# Un hechizo que no mata lo asusta aunque no te vea.
-	e = _escena(5, 5, 15, 15)
-	g = e[0]
+	_ok("1 se llama Gatipedro y maúlla en vez de gritar", g.nombre == "Gatipedro" and g.snd_alerta == "gato_maullido" and g.snd_muere == "gato_maullido")
+	_avanzar(g, 0.1)
+	_ok("1 sin barra de vida", not g._barra_fondo.visible and not g._barra_vida.visible)
 	g.golpe(Hechizo.construir(agua, {}), Vector3.ZERO)
-	_ok("1 un hechizo que no lo mata lo hace huir y lo asusta", g.estado == "huye" and g._t_susto > 0.0)
-	# La muerte avisa con su nombre (para la misión del tutorial) y suelta oro.
+	_ok("1 un hechizo de agua también es impacto: huye asustado", g.estado == "huye" and g._t_susto > 0.0 and g.miedo >= 89.0)
+	# La CAPTURA avisa con su nombre (para la misión del tutorial).
 	var avisado: Array = []
 	var anotar := func(_p: Vector2, n: String) -> void: avisado.append(n)
 	Estado.i().enemigo_muerto.connect(anotar)
 	e = _escena(5, 5, 15, 15)
 	g = e[0]
-	g.golpe(Hechizo.construir(fuego, {"flecha": 1, "perforar": 3}), Vector3.ZERO)
-	g.golpe(Hechizo.construir(fuego, {"flecha": 1, "perforar": 3}), Vector3.ZERO)
-	_ok("1 al caer emite enemigo_muerto(«Gatopedro»)", avisado == ["Gatopedro"], str(avisado))
+	_ok("1 despierto, sin sal y con salida: no se puede capturar", not g.puede_capturarse() and not g.capturar() and not g.muerto)
+	g.tocar_sal()
+	_ok("1 con sal en la lengua se captura", g.puede_capturarse() and g.capturar())
+	_ok("1 al capturarlo emite enemigo_muerto(«Gatipedro»)", avisado == ["Gatipedro"], str(avisado))
 	Estado.i().enemigo_muerto.disconnect(anotar)       # Estado es estático: si no, la función sobrevive a la prueba
 
 
@@ -157,7 +142,10 @@ func _deteccion() -> void:
 	e = _escena(5, 5, 5 + 4.0 / MundoFalso.S, 5)                  # a 4 u
 	g = e[0]
 	_avanzar(g, 0.2)
-	_ok("2 a 4 u te detecta y huye", g.estado == "huye")
+	_ok("2 a 4 u te detecta: le sube 10 de miedo y se queda mirando (curiosidad), no huye", g.estado == "alerta" and absf(g.miedo - 10.0) < 1.0, "%s, miedo %.1f" % [g.estado, g.miedo])
+	g.miedo = 75.0
+	_avanzar(g, 0.2)
+	_ok("2 con miedo de huida, huye", g.estado == "huye", g.estado)
 	# Detrás del muro (x=10): a menos de 5,75 u pero sin línea de visión
 	e = _escena(9.4, 5, 10.9, 5)
 	g = e[0]
@@ -169,15 +157,17 @@ func _huida() -> void:
 	var e: Array = _escena(5, 5, 5 - 3.0 / MundoFalso.S, 5)       # jugador a 3 u por la izquierda
 	var g: Gatopedro3D = e[0]
 	var j: Jugador3D = e[1]
+	g.miedo = 75.0
 	var d0: float = _dist(g, j)
 	_avanzar(g, 1.0)
 	var d1: float = _dist(g, j)
-	_ok("3 se aleja de ti al detectarte", d1 > d0 + 1.0, "%.2f -> %.2f u" % [d0, d1])
+	_ok("3 con miedo se aleja de ti al verte", d1 > d0 + 1.0, "%.2f -> %.2f u" % [d0, d1])
 	_ok("3 corre (clip run) y más que andas (1,6) y menos que corres (3,0)",
 			g.moviendo == 2 and Gatopedro3D.VEL_HUIDA > 1.6 and Gatopedro3D.VEL_HUIDA < 3.0)
 	# Velocidad medida: 1 s corriendo en línea recta
 	var e2: Array = _escena(5, 5, 5 - 3.0 / MundoFalso.S, 5)
 	var g2: Gatopedro3D = e2[0]
+	g2.miedo = 75.0
 	_avanzar(g2, 0.1)
 	var p0: Vector3 = g2.position
 	_avanzar(g2, 1.0)
@@ -196,12 +186,13 @@ func _tramos() -> void:
 	var prev: bool = false
 	var racha: float = 0.0
 	var mejor_racha: float = 0.0
+	g.miedo = 75.0
 	for i in range(int(9.0 / DT)):
 		# el jugador se queda a ~5,5 u: lo justo para que el gato lo vea y no esté en la zona cercana
 		var d: Vector3 = g.position - j.position
 		d.y = 0.0
 		if d.length() > 5.0:
-			j.position += d.normalized() * 2.0 * DT
+			j.position += d.normalized() * 1.6 * DT      # 27/12: andando; a 2 u/s o más cuenta como «se acerca deprisa» (+15) y entra en pánico, sin pausas
 		g._physics_process(DT)
 		total += DT
 		if g._parado:
@@ -223,6 +214,7 @@ func _tramos() -> void:
 	g = e[0]
 	j = e[1]
 	var se_paro: bool = false
+	g.miedo = 75.0
 	for i in range(int(6.0 / DT)):
 		var d2: Vector3 = g.position - j.position
 		d2.y = 0.0
@@ -250,6 +242,7 @@ func _limites() -> void:
 	var j: Jugador3D = e[1]
 	var en_muro: int = 0
 	var max_casa: float = 0.0
+	g.miedo = 90.0
 	for i in range(int(40.0 / DT)):
 		var d: Vector3 = g.position - j.position
 		d.y = 0.0
@@ -282,12 +275,21 @@ func _acorralado() -> void:
 		g._physics_process(DT)
 	var c: Vector2i = Terreno3D.celda_de(g.position)
 	_ok("7 acorralado no atraviesa el muro ni revienta", not _mundo._bloqueadas.has(c) and Terreno3D.en_mapa(c) and not g.muerto, str(c))
+	for i in range(int(20.0 / DT)):
+		if _dist(g, j) <= 1.8:
+			break
+		var hacia: Vector3 = g.position - j.position
+		hacia.y = 0.0
+		j.position += hacia.normalized() * 0.6 * DT      # derecho a por él: andar siempre hacia +x lo adelantaba y lo dejaba atrás
+		g._physics_process(DT)
+	_ok("7 sin salida y con Mid encima, se puede capturar", g.puede_capturarse() and g.accion_pista() == "Atrapar", "dist %.1f u, miedo %.1f, acorralado %s" % [_dist(g, j), g.miedo, str(g._acorralado)])
 
 
 func _vuelta() -> void:
 	var e: Array = _escena(5, 5, 5 - 3.0 / MundoFalso.S, 5)
 	var g: Gatopedro3D = e[0]
 	var j: Jugador3D = e[1]
+	g.miedo = 75.0
 	_avanzar(g, 1.0)
 	_ok("8 primero huye", g.estado == "huye")
 	j.position = _pos(17, 17)                   # el jugador se va lejos

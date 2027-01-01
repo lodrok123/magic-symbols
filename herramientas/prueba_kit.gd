@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Kit de pruebas y costra de hielo (11.15) sin ventana. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_kit.gd
 ## Comprueba: qué progresión se elige (forzada > kit > nivel > «todo»), que con el kit «pruebas» el Bosque no cierra nada del
@@ -33,14 +33,6 @@ class RenderFalso extends Object:
 class GoblinFalso extends Node3D:
 	var congelado: float = 0.0
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _mundo(mapa: PackedStringArray) -> MundoFalso:
 	var m := MundoFalso.new()
@@ -68,8 +60,7 @@ func _initialize() -> void:
 	_demo()
 	_demo_inicio()
 	await _costras()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _progresion() -> void:
@@ -113,7 +104,8 @@ func _bosque() -> void:
 	# R3 (17/10): `tamano` se retira (cada eje tiene su glifo), así que el kit de pruebas tiene ocho glifos y no nueve.
 	# 30/10 (d534287c, base de datos F0–F4): el kit gana perforar, retorno, buscar y retardo: doce glifos.
 	# Después entró ᛒ suelo (PROGRESIONES["pruebas"] lleva 13): trece glifos. 8/12/2026: + ᚱ raido, catorce.
-	_ok("3 quince glifos (sin tamano, con suelo y raido; 10/12: la línea cuenta como dos, haz y muro)", Repertoire.active_sigils().size() == 15 and Repertoire.active_sigils().has("raido") and Repertoire.active_sigils().has("suelo") and not Repertoire.active_sigils().has("tamano"), str(Repertoire.active_sigils()))
+	# 26/12/2026: + ᛜ posicion (ya se dibuja: el rombo), dieciséis.
+	_ok("3 dieciséis glifos (sin tamano, con suelo, raido y posicion; 10/12: la línea cuenta como dos, haz y muro)", Repertoire.active_sigils().size() == 16 and Repertoire.active_sigils().has("raido") and Repertoire.active_sigils().has("suelo") and Repertoire.active_sigils().has("posicion") and not Repertoire.active_sigils().has("tamano"), str(Repertoire.active_sigils()))
 	_ok("3 tres páginas, seis glifos por página", Repertoire.max_pages == 3 and Repertoire.max_sigils_per_page == 6)
 	_ok("3 el libro de «pruebas» es el avanzado (12/11: el de los dos círculos de dibujo es el oficial; ya no hay progresión con libro «» ni «bosque»)", Repertoire.libro == "avanzado")
 	for k in Lanzador3D.PROGRESIONES:
@@ -164,7 +156,7 @@ func _demo() -> void:
 	Lanzador3D.aplicar_progresion("todo")
 
 
-## 22/11 (docs/PLAN_HECHIZOS_2026-11-22.md §2): el ARRANQUE de la demo. Las escenas de la ruta lo llevan, lo ganado (flags global.glifo.* / global.sello.*)
+## 22/11: el ARRANQUE de la demo. Las escenas de la ruta lo llevan, lo ganado (flags global.glifo.* / global.sello.*)
 ## vuelve en cada nivel, la hoja de grimorio suma una página encima, y los cofres aceptan `sello=`.
 func _demo_inicio() -> void:
 	var clave: String = Lanzador3D.aplicar_progresion("demo_inicio")
@@ -192,13 +184,13 @@ func _demo_inicio() -> void:
 		_ok("15 %s lleva kit = \"demo_inicio\"" % n, txt.contains("kit = \"demo_inicio\"") and not txt.contains("kit = \"pruebas\""))
 	_ok("15 el Pantano sigue con el techo («demo»)", FileAccess.get_file_as_string("res://escenas/PruebaPantano.tscn").contains("kit = \"demo\""))
 	_ok("15 el cofre del corazón del Bosque 02 da ᛁ línea", FileAccess.get_file_as_string("res://mundo/datos_nivel/mapas/Bosque_02.txt").contains("cofre_corazon cofre 8 30 modelo=legendario glifo=linea"))
-	# Lo ganado en otro nivel vuelve al montar el siguiente (Puzle3D._restaurar_glifos), sobre el arranque.
+	# Lo ganado en otro nivel vuelve al montar el siguiente (Puzle3D.restaurar_glifos), sobre el arranque.
 	Flags.i().poner(Puzle3D.FLAG_GLIFO_GANADO + "raido")
 	Flags.i().poner(EncargoMarimanta.SELLO_GANADO + "agua")
 	Lanzador3D.aplicar_progresion("demo_inicio")
 	_ok("16 al montar un nivel, el arranque no trae ᚱ ni agua", not Repertoire.sigil_active("raido") and not Repertoire.element_active("agua"))
 	var pz := Puzle3D.new()
-	pz._restaurar_glifos()
+	pz.restaurar_glifos()
 	pz.free()
 	_ok("16 y Puzle3D los devuelve (ᚱ del cofre, agua de Marimanta)", Repertoire.sigil_active("raido") and Repertoire.element_active("agua"))
 	Flags.i().quitar(Puzle3D.FLAG_GLIFO_GANADO + "raido")

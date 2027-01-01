@@ -52,7 +52,8 @@ func _escenario() -> void:
 	_ok("1 el bus «Mundo» existe (default_bus_layout.tres)", im >= 0, "índice %d" % im)
 	_ok("1 «Mundo» a 0 dB y envía a Master", im >= 0 and is_equal_approx(AudioServer.get_bus_volume_db(im), 0.0) and String(AudioServer.get_bus_send(im)) == "Master")
 	_ok("1 el bus «Ocluido» existe", io >= 0, "índice %d" % io)
-	_ok("1 «Ocluido» a −6 dB y envía a Master", io >= 0 and is_equal_approx(AudioServer.get_bus_volume_db(io), -6.0) and String(AudioServer.get_bus_send(io)) == "Master")
+	# 27/12/2026: desde la mezcla A del 7/12 (70939abb2; nucleo/sfx_3d.gd) «Ocluido» envía a «Mundo», para que su deslizador baje también lo de detrás de una pared.
+	_ok("1 «Ocluido» a −6 dB y envía a Mundo", io >= 0 and is_equal_approx(AudioServer.get_bus_volume_db(io), -6.0) and String(AudioServer.get_bus_send(io)) == "Mundo")
 	var f: AudioEffectLowPassFilter = AudioServer.get_bus_effect(io, 0) as AudioEffectLowPassFilter if io >= 0 and AudioServer.get_bus_effect_count(io) > 0 else null
 	_ok("1 «Ocluido» lleva un paso bajo activo a CORTE_OCLUSION (900 Hz)", f != null and AudioServer.is_bus_effect_enabled(io, 0) and is_equal_approx(f.cutoff_hz, Sfx3D.CORTE_OCLUSION), "%s" % (str(f.cutoff_hz) if f != null else "sin filtro"))
 	var fm: AudioEffectLowPassFilter = AudioServer.get_bus_effect(im, 0) as AudioEffectLowPassFilter if im >= 0 and AudioServer.get_bus_effect_count(im) > 0 else null

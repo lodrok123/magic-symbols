@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 6/12/2026 · RECOGIBLES DE COMBATE (tinta y savia al morir), tras el playtest de PtCombate3 (11 muertes, 3 gotas, ninguna vida). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_recogibles_combate.gd
 ## Monta SU PROPIO mundo (14×14, borde de muro, jugadora de mentira); no carga ningún nivel.
@@ -32,20 +32,14 @@ class JugadoraFalsa extends Jugador3D:
 
 var _mundo: Mundo3D = null
 var _jug: JugadoraFalsa = null
-var _fallos: int = 0
 var _procs: Array = []
 var _mouros: Array = []
 var _creados: Array = []
 var _sens_antes: bool = true
 
 
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
-
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	Estado.nuevo()
 	_sens_antes = Sensacion3D.ACTIVA
 	Sensacion3D.ACTIVA = false                      # la cámara lenta de la última baja pide la posición de la jugadora, que aquí no está en el árbol
@@ -61,8 +55,7 @@ func _initialize() -> void:
 	await _jefes()
 	Sensacion3D.ACTIVA = _sens_antes
 	Combate3D.tirada_recogible_forzada = -1.0
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:
@@ -124,6 +117,11 @@ func _quitar_recogibles() -> void:
 
 
 func _mata(e: Combate3D) -> void:
+	if e is Gatopedro3D:                      # 27/12: el Gatipedro no muere, se captura (y da el mismo premio)
+		(e as Gatopedro3D).arbitro.cancelar_todo()
+		(e as Gatopedro3D).tocar_sal()        # un segundo vulnerable
+		(e as Gatopedro3D).capturar()
+		return
 	e.receive_damage(100000.0)
 
 

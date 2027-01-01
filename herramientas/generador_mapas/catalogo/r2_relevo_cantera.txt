@@ -1,0 +1,30 @@
+; catalogo r2_relevo_cantera
+; titulo El relevo de la cantera
+; tipo premio
+; necesita tierra
+; validacion pendiente
+; resuelto cofre.abierto
+; bioma ruinas
+; espejo no
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; pide colocar peso en las dos placas
+; Variante de hz_rocas_en_fila. La galería izquierda deja entrar detrás de la roca lejana sin mover la cercana.
+; prueba solucion fila: golpe tierra 3:2 con linea_x desde 3:6 | espera rj abierta | max 6 | abre cofre
+; prueba solucion galeria: empuja r1 n 1 | reposo 0.8 | empuja r2 n 1 | espera rj abierta | max 6
+; prueba control: empuja r2 n 1 | nunca rj abierta | durante 4
+##########
+###.#...##
+###.##R###
+#...#....#
+#.#.#....#
+#.#......#
+#........#
+..........
+; pieza rj puerta 6 2 modelo=reja abierto=$NIVEL.$ID.hecho
+; pieza pa pulsador 3 1 modo=presencia peso=1
+; pieza r1 roca_empujable 3 2 tam=mediana
+; pieza pb pulsador 3 3 modo=presencia peso=1
+; pieza r2 roca_empujable 3 4 tam=mediana
+; pieza cierre logica 6 2 modo=y memoria=si entradas=pa.activo+pb.activo flag=$NIVEL.$ID.dos
+; puzle abre cuando=cierre.activado hace=rj.abrir
+; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

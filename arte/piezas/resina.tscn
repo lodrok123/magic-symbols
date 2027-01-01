@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/resina.glb" id="1_fxj4q"]
+
+[node name="resina" type="Node3D" unique_id=1096692162]
+metadata/id = "resina"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=1609254343]
+
+[node name="resina2" type="Node3D" parent="modelo" unique_id=252074192 instance=ExtResource("1_fxj4q")]
+transform = Transform3D(0.9214479, 0, 0, 0, 0.9214479, 0, 0, 0, 0.9214479, 0, 0, 0)

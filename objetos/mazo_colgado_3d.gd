@@ -1,5 +1,5 @@
 class_name MazoColgado3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## 15/12/2026 · Mazo colgado (concepto `cadena_pendulo` de la tanda `fisica_totk`, aceptado por Pablo con las piezas existentes).
 ## Un bloque de piedra cuelga de una cadena bajo un pórtico. REACTIVO:
 ##   · TIERRA (o viento): lo balancea en la dirección del golpe hasta su tope (45°). Al llegar al tope golpea, como un impacto de tierra, lo que

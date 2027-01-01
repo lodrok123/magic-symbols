@@ -47,10 +47,12 @@ static func conectar(lanzador: Lanzador3D, mundo_: Node3D) -> GlifoComunVfx:
 ## Cada HechizoVivo que entra (también las copias y los hijos): sus rebotes llevan ᚢ.
 func _al_entrar(n: Node) -> void:
 	if n is HechizoVivo and not (n as HechizoVivo).rebotado.is_connected(_al_rebotar):
-		(n as HechizoVivo).rebotado.connect(_al_rebotar)
+		(n as HechizoVivo).rebotado.connect(_al_rebotar.bind(n))
 
 
-func _al_rebotar(pos: Vector3, normal: Vector3) -> void:
+func _al_rebotar(pos: Vector3, normal: Vector3, origen: Node) -> void:
+	if origen.has_meta("rebote_elemental_b"):
+		return
 	if activo and mundo != null and is_instance_valid(mundo):
 		rebote(mundo, pos, normal)
 

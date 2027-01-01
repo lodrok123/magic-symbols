@@ -1,0 +1,23 @@
+#################
+#ggggggggggggggg#
+#ggggggggggggggg#
+#ggggggggggggggg#
+#ggggggggggggggg#
+#ggggggggggggggg#
+#ggggggggggggggg#
+#ggg..ggggg..ggg#
+#ggg..ggggg..ggg#
+#ggggggggggggggg#
+#ggggggggggggggg#
+#gggggggSggggggg#
+#ggggggggggggggg#
+#################
+#################
+#################
+#################
+; ======================================================================================================================
+; Nivel de prueba HECHO A MANO (25/12/2026): ¿se lee el surco de la víbora con la cámara de ruinas? Escena: escenas/PruebaPtViboraSurco.tscn · tools\probar_vibora_surco.cmd
+; Recinto de 15 x 12: tierra excavable (g), dos islas de losa (.) de 2 x 2 y tres piedras calientes (PIEDRAS en escenas/pt_vibora_surco.gd).
+; Las filas de # de abajo son relleno: el mapa necesita al menos tantas filas como columnas.
+; ======================================================================================================================
+; # pared · . losa · g tierra · S inicio (también tierra)

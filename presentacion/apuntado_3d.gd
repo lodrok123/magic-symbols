@@ -345,7 +345,10 @@ func carga(fraccion: float, lista: bool, pos: Vector3, posible: bool = true) -> 
 	carga_dibujada = clampf(fraccion, 0.0, 1.0)
 	var m2: ShaderMaterial = (anillo_carga.mesh as PlaneMesh).material as ShaderMaterial
 	m2.set_shader_parameter("llenado", carga_dibujada)
-	m2.set_shader_parameter("color", COLOR_NO if not posible else (COLOR_CARGA_LISTA if lista else COLOR_CARGA))
+	# Reservar el dorado completo para la confirmación del lanzador.
+	var aviso: float = 0.55 * smoothstep(0.60, 1.0, carga_dibujada)
+	var tinta_carga: Color = COLOR_CARGA_LISTA if lista else COLOR_CARGA.lerp(COLOR_CARGA_LISTA, aviso)
+	m2.set_shader_parameter("color", tinta_carga if posible else COLOR_NO)
 	if lista and not carga_completa:
 		carga_completa = true
 		pulsos_carga += 1
@@ -436,8 +439,17 @@ func mostrar(recorrido: Dictionary, origen: Vector3, dir: Vector3, largo: float,
 			_cinta(sm, _a_ras(c), true)
 			con_sombra = true
 		if motivo == "":
-			for q in quiebres(c):
-				rebotes_dibujados.append(q)
+			# El imán puede curvar la cinta. Solo el choque real merece rombo.
+			var contactos: Array = recorrido.get("contactos", [])
+			if k < contactos.size():
+				var puntos: PackedVector3Array = contactos[k]
+				if bajar_vuelo_recto and _vuela_alto(caminos_dibujados[k]) and _vuelo_plano(caminos_dibujados[k]):
+					puntos = _a_ras(puntos)
+				for punto in puntos:
+					rebotes_dibujados.append(punto)
+			else:
+				for q in quiebres(c):
+					rebotes_dibujados.append(q)
 	_mat_cinta.set_shader_parameter("largo", largo_max)
 	_mat_tenue.set_shader_parameter("largo", largo_max)
 	_mat_sombra.set_shader_parameter("largo", largo_max)

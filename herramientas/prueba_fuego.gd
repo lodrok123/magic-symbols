@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Piezas de fuego del laboratorio 14.6 (16/10, Juego), sin escena ni ventana: lo que se puede mirar sin la maqueta.
 ##   · ContadorReactivos3D: cuenta `is_lit`, avisa `todos(si)` al llegar al mínimo y al bajar de él, un nodo liberado cuenta como apagado.
 ##   · Cuerda3D: el fuego la prende, arde T_ARDE s, se rompe y lo que sostiene CAE (`tender` si lo tiene, si no `cerrar`); el agua la apaga
@@ -26,14 +26,6 @@ class SoporteCompuerta extends Node:
 	func cerrar() -> void:
 		llamadas.append("cerrar")
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
@@ -41,8 +33,7 @@ func _initialize() -> void:
 	await _cuerda()
 	await _barril()
 	_gramatica()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _fuego(lit: bool = false, pos: Vector3 = Vector3.ZERO) -> Fuego:

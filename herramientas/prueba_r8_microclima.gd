@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## R8 (15/12/2026, docs/PLAN_REACTIVIDAD_2026-12-14.md): microclima y vegetación. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_r8_microclima.gd
 ## Condición del plan: «la pista de viento predice el desplazamiento en los cuatro giros. Sin crecimiento en rutas críticas ni cosecha repetida al cargar».
@@ -10,14 +10,7 @@ const FUEGO := preload("res://nucleo/fire_rune.tres")
 const Campo = preload("res://mundo/campo_gas_3d.gd")
 const GIROS: Array = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 
-var _fallos: int = 0
 var _mundo: Node3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Centro de masa (en el plano) de un campo de gas.
@@ -165,5 +158,4 @@ func _initialize() -> void:
 
 	Terreno3D.estados.limpiar()
 	Flags.nuevo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

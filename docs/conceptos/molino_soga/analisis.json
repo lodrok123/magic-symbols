@@ -1,0 +1,26 @@
+{
+ "fecha": "2026-12-31",
+ "autor": "Claude",
+ "titulo": "El molino: dónde va la soga",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Dos maneras de arreglar gm_molino: se elige una. Hoy la soga está escrita dentro de la pared y el generador descarta la sala entera. Medido en simulación (31/12/2026), sin montar en el catálogo y sin jugar. El molino de la ruta es otro (las zarzas y la pila de Ruinas 01) y no cambia.",
+ "puzles": {
+  "molino_hueco": {
+   "existe": "Todo. Es la sala de hoy con un bloque de muro menos.",
+   "falta": "Nada por construir.",
+   "riesgo": "Medido: con fuego, la reja se abre a los 2,1 s y la jugadora llega andando a la salida. Una flecha de agua a la rueda también la abre, a los 0,3 s, sin tocar la soga.",
+   "mejora": "La versión 2 usa las mismas piezas y se lee mejor.",
+   "coste": "bajo",
+   "recomendacion": "rechazar"
+  },
+  "molino_rueda_seca": {
+   "existe": "Todo: son las mismas piezas en otro orden, con dos bloques de muro menos.",
+   "falta": "Nada por construir.",
+   "riesgo": "Medido: con la soga quemada la reja se abre a los 3,8 s y la rueda ya no para. Con Haz de agua, a los 0,3 s; con una flecha de agua, a los 2,3 s, y la rueda se para a los 6 a 10 s, pero la reja se queda abierta. Es una sala fácil, de un hechizo.",
+   "mejora": "Si la quieres más exigente, la reja podría pedir que la rueda gire un rato seguido. No está medido.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  }
+ }
+}

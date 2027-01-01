@@ -112,6 +112,10 @@ func _comprobar(a: Node, donde: String) -> void:
 	_ok("V5/V7 agua con el acabado (%s)" % donde, agua_ok, str(rio.material_override) if rio != null else "")
 	_ok("V6 orilla redondeada (%s)" % donde, a.costa_curva == null or m._orilla_natural.mesh == a.costa_curva)
 	# V8: luz. El sol y el ambiente los puede reescribir la luz por zonas.
+	# 27/12/2026: la corrección cuelga de `frame_pre_draw`, que sin ventana no se emite: se comprueba que está enganchada y se llama a mano.
+	_ok("V8 la luz se corrige antes de dibujar (%s)" % donde, a.luz.sol == null or RenderingServer.frame_pre_draw.is_connected(a.luz.seguir))
+	if DisplayServer.get_name() == "headless":
+		a.luz.seguir()
 	var tono_esperado: Color = a.luz.tono.lerp(Color(1.0, 0.94, 0.81), 0.60)
 	_ok("V8 sol cálido (%s)" % donde, a.luz.sol == null or m._sol.light_color.is_equal_approx(tono_esperado),
 		"%s, esperado %s" % [m._sol.light_color, tono_esperado])
@@ -127,7 +131,12 @@ func _comprobar(a: Node, donde: String) -> void:
 	_ok("V9 ráfagas reforzadas (%s)" % donde, absf(v.z - a.brisa.inicial.z * 1.65) < 0.01, "racha %.3f, esperada %.3f" % [v.z, a.brisa.inicial.z * 1.65])
 	_ok("V9 hojas y polen visibles (%s)" % donde, a.brisa.hojas.visible and a.brisa.motas.visible)
 	# V10: diorama.
-	_ok("V10 desenfoque de la cámara del acabado (%s)" % donde, m._camara.attributes == a.diorama.lente)
+	# 27/12/2026: con el estilo pintado (de serie desde el 17/12, d6164f911; `bosque_01_pintado.gd`) la cámara lleva la referencia, sin desenfoque.
+	var pintura: Node = m.get_node_or_null("Pintura")
+	if pintura != null and pintura.listo and pintura.modo != 0:
+		_ok("V10 con el estilo pintado, cámara sin el desenfoque (%s)" % donde, m._camara.attributes == a.diorama.referencia)
+	else:
+		_ok("V10 desenfoque de la cámara del acabado (%s)" % donde, m._camara.attributes == a.diorama.lente)
 	_ok("V10 color, contraste y viñeta del acabado (%s)" % donde, a.diorama.visible)
 	_ok("V10 sin tilt-shift encima (%s)" % donde, m._tilt == null or not m._tilt.encendido)
 	# V11–V13.

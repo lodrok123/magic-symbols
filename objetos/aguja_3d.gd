@@ -1,5 +1,5 @@
 class_name Aguja3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## AGUJA DE VÍA (24/11/2026, puzles de vagoneta). En una casilla de vía donde la vía se abre en Y: un TRONCO y dos RAMALES (`a` y `b`).
 ## Una palanca al lado de la vía la cambia de un ramal al otro:
@@ -183,9 +183,6 @@ func _poner_tramo() -> void:
 	acero.albedo_color = COLOR_TRAMO
 	acero.metallic = 0.6
 	acero.roughness = 0.4
-	var madera := StandardMaterial3D.new()
-	madera.albedo_color = Vagoneta3D.COLOR_TRAVIESA
-	madera.roughness = 0.95
 	for s in [-1.0, 1.0]:
 		var riel := MeshInstance3D.new()
 		var bm := BoxMesh.new()
@@ -195,11 +192,8 @@ func _poner_tramo() -> void:
 		riel.position = Vector3(s * S * Vagoneta3D.ANCHO_VIA * 0.5, (Vagoneta3D.ALTO_RIEL + 0.01) * 0.5, -largo * 0.5)
 		_tramo.add_child(riel)
 	var trav := MeshInstance3D.new()
-	var tm := BoxMesh.new()
-	tm.size = Vector3(S * (Vagoneta3D.ANCHO_VIA + 0.2), 0.05, 0.16)
-	tm.material = madera
-	trav.mesh = tm
-	trav.position = Vector3(0.0, -0.02, -S * 0.3)
+	trav.mesh = Vagoneta3D.TRAVIESA
+	trav.position = Vector3(0.0, -0.05, -S * 0.25)
 	_tramo.add_child(trav)
 	_tramo.rotation.y = _yaw_tramo(ramal())
 	# La vagoneta puede montarse después que la aguja: la vía fija se busca un poco más tarde (y otra vez al cambiar).
@@ -212,22 +206,21 @@ func _poner_tramo() -> void:
 func _ocultar_via_fija() -> void:
 	if not is_inside_tree() or get_parent() == null:
 		return
-	var S: float = Terreno3D.casilla
+	# Un carril del tronco también puede caer dentro del rectángulo del ramal.
+	# Solo se retiran los dos medios tramos que la aguja reemplaza.
+	var a := Vector4i(celda.x, celda.y, ramal_a.x, ramal_a.y)
+	var b := Vector4i(celda.x, celda.y, ramal_b.x, ramal_b.y)
 	for via in get_parent().get_children():
 		if not (via is Node3D) or not String(via.name).begins_with("Via_"):
 			continue
 		for pieza in via.get_children():
-			var m: MeshInstance3D = pieza as MeshInstance3D
-			if m == null or not m.visible:
+			var m := pieza as MeshInstance3D
+			if m == null or not m.visible or not m.has_meta("tramo_via"):
 				continue
-			var rel: Vector3 = m.global_position - global_position
-			for d in [ramal_a, ramal_b]:
-				var a_lo_largo: float = rel.x * float(d.x) + rel.z * float(d.y)
-				var de_lado: float = absf(rel.x * float(d.y) - rel.z * float(d.x))
-				if a_lo_largo > 0.05 and a_lo_largo < S * 0.5 and de_lado < S * 0.5:
-					m.visible = false
-					via_fija_oculta += 1
-					break
+			var tramo: Vector4i = m.get_meta("tramo_via")
+			if tramo == a or tramo == b:
+				m.visible = false
+				via_fija_oculta += 1
 
 
 func _girar_tramo() -> void:
@@ -306,12 +299,14 @@ func salida_desde(de: Vector2i) -> Vector2i:
 	return ramal() if de == tronco else tronco
 
 
-func cambiar() -> void:
+func cambiar(de_jugadora: bool = false) -> void:
 	if _t > 0.0:
 		return
 	_t = T_ENFRIAR
 	en_b = not en_b
 	cambios += 1
+	PlayLog.event("palanca_usada", {"celda": [celda.x, celda.y], "id": "" if str(name).begins_with("@") else str(name),
+		"tipo": "aguja", "estado": "b" if en_b else "a", "jugadora": de_jugadora})
 	_pintar()
 	_girar_tramo()
 	# 30/11 (auditoría «generados al día»): antes pedía «boton», que no existe en `Sfx.CATALOGO` (la aguja callaba en todos los niveles, también en los
@@ -352,7 +347,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	var d: Vector3 = j.global_position - global_position
 	d.y = 0.0
 	if d.length() <= ALCANCE_USAR:
-		cambiar()
+		cambiar(true)
 		get_viewport().set_input_as_handled()
 
 
@@ -364,10 +359,6 @@ func on_spell_hit(_rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hec
 
 func spell_reacts(_rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> bool:
 	return false
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

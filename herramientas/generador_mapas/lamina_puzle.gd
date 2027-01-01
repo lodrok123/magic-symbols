@@ -14,6 +14,7 @@ extends RefCounted
 
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 const EditorPlantilla = preload("res://herramientas/generador_mapas/editor_plantilla.gd")
+const Paleta = preload("res://herramientas/generador_mapas/paleta_salas.gd")
 
 const DIR: String = "res://docs/laminas_puzles/"
 const TAM_LAMINA: Vector2i = Vector2i(1800, 720)
@@ -64,6 +65,79 @@ static func textura(id: String, ancho: int = 560) -> Texture2D:
 	var t: ImageTexture = ImageTexture.create_from_image(img)
 	_cache[clave] = [fecha, t]
 	return t
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Las SALAS DE ENEMIGOS del editor visual (29/12): su lámina enseña lo que hay, no una solución. Las demás láminas no cambian.
+# ---------------------------------------------------------------------------------------------------------------------
+
+## `; tipo combate` + `; solo_mano si`.
+static func es_sala(e: Dictionary) -> bool:
+	return Catalogo.es_combate(e) and bool(e.get("solo_mano", false))
+
+
+## La línea de «Runas» del pie ("" en las salas de enemigos: no se resuelven con una runa ni empujando).
+static func linea_runas(e: Dictionary) -> String:
+	if es_sala(e):
+		return ""
+	var nec: String = Catalogo.necesita_dicho(e)
+	return "Runas: " + (nec if nec != "" else "ninguna (se resuelve empujando)")
+
+
+## Lo que hace cada cobertura, para la leyenda.
+const LEYENDA_COBERTURA: Dictionary = {"seto": "para las flechas; el fuego lo quema", "parapeto": "para las flechas", "murete": "no se cruza; los hechizos pasan por encima",
+	"aspillera": "la tapa un seto; quemado, los hechizos pasan y ella no cabe"}
+
+
+## Dónde empieza cada enemigo: [[pid, casilla]].
+static func enemigos_en(t: String) -> Array:
+	var res: Array = []
+	var tm: Vector2i = Paleta.tam(t)
+	for y in range(tm.y):
+		for x in range(tm.x):
+			var pid: String = Paleta.elemento_en(t, Vector2i(x, y))
+			if String(Paleta.ficha(pid).get("grupo", "")) == "Enemigos":
+				res.append([pid, Vector2i(x, y)])
+	return res
+
+
+## Lo que la columna central dice de una sala, sacado de su texto: {enemigos, cobertura, otros: [{pid, nombre, n}], puestos: bool, notas: [líneas]}.
+## El vigía no sale (es invisible). `notas` son los comentarios sueltos de quien hizo la sala.
+static func datos_sala(t: String) -> Dictionary:
+	var cuenta: Dictionary = {}
+	var orden: Array = []
+	var tm: Vector2i = Paleta.tam(t)
+	for y in range(tm.y):
+		for x in range(tm.x):
+			var pid: String = Paleta.elemento_en(t, Vector2i(x, y))
+			if pid == "" or pid == "muro" or pid == "suelo":
+				continue
+			if not cuenta.has(pid):
+				orden.append(pid)
+			cuenta[pid] = int(cuenta.get(pid, 0)) + 1
+	var res: Dictionary = {"enemigos": [], "cobertura": [], "otros": [], "puestos": not Paleta.honderos(t).is_empty(), "notas": []}
+	for f in Paleta.PALETA:                                   # en el orden de la paleta
+		var pid: String = f["id"]
+		if not cuenta.has(pid):
+			continue
+		var clave: String = "enemigos" if f["grupo"] == "Enemigos" else ("cobertura" if f["grupo"] == "Cobertura" else "otros")
+		(res[clave] as Array).append({"pid": pid, "nombre": String(f["nombre"]), "n": int(cuenta[pid])})
+	for pid in orden:
+		if Paleta.ficha(pid).is_empty():
+			(res["otros"] as Array).append({"pid": pid, "nombre": "Otra pieza: " + String(pid), "n": int(cuenta[pid])})
+	for p in Paleta.piezas(t):
+		if String(p["tipo"]) == "cofre" and (p["claves"] as Dictionary).has("aparece_si"):
+			for o in res["otros"]:
+				if o["pid"] == "cofre":
+					o["nombre"] = "Cofre (sale al vencerlos)"
+	for l in t.replace("\r", "").split("\n"):
+		if not l.begins_with(";"):
+			continue
+		var cuerpo: String = l.substr(1).strip_edges()
+		if cuerpo == "" or "=-#·*".contains(cuerpo[0]) or Catalogo.DIRECTIVAS.has(cuerpo.get_slice(" ", 0).trim_suffix(":").to_lower()):
+			continue
+		(res["notas"] as Array).append(cuerpo)
+	return res
 
 
 # ---------------------------------------------------------------------------------------------------------------------

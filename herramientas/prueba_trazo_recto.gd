@@ -1,18 +1,11 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## TRAZO RECTO (16/10, Juego): GestureRectify convierte un trazo a mano alzada en tramos rectos en las ocho direcciones del compás, y
 ## con eso el $P acierta más sobre runas de líneas rectas. Mide, no supone: formas sintéticas con temblor y ángulos a medias.
 ##   godot --headless --path . --script res://herramientas/prueba_trazo_recto.gd   (o tools\prueba_una.cmd prueba_trazo_recto)
 
 const ESCALA: float = 250.0            # radio del círculo del libro a tamaño de diseño (Spellbook.RADIUS)
 
-var _fallos: int = 0
 var _rng := RandomNumberGenerator.new()
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Un trazo "humano" por una polilínea ideal: puntos cada ~6 px, temblor perpendicular `ruido` px, esquinas redondeadas `redondeo` px,
@@ -131,5 +124,4 @@ func _initialize() -> void:
 	_ok("8b trazos_max sin dato → -1", lib.trazos_max(PackedStringArray(["a", "c"])) == -1)
 	_ok("8c gestos no grabados no cuentan", lib.trazos_max(PackedStringArray(["a", "zz"])) == 1)
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

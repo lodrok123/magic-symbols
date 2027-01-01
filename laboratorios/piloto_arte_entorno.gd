@@ -1,4 +1,4 @@
-extends "res://laboratorios/lab_camara_perspectiva_3d.gd"
+extends "res://presentacion/camara_perspectiva_3d.gd"
 ## Piloto independiente: mismo mapa, agua, colisiones y cámara del laboratorio A.
 ## Tiny Glade: continuidad de materiales. Kena: masas de bosque y recorrido hacia un hito.
 ## Ctrl+F1 compara el acabado. Ctrl+1..5 visita claro, puente, escalera, bosque y santuario.

@@ -1,11 +1,11 @@
 extends "res://laboratorios/piloto_v6/piloto_arte_v6.gd"
-## PILOTO DE ARTE V7 (5/12/2026). Plan: docs/PLAN_PILOTO_ARTE_V7_2026-12-05.md, medido contra el tablero de referencias.
+## PILOTO DE ARTE V7 (5/12/2026). Plan del 5/12, medido contra el tablero de referencias.
 ## Orden del plan: primero LUZ, VALOR y PALETA (lo que más separaba la V6 de Tiny Glade, Hob, Trine 4 y Ori), después suelo, árboles, piedra y cebos.
 ## Absorbe lo aprovechable de la V7 que otra sesión dejó a medias (decisión de Pablo, 5/12): ruido isotrópico, relieve compuesto, roble del puente,
 ## corros de una especie dominante y calzada en tramos. Su guion original queda al lado como `piloto_arte_v7_otra_sesion.gd.txt`.
 ## El agua sigue protegida: nada de aquí toca su sol, sus materiales ni lo sumergido.
 
-const V7 := "res://laboratorios/piloto_v7/"
+const V7 := "res://presentacion/estilo_comun/"    ## los shaders v7_* y el estilo común viven ya en presentacion/estilo_comun/
 const V7M := "res://arte/piloto_v7/"
 ## Capa de render de las masas de dosel (solo dan sombra, y solo al sol de la tarde: el sol del agua no las ve).
 const CAPA_DOSEL: int = 1 << 3
@@ -522,8 +522,8 @@ func _familia_de(ruta: String, tipo: String) -> String:
 	return "roble"
 
 
-## Estilo común de packs (docs/COHERENCIA_VISUAL_PACKS_2026-12-06.md). La variable de entorno V7_SIN_ESTILO lo apaga para comparar.
-const ESTILO := preload("res://laboratorios/piloto_v7/estilo_comun.gd")
+## Estilo común de packs (docs/COHERENCIA_VISUAL_PACKS_2026-12-05.md). La variable de entorno V7_SIN_ESTILO lo apaga para comparar.
+const ESTILO := preload("res://presentacion/estilo_comun/estilo_comun.gd")
 var ESTILO_PILOTO := not OS.has_environment("V7_SIN_ESTILO")
 var _estilo_cambiados := 0
 

@@ -32,7 +32,7 @@ const COLISION: Dictionary = {
 	"roca_cristal": "convexa", "roca_grande": "convexa", "piedras": "convexa", "tocon": "convexa", "tronco": "convexa",
 	"valla": "convexa", "cartel": "convexa", "totem_runico": "convexa", "brasero": "convexa", "fogata": "convexa",
 	"puesto": "mesa", "puesto_mercado": "mesa", "dummy": "convexa", "caja_pequena": "convexa", "caja": "convexa",
-	"barril": "convexa", "cofre": "cuerpo", "cofre_legendario": "cuerpo", "cofre_epico": "cuerpo", "pilar": "convexa",
+	"barril": "convexa", "cofre": "cuerpo", "cofre_legendario": "cuerpo", "cofre_epico": "cuerpo", "cofre_raro": "cuerpo", "pilar": "convexa",
 	"seta_reactiva": "convexa", "flor_reactiva": "convexa", "raiz_reactiva": "convexa",
 	"puente": "trimesh", "pasadero": "trimesh",
 	# 10/10: tinaja y campamento goblin (los canales son suelo: se camina por encima, sin cuerpo).
@@ -51,7 +51,7 @@ const COLISION: Dictionary = {
 ## Bloquea por defecto (cada instancia del nivel puede cambiarlo con el metadato `bloquea`). Lo que no sale aquí no bloquea.
 const BLOQUEA: Array = ["arbol_redondo", "arbol_redondo_2", "pino", "pino_2", "arbusto", "arbusto_flores", "arbusto_otono",
 	"seto_seco", "roca_cristal", "roca_grande", "tocon", "tronco", "valla", "cartel", "totem_runico", "brasero", "fogata",
-	"puesto", "puesto_mercado", "dummy", "caja_pequena", "caja", "barril", "cofre", "cofre_legendario", "cofre_epico", "pilar", "seta_reactiva", "flor_reactiva",
+	"puesto", "puesto_mercado", "dummy", "caja_pequena", "caja", "barril", "cofre", "cofre_legendario", "cofre_epico", "cofre_raro", "pilar", "seta_reactiva", "flor_reactiva",
 	"raiz_reactiva", "tinaja_ruina", "tienda_goblin", "torre_goblin", "puerta_goblin", "empalizada_goblin", "estandarte_goblin",
 	"campamento_tienda", "campamento_cazo", "campamento_rocas", "campamento_cofre", "roca_musgosa",
 	"tronco_musgoso", "troncos_apilados", "seta_quemada", "tronco_resina", "tronco_sin_resina"]
@@ -68,7 +68,7 @@ const MESA_FRACCION: float = 0.45
 
 ## 23/10: los cofres de la Cueva (hoja D2) traen `cofre_cuerpo` y `cofre_tapa` con la bisagra en el origen de la tapa (arte/meshy/montar_cofre.py):
 ## llevan el controlador `Cofre3D` como el cofre de siempre.
-const COFRES_CUEVA: Array = ["cofre_legendario", "cofre_epico"]
+const COFRES_CUEVA: Array = ["cofre_legendario", "cofre_epico", "cofre_raro"]
 
 ## Zonas sin cuerpo (hierba crecida y telaraña): id → tamaño de la zona (la casilla entera).
 const ZONAS: Dictionary = {"hierba_crecida": Vector3(2.3, 1.2, 2.3), "telarana": Vector3(2.3, 1.2, 2.3)}

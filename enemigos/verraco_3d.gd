@@ -7,6 +7,8 @@ extends Node3D
 ##   · ACECHA: mira a la jugadora. Si la ve en línea libre y a ≤ VISTA_CASILLAS, se prepara.
 ##   · POSE (C25, A5): pezuña y cabeza baja, QUIETO, POSE_S; una línea en el suelo (`AvisoAtaque3D.rectangulo`, ventana de esquiva de 0,25 s del cuerpo a cuerpo).
 ##     Si en ese tiempo aparece una BARRERA NUEVA en su línea, FRENA y no embiste (hay que ponerla cuando ya ha arrancado: la tierra tarda 0,70 s en salir, C18).
+##     27/12 (R4, `Balance.JABALI_CHOCA`): ya no frena: arranca contra ella y CHOCA. La barda aguanta `Balance.JABALI_GOLPES_BARDA` golpes y el choque contra el muro de fuego
+##     cuenta 2 (dos muros la tiran). Una barrera puesta ANTES de la pose sigue haciendo que no embista.
 ##   · EMBISTE en línea recta a VEL_EMBESTIDA hasta la jugadora + PASADA_CASILLAS. Si choca contra algo SÓLIDO (pared, columna, barrera de tierra) queda ATURDIDO ATURDIDO_S;
 ##     si no choca, se para y vuelve a acechar. Sobre suelo MOJADO patina y sigue (hasta PATINA_EXTRA_CASILLAS más): se estrella más lejos de lo que calculaba.
 ##     A la jugadora que pilla la hiere (DANO_EMBESTIDA) y la aparta (la voltereta la libra).
@@ -45,14 +47,22 @@ static var TEMBLOR_CHOQUE: float = 0.45
 static var MODELO_JABALI: bool = true
 static var LARGO_MODELO: float = 2.5          ## u, del hocico a la punta de la cola
 static var VEL_CLIP_GALOPE: float = 1.6       ## velocidad del clip Gallop durante la embestida
-## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con el reposo.
+## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con la cabeza caída (26/12: antes, con el reposo, y a los 0,67 s de los 2 parecía recuperado).
+const ATURDIDO_CAIDA: Vector2 = Vector2(0.75, 2.2)    ## s de Idle_2_HeadLow con la cabeza abajo; se repite lo que dure el aturdimiento
 static var CLIPS: Dictionary = {"acecha": "Idle", "pose": "Idle_2_HeadLow", "embiste": "Gallop", "aturdido": "Idle_HitReact1", "muerto": "Death", "pasta": "Eating"}
+## 26/12 (fase 4 del pulido): la postura propia sobre los clips del lobo: escarba, embiste con la testuz, frena y choca (`PoseBestia3D`; interruptor, `PoseBestia3D.ACTIVA`).
+var _postura: PoseBestia3D = null
+var _cornada_t: float = -1.0             ## s desde que alcanzó a la jugadora en esta embestida (< 0: no la ha tocado)
+var _frena_t: float = -1.0               ## s desde que se paró sin chocar (< 0: no frena)
+var _zurda: bool = false                 ## escarba con la izquierda: la pezuña que queda del lado de la cámara (la otra la tapa el cuerpo)
+var _raspadas: int = 0                   ## pasadas de pezuña que ya han levantado polvo
 var _lejos: bool = false                 ## la jugadora no está a la vista (o no hay): hocica
 const RUTA_MODELO: String = "res://arte/modelos/jabali.glb"
 ## 30/11: la barda es de MADERA o de PIEDRA (piezas de Meshy encajadas en el jabalí, herramientas/rig/encajar_barda.py, colgadas de los huesos).
 ## Cada una tiene una debilidad: el 1.er golpe de ese elemento la agrieta (piedra: modelo agrietado; madera: se chamusca) y el
 ## GOLPES_DEBILIDAD-ésimo la tira entera (queda sin armadura, como al último choque). Los demás elementos siguen sin hacerle nada.
-static var BARDA_POR_DEFECTO: String = "piedra"
+## 27/12 (R4): con `Balance.JABALI_CHOCA` hacen falta `Balance.JABALI_GOLPES_BARDA` (ver `golpes_que_aguanta`).
+static var BARDA_POR_DEFECTO: String = "madera"      # 18/12 (Pablo: «usa la versión con madera para el jabali»): antes «piedra». La de piedra sigue con `barda=piedra`
 static var GOLPES_DEBILIDAD: int = 2
 const DEBILIDAD: Dictionary = {"madera": "fuego", "piedra": "tierra"}
 const RUTA_BARDA: String = "res://arte/modelos/barda_%s.glb"              ## piezas «testera», «lomera», «flanquera» (la izquierda)
@@ -72,6 +82,7 @@ static var QUEMADO_OSCURO: float = 0.4         ## cuánto oscurece la piel al pr
 ## [hueso, cuánto sube sobre él (u), escala de la lamida]: dos lamidas pequeñas en el lomo
 static var LENGUAS_QUEMADO: Array = [["Torso2", 0.42, 0.30], ["Back", 0.38, 0.24]]
 const VfxPuzle = preload("res://presentacion/vfx_puzle_3d.gd")
+const Balance = preload("res://nucleo/balance_combate.gd")   ## 27/12 (R4)
 const ANCHO_LINEA: float = 0.55               ## media anchura de la línea del suelo y de su golpe
 const RADIO_CUERPO: float = 0.75
 const COLOR_CERDA: Color = Color(0.27, 0.18, 0.12)          ## cerda marrón oscuro
@@ -110,6 +121,7 @@ var _cabeza: Node3D = null
 var _placas: Array[Node3D] = []              ## testuz, lomo, flancos: una se oculta por choque
 var _mat: StandardMaterial3D = null
 var _cuerpo: CuerpoVerraco = null
+var _mareo: MeshInstance3D
 var _destello: float = 0.0
 var _modelo: Node3D = null                   ## el jabalí de Meshy (null = primitivas)
 var _ap: AnimationPlayer = null
@@ -121,7 +133,8 @@ var golpes_debilidad: int = 0
 var agrietada: bool = false
 var _piezas_sanas: Array[MeshInstance3D] = []
 var _piezas_grietas: Array[MeshInstance3D] = []
-var _mat_chamuscado: StandardMaterial3D = null
+var _reaccion_barda: ShaderMaterial
+var _pulso_barda: Tween
 var quemado_t: float = 0.0                    ## > 0 mientras el jabalí sigue chamuscado (madera)
 var _lenguas_quemado: Array = []
 var _brasas_quemado: GPUParticles3D = null
@@ -208,9 +221,18 @@ func _physics_process(delta: float) -> void:
 				_cambiar(Fase.ACECHA)
 	_animar(delta)
 	_seguir_quemado(delta)
+	if fase == Fase.ATURDIDO:
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 1.72, ATURDIDO_S - _t, delta)
 
 
 func _cambiar(nueva: int) -> void:
+	if nueva != Fase.ATURDIDO and _mareo != null:
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 0.0, 0.0, 0.0)
+	_frena_t = 0.0 if fase == Fase.EMBISTE and nueva == Fase.ACECHA else -1.0
+	_cornada_t = -1.0
+	_raspadas = 0
+	if nueva == Fase.POSE:
+		_zurda = _lado_de_la_camara()
 	fase = nueva
 	_t = 0.0
 
@@ -230,6 +252,8 @@ func _acechar() -> void:
 	_orientar()
 	if not Terreno3D.linea_libre(global_position, j.global_position):
 		return
+	if Balance.JABALI_CHOCA and _barrera_encima() != Vector3.INF:
+		return                                           # 27/12 (R4): una barrera ya puesta entre su centro y el morro tampoco le deja prepararse
 	var libre: float = _libre_hasta(maxf(rel.length() + (PASADA_CASILLAS + PATINA_EXTRA_CASILLAS) * Terreno3D.casilla, 0.0))
 	if libre < rel.length() - 0.3:
 		return                                           # hay algo entre los dos (una barrera ya puesta): no embiste contra lo que ve
@@ -245,8 +269,9 @@ func _acechar() -> void:
 
 
 ## La pose (C25): quieto. Si aparece una barrera NUEVA en su línea (más cerca que lo libre de antes), frena.
+## 27/12 (R4): con `Balance.JABALI_CHOCA` no frena: `_queda_u` (fijado al acechar) llega más allá de ella y `_embestir` choca.
 func _pose() -> void:
-	var libre: float = _libre_hasta(_libre_u + 0.1)
+	var libre: float = _libre_u if Balance.JABALI_CHOCA else _libre_hasta(_libre_u + 0.1)
 	if libre < _libre_u - 0.3 and libre < _queda_u:
 		frenazos += 1
 		_quitar_aviso()
@@ -258,6 +283,7 @@ func _pose() -> void:
 	if _t >= POSE_S:
 		embestidas += 1
 		_hirio = false
+		_apartados.clear()
 		_patinado_u = 0.0
 		_aviso = null                                    # el aviso acaba solo en su instante
 		embiste.emit()
@@ -265,7 +291,24 @@ func _pose() -> void:
 		_cambiar(Fase.EMBISTE)
 
 
+## 27/12 (R4): barrera o muro de fuego entre su centro y el morro, que `_embestir` no mira (empieza en la punta): una levantada pegada a él. INF = nada.
+func _barrera_encima() -> Vector3:
+	var s: float = 0.0
+	while s < RADIO_CUERPO:
+		var p: Vector3 = global_position + dir * s
+		var que: String = _obstaculo(p)
+		if que == "barrera" or que == "fuego":
+			return p
+		s += 0.15
+	return Vector3.INF
+
+
 func _embestir(delta: float) -> void:
+	if Balance.JABALI_CHOCA:
+		var encima: Vector3 = _barrera_encima()
+		if encima != Vector3.INF:
+			_chocar(_obstaculo(encima), encima)
+			return
 	var paso: float = minf(VEL_EMBESTIDA * delta, maxf(_queda_u, 0.0))
 	var sig: Vector3 = global_position + dir * paso
 	var punta: Vector3 = sig + dir * RADIO_CUERPO
@@ -284,6 +327,8 @@ func _embestir(delta: float) -> void:
 			Combate3D.flotante(get_parent(), global_position + Vector3(0, 1.8, 0), "¡Patina!", Combate3D.COLORES.get("agua", Color.CYAN), 0.9)
 		_queda_u += extra
 		_patinado_u += extra
+	if Choques.JABALI:
+		_apartar_gente()
 	# La jugadora en su camino.
 	var j: Node3D = jugadora()
 	if j != null and not _hirio:
@@ -291,6 +336,7 @@ func _embestir(delta: float) -> void:
 		d.y = 0.0
 		if d.length() <= RADIO_CUERPO + 0.35:
 			_hirio = true
+			_cornada_t = 0.0
 			var vida0: float = float(j.get("vida"))
 			if j.has_method("recibir_dano"):
 				j.call("recibir_dano", DANO_EMBESTIDA, global_position, true)      # 5/12: la embestida atraviesa la guardia
@@ -305,6 +351,58 @@ func _embestir(delta: float) -> void:
 		_cambiar(Fase.ACECHA)                            # no chocó: se para y vuelve a acechar
 
 
+## 22/12/2026 (física en el juego, `nucleo/choques_3d.gd`): los demás enemigos no paran la embestida: salen despedidos hacia un lado, una vez por embestida. Atraer al jabalí
+## contra los goblins es una jugada.
+## 31/12 (Pablo: «que la carga del jabali pueda dañar a los mismos sumicios»): les hace lo mismo que a la jugadora: DANO_EMBESTIDA y atraviesa la guardia. Antes, 15, y nada a uno cubierto de frente.
+const Choques = preload("res://nucleo/choques_3d.gd")
+const EMPUJE_A_ENEMIGOS: float = 5000.0
+var _apartados: Array = []
+var enemigos_apartados: int = 0               ## pruebas
+
+func _apartar_gente() -> void:
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		var c := n as Combate3D
+		if c == null or not is_instance_valid(c) or c.muerto or _apartados.has(c):
+			continue
+		var d: Vector3 = c.global_position - global_position
+		d.y = 0.0
+		if d.length() > RADIO_CUERPO + c._radio_cuerpo() or d.dot(dir) < -0.1:
+			continue
+		_apartados.append(c)
+		enemigos_apartados += 1
+		var lado := Vector3(-dir.z, 0.0, dir.x)
+		if lado.dot(d) < 0.0:
+			lado = -lado
+		c.recibir_golpe_de_arriba((lado * 0.8 + dir).normalized(), DANO_EMBESTIDA, EMPUJE_A_ENEMIGOS)      # el escudo no cuenta, venga de donde venga
+		PlayLog.event("verraco_aparta", {"a": c.nombre})
+
+
+## Lo que mueve al estrellarse contra ello: un barril sale rodando (encendido, explota ahí) y una roca, una casilla.
+func _golpear_objeto(punto: Vector3) -> void:
+	var c: Vector2i = Terreno3D.celda_de(punto)
+	var d: Vector2i = BloqueEmpujable3D.dir_cardinal(dir)
+	for n in get_tree().get_nodes_in_group(Barril3D.GRUPO_BARRILES):
+		if n is Barril3D and is_instance_valid(n) and (n as Barril3D).celda == c and not (n as Barril3D).explotado:
+			preload("res://objetos/rodar_3d.gd").golpear(n as Barril3D, d)
+			return
+	var b: BloqueEmpujable3D = BloqueEmpujable3D.en(c)
+	if b != null and is_instance_valid(b) and b.material == "roca":
+		b.golpear(d)
+
+
+## Una explosión de barril que lo alcanza (`Barril3D._danar`). Con barda, cuenta como un golpe de su debilidad (la madera arde, la piedra se parte) y lo aturde; sin ella, le hiere.
+func recibir_explosion(_punto: Vector3, dano: float = 35.0) -> void:
+	if fase == Fase.MUERTO or not Choques.JABALI:
+		return
+	_quitar_aviso()
+	if not sin_armadura:
+		_golpe_debilidad(2 if Balance.JABALI_CHOCA else 1)   # 30/12 (R4): vale 2, como el muro de fuego: dos barriles siguen tirando la barda. La que va más lenta es la flecha
+	else:
+		recibir(dano)
+	if fase != Fase.MUERTO:
+		_cambiar(Fase.ATURDIDO)
+
+
 ## Qué hay en `p` que le pare: «muro» (terreno sólido o bloqueado), «barrera» (una SolidezV2 de la jugadora), «agua» (honda) o «» (nada).
 func _obstaculo(p: Vector3) -> String:
 	var c: Vector2i = Terreno3D.celda_de(p)
@@ -315,9 +413,19 @@ func _obstaculo(p: Vector3) -> String:
 	var l: Lanzador3D = lanzador()
 	if l != null and l.solidez_en(Vector3(p.x, Terreno3D.y_pies(c) + 0.8, p.z)) != null:
 		return "barrera"
+	if l != null and _muro_de_fuego_en(l, p):
+		return "fuego"                                   # 19/12 (Bosque 02: jabalíes que piden muro): el muro de fuego de la jugadora también le para
 	if Lanzador3D.es_agua(c):
 		return "agua"
 	return ""
+
+
+## La punta ya incluye RADIO_CUERPO. No sumar el radio dos veces ni excluir la casilla propia.
+func _muro_de_fuego_en(l: Lanzador3D, p: Vector3) -> bool:
+	for z: Lanzador3D.ZonaV2 in l._zonas_v2:
+		if is_instance_valid(z) and not z.is_queued_for_deletion() and z.elemento == "fuego" and z.has_meta("muro_geo") and z.vida > 0.0 and z.toca_muro(p):
+			return true
+	return false
 
 
 ## Distancia libre (u) por delante, en `dir`, hasta `maximo`.
@@ -338,16 +446,19 @@ func _chocar(que: String, punto: Vector3) -> void:
 		return
 	choques += 1
 	ultimo_choque = que
+	if que == "muro" and Choques.JABALI:
+		_golpear_objeto(punto)
 	if que == "barrera":
 		var l: Lanzador3D = lanzador()
 		if l != null:
 			l.solidez_para(Vector3(punto.x, Terreno3D.y_pies(Terreno3D.celda_de(punto)) + 0.8, punto.z), DANO_BARRERA)
 	_temblar(TEMBLOR_CHOQUE)
 	Sensacion3D.golpe_sordo(self)
+	if que == "fuego" and not sin_armadura and String(DEBILIDAD.get(barda, "")) == "fuego":
+		_golpe_debilidad(2 if Balance.JABALI_CHOCA else 1)   # 19/12: entrar en el muro de fuego chamusca la barda de madera. 27/12 (R4): vale 2, así dos muros la tiran
 	if not sin_armadura:
 		placas_rotas = mini(placas_rotas + 1, PLACAS)
 		_pintar_placas()
-		Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), "¡Placa rota! (%d/%d)" % [placas_rotas, PLACAS], COLOR_PLACA, 1.1)
 	PlayLog.event("verraco_choca", {"contra": que, "placas": placas_rotas})
 	choca.emit(placas_rotas)
 	if not sin_armadura and placas_rotas >= PLACAS:
@@ -362,7 +473,6 @@ func _chocar(que: String, punto: Vector3) -> void:
 func _soltar_armadura() -> void:
 	sin_armadura = true
 	_temblar(TEMBLOR_CHOQUE * 1.5)
-	Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.2, 0), "¡Cae la armadura!", COLOR_DANO, 1.3)
 	PlayLog.event("verraco_expuesto", {})
 	expuesto.emit()
 
@@ -375,6 +485,9 @@ func _soltar_armadura() -> void:
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if fase == Fase.MUERTO:
 		return
+	if hechizo != null:
+		PlayLog.event("golpe_verraco", {"elemento": hechizo.elemento, "enemigo": "Verraco" + ("" if sin_armadura else " (con barda de %s)" % barda),
+			"glifos": PlayLog.glifos_de(hechizo), "toque": hechizo.toque})
 	if not sin_armadura:
 		var el: String = hechizo.elemento if hechizo != null else ""
 		if el != "" and el == String(DEBILIDAD.get(barda, "")):
@@ -382,8 +495,7 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 			return
 		golpes_sin_efecto += 1
 		Sensacion3D.golpe_sordo(self)
-		if golpes_sin_efecto % 3 == 1:
-			Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), "Armadura", Contacto.COLOR_INEFICAZ, 0.9)
+		_pulso_placas(false)
 		return
 	var d: float = hechizo.dano if hechizo != null else 0.0
 	if d <= 0.0 and rune_data != null and rune_data.get("damage") != null:
@@ -394,30 +506,58 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 
 ## La debilidad de su barda: el primer golpe la agrieta, el GOLPES_DEBILIDAD-ésimo la tira entera. Sin daño a la vida.
-func _golpe_debilidad() -> void:
-	golpes_debilidad += 1
+## 27/12 (R4): cuántos golpes de su debilidad aguanta la barda (sin escribir en la estática).
+func golpes_que_aguanta() -> int:
+	return Balance.JABALI_GOLPES_BARDA if Balance.JABALI_CHOCA else GOLPES_DEBILIDAD
+
+
+func _golpe_debilidad(cuanto: int = 1) -> void:
+	golpes_debilidad += cuanto
 	_temblar(TEMBLOR_CHOQUE * 0.5)
-	if golpes_debilidad >= GOLPES_DEBILIDAD:
+	if golpes_debilidad >= golpes_que_aguanta():
 		PlayLog.event("verraco_barda_rota", {"barda": barda, "golpes": golpes_debilidad})
 		placas_rotas = PLACAS
 		_pintar_placas()
 		_soltar_armadura()
 		return
+	var primera: bool = not agrietada                     # 27/12: con más golpes de aguante, la señal sigue saliendo solo la primera vez
 	agrietada = true
-	_pintar_grietas()
-	var texto: String = "¡Se agrieta!" if barda == "piedra" else "¡Se chamusca!"
-	Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), texto, COLOR_DANO, 1.1)
+	_pulso_placas(true)
 	PlayLog.event("verraco_agrieta", {"barda": barda})
-	se_agrieta.emit()
+	if primera:
+		se_agrieta.emit()
 
 
-func _pintar_grietas() -> void:
-	var hay_grietas: bool = not _piezas_grietas.is_empty()
+## Las placas reflejan un golpe bloqueado y vuelven al estado que tenían.
+## Si ceden, se ve el cambio de material incluso después del destello.
+func _pulso_placas(debilidad: bool) -> void:
+	if _reaccion_barda == null:
+		_reaccion_barda = ShaderMaterial.new()
+		_reaccion_barda.shader = preload("res://presentacion/vfx/reaccion_barda.gdshader")
+		_reaccion_barda.set_shader_parameter("ruido", preload("res://assets/vfx/lelu_noise/T_CloudNoise_Tiled.png"))
+		_reaccion_barda.set_shader_parameter("carbon", COLOR_CHAMUSCADO)
+		_reaccion_barda.set_shader_parameter("piedra", barda == "piedra")
+	if _pulso_barda != null:
+		_pulso_barda.kill()
+	_reaccion_barda.set_shader_parameter("danada", agrietada)
+	_reaccion_barda.set_shader_parameter("golpe", 1.0 if debilidad else 0.0)
+	_reaccion_barda.set_shader_parameter("bloqueo", 0.0 if debilidad else 1.0)
+	_pintar_grietas(true)
+	_pulso_barda = create_tween()
+	var parametro := "golpe" if debilidad else "bloqueo"
+	_pulso_barda.tween_property(_reaccion_barda, "shader_parameter/" + parametro, 0.0, 0.72 if debilidad else 0.24)
+	_pulso_barda.tween_callback(_pintar_grietas)
+
+
+func _pintar_grietas(pulso: bool = false) -> void:
+	var rotas := agrietada and not _piezas_grietas.is_empty()
+	var capa := _reaccion_barda if pulso or (agrietada and not rotas) else null
 	for m in _piezas_sanas:
-		m.visible = not (agrietada and hay_grietas)
-		m.material_overlay = _mat_chamuscado if agrietada and not hay_grietas else null
+		m.visible = not rotas
+		m.material_overlay = capa
 	for m in _piezas_grietas:
-		m.visible = agrietada
+		m.visible = rotas
+		m.material_overlay = capa
 
 
 func recibir(d: float) -> void:
@@ -430,6 +570,8 @@ func recibir(d: float) -> void:
 
 
 func _morir() -> void:
+	if fase == Fase.MUERTO:
+		return
 	_quitar_aviso()
 	_cambiar(Fase.MUERTO)
 	if _cuerpo != null:
@@ -438,6 +580,8 @@ func _morir() -> void:
 	_temblar(TEMBLOR_CHOQUE * 1.5)
 	PlayLog.event("verraco_derrotado", {})
 	Combate3D.soltar_recogibles_jefe(self)               # 6/12: tinta grande y, según la curva, savia (no es un Combate3D y antes no soltaba nada)
+	if _mundo != null and fase == Fase.MUERTO:
+		Botin.soltar(_mundo, position, Botin.tirar("verraco"), jugadora() as Jugador3D)
 	derrotado.emit()
 	_apagar_quemado()
 	if _ap != null:
@@ -460,6 +604,10 @@ func reiniciar() -> void:
 	sin_armadura = false
 	golpes_debilidad = 0
 	agrietada = false
+	if _pulso_barda != null:
+		_pulso_barda.kill()
+		_pulso_barda = null
+	_reaccion_barda = null
 	_apagar_quemado()
 	_pintar_placas()
 	_pintar_grietas()
@@ -500,7 +648,7 @@ func _placa(nombre: String, mat: Material, padre: Node3D, partes: Array) -> void
 	n.name = nombre
 	padre.add_child(n)
 	for pt in partes:
-		_caja(nombre + "_p", pt[0], pt[1], mat, n)
+		_piezas_sanas.append(_caja(nombre + "_p", pt[0], pt[1], mat, n))
 	_placas.append(n)
 
 
@@ -539,6 +687,7 @@ func _montar_modelo(escena: PackedScene, cuero: Material) -> void:
 	_modelo.position = Vector3(-caja.get_center().x * k, -caja.position.y * k, -caja.get_center().z * k)
 	for n in _modelo.find_children("*", "MeshInstance3D", true, false):
 		_mallas_modelo.append(n as MeshInstance3D)
+	_postura = PoseBestia3D.para(_modelo)
 	_ap = _modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if _ap != null:
 		for nombre in [CLIPS.get("acecha", ""), CLIPS.get("pose", ""), CLIPS.get("embiste", "")]:
@@ -606,10 +755,6 @@ func _montar_barda() -> bool:
 				ba.add_child(m)
 				(par[1] as Array).append(m)
 		_placas.append(ba)
-	_mat_chamuscado = StandardMaterial3D.new()
-	_mat_chamuscado.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat_chamuscado.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat_chamuscado.albedo_color = COLOR_CHAMUSCADO                          # madera chamuscada (no hay modelo quemado)
 	_pintar_grietas()
 	return not _placas.is_empty()
 
@@ -656,8 +801,14 @@ func _poner_clip(nombre: String) -> void:
 	clip_actual = nombre
 	_ap.speed_scale = VEL_CLIP_GALOPE if nombre == String(CLIPS.get("embiste", "")) else 1.0
 	_ap.play(nombre, 0.15)
-	if nombre == String(CLIPS.get("aturdido", "")) and _ap.has_animation(String(CLIPS.get("acecha", ""))):
-		_ap.queue(String(CLIPS.get("acecha", "")))
+
+
+## Aturdido: cuando acaba el clip del golpe, la cabeza caída hasta que se recupera (`clip_actual` sigue siendo el de aturdido).
+func _cabeza_caida() -> void:
+	var caida: String = String(CLIPS.get("pose", ""))
+	if _ap == null or _ap.is_playing() or not _ap.has_animation(caida):
+		return
+	_ap.play_section(caida, ATURDIDO_CAIDA.x, ATURDIDO_CAIDA.y, 0.2)
 
 
 ## El jabalí de primitivas de antes (MODELO_JABALI = false o sin GLB).
@@ -764,8 +915,7 @@ func _apagar_quemado() -> void:
 	_lenguas_quemado.clear()
 	if _brasas_quemado != null and is_instance_valid(_brasas_quemado):
 		_brasas_quemado.emitting = false
-		var b: GPUParticles3D = _brasas_quemado
-		get_tree().create_timer(1.2, false).timeout.connect(func() -> void: if is_instance_valid(b): b.queue_free())
+		get_tree().create_timer(1.2, false).timeout.connect(_brasas_quemado.queue_free)
 	_brasas_quemado = null
 	_mat_quemado = null
 
@@ -890,9 +1040,53 @@ func _orientar() -> void:
 		rotation.y = atan2(dir.x, dir.z)
 
 
-func _animar(_delta: float) -> void:
+func _con_postura() -> bool:
+	return _postura != null and PoseBestia3D.ACTIVA
+
+
+## La postura de la fase, encima del clip, y el polvo que levanta (26/12). Solo se ve: ni los tiempos ni los golpes cambian.
+func _posturas(delta: float) -> void:
+	if _postura == null:
+		return
+	var p: Dictionary = {}
+	match fase:
+		Fase.ACECHA:
+			if _frena_t >= 0.0:
+				if _frena_t == 0.0:
+					_polvo(0.55, 0.9)
+				p = PoseBestia3D.jabali_frena(_frena_t)
+				_frena_t = -1.0 if p.is_empty() else _frena_t + delta
+		Fase.POSE:
+			p = PoseBestia3D.jabali_pose(_t, POSE_S, _zurda)
+			if _raspadas < 2 and _t >= PoseBestia3D.ESCARBA_DESDE + PoseBestia3D.ESCARBA_S * (float(_raspadas) + 0.6):
+				_raspadas += 1
+				_polvo(0.35, 0.5, 0.22 if _zurda else -0.22)
+		Fase.EMBISTE:
+			if _cornada_t >= 0.0:
+				_cornada_t += delta
+			p = PoseBestia3D.jabali_embiste(_t, _cornada_t)
+		Fase.ATURDIDO:
+			p = PoseBestia3D.jabali_choca(_t, ATURDIDO_S)
+	_postura.poner(p)
+
+
+## true si la cámara lo ve por su izquierda.
+func _lado_de_la_camara() -> bool:
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	return cam != null and (cam.global_position - global_position).dot(Vector3(dir.z, 0.0, -dir.x)) > 0.0
+
+
+## Polvo a los pies, `delante` u por delante del centro y `lado` u a su izquierda.
+func _polvo(radio: float, delante: float, lado: float = 0.0) -> void:
+	if not PoseBestia3D.ACTIVA or not is_inside_tree() or get_parent() == null:
+		return
+	Sensacion3D.polvo(get_parent(), global_position + dir * delante + Vector3(dir.z, 0.0, -dir.x) * lado, radio)
+
+
+func _animar(delta: float) -> void:
 	if _raiz == null:
 		return
+	_posturas(delta)
 	var inclina: float = 0.0
 	var cabeza_x: float = 0.0
 	var sube: float = 0.0
@@ -919,6 +1113,11 @@ func _animar(_delta: float) -> void:
 		if fase == Fase.ACECHA and _lejos and _ap != null and _ap.has_animation(String(CLIPS.get("pasta", ""))):
 			clave = "pasta"
 		_poner_clip(String(CLIPS.get(clave, "")))
+		if fase == Fase.ATURDIDO:
+			_cabeza_caida()
+		if _con_postura():
+			inclina = 0.0                                    # el peso lo pone la postura, con los pies en el suelo
+			_raiz.rotation.z = 0.0
 		_raiz.rotation.x = inclina * 0.5
 		var flash: Material = _mat_destello if _destello > 0.0 else _mat_quemado
 		for m in _mallas_modelo:

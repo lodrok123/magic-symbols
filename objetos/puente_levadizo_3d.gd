@@ -42,10 +42,7 @@ func _montar_tablero() -> void:
 	_tablero.rotation.x = ANGULO_INICIAL
 	var madera := Geo.comun("madera")
 	var hierro := Geo.comun("hierro")
-	var tablas := ceili(_largo / 0.29)
-	var fondo := _largo / tablas
-	for i in range(tablas):
-		Geo.caja(_tablero, Vector3(_ancho, 0.13, fondo - 0.012), Vector3(0, -0.065, fondo * (i + 0.5)), madera)
+	_entablado()
 	for lado in [-1.0, 1.0]:
 		var x: float = _ancho * 0.4 * lado
 		Geo.caja(_tablero, Vector3(0.18, 0.20, _largo), Vector3(x, -0.20, _largo * 0.5), madera)
@@ -241,3 +238,72 @@ func _asentar() -> void:
 	for c in _celdas:
 		Terreno3D.fijar_y_puente(c, global_position.y)
 		losa_lista.emit(c)
+
+# Una sección biselada por tablón. Las vetas siguen la fibra local incluso al caer.
+func _entablado() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 712968
+	var n := maxi(2,roundi(_largo / 0.36))
+	var paso := _largo / n
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var clavos := MultiMesh.new()
+	clavos.transform_format = MultiMesh.TRANSFORM_3D
+	var cabeza := CylinderMesh.new()
+	cabeza.radial_segments = 6
+	cabeza.top_radius = 0.024
+	cabeza.bottom_radius = 0.034
+	cabeza.height = 0.019
+	cabeza.material = Geo.material(Color("49372d"),true)
+	clavos.mesh = cabeza
+	clavos.instance_count = 2*n
+	for i in n:
+		var z := paso*(i+0.5)
+		var y := rng.randf_range(-0.006,0.004)
+		var a := -_ancho*0.5-rng.randf_range(0.0,0.075)
+		var b := _ancho*0.5+rng.randf_range(0.0,0.075)
+		var r := paso*0.5-rng.randf_range(0.008,0.016)
+		var tinte := Color("bd8957").lerp(Color("8e5938"),rng.randf())
+		var perfil := [Vector2(-r,-0.13),Vector2(-r,-0.024),Vector2(-r+0.023,0),Vector2(r-0.023,0),Vector2(r,-0.024),Vector2(r,-0.13)]
+		var caras := [0.59,1.14,1.0,0.87,0.57,0.45]
+		for j in 6:
+			var p:Vector2 = perfil[j]
+			var q:Vector2 = perfil[(j+1)%6]
+			var tono := tinte*float(caras[j])
+			tono.a = 1.0
+			for par in [[a,p],[b,q],[a,q],[a,p],[b,p],[b,q]]:
+				var t:Vector2 = par[1]
+				st.set_color(tono)
+				st.set_uv(Vector2(par[0],t.x+float(i)*2.1))
+				st.add_vertex(Vector3(par[0],y+t.y,z+t.x))
+		for lado in 2:
+			var x := a if lado==0 else b
+			for j in range(1,5):
+				for k in ([0,j,j+1] if lado==0 else [0,j+1,j]):
+					var p:Vector2 = perfil[k]
+					st.set_color(tinte.darkened(0.24))
+					st.set_uv(p)
+					st.add_vertex(Vector3(x,y+p.y,z+p.x))
+			clavos.set_instance_transform(i*2+lado,Transform3D(Basis.IDENTITY,Vector3((lado*2-1)*(_ancho*0.5-0.16),y+0.003,z+rng.randf_range(-0.026,0.026))))
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var mat := ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+void fragment(){
+	float x=UV.x;
+	float v=UV.y;
+	float t=v*76.0+1.55*sin(x*3.1+v*5.0)+0.6*sin(x*8.0+v*13.0);
+	float grano=0.052*sin(t)+0.028*sin(2.43*t+x*3.5)-0.115*smoothstep(0.84,1.0,sin(t*0.54));
+	ALBEDO=COLOR.rgb*(0.94+grano);
+	ROUGHNESS=0.87;
+}"""
+	mi.material_override = mat
+	_tablero.add_child(mi)
+	var pernos := MultiMeshInstance3D.new()
+	pernos.multimesh = clavos
+	_tablero.add_child(pernos)
+

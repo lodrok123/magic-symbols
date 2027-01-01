@@ -101,7 +101,7 @@ const TORSO_GIRO: Array = [
 
 ## --- Piernas y cadera (fracciones del largo de la pierna; [fracción, valor, modo]) ---
 const CADERA_ADELANTE: Array = [
-	[0.0, 0.0, "suave"], [T_RECOGE, -0.05, "suave"], [T_SALTA, -0.05, "lineal"], [T_CLAVA, 0.50, "frena"], [T_SOSTIENE, 0.50, "lineal"], [1.0, 0.0, "suave"],
+	[0.0, 0.0, "suave"], [T_RECOGE, -0.05, "suave"], [T_SALTA, -0.05, "lineal"], [T_CLAVA, 0.42, "frena"], [T_SOSTIENE, 0.42, "lineal"], [1.0, 0.0, "suave"],
 ]
 const CADERA_BAJA: Array = [
 	[0.0, 0.0, "suave"], [T_RECOGE, 0.06, "suave"], [T_SALTA, 0.06, "lineal"], [T_CLAVA, 0.22, "frena"], [T_SOSTIENE, 0.22, "lineal"], [1.0, 0.0, "suave"],

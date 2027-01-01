@@ -1,0 +1,114 @@
+###########################
+###########################
+##........#################
+##........#################
+##........#################
+##........#################
+##........#################
+##........#################
+##........#################
+##........#################
+##........#################
+##........#################
+##........#################
+########g##################
+########............#######
+########.##########.#######
+########.#####.####.#######
+########.#####.####.#######
+########.#........#.#######
+########.#........#.#######
+########.#........#.#######
+########.#........#.#######
+########............#######
+########............#######
+################g##########
+##############.........####
+##############.###.###.####
+##############.###.###.####
+##############.###.###.####
+##############.###.###.####
+##############.###.###.####
+##############.###.###.####
+##############.###.###.####
+##############.........####
+##############.........####
+#################g#########
+#########.............#####
+#########.###########.#####
+#########.######...##.#####
+#########.########z##.#####
+#########.########.##.#####
+#########.########z##.#####
+#########.#.....zzz##.#####
+#########.#.....#####.#####
+#########.#.....#####.#####
+#########.............#####
+#########.............#####
+#################g#########
+#######.............#######
+#######.###########.#######
+#######.##.###...##.#######
+#######.##.#####.##.#######
+#######.#.........#.#######
+#######.#.........#.#######
+#######.#.........#.#######
+#######.#.........#.#######
+#######.............#######
+#######.............#######
+##################g########
+##############...........##
+##############...........##
+##############...........##
+##############...........##
+##############.....S.....##
+##############...........##
+##############...........##
+##############...........##
+##############...........##
+##############...........##
+###########################
+###########################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-22. Nivel «PtQuimicaCueva», 27 × 71, algoritmo «recorrido», semilla 3.
+;  6 salas, 5 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtQuimicaCueva.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":3,"nombre":"PtQuimicaCueva","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Química: cueva"},{"id":"s1","plantilla":"qe_aliento_seta","tipo":"puzle"},{"id":"s2","plantilla":"qe_galeria_cortada","tipo":"puzle"},{"id":"s3","plantilla":"qe_pasillo_setas","tipo":"puzle"},{"id":"s4","plantilla":"qe_barril_goteras","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"tesoro","de":"s4"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,flecha,linea,raido","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Química: cueva","titulos_claros":"","v":2}
+;
+; zona 1,1..25,69 cueva mezcla=0.8 rotulo=Química:_cueva
+;
+; camara 14,59..24,68
+; camara 7,48..19,57
+; camara 9,36..21,46
+; camara 14,25..22,34
+; camara 8,14..19,23
+; camara 2,2..9,12
+;
+; pieza inicio entrada 19 63
+; pieza cats1_cofre cofre 10 50 abierto=ptquimicacueva.cats1.cofre da=oro:40
+; pieza cats1_rj puerta 10 51 modelo=reja
+; pieza cats1_cp colgante 14 50 tipo=contrapeso lado=n
+; pieza cats1_sv respiradero 16 50 cada=10 vida=7 radio=2.3 crece=2.5 desfase=9 quema=0.6 arde=4
+; puzle cats1_abre cuando=cats1_cp.tira hace=cats1_rj.abrir
+; pieza cats2_cofre cofre 16 38 abierto=ptquimicacueva.cats2.cofre da=oro:40
+; pieza cats2_muro muro 17 38 golpes=6
+; pieza cats2_ba barril 18 38
+; pieza cats2_zc seto 18 39
+; pieza cats2_sv respiradero 18 40 cada=10 vida=5 radio=1.3 crece=1 desfase=6 quema=0.6 arde=3
+; pieza cats3_sb respiradero 18 28 cada=10 vida=8 radio=1.2 crece=4 desfase=8 quema=0.6 arde=6
+; pieza cats3_sa respiradero 18 30 cada=10 vida=8 radio=1.2 crece=4 desfase=8 quema=0.6 arde=6
+; pieza cats3_cofre cofre 18 26 abierto=ptquimicacueva.cats3.cofre da=oro:35+pocion:1
+; pieza cats4_cofre cofre 14 16 abierto=ptquimicacueva.cats4.cofre da=oro:30+pocion:1
+; pieza cats4_muro muro 14 17 golpes=6
+; pieza cats4_ba barril 14 18
+; pieza cats4_go trampa_dragon 9 18 mira=e ciclo=1.0,4 alcance=5 elemento=agua agua=no
+; pieza cats4_ro roca_empujable 11 19 tam=mediana
+; pieza cats4_cu cuerda 17 18
+; puzle cats4_corta cuando=cats4_cu.rota hace=cats4_go.apagar
+; pieza tesoro cofre 5 7 abierto=ptquimicacueva.tesoro.cofre da=oro:60+pocion:1
+; zona 7,48..19,57 cueva mezcla=0.5 nombre=pt_qe_aliento_seta rotulo=1._El_aliento_de_la_seta
+; zona 9,36..21,46 cueva mezcla=0.5 nombre=pt_qe_galeria_cortada rotulo=2._La_galería_cortada
+; zona 14,25..22,34 cueva mezcla=0.5 nombre=pt_qe_pasillo_setas rotulo=3._El_pasillo_de_las_setas_con_una_sola_chispa
+; zona 8,14..19,23 cueva mezcla=0.5 nombre=pt_qe_barril_goteras rotulo=4._El_barril_empapado

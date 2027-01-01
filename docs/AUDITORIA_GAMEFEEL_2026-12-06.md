@@ -5,9 +5,9 @@
 **Fuentes:**
 - El código en disco de hoy (rama `claude/monte-sumicio-editable`, con cambios sin commit de otras sesiones). Leído, no ejecutado.
 - Los registros `PlayLog` de **27 partidas de Pablo** entre el 26/11 y el 6/12: 5 h 21 min, 609 hechizos, 58 combates, 123 golpes recibidos y 10 muertes. Las partidas se han separado de las pruebas automáticas con un filtro aproximado (duración, número de hechizos y patrones repetidos), así que las cifras son orientativas.
-- `PLAN_GAMEFEEL_2026-11-22.md` y el tablero, para no repetir lo ya decidido.
+- El plan de gamefeel del 22/11 y el tablero, para no repetir lo ya decidido.
 
-**No cubre:** el sonido (lo lleva la revisión de SFX de hoy, `AUDITORIA_SFX_AMPLIADA_2026-12-06.md`), el arte ni el mando (aparcado).
+**No cubre:** el sonido (lo lleva la revisión de SFX de hoy), el arte ni el mando (aparcado).
 
 ---
 

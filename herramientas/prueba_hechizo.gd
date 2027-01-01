@@ -271,10 +271,10 @@ func _casos_sueltos(runes: Dictionary) -> void:
 	_ok(not lab_off.en_punto, "el laboratorio puede apagar en_punto de un sólido quieto (la regla respeta el origen «lab»)")
 	var lab_viaja: Hechizo = Hechizo.construir(runes["earth"], {"altura": 1}).con({"distancia_max": 3.0})
 	_ok(not lab_viaja.en_punto and not lab_viaja.origen.has("en_punto"), "si el laboratorio lo hace viajar, deja de ser en_punto (se retira lo que puso la regla)")
-	# la flecha: 1.er glifo = velocidad 4 y 2 casillas; cada sucesivo +1 casilla y la velocidad NO cambia
-	for k in range(1, 6):
+	# la flecha: 1.er glifo = velocidad 4 y 4 casillas (18/12/2026, Pablo; antes 2); cada sucesivo +1 casilla, tope 8, y la velocidad NO cambia
+	for k in range(1, 7):
 		var fl: Hechizo = Hechizo.construir(runes["earth"], {"flecha": k})
-		_ok(fl.velocidad == Sigils.velocidad_flecha() and _casi(fl.distancia_max, minf(1.0 + float(k), 6.0)), "flecha ×%d: velocidad %.1f, alcance %.1f" % [k, fl.velocidad, fl.distancia_max])
+		_ok(fl.velocidad == Sigils.velocidad_flecha() and _casi(fl.distancia_max, minf(3.0 + float(k), 8.0)), "flecha ×%d: velocidad %.1f, alcance %.1f" % [k, fl.velocidad, fl.distancia_max])
 	_ok(_casi(barrera.coste, 1.0 + Sigils.COSTE_PROP_V2), "barrera sola: coste = esfera base + una propiedad (%.3f)" % barrera.coste)
 
 

@@ -1,0 +1,108 @@
+###################
+###################
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+#############..####
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###..T.......T..###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+#############..####
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.............###
+###......A......###
+###.............###
+###.............###
+###....W...W....###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+#############..####
+###.............###
+###......W......###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###......S......###
+###################
+###################
+; ======================================================================================================================
+;  PtBalance (27/12/2026) · NIVEL HECHO A MANO para jugar el BALANCE DEL COMBATE (nucleo/balance_combate.gd, R1 a R5) y el guerrero que corre. De abajo (inicio) arriba, seis zonas separadas por un muro
+;  con un paso (alterna derecha e izquierda para que no se vean de una zona a otra):
+;    1 «Uno que viene»: un guerrero lejos · 2 «Dos a la vez»: dos guerreros y un arquero detrás · 3 «El que salta»: un loberno · 4 «El que no se ve»: un asesino y dos braseros apagados
+;    5 «El jabalí»: un jabalí de barda de madera con sitio para embestir · 6 «El limo que arde»: un limo de fuego
+;  Los interruptores los enciende el nodo Balance de escenas/PruebaPtBalance.tscn (escenas/balance_prueba.gd; Alt+F3 compara con lo de antes).
+; ======================================================================================================================
+; # pared · . suelo · S inicio · W goblin guerrero · A goblin arquero · T antorcha (brasero apagado)
+;
+; zona 1,1..17,73 cueva mezcla=0.8 rotulo=PtBalance
+;
+; camara 2,61..16,73
+; camara 2,49..16,61
+; camara 2,37..16,49
+; camara 2,25..16,37
+; camara 2,13..16,25
+; camara 2,1..16,13
+;
+; pieza inicio entrada 9 72
+;
+; pieza loberno1 loberno 9 39
+; pieza asesino1 asesino 9 27
+; pieza brasero1 brasero 5 31
+; pieza brasero2 brasero 13 31
+; pieza jabali1 jabali_madera 9 16 mira=s
+; pieza limo1 limo 9 4 elemento=fuego
+;
+; zona 3,62..15,72 cueva mezcla=0.5 nombre=pt_bal_uno_que_viene rotulo=1._Uno_que_viene
+; zona 3,50..15,60 cueva mezcla=0.5 nombre=pt_bal_dos_a_la_vez rotulo=2._Dos_a_la_vez
+; zona 3,38..15,48 cueva mezcla=0.5 nombre=pt_bal_el_que_salta rotulo=3._El_que_salta
+; zona 3,26..15,36 cueva mezcla=0.5 nombre=pt_bal_el_que_no_se_ve rotulo=4._El_que_no_se_ve
+; zona 3,14..15,24 cueva mezcla=0.5 nombre=pt_bal_el_jabali rotulo=5._El_jabalí
+; zona 3,2..15,12 cueva mezcla=0.5 nombre=pt_bal_el_limo_que_arde rotulo=6._El_limo_que_arde

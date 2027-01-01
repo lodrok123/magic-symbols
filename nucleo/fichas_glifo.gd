@@ -29,15 +29,17 @@ const FICHAS: Dictionary = {
 	"altura": {"verbo": "Altura", "frase": "Lo hace más alto.", "bases": "bloque, barrera"},
 	"pulso": {"verbo": "Crecer", "frase": "Crece mientras vive.", "bases": "bola, barrera"},
 	"permanencia": {"verbo": "Dura", "frase": "Dura más tiempo.", "bases": "barrera, bloque, zona"},
-	"rebote": {"verbo": "Rebotes", "frase": "Rebota en las paredes y vuela más lejos.", "bases": "flecha"},
-	"buscar": {"verbo": "Busca", "frase": "Persigue al enemigo más cercano.", "bases": "flecha"},
-	"repeticion": {"verbo": "Copias", "frase": "Sale más de uno a la vez.", "bases": "flecha, bola, barrera"},
+	"rebote": {"verbo": "Rebotes", "frase": "Rebota en las paredes y llega más lejos.", "bases": "flecha, haz"},
+	"buscar": {"verbo": "Busca", "frase": "Persigue al enemigo más cercano.", "bases": "flecha, haz"},
+	"repeticion": {"verbo": "Copias", "frase": "Sale más de uno a la vez.", "bases": "flecha, haz, bola, barrera"},
 	"retorno": {"verbo": "Vuelve", "frase": "Vuelve hacia ti al acabar.", "bases": "flecha"},
 	"barrera": {"verbo": "Solidez", "frase": "Lo vuelve sólido: para lo que te lanzan.", "bases": "bola, flecha, haz"},
 	"raido": {"verbo": "Pulso", "frase": "Suelta una onda de su elemento.", "bases": "flecha (al chocar), barrera (sin parar)"},
 	"perforar": {"verbo": "Atraviesa", "frase": "Sigue de largo tras el primer golpe.", "bases": "flecha, haz"},
 	"suelo": {"verbo": "Planta", "frase": "Se planta a tus pies.", "bases": "cualquier elemento"},
 	"retardo": {"verbo": "Carga", "frase": "Espera y sale más fuerte.", "bases": "cualquier forma"},
+	# 26/12/2026 (MS-1026): Posición ya se dibuja (el rombo). Textos PROVISIONALES: los decide Pablo.
+	"posicion": {"verbo": "Sitúa", "frase": "Nace donde señalas.", "bases": "cualquier forma"},
 }
 
 

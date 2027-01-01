@@ -1,0 +1,14 @@
+#############
+#####...#####
+######R######
+#...........#
+#...........#
+#...........#
+#...........#
+#...........#
+#.....S.....#
+#...........#
+#############
+; pieza reja puerta 6 2 modelo=reja
+; pieza horno molino 5 5 vapor=si vacia=si
+; pieza llave pulsador 9 6 modo=palanca rearme=1

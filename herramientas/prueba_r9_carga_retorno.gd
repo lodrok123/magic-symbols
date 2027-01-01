@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## R9 (15/12/2026, docs/PLAN_REACTIVIDAD_2026-12-14.md): mecanismos y retorno. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_r9_carga_retorno.gd
 ## Condición del plan: «llegar con repertorio mínimo y resolver de dos maneras con repertorio ampliado. Carga parcial, vuelta y restauración mantienen acceso y
@@ -7,15 +7,8 @@ extends SceneTree
 const AGUA := preload("res://nucleo/water_rune.tres")
 const F: String = "r9.sala.cubo"
 
-var _fallos: int = 0
 var _mundo: Node3D = null
 var _x: int = 2
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _cubo(celda: Vector2i, extra: Dictionary = {}) -> PesoColgante3D:
@@ -146,5 +139,4 @@ func _initialize() -> void:
 	_ok("5 y `primera_vez` NO se repite (premio único)", c5.primeras == 0)
 
 	Flags.nuevo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

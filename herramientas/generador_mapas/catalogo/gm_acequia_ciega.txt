@@ -1,0 +1,27 @@
+; catalogo gm_acequia_ciega
+; titulo La acequia ciega
+; tipo premio
+; necesita agua+flecha+rebote | fuego+flecha+agua
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto cofre.abierto
+; diseno Gondemunde · Subida. En la cárcel queda un ramal tapiado con una tronera y una verja de servicio.
+; alternativa A Quema la amarra exterior y entra por la verja para mojar la pila.
+; alternativa B Desde la tronera, rebota el agua en la pared interior. Puedes dejar la verja cerrada.
+##########
+#....#..##
+#....#..##
+#.......##
+#....#..##
+#....#..##
+#....##R##
+..........
+; muros_ruina 5 0 9 6
+; pieza ventana decorado 5 3 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza pila pulsador 7 1 modo=agua
+; pieza cabo cuerda 1 4
+; pieza rj puerta 7 6 modelo=reja
+; puzle abre cuando=cabo.rota hace=rj.abrir
+; pieza cofre cofre 2 2 abre_si=pila.activo abierto=$NIVEL.$ID.cofre da=oro:35

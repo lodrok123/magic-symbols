@@ -1,4 +1,4 @@
-﻿# limpieza_mover.ps1 — Limpieza de primavera (docs/LIMPIEZA.md). Lo escribe el Juego, lo ejecuta Pablo.
+﻿# limpieza_mover.ps1 — Limpieza de primavera. Lo escribe el Juego, lo ejecuta Pablo.
 # Uso, desde la raíz del repo con `git status` limpio:
 #   powershell -ExecutionPolicy Bypass -File tools\limpieza_mover.ps1 -Fase 1            # 2D muertos + copias 3D + test2d
 #   powershell -ExecutionPolicy Bypass -File tools\limpieza_mover.ps1 -Fase 1 -Simular   # solo enseña lo que haría
@@ -96,7 +96,7 @@ if ($Fase -eq 1) {
     "poc_25d/niveles/test2_copia_20261007_115221.tscn",
     "poc_25d/niveles/nivel_Bosque.tscn"
   )) { Mover $f "3d_copias" }
-  # Estas tres solo si Pablo lo confirma (LIMPIEZA.md §2.D): quitar el # para moverlas.
+  # Estas tres solo si Pablo lo confirma: quitar el # para moverlas.
   # Mover "poc_25d/PruebaJugabilidadBosque.tscn" "3d_copias"
   # Mover "poc_25d/PruebaNivelBosque.tscn" "3d_copias"
   # Mover "poc_25d/PruebaJugabilidadBosque_1.tscn" "3d_copias"

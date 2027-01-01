@@ -1,6 +1,6 @@
 # Química y reacciones de TOTK · Lectura del RomFS local
 
-14 de diciembre de 2026 · [Plan de Magic Symbols](PLAN_REACTIVIDAD_2026-12-14.md) · [Procedimiento](FLUJO_REACTIVIDAD_2026-12-14.md) · [Estudio anterior](R_MENOS_1_TOTK_2026-12-14.md)
+14 de diciembre de 2026 · [Plan de Magic Symbols](PLAN_REACTIVIDAD_2026-12-14.md) · [Procedimiento](FLUJO_REACTIVIDAD_2026-12-14.md)
 
 **Decisión de diseño.** Empezar por combinar material, capacidad, estado de instancia y consecuencia de mundo. La muestra más clara es el árbol. Su perfil químico no describe por sí solo el resultado de talarlo. Otro componente referencia el tronco y el tocón. Una reacción puede cambiar qué objetos existen, qué rutas dejan libres y qué recursos quedan, además de producir un efecto visible.
 
@@ -60,7 +60,7 @@ Los tamaños se dejan en unidades del formato. Un cero no es evidencia de alcanc
 
 ### D. Ocho dispositivos → un perfil común
 
-Se siguió la referencia de hidrante, ventilador, globo, estabilizador, carro, rueda pequeña, batería y bloque flotante. En los ocho se leyó SpObj_DefaultStone, un objeto y **59 claves directas iguales con valores iguales**. El [estudio público previo](R_MENOS_1_TOTK_2026-12-14.md) describía SimpleStone y 60 claves. En la copia local falta IsExternalNotFollow respecto a aquel conjunto. Se verificaron los nombres de las claves entre fuentes y la igualdad interna en cada muestra. No se sabe si la diferencia corresponde a versión, normalización u otra causa. El número de campos no constituye un requisito para nuestro catálogo.
+Se siguió la referencia de hidrante, ventilador, globo, estabilizador, carro, rueda pequeña, batería y bloque flotante. En los ocho se leyó SpObj_DefaultStone, un objeto y **59 claves directas iguales con valores iguales**. El estudio público previo describía SimpleStone y 60 claves. En la copia local falta IsExternalNotFollow respecto a aquel conjunto. Se verificaron los nombres de las claves entre fuentes y la igualdad interna en cada muestra. No se sabe si la diferencia corresponde a versión, normalización u otra causa. El número de campos no constituye un requisito para nuestro catálogo.
 
 **Consecuencia.** Compartir un perfil no debe compartir contenido ni reloj. [Cuenco y surtidor](../objetos/objetos_3d.gd) ya comparten dos papeles con distinta emisión. Además, el surtidor no figura en la tabla de materiales por tipo revisada, aunque sí aparece entre los papeles. El validador debe distinguir una pieza deliberadamente regida por capacidad de una referencia de material mal escrita.
 

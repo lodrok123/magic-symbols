@@ -118,6 +118,17 @@ const MEDIDA: Dictionary = {
 	"jaula_colgante": 1.2, "lianas_colgantes": 2.4,
 	# 8/11 · lamina Ancient Artifact Collection (pack_ruinas): anforas 0,9 u de alto (jarron_alto mide 0,95), idolos 0,8; la pila va por ancho.
 	"anfora_asas_a": 0.9, "anfora_asas_b": 0.9, "idolo_a": 0.8, "idolo_b": 0.8,
+	# 31/12 · hoja de Meshy «mecanismos_bosque» (doce piezas; las que van por planta, en MEDIDA_ANCHO). Valores de partida, sin ver en un nivel.
+	"vasija_piedra_pico": 0.9, "anfora_pico": 0.9, "brasero_pared": 1.2, "pedestal_cuernos": 1.4,
+	# 31/12 · hoja de Meshy «terrafina_casas»: por alto, a la escala de Terra Fina (maqueta / 2,2). Las anchas, en MEDIDA_ANCHO.
+	"puerta_arco_ventanuco": 1.15, "puerta_arco_verde": 1.15, "porton_doble_trisquel": 1.65, "ventana_contras_verdes": 0.6,
+	"barandilla_balaustres": 0.55, "mensula_voluta": 0.45, "estandarte_trisquel": 1.2,
+	# 31/12 · hoja cueva_piezas: muros y atrezo de la Cueva de Terra Fina, por alto (la jugadora mide ~0,95; la casilla, 2,3).
+	"cv_pared_recta": 3.0, "cv_pared_remate": 1.6, "cv_pilar_roca": 3.3, "cv_rincon": 3.0, "cv_talud": 1.1, "cv_repisa_musgo": 1.7,
+	"cv_techo_estalactitas": 2.2, "cv_colada": 3.2, "cv_portico_mina": 3.4, "cv_pilar_trisquel": 2.2, "cv_vagoneta": 1.15, "cv_roca_zarpazo": 2.4,
+	# 31/12 · hoja materiales_botin: botín suelto, por alto, para cuando se ponga de adorno (en el suelo, `BotinObjeto3D` lo reduce a 0,4 de lado mayor).
+	"colmillo_goblin": 0.35, "pelaje_loberno": 0.4, "bejin": 0.4, "jiron_escudo": 0.5, "garra_canouro": 0.4, "baya_suelta": 0.3,
+	"baba_limo": 0.35, "resina": 0.35, "corteza": 0.4, "carbon": 0.35, "zanahoria": 0.4,
 }
 
 const MEDIDA_ANCHO: Dictionary = {"fogata": S * 0.6, "puente": S * 1.05, "puente_runico": S * 1.3,      # 11/10: el puente de piedra rúnica: casilla de agua + un poco de cada orilla
@@ -132,7 +143,7 @@ const MEDIDA_ANCHO: Dictionary = {"fogata": S * 0.6, "puente": S * 1.05, "puente
 	"muro_agrietado": S * 0.96, "boca_cueva": S * 2.0, "llave_pequena": 0.35,
 	"labio_cascada": S,      # 24/10: el borde de la cornisa de la cascada, una casilla de largo
 		# 23/10 · hoja «recompensas» (PROMPTS_CUEVA D2): por ancho del prompt (el alto sale de la proporción del modelo: 1,28 y 0,8). La placa, 1,8 × 1,8.
-		"cofre_legendario": 1.6, "cofre_epico": 1.1, "placa_presion_cueva": 1.8,
+		"cofre_legendario": 1.6, "cofre_epico": 1.1, "cofre_raro": 0.95, "placa_presion_cueva": 1.8,
 		"bloque_enlace": 1.0,    # 23/10: pulso. El prompt pedía un cubo de 1,0; el modelo es una losa (1,0 × 0,7 × 1,0), así que se mide por ancho
 	"baldosa_guardado": S * 0.85,
 	# Canales de ruinas (enderezados en el GLB). Mismo factor de escala los dos (el codo mide 0,439 de ancho frente a 0,493 del recto).
@@ -147,7 +158,12 @@ const MEDIDA_ANCHO: Dictionary = {"fogata": S * 0.6, "puente": S * 1.05, "puente
 	"ramas_suelo": 1.2, "tocon_roca": 1.6, "tronco_seco": 1.8,
 	# 8/11 · LAMINA «Rustic Marshland» (Meshy): pasarela_recta, muro_curvo_piedra, muelle y cabana_palafito comparten UNA escala (x5,16: la recta mide 2,3 u); la cabana se subio de 2,1 a 2,6 de ancho.
 	# 8/11 · el PANTANO, piezas por planta (lado mayor, columna `medida` de assets_biomas.tsv): tramos de pasarela y muelle = 1 casilla; barca 2,0; charca 1,6; isla 2,0; puente de cuerda 2 casillas (4,6).
-	"pasarela_recta": 2.3, "muro_curvo_piedra": 1.76, "pasarela_codo": S, "pasarela_rota": S, "muelle": 2.14, "cabana_palafito": 2.6, "barca_rota": 2.0, "charca_burbujas": 1.6, "isla_hierba": 2.0, "puente_cuerda": S * 2.0, "pila_ofrenda": 1.2}
+	"pasarela_recta": 2.3, "muro_curvo_piedra": 1.76, "pasarela_codo": S, "pasarela_rota": S, "muelle": 2.14, "cabana_palafito": 2.6, "barca_rota": 2.0, "charca_burbujas": 1.6, "isla_hierba": 2.0, "puente_cuerda": S * 2.0, "pila_ofrenda": 1.2,
+	# 31/12 · hoja «mecanismos_bosque»: la zarza, el tronco y los dos zarcillos (tumbados, largo en X) ocupan una casilla de ancho; los postes, los 1,8 de PROMPTS_PUENTE_ZARCILLOS.
+	"zarza_barrera": S, "tronco_trenzado": S, "zarcillos_tejido": S, "zarcillos_extremo": S, "postes_zarcillo": 1.8,
+	"jardinera_brote": 1.7, "tocon_raices": 1.9, "fuente_concha": 1.5,
+	# 31/12 · hoja «terrafina_casas» (la jugadora mide 0,95).
+	"balcon_aspas": 2.0, "jardinera_ventana": 0.75, "toldo_rayas_verde": 1.65, "toldo_rayas_rojo": 1.65, "tejadillo_teja": 1.5}
 
 ## Giro (grados, sobre Y) que se le da al modelo suelto para que mire como espera el juego (+Z local = hacia donde apunta el marcador).
 ## 11/10 puse 180 al cristal de la fuente eléctrica creyendo que su canal azul salía por -Z: era al revés (visto desde arriba, el canal
@@ -299,9 +315,15 @@ static func _firma(rutas: Array) -> String:
 static func _indexar(rutas: Array, firma: String) -> void:
 	var indice: Dictionary = {}
 	for r in rutas:
+		var ya_abierta: bool = _abiertas.has(String(r))
 		var b: Node3D = biblioteca(String(r))
 		if b != null:
 			_apuntar(b, String(r), indice, {})
+		# 22/12: las que solo se abren para mirarlas se cierran. La primera partida en cada equipo se quedaba con las 224 en memoria (unos 450 MB) hasta cerrar el juego.
+		if not ya_abierta:
+			_abiertas.erase(String(r))
+			if b != null:
+				b.free()
 	_indice = indice
 	_indice_firma = firma
 	var f: FileAccess = FileAccess.open(RUTA_INDICE, FileAccess.WRITE)
@@ -322,12 +344,26 @@ static func _apuntar(n: Node, ruta: String, indice: Dictionary, vistos: Dictiona
 		_apuntar(h, ruta, indice, vistos)
 
 
+static func _cerrar_bibliotecas() -> void:
+	_bibliotecas.clear()
+	for plantilla in _abiertas.values():
+		if is_instance_valid(plantilla) and plantilla.get_parent() == null:
+			plantilla.free()
+	_abiertas.clear()
+
+
 ## La biblioteca de `ruta`, instanciada (se abre la primera vez que se pide y se queda abierta). null si no carga.
 static func biblioteca(ruta: String) -> Node3D:
 	if _abiertas.has(ruta):
 		return _abiertas[ruta]
 	var escena: PackedScene = load(ruta) as PackedScene if ResourceLoader.exists(ruta) else null
 	var b: Node3D = escena.instantiate() as Node3D if escena != null else null
+	# Las plantillas se instancian sin padre. La raíz se cierra una sola
+	# vez, después de las escenas que comparten estas bibliotecas.
+	if _abiertas.is_empty():
+		var arbol := Engine.get_main_loop() as SceneTree
+		if arbol != null and arbol.root != null and not arbol.root.tree_exiting.is_connected(_cerrar_bibliotecas):
+			arbol.root.tree_exiting.connect(_cerrar_bibliotecas, CONNECT_ONE_SHOT)
 	_abiertas[ruta] = b
 	return b
 

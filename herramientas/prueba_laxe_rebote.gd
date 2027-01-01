@@ -1,4 +1,4 @@
-extends "res://herramientas/prueba_niveles_bosque.gd"
+extends "res://herramientas/base_nivel_andado.gd"
 ## 12/12/2026 · LA LAXE DEL LABERINTO OBLIGA A REBOTAR (Pablo: «Sí, con Rebote»). Sobre el lugar suelto (escenas/PruebaLugarLaxeLaberinto.tscn):
 ##   1 · el brasero de la capilla empieza apagado, el segundo cofre oculto, y a la capilla no se llega andando;
 ##   2 · SIN rebote, una flecha de fuego (con cinco flechas) apuntada al brasero desde CADA casilla que se pisa no lo enciende; tampoco apuntando por la ventana al fondo;

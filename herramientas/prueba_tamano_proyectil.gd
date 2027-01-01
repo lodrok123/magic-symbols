@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PRUEBA (21/10, decisión de Pablo tras el playtest): el proyectil de «flecha + elemento» mide `Hechizo.ESCALA_PROYECTIL` (0,5) de lo que medía. MEDIDO, no supuesto:
 ##   1. El Hechizo: `escala_vuelo` = ESCALA_PROYECTIL solo con `velocidad` > 0 (flecha, con o sin glifos de eje); los semiejes (coste, forma, rasterizado) NO cambian.
 ##   2. COLISIÓN: `HechizoVivo._radio_u` del proyectil = la mitad de lo de antes (para fuego, agua, tierra, rayo, hielo y viento) y un reactivo a una distancia que
@@ -35,17 +35,10 @@ const BASE_DE_ANTES_CAJA: float = 0.25
 ## La base que decidió Pablo el 24/10 (ejes con base 0,10 y +0,10 por glifo).
 const BASE_DECIDIDA: float = 0.10
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _vfx: VfxElemento3D = null
 var _estado: VfxEstado3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -60,8 +53,7 @@ func _initialize() -> void:
 	_colision()
 	await _visual()
 	_sin_cambios()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:
@@ -116,8 +108,10 @@ func _hechizo() -> void:
 		_ok("%s + flecha: velocidad %.2f m/s > 0 → escala_vuelo %.2f" % [el, h.velocidad, h.escala_vuelo], h.velocidad > 0.0 and absf(h.escala_vuelo - Hechizo.ESCALA_PROYECTIL) < 1e-6)
 		_ok("%s + flecha: los semiejes siguen en RADIO_BASE_V2 (%.3f) y los de vuelo son ×%.2f" % [el, h.semieje_x, Hechizo.ESCALA_PROYECTIL],
 			absf(h.semieje_x - Sigils.RADIO_BASE_V2) < 1e-9 and absf(h.semiejes_vuelo.x - Sigils.RADIO_BASE_V2 * Hechizo.ESCALA_PROYECTIL) < 1e-9)
-	var largo: Hechizo = _flecha("fire", {"linea_x": 1, "linea_z": 1})
-	_ok("flecha + línea X + línea Z: también se escala (x %.2f → %.2f, z %.2f → %.2f), los semiejes de los glifos no cambian" % [largo.semieje_x, largo.semiejes_vuelo.x, largo.semieje_z, largo.semiejes_vuelo.z],
+	var muro := _flecha("fire", {"linea_x": 1, "linea_z": 1})
+	_ok("Flecha con línea vertical y horizontal conserva el volumen completo del muro", muro.volumen_viaja and not muro.proyectil and muro.semiejes_vuelo == muro.semiejes)
+	var largo: Hechizo = _flecha("fire", {"linea_x": 1})
+	_ok("flecha + línea X: también se escala (x %.2f → %.2f, z %.2f → %.2f), los semiejes de los glifos no cambian" % [largo.semieje_x, largo.semiejes_vuelo.x, largo.semieje_z, largo.semiejes_vuelo.z],
 		largo.semieje_x > Sigils.RADIO_BASE_V2 and absf(largo.semiejes_vuelo.x - largo.semieje_x * Hechizo.ESCALA_PROYECTIL) < 1e-5 and absf(largo.semiejes_vuelo.z - largo.semieje_z * Hechizo.ESCALA_PROYECTIL) < 1e-5)
 	var quieto: Hechizo = Hechizo.construir(_rune("fire"), {})
 	_ok("esfera sin flecha (quieta): escala_vuelo 1 y semiejes_vuelo = semiejes", quieto.velocidad == 0.0 and quieto.escala_vuelo == 1.0 and quieto.semiejes_vuelo == quieto.semiejes)

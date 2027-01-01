@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## C2 «tinta por reacción» (28/10): +20 de tinta por cada COMBO provocado contra un enemigo. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_tinta_reaccion.gd
 ## Enemigos reales (Combate3D) en un mundo con agua honda; cada reacción se provoca por el camino real (golpe de hechizo, empujón al agua, escudo que se quema).
@@ -19,14 +19,7 @@ const Y_FILAS: Array = [3, 4, 5, 6, 7, 8]
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
 var _tinta: Tinta = null
-var _fallos: int = 0
 var _senales: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -39,8 +32,7 @@ func _initialize() -> void:
 	_maximo()
 	await _mano()
 	_diario()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

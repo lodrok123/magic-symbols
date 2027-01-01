@@ -159,7 +159,11 @@ func _escenario() -> void:
 	j.vida = 0.0
 	j._morir()
 	await avanzar(3)
-	j.reaparecer()
+	# 27/12/2026: la hace reaparecer la pantalla de muerte (1,45 s desde el 6/12, DIARIO). Llamar además a `reaparecer()` a mano la repetía más tarde y curaba
+	# a los enemigos sueltos a mitad del paso 8. Se espera a que la pantalla termine.
+	var t_muerte: float = reloj.t
+	while j.pantalla_muerte.activa and reloj.t - t_muerte < 8.0:
+		await avanzar(1)
 	await avanzar(3)
 	_ok("7 al reaparecer vuelve a su sitio entero y con la armadura puesta (G1)", vr.reinicios >= 1 and vr.placas_rotas == 0 and not vr.sin_armadura and vr._placas[0].visible and vr._placas[1].visible and vr._placas[2].visible and is_equal_approx(vr.vida, vr.vida_max) and Terreno3D.celda_de(vr.global_position) == Vector2i(14, 2))
 	# --- 8 · D1: daño contra pared ---
@@ -182,7 +186,16 @@ func _escenario() -> void:
 	await avanzar_s(0.8)
 	_ok("8 D1: empujado fuerte contra la pared pierde vida y queda aturdido", g.choques_pared == 1 and g.health < 100.0, "choques %d · vida %.1f" % [g.choques_pared, g.health])
 	# --- 9 · barda de piedra y de madera: debilidad ---
-	_ok("9 el verraco de la sala lleva la barda que pide el mapa (barda=madera); sin parámetro sería piedra", vr.barda == "madera" and Verraco3D.BARDA_POR_DEFECTO == "piedra")
+	_ok("9 el verraco de la sala lleva la barda que pide el mapa (barda=madera); sin parámetro también madera (18/12)", vr.barda == "madera" and Verraco3D.BARDA_POR_DEFECTO == "madera")
+	# 18/12 · las dos variantes con nombre: `jabali_madera` y `jabali_piedra` son el verraco con su barda fijada
+	var av9: Array = []
+	var pm: Variant = Puzle3D._leer_pieza(PackedStringArray(["pieza", "j1", "jabali_madera", "3", "4"]), 1, "", {}, av9)
+	var pp: Variant = Puzle3D._leer_pieza(PackedStringArray(["pieza", "j2", "jabali_piedra", "3", "4", "mira=e"]), 2, "", {}, av9)
+	_ok("9 `jabali_madera` y `jabali_piedra` son un verraco con barda de madera y de piedra", pm != null and pp != null and pm.tipo == "verraco" and pp.tipo == "verraco"
+		and String(pm.p.get("barda", "")) == "madera" and String(pp.p.get("barda", "")) == "piedra" and av9.is_empty(), str(av9))
+	var av9b: Array = []
+	var px: Variant = Puzle3D._leer_pieza(PackedStringArray(["pieza", "j3", "jabali_piedra", "3", "4", "barda=madera"]), 3, "", {}, av9b)
+	_ok("9 `jabali_piedra barda=madera` se rechaza con aviso", px == null and av9b.size() == 1, str(av9b))
 	var runa_de: Dictionary = {"tierra": "earth", "fuego": "fire"}
 	for b in ["piedra", "madera"]:
 		var v := Verraco3D.new()

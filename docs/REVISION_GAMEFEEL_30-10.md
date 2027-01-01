@@ -1,8 +1,10 @@
 # Revisión de gamefeel (30/10/2026) y tareas de programación
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 > Pedido de Pablo: revisar el gamefeel de TODO el proyecto (combate y menús) con cuatro pilares: **VFX** (el hechizo se corresponde con su geometría y se entiende solo), **SFX** (sutiles y satisfactorios), **pushback** (los golpes se sienten; más daño empuja más; un enemigo ligero se mueve más que uno pesado) y **hit flash** (se ve a simple vista y con el color del elemento). Cada tarea de abajo se programa con Sonnet; este documento es el análisis y el reparto.
 >
-> Fuentes: código del worktree al 30/10 (`presentacion/sensacion_3d.gd`, `enemigos/combate_3d.gd`, `presentacion/vfx_elemento_3d.gd`, `presentacion/ui/menu_pestanas.gd`, `nucleo/sfx.gd`…), `docs/PROMPT_RESUMEN_GAMEFEEL.md` (lotes 1 a 4) y dos auditorías de lectura (VFX e interfaz). Cuando doc y código discrepan, manda el código.
+> Fuentes: código del worktree al 30/10 (`presentacion/sensacion_3d.gd`, `enemigos/combate_3d.gd`, `presentacion/vfx_elemento_3d.gd`, `presentacion/ui/menu_pestanas.gd`, `nucleo/sfx.gd`…), dos auditorías de lectura (VFX e interfaz). Cuando doc y código discrepan, manda el código.
 >
 > **Nota:** el mensaje de Pablo decía «pongo un ejemplo para el inventario» pero no llegó ningún adjunto ni texto con el ejemplo. La tarea de la mochila (§6, tarea M) está diseñada desde el código; si el ejemplo era otra cosa, se reajusta.
 
@@ -131,7 +133,7 @@ Valores de partida: `K_EMPUJE_MIN = 0,7` (un golpe sin daño o ligero empuja alg
 
 - Catálogo en `nucleo/sfx.gd` (volumen e intención en dB) y `nucleo/sfx_3d.gd` (con distancia). Lote 4 añadió cuerpo golpeado por familia, daño de la jugadora, latido, voltereta, recarga lista, golpe contra el mundo y el zumbido de carga. **Todo sintetizado y sin validar de oído** (PENDIENTES, lote 4). No hay nada que programar ahí hasta escucharlo.
 - Lo que choca con «sutil»: `explosion` y `pira` a **−3 dB** y `muerte` a −4 (los más altos del catálogo); `logro_brillo` (campana de logro, −12) suena **por cada planta común** (`objetos/recolectable_3d.gd:315`, `botin_objeto_3d.gd:231`). La muerte de la jugadora no suena en absoluto.
-- Lo que falta para «satisfactorio»: ningún sonido distinto por **rareza** del objeto (épico solo tiene luz morada), y la **muerte por elemento** es la misma (PROMPT_RESUMEN §5 D15).
+- Lo que falta para «satisfactorio»: ningún sonido distinto por **rareza** del objeto (épico solo tiene luz morada), y la **muerte por elemento** es la misma.
 
 ### Tarea S1 · Sesión de escucha con mando en vivo (Sonnet, pequeña; antes que cualquier sonido nuevo)
 
@@ -201,7 +203,7 @@ Además: `Sfx.play` con un `CanvasLayer` de origen falla en `global_position` (`
 - **U5 · Cofres:** `cofre_3d.gd:299` (`creak` al anticipar) y `:340` (chasquido de tapa, nuevo `cofre_tapa`); los cofres del Bosque 01 pasan por `Mundo3D.avisar_logro("cofre_abierto")` como los de `puzle.gd:1092`.
 - **U6 · Pista «[E]»:** montar `PistaInteraccion` con un detector de proximidad en los cuatro sitios que escuchan la E (`bosque_3d.gd:363`, `jugabilidad_3d.gd:615`, `bosque_01_3d.gd:629`, `recolectable_3d.gd:257`).
 - **U7 · Mochila llena y bálsamo:** `no_puedes` en `recolectable_3d.gd:306`, `botin_objeto_3d.gd:220`, `jugabilidad_3d.gd:604`; el bálsamo usa `escudo_golpe` al absorber y `escudo_roto` al agotarse (`consumibles.gd:254-288`).
-- **U8 · Barras con peso** (PROMPT_RESUMEN E17): franja fantasma que baja más lento y flash blanco en la barra de vida de la jugadora (`barra_hud.gd`), pulso al curar, destello del frasco al recargarse con tónico.
+- **U8 · Barras con peso**: franja fantasma que baja más lento y flash blanco en la barra de vida de la jugadora (`barra_hud.gd`), pulso al curar, destello del frasco al recargarse con tónico.
 
 ---
 
@@ -438,7 +440,7 @@ Pablo: «quiero que sea satisfactorio caminar por el mundo»; pidió polvo sutil
 - Al andar con los pies en agua poco profunda (`Terreno3D.superficie_agua` y no `nadando`): cada paso llama `AguaOndas3D.impulso(pos, 0.35)` (la función existe; buscar la instancia en el mundo: `mundo.get("_ondas")` o como la obtenga `prueba_test2.gd:5545`) y 3 gotas (partículas azul claro, `GOTAS_PASO`) y `chapoteo` a −16 (ya en catálogo, sonido; usar `Sfx3D.play` con tono 1,1-1,3). Al entrar en el agua desde tierra: impulso 0,8 + salpicadura (`Vfx3D.salpicadura(p, 0.8)` es público; permitido llamarlo) y `chapoteo` normal. Nadando: ondas pequeñas cada 0,6 s detrás de la jugadora.
 
 ### W5 · El mundo responde (Sonnet)
-- **Arbustos y helechos que se apartan:** `pieza_bosque_3d.gd` (sin viento ni reacción hoy). Añadir a las piezas `arbusto*`, `helecho*`, `hierba_alta`, `hierba_crecida`, `hierba_espesa` un `ShaderMaterial` de superposición (o `next_pass`, lo que menos cambie el look: leer `docs/HIERBA_OPTIMIZACION.md` y respetar PROPIETARIOS: `presentacion/` es del Pipeline, así que cambios mínimos y aditivos) con balanceo de viento suave (`VIENTO_PIEZAS` 0,04, misma fórmula de tiempo que la hierba) y apartado por `posicion_jugador` (radio 1,0 u, inclinación según distancia, retorno 0,8 s), ponderado por la altura del vértice (la base no se mueve). Un solo material compartido actualizado desde el mismo sitio que `Hierba3D.set_posicion_jugador`.
+- **Arbustos y helechos que se apartan:** `pieza_bosque_3d.gd` (sin viento ni reacción hoy). Añadir a las piezas `arbusto*`, `helecho*`, `hierba_alta`, `hierba_crecida`, `hierba_espesa` un `ShaderMaterial` de superposición (o `next_pass`, lo que menos cambie el look: respetar PROPIETARIOS: `presentacion/` es del Pipeline, así que cambios mínimos y aditivos) con balanceo de viento suave (`VIENTO_PIEZAS` 0,04, misma fórmula de tiempo que la hierba) y apartado por `posicion_jugador` (radio 1,0 u, inclinación según distancia, retorno 0,8 s), ponderado por la altura del vértice (la base no se mueve). Un solo material compartido actualizado desde el mismo sitio que `Hierba3D.set_posicion_jugador`.
 - **Hojas que caen:** bajo las copas de los árboles (piezas `arbol*`), un `GPUParticles3D` por bloque de hierba cargado (reutilizar la paginación de `Hierba3D`), `HOJAS_POR_BLOQUE` 3 hojas cada 4 s, caída con vaivén (`sin`) 2,5 s, quad de 0,08 u con el color del árbol de la zona. Solo exteriores. Y al pasar la jugadora bajo un árbol corriendo, 4 hojas extra.
 - **Motas en la hierba:** `GPUParticles3D` de polen/luciérnagas por bloque: de día 6 motas blancas lentas (`MOTAS_DIA`), de noche (`CicloDia3D.es_noche()`) 4 luciérnagas amarillas con parpadeo (`MOTAS_NOCHE`). Alfa 0,5, tamaño 0,04 u, flotando 0,3 u sobre la hierba.
 - **Pájaros que salen volando:** cuando la jugadora corre a menos de 3 u de un bloque de hierba con `PAJAROS_ACTIVO`, con probabilidad `PROB_PAJAROS` 0,15 por bloque y un mínimo de 8 s entre dos, salen 2-3 siluetas (quads billboard oscuros de 0,15 u) en arco hacia arriba y se desvanecen en 1,5 s, con una variante de `amb_pajaros` corta a −14.

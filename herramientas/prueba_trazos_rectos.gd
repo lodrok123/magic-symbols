@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba del reconocedor por TRAZOS RECTOS (5/11, Pablo; nucleo/trazos_rectos.gd) y de su enganche en el Grimorio, más la regla «el libro no se abre en combate».
 ## Sin ventana. Comprueba:
 ##   1. la tabla se lee entera (todos los nombres de ELEMENTOS/SELLOS de GestureLibrary tienen trazo, salvo los sellos sin trazo y `linea`);
@@ -10,18 +10,11 @@ extends SceneTree
 ##   6. la regla del libro en combate (función pura + el lanzador sin jugadora).
 ## Corre con:   godot --headless --path . --script res://herramientas/prueba_trazos_rectos.gd
 
-var _fallos: int = 0
 var _rng := RandomNumberGenerator.new()
 
 const ESCALA: float = 60.0           ## px de un tramo de longitud 1
 const PASO_PX: float = 4.0           ## separación de los puntos del ratón
 const REPETICIONES: int = 25         ## dibujos con ruido por plantilla y variante
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -34,8 +27,7 @@ func _initialize() -> void:
 	_rechazos()
 	await _grimorio()
 	_libro_en_combate()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## --- DIBUJO SINTÉTICO ---
@@ -99,7 +91,7 @@ func _tabla() -> void:
 	for s in GestureLibrary.SIGILS:
 		if not TrazosRectos.SELLOS.has(s):
 			sin_trazo.append(s)
-	var esperados: PackedStringArray = ["levitacion", "amplificar", "retardo", "atraccion", "espejo", "linea", "haz", "muro", "posicion"]       # 8/12/2026: + posicion, glifo del libro que aún no tiene dibujo (pendiente de que Pablo lo diseñe)
+	var esperados: PackedStringArray = ["levitacion", "amplificar", "retardo", "atraccion", "espejo", "linea", "haz", "muro", "barrera"]       # 26/12/2026: la barrera (retirada) cede el rombo a posicion y se queda sin trazo
 	var raros: PackedStringArray = []
 	for s in sin_trazo:
 		if not esperados.has(s):
@@ -122,6 +114,34 @@ func _tabla() -> void:
 					if p.x < -0.001 or p.x > 1.001 or p.y < -0.001 or p.y > 1.001:
 						guia_ok = false
 	_ok("1 la guía visible cabe en su caja de 1×1 para todos los glifos", guia_ok)
+	# 19/12/2026 (revisión de la chuleta): la guía es la runa (GUIA_RUNAS) y, leída tramo a tramo, da su trazo de la tabla.
+	var no_cuadran: PackedStringArray = []
+	for clave in TrazosRectos.GUIA_RUNAS:
+		var partes: PackedStringArray = []
+		for trazo in TrazosRectos.GUIA_RUNAS[clave]:
+			var dirs: PackedStringArray = []
+			for i in range((trazo as Array).size() - 1):
+				dirs.append(TrazosRectos.NOMBRES_DIR[TrazosRectos.direccion_de(Vector2(trazo[i + 1]) - Vector2(trazo[i]))])
+			partes.append(",".join(dirs))
+		if "|".join(partes) != String(clave):
+			no_cuadran.append("%s → %s" % [clave, "|".join(partes)])
+	_ok("1 cada runa de la guía se lee como su trazo de la tabla", no_cuadran.is_empty(), str(no_cuadran))
+	var sin_runa: PackedStringArray = []
+	for tabla in [TrazosRectos.ELEMENTOS, TrazosRectos.SELLOS]:
+		for nombre in tabla:
+			if not TrazosRectos.GUIA_RUNAS.has(String(tabla[nombre])):
+				sin_runa.append(String(nombre))
+	_ok("1 todos los glifos con trazo tienen su runa en la guía", sin_runa.is_empty(), str(sin_runa))
+	# Ninguna guía de varios trazos amontona dos trazos iguales encima (lo que hacía que ᚨ buscar se viera como ᚾ hielo).
+	var encima: PackedStringArray = []
+	for tabla in [TrazosRectos.ELEMENTOS, TrazosRectos.SELLOS]:
+		for nombre in tabla:
+			var lineas: Array = TrazosRectos.guia_polilineas(String(tabla[nombre]))
+			for i in range(lineas.size()):
+				for j in range(i + 1, lineas.size()):
+					if (lineas[i] as PackedVector2Array) == (lineas[j] as PackedVector2Array):
+						encima.append(String(nombre))
+	_ok("1 ninguna guía pinta dos trazos uno encima del otro", encima.is_empty(), str(encima))
 
 
 ## --- Lectura de direcciones ---
@@ -165,16 +185,92 @@ func _lectura() -> void:
 		for k in range(5):
 			v.append((v_rombo[(inicio + k) % 4] as Vector2) + Vector2(300, 300))
 		var r_r: Dictionary = TrazosRectos.reconocer([_pulir(v, 0.05)], TrazosRectos.SELLOS)
-		if not (r_r["accepted"] and r_r["name"] == "barrera"):
+		if not (r_r["accepted"] and r_r["name"] == "posicion"):
 			malos_rombo.append("esquina %d: %s -> %s" % [inicio, r_r["secuencia"], r_r["name"]])
 	var medio: Vector2 = ((v_rombo[0] as Vector2) + (v_rombo[1] as Vector2)) * 0.5
 	var v_medio: Array = [medio, v_rombo[1], v_rombo[2], v_rombo[3], v_rombo[0], medio]
 	for i in range(v_medio.size()):
 		v_medio[i] = (v_medio[i] as Vector2) + Vector2(300, 300)
 	var r_m: Dictionary = TrazosRectos.reconocer([_pulir(v_medio, 0.0)], TrazosRectos.SELLOS)
-	if not (r_m["accepted"] and r_m["name"] == "barrera"):
+	if not (r_m["accepted"] and r_m["name"] == "posicion"):
 		malos_rombo.append("a mitad de lado: %s -> %s" % [r_m["secuencia"], r_m["name"]])
-	_ok("2 el rombo de la barrera vale empezado en cualquier esquina y a mitad de un lado", malos_rombo.is_empty(), str(malos_rombo))
+	_ok("2 el rombo de Posición vale empezado en cualquier esquina y a mitad de un lado", malos_rombo.is_empty(), str(malos_rombo))
+	_ajustes_ms1035()
+
+
+## 27/12/2026 (MS-1035): la esquina aplanada (rombo, Jera y tejado de la Altura), la R sin el primer tramo del ojo y la M de Tierra con la V más honda.
+func _ajustes_ms1035() -> void:
+	var centro := Vector2(300, 300)
+	# El rombo con UNA esquina aplanada: la esquina (índice del vértice) se cambia por un lado recto corto. Se empieza en cada uno de los cinco vértices y en los dos sentidos.
+	var esquinas: Array = [Vector2(-60, 0), Vector2(0, 60), Vector2(60, 0), Vector2(0, -60)]     # izquierda, abajo, derecha, arriba
+	var lados: Array = [
+		[Vector2(-48, -12), Vector2(-48, 12)],     # entra D
+		[Vector2(-12, 48), Vector2(12, 48)],       # entra R
+		[Vector2(48, 12), Vector2(48, -12)],       # entra U
+		[Vector2(12, -48), Vector2(-12, -48)],     # entra L
+	]
+	for e in range(4):
+		var figura: Array = []
+		for k in range(4):
+			if k == e:
+				figura.append_array(lados[k])
+			else:
+				figura.append(esquinas[k])
+		var malos: PackedStringArray = []
+		for sentido in [1, -1]:
+			for inicio in range(figura.size()):
+				var v: Array = []
+				for k in range(figura.size() + 1):
+					v.append((figura[posmod(inicio + sentido * k, figura.size())] as Vector2) + centro)
+				var r: Dictionary = TrazosRectos.reconocer([_pulir(v, 0.05)], TrazosRectos.SELLOS)
+				if not (r["accepted"] and r["name"] == "posicion"):
+					malos.append("arranque %d, sentido %d: %s -> %s" % [inicio, sentido, r["secuencia"], r["name"]])
+		_ok("2 el rombo con la esquina %d aplanada se lee posicion, desde cualquier arranque y en los dos sentidos" % e, malos.is_empty(), str(malos))
+
+	# [nombre de la prueba, runa que debe salir, vocabulario, trazos como listas de vértices]
+	var casos: Array = [
+		["la Jera con el gancho de arriba aplanado", "retorno", TrazosRectos.SELLOS, [
+			[Vector2(60, 0), Vector2(20, 40), Vector2(20, 66), Vector2(60, 106)], [Vector2(80, 50), Vector2(120, 90), Vector2(80, 130)]]],
+		["la Jera con el gancho de abajo aplanado", "retorno", TrazosRectos.SELLOS, [
+			[Vector2(60, 0), Vector2(20, 40), Vector2(60, 80)], [Vector2(80, 50), Vector2(120, 90), Vector2(120, 116), Vector2(80, 156)]]],
+		["la Altura con el tejado aplanado", "altura", TrazosRectos.SELLOS, [
+			[Vector2(60, 0), Vector2(60, 130)], [Vector2(10, 50), Vector2(45, 15), Vector2(75, 15), Vector2(110, 50)]]],
+		["la R sin el primer tramo del ojo (U,DL,DR)", "raido", TrazosRectos.SELLOS, [
+			[Vector2(0, 140), Vector2(0, 0), Vector2(-45, 45), Vector2(30, 120)]]],
+		["la M de la guía (V honda)", "tierra", TrazosRectos.ELEMENTOS, _de_guia("U,DR,UR,D")],
+		["la ∩ del viento de la guía", "viento", TrazosRectos.ELEMENTOS, _de_guia("U,DR,D")],
+	]
+	for caso in casos:
+		var trazos: Array = []
+		for vertices in caso[3]:
+			var v: Array = []
+			for p in vertices:
+				v.append((p as Vector2) + centro)
+			trazos.append(_pulir(v, 0.05))
+		var r: Dictionary = TrazosRectos.reconocer(trazos, caso[2])
+		_ok("2 %s se lee %s" % [caso[0], caso[1]], r["accepted"] and r["name"] == caso[1], "%s -> %s" % [r["secuencia"], r["name"]])
+	# La R corta es una forma EXACTA: una flecha con el último gancho torcido («UL,D,R» o «UL,D,DR»), que con el margen de un paso entraba como Pulso, se sigue rechazando.
+	# El azar se deja como estaba para no mover los dibujos de las comprobaciones de después. OJO, medido el 27/12: con los dibujos desplazados por estas dos líneas, uno de los 3.000
+	# del rombo aplanado no entraba («DL,D,DR,UR,UL» al revés, 149/150): las formas aplanadas son muy fiables, no infalibles.
+	var azar: int = _rng.state
+	for torcida in [[Vector2(36, 48), Vector2(0, 0), Vector2(0, 150), Vector2(48, 144)], [Vector2(36, 48), Vector2(0, 0), Vector2(0, 150), Vector2(36, 186)]]:
+		var v_t: Array = []
+		for p in torcida:
+			v_t.append((p as Vector2) + centro)
+		var r_t: Dictionary = TrazosRectos.reconocer([_pulir(v_t, 0.05)], TrazosRectos.SELLOS)
+		_ok("2 una flecha con el último gancho torcido no entra como Pulso ni como nada", not r_t["accepted"], "%s -> %s" % [r_t["secuencia"], r_t["name"]])
+	_rng.state = azar
+
+
+## Los vértices de una runa de la guía (caja de 32×32), ampliados a píxeles de ratón.
+func _de_guia(clave: String) -> Array:
+	var res: Array = []
+	for trazo in TrazosRectos.GUIA_RUNAS[clave]:
+		var v: Array = []
+		for p in trazo:
+			v.append((p as Vector2) * 6.0)
+		res.append(v)
+	return res
 
 
 ## --- 2. CADA PLANTILLA SE RECONOCE ---
@@ -193,6 +289,10 @@ func _reconocimiento() -> void:
 		for nombre in tabla:
 			for texto in TrazosRectos.formas(tabla, String(nombre)):     # también las OTRAS_FORMAS (rayo vertical)
 				_reconocer_forma(vocab[0], tabla, String(nombre), texto, variantes)
+	# 22/12/2026 (playtest, primeros minutos): la ᚱ también se lee con el palo aparte («D|DR,DL,DR») y con el ojo de un trazo que mete un tramo vertical («U,DR,D,DL,DR»).
+	# Los dos están en OTRAS_FORMAS_SELLOS, así que el bucle de arriba ya los reconoce y `_choques` los separa de las demás; aquí se fija que no se pierdan.
+	var formas_raido: PackedStringArray = TrazosRectos.formas(TrazosRectos.SELLOS, "raido")
+	_ok("3 ᚱ admite la de siempre y las dos formas del playtest (palo aparte, ojo con tramo vertical)", formas_raido.has("U,DR,DL,DR") and formas_raido.has("D|DR,DL,DR") and formas_raido.has("U,DR,D,DL,DR"), str(formas_raido))
 
 
 func _reconocer_forma(vocab: String, tabla: Dictionary, nombre: String, texto: String, variantes: Array) -> void:

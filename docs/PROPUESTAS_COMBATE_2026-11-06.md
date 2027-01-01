@@ -1,5 +1,7 @@
 # Propuestas de mejora del combate (revisión del 6/11/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 6/11/2026 · contexto JUEGO · **propuesta para revisión conjunta, nada construido**.
 
 Parte de lo que ya está hecho de `PROPUESTA_COMBATE.md` (lanzamiento rápido, previsión de reacciones, golpe F, tinta por reacción, avisos, tiempo bruja, limo, chamán, gólem, daño por potencia de `DANO_Y_TINTA.md`) y de una lectura del código real el 6/11. No repite lo construido: propone lo siguiente. Las fuentes externas se citan por URL para revisarlas juntos; las de wikis de fans o reseñas van marcadas con *(fan)*.

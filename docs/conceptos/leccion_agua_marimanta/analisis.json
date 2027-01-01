@@ -1,0 +1,42 @@
+{
+ "fecha": "2026-12-31",
+ "autor": "Claude",
+ "titulo": "La secuencia de Marimanta: del sello del agua a la cuarta página",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Cuatro momentos, en orden. Sustituyen a «coger el sello y marcharse». Plano de arriba en casillas; esquema, no el aspecto final. Las frases son propuestas. Lo rechazado no se monta.",
+ "puzles": {
+  "apagar": {
+   "existe": "Las lumbres son braseros. Medido: las tres soluciones apagan las tres.",
+   "falta": "Marimanta fuera de la torre: que ande, espere y hable en cada parada.",
+   "riesgo": "Es fácil a propósito. Si se alarga con texto, cansa.",
+   "mejora": "Que Marimanta comente distinto si lo hace con un solo hechizo.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "llenar": {
+   "existe": "El corral, el jabalí manso y el cerdo. El cubo que se llena por golpes o con el haz ya funciona en otros puzles.",
+   "falta": "El abrevadero que se llena (hoy es solo decorado, tras la cerca) y que los animales vayan a beber. Sin medir.",
+   "riesgo": "Hay que andar hasta el sureste del pueblo: es el rodeo más largo de la secuencia.",
+   "mejora": "Si el paseo se hace largo, un pilón a mitad de la escalinata.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "partir": {
+   "existe": "La peña que se pone al rojo 8 s y se parte con agua. Medido: valen flechas, haces y mezclarlos.",
+   "falta": "Ponerla en el camino, y que también la partan el toque y el muro: hoy no le hacen nada, y de cerca parecería un fallo.",
+   "riesgo": "Corta el camino principal, así que no puede fallar nunca. Con fuego y agua en el libro siempre tiene salida.",
+   "mejora": "Que se oiga crujir mientras está al rojo.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "la_hoja": {
+   "existe": "El encargo, el premio y la pestaña que late. La ceremonia del libro, que se reutiliza.",
+   "falta": "La hoja que se cose y enseñar en la mesa lo que ha apuntado.",
+   "riesgo": "No es un puzle: es una escena de unos 12 segundos, saltable.",
+   "mejora": "Que la hoja nueva traiga dibujada la planta que encontró.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  }
+ }
+}

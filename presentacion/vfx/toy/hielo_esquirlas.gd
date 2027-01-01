@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://presentacion/vfx/toy/lote_toy.gd"
 
 ## ESQUIRLAS DE HIELO POR CPU (2/11/2026, hielo «toy»; el equivalente de agua_gotas.gd). Un MultiMesh de tetraedros (hielo_cristal.gdshader, mezcla, sin emisión) que mueve este nodo: NO es un
 ## GPUParticles3D (no cuenta en el presupuesto de partículas) y su posición y velocidad se pueden medir en las pruebas (`estados()`), porque en headless el MultiMesh no guarda datos.
@@ -9,9 +9,6 @@ const HieloMallas = preload("res://presentacion/vfx/toy/hielo_mallas.gd")
 
 var gravedad: float = 9.8                    ## m/s² hacia abajo (mundo)
 var suelo_y: float = -1.0e9                  ## altura (mundo) del suelo: ahí rebotan y se quedan; si no hay suelo (muy bajo), caen hasta su vida
-var _mi: MultiMeshInstance3D = null
-var _s: Array = []
-var _cursor: int = 0
 static var _malla: ArrayMesh = null
 
 
@@ -36,55 +33,22 @@ func montar(n: int) -> void:
 	top_level = true
 	_mi = crear_mm("Esquirlas", n)
 	add_child(_mi)
-	_s.clear()
-	for i in n:
-		_s.append({"vivo": false})
-	_cursor = 0
-
-
-func capacidad() -> int:
-	return _s.size()
-
-
-func vivas() -> int:
-	var k: int = 0
-	for d in _s:
-		if bool(d["vivo"]):
-			k += 1
-	return k
+	_reiniciar_reserva(n)
 
 
 ## Una esquirla nueva en `pos` (mundo) con velocidad `vel` y giro `giro` (rad/s, mundo); `vida` s; `tam` = largo en m. Devuelve el hueco o -1 si no hay sitio.
 func emitir(pos: Vector3, vel: Vector3, vida: float, tam: float, alfa: float = 0.85, claridad: float = 0.5, giro: Vector3 = Vector3.ZERO) -> int:
-	if _s.is_empty():
-		return -1
-	var hueco: int = -1
-	for k in _s.size():
-		var j: int = (_cursor + k) % _s.size()
-		if not bool((_s[j] as Dictionary)["vivo"]):
-			hueco = j
-			break
+	var hueco: int = _tomar_hueco()
 	if hueco < 0:
-		return -1                               # reserva llena: se pierde la nueva (mejor que robar una a medio caer)
-	_cursor = (hueco + 1) % _s.size()
+		return -1
 	var g: Vector3 = giro if giro.length() > 0.01 else Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))
 	_s[hueco] = {"vivo": true, "pos": pos, "vel": vel, "edad": 0.0, "vida": maxf(vida, 0.05), "tam": tam, "alfa": alfa, "clar": claridad, "giro": g,
 		"rot": Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, randf() * TAU)), "rebotes": 0, "quieta": false}
 	return hueco
 
 
-## Borra todas (p. ej. tras un rebote, que deja la cola vieja apuntando a la pared).
-func vaciar() -> void:
-	for i in _s.size():
-		_s[i] = {"vivo": false}
-	if _mi != null:
-		var mm: MultiMesh = _mi.multimesh
-		for i in _s.size():
-			HieloMallas.ocultar(mm, i)
-
-
-func _process(delta: float) -> void:
-	avanzar(delta)
+func _ocultar_hueco(mm: MultiMesh, i: int) -> void:
+	HieloMallas.ocultar(mm, i)
 
 
 ## Mueve todas `delta` s. Las pruebas pueden llamarla a mano.

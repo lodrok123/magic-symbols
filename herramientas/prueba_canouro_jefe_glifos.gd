@@ -18,6 +18,11 @@ var _cv2: CanouroV2 = null
 
 func _escenario() -> void:
 	seed(5)
+	# 27/12/2026: la sala usa el kit de la ruta (`Niveles.KIT_COMO_RUTA`) y el rebote, buscar y suelo se ganan en cofres (DECISIONES_VIGENTES §2, 20/12;
+	# `Niveles.HECHIZOS_RUTA`): se entra con las flags de quien llega jugando, que Puzle3D restaura al montar.
+	Flags.nuevo()
+	for g in ["rebote", "buscar", "suelo"]:
+		Flags.i().poner(Puzle3D.FLAG_GLIFO_GANADO + g)
 	await cargar(NIVEL, false)
 	if maqueta == null:
 		return
@@ -29,7 +34,11 @@ func _escenario() -> void:
 	_ok("0 la sala trae el guion de glifos y al jefe", _gl != null and _jefe != null)
 	if _gl == null or _jefe == null:
 		return
-	_ok("Kit exclusivo de fuego", Repertoire.active_elements() == PackedStringArray(["fuego"]) and Repertoire.active_sigils().size() == 5, str(Repertoire.active_elements()))
+	var con_los_usados: bool = true
+	for g in ["flecha", "haz", "muro", "rebote"]:
+		con_los_usados = con_los_usados and Repertoire.sigil_active(g)
+	_ok("Solo fuego, y con los glifos que usa la prueba (flecha, haz, muro y rebote)", Repertoire.active_elements() == PackedStringArray(["fuego"]) and con_los_usados,
+		"%s %s" % [str(Repertoire.active_elements()), str(Repertoire.active_sigils())])
 	_cv2 = _jefe._cv2
 	if _g.con_modelo_propio:
 		_ok("El modelo del jefe tiene las marcas de exposición", not _g._marcas.is_empty())
@@ -189,6 +198,7 @@ func _escenario() -> void:
 	var vida1: float = _jefe.health
 	var dir_haz: Vector3 = pb - j.position
 	dir_haz.y = 0.0
+	j.position = pb - dir_haz.normalized() * 2.0 * Terreno3D.casilla      # 29/12/2026: el haz llega a 2 casillas; hay que acercarse, con el jefe en medio
 	var haz: bool = _lanzar("fuego", ["linea_x", "linea_x"], j.position, dir_haz.normalized())
 	await avanzar_s(1.0)
 	print("INFO  haz de fuego a través del jefe: salió %s · vida %.1f → %.1f · antorcha encendida %s" % [str(haz), vida1, _jefe.health, str(bool(b.is_lit))])

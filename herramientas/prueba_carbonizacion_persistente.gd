@@ -11,6 +11,8 @@ func ok(cond: bool, mensaje: String) -> void:
 	if not cond: fallos+=1
 func _initialize() -> void: call_deferred("correr")
 func correr() -> void:
+	# 27/12/2026: `output/` no está en git; sin crear la carpeta, `Flags.guardar` no podía abrir el archivo.
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	Flags.nuevo(); Estado.nuevo(); Ocluso3D.preparar(); Pieza3D._cargar_bibliotecas()
 	Terreno3D.cargar_datos(PackedStringArray(["..........","..........","..........","..........",".........."]),{})
 	Terreno3D.alto_suelo=0

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## R1 del suelo (6/11, docs/REACCIONES_ENTORNO_2026-11-06.md §2): magma y naturaleza sobre el suelo, filas de REACCION_MATERIAL, escombro/vapor en el puzle, rótulos de la
 ## previsión y los TOPES (legibilidad y rendimiento: casillas por impacto, casillas vivas por estado). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_reacciones_entorno_suelo.gd
@@ -27,15 +27,8 @@ const ARENA := Vector2i(6, 6)
 const ROCA := Vector2i(7, 9)
 const MADERA := Vector2i(7, 7)
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _e: EstadosSuelo3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -51,8 +44,7 @@ func _initialize() -> void:
 	_tope_vivas()
 	Terreno3D.estados.limpiar()
 	Terreno3D.estados.olvidar_materiales()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:
@@ -192,7 +184,7 @@ func _propagacion() -> void:
 	_e.limpiar()
 	_ok("4 la madera prende pero NO propaga; la hierba prende y propaga", _e.puede_prender(MADERA) and not _e.propaga_fuego(MADERA) and _e.puede_prender(HIERBA) and _e.propaga_fuego(HIERBA))
 	# El autómata de la maqueta pregunta `propaga_fuego` antes de contagiar: se comprueba en su código (la maqueta entera no se monta aquí).
-	var fuente: String = FileAccess.get_file_as_string("res://presentacion/prueba_test2.gd")
+	var fuente: String = ConstantesGuion.fuente(load("res://presentacion/prueba_test2.gd") as Script)   # 22/12/2026: la maqueta es una cadena de capas; `source_code` solo da el propio script
 	_ok("4 `_avanzar_estado` contagia solo si `propaga_fuego(c)` y respeta PROPAGA_POR_TICK", fuente.contains("and Terreno3D.estados.propaga_fuego(c):") and fuente.contains("prender.size() >= EstadosSuelo3D.PROPAGA_POR_TICK"))
 	_ok("4 PROPAGA_POR_TICK = 2 y DESALOJO_POR_TICK = 1", EstadosSuelo3D.PROPAGA_POR_TICK == 2 and EstadosSuelo3D.DESALOJO_POR_TICK == 1)
 

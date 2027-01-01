@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## F4 de PLAN_BASE_DATOS (29/10, Juego): LOS ESTADOS DEL MUNDO (calor, frío, veneno, humedad, oscuridad, tormenta, vendaval), sin escena. Comprueba:
 ##   (1) la tabla `estados_mundo.tsv` trae las columnas numéricas que lee el código;  (2) `EstadoZona3D` lee las líneas `; zona … estado=…` del mapa (la última declarada manda, los
 ##   dinámicos se suman, una nube da `veneno`) y avisa al cruzar de zona (y rellena `Sintesis.estados_zona`);  (3) el AGUANTE de la jugadora baja y sube con los números de la tabla y a 0 quita
@@ -11,7 +11,6 @@ extends SceneTree
 
 const LADO: int = 30
 
-var _fallos: int = 0
 var _raiz: Node3D = null
 var _pjs: Array = []                     ## los PjFalso (no cuelgan de nadie: se liberan al final)
 
@@ -21,12 +20,6 @@ class PjFalso extends Pj3D:
 	var protege: Array = []
 	func inmune_a(estado: String) -> bool:
 		return protege.has(estado)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -46,8 +39,7 @@ func _initialize() -> void:
 	_enemigos(ez)
 	_gramatica()
 	_limpiar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _limpiar() -> void:
@@ -383,7 +375,7 @@ func _nube(ez: EstadoZona3D) -> void:
 	j.position = _centro(Vector2i(22, 22))
 	n.avanzar(0.1)
 	_ok("6 fuera de la nube no envenena", not j.tiene_estado("veneno"))
-	_ok("6 la nube reacciona al viento y al fuego, no al agua", n.spell_reacts(_runa("wind"), Vector3.RIGHT) and n.spell_reacts(_runa("fire"), Vector3.RIGHT) and not n.spell_reacts(_runa("water"), Vector3.RIGHT))
+	_ok("6 la nube reacciona al viento, al fuego y al agua (22/12, `agua_lava_gas`), no a la tierra", n.spell_reacts(_runa("wind"), Vector3.RIGHT) and n.spell_reacts(_runa("fire"), Vector3.RIGHT) and n.spell_reacts(_runa("water"), Vector3.RIGHT) and not n.spell_reacts(_runa("earth"), Vector3.RIGHT))
 	# viento
 	var x0: float = n.position.x
 	n.on_spell_hit(_runa("wind"), Vector3(1, 0, 0))

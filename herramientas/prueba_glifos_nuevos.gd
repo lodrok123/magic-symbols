@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## H5 (30/10; docs/PLAN_SISTEMA_HECHIZOS.md §3 H5): los cuatro glifos que activan campos del Hechizo que ya existían, sin ventana:
 ##   godot --headless --fixed-fps 60 --path . --script res://herramientas/prueba_glifos_nuevos.gd
 ##   ᚦ perforar (perfora +1, tope 3) · ᛃ retorno (retorna = true) · ᚨ buscar (busca +1, tope 3; 30/10: el cono se abre con cada glifo) · retardo = «carga» (+1 s, tope 3, semiejes ×1,2 y potencia ×1,25 por glifo; el proyectil espera quieto y el volumen nace tarde).
@@ -23,18 +23,11 @@ const NUEVOS: Array = ["perforar", "retorno", "buscar", "retardo"]
 const ELEMENTOS: Array = ["fire", "water", "earth", "ice", "lightning", "wind"]
 const VIDA: float = 99999.0
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: Jugador3D = null
 var _senales: Array = []
 var _fuego: RuneData = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -46,8 +39,7 @@ func _initialize() -> void:
 	await _buscar()
 	await _retardo()
 	await _parejas()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar(jug_en: Vector2i = Vector2i(2, 2)) -> void:
@@ -286,7 +278,8 @@ func _retorno() -> void:
 		v2.paso(DT)
 		max_x = maxf(max_x, v2.p.x)
 		n2 += 1
-	_ok("retorno + flecha sin enemigos: va a su alcance (3 casillas, %.2f u), vuelve y se recoge (motivo «%s»)" % [max_x - _origen().x, v2.motivo_fin], v2.motivo_fin == "retorno" and absf((max_x - _origen().x) - 3.0 * Terreno3D.casilla) < 0.3)
+	# 27/12/2026: una flecha = 4 casillas, +1 por cada una más (DECISIONES_VIGENTES §2, 18/12): dos = 5 (antes 3).
+	_ok("retorno + flecha sin enemigos: va a su alcance (5 casillas, %.2f u), vuelve y se recoge (motivo «%s»)" % [max_x - _origen().x, v2.motivo_fin], v2.motivo_fin == "retorno" and absf((max_x - _origen().x) - 5.0 * Terreno3D.casilla) < 0.3)
 	await _limpiar(v2)
 	# dos ᛃ = uno
 	_montar(Vector2i(4, 8))
@@ -465,7 +458,7 @@ func _buscar() -> void:
 # =====================================================================================================
 
 func _retardo() -> void:
-	# proyectil: nace quieto 1 s y luego recorre su alcance (flecha ×3 = 4 casillas)
+	# proyectil: nace quieto 1 s y luego recorre su alcance (flecha ×3 = 6 casillas; 27/12/2026, decisión del 18/12: 4 la primera y +1 cada una más)
 	for n_r in [1, 2]:
 		_montar()
 		var v: HechizoVivo = _lanzar(_hz({"flecha": 3, "retardo": n_r}))
@@ -485,8 +478,8 @@ func _retardo() -> void:
 		while v.activo and n < 3000:
 			v.paso(DT)
 			n += 1
-		_ok("retardo×%d: luego recorre su alcance (%.2f de 4 casillas, motivo «%s») y vive %.2f s de vuelo" % [n_r, v.recorrido / Terreno3D.casilla, v.motivo_fin, v.edad],
-			v.motivo_fin == "alcance" and absf(v.recorrido / Terreno3D.casilla - 4.0) < 0.2)
+		_ok("retardo×%d: luego recorre su alcance (%.2f de 6 casillas, motivo «%s») y vive %.2f s de vuelo" % [n_r, v.recorrido / Terreno3D.casilla, v.motivo_fin, v.edad],
+			v.motivo_fin == "alcance" and absf(v.recorrido / Terreno3D.casilla - 6.0) < 0.2)
 		await _limpiar(v)
 	# un paso grande que se pasa de la espera: lo que sobra ya cuenta como vuelo
 	_montar()

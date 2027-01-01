@@ -37,7 +37,7 @@ INDICE = os.path.join(AQUI, "muestrario.json")
 LADO = 7            # casillas de un sello
 PASO = LADO + 1     # un muro entre sellos
 COLUMNAS = 10
-CLAVES_CASILLAS = ("celdas", "de", "ruta", "en", "canal", "rieles", "sala", "sitios", "enlaces", "camino", "hasta")
+CLAVES_CASILLAS = ("celdas", "de", "ruta", "en", "canal", "rieles", "sala", "sitios", "enlaces", "camino", "hasta", "plato", "raices")
 SUELO = ["......."] * LADO
 LETRA_MAQUETA = {"tinaja": "u", "totem": "i", "emisor": "e", "brasero": "T", "seto": "z"}      # = Puzle3D.LETRA_MAQUETA
 
@@ -54,10 +54,15 @@ EXCLUIDOS = {
     "vigia": "lógica de sala: depende de enemigos",
     "cerrojo": "lógica de sala: depende de enemigos",
     "limo": "enemigo (hoja Enemigos)", "golem": "enemigo (hoja Enemigos)", "gatopedro": "enemigo (hoja Enemigos)",
+    "sal": "pieza del Gatipedro (la prueba prueba_gatipedro_habilidades la mide)",
+    "jaula": "pieza del Gatipedro: solo la usa el gato en pánico",
     "goblin_escudo": "enemigo (hoja Enemigos)", "goblin": "enemigo (hoja Enemigos)", "goblin_coraza": "enemigo (hoja Enemigos)",
     "chaman": "enemigo (hoja Enemigos)", "asesino": "enemigo (hoja Enemigos)", "loberno": "enemigo (hoja Enemigos)",
     "elemental_jefe": "jefe (hoja Enemigos)", "mouro": "enemigo (hoja Enemigos)", "compana": "enemigo (hoja Enemigos)",
     "dragon_jefe": "jefe de pruebas (hoja Enemigos)", "verraco": "enemigo (hoja Enemigos)", "coca": "jefe (hoja Enemigos)",
+    "hondero": "enemigo (hoja Enemigos)", "druida": "enemigo (hoja Enemigos)",
+    "logica": "solo combina señales de otras piezas (puertas y/o/no), sin reacción a hechizos",
+    "adorno_go": "atrezo de Gondemunde sin mecánica",
 }
 
 SELLOS = []
@@ -334,6 +339,65 @@ s("comida_asada", "nido", filas=filas((4, 4, 4, 4, "T")), extra=["; pieza comida
 s("tinaja_apaga", "tinaja", "vuelca=si", filas=filas((3, 4, 3, 4, "T")), extra=["; pieza tinaja_apaga_b brasero 3 4 encendido=si"], obj=(3, 3), desde=(3, 1),
   demo=["tierra", "esperar:1", "agua", "esperar:7"],
   probar="Hay un brasero encendido al sur de la tinaja. Golpe de tierra (3) hacia el sur para girarla y luego riégala (2): al verter apaga el brasero y deja el suelo mojado.")
+
+# 21/12 (química del entorno, docs/QUIMICA_ENTORNO_2026-12-21.md): lo que se cruza entre dos piezas. Todos empiezan por «q_»: `tools\\probar_muestrario_reactivos.cmd quimica`
+# enseña solo estos. Al final, para no mover los demás sellos.
+s("q_gas_mecha", "nube_veneno", "vida=600 radio=2.1", filas=filas((0, 3, 1, 3, "z"), (5, 3, 5, 3, "z")), pieza=(3, 3), obj=(0, 3), desde=(0, 5), demo=["fuego", "esperar:8"],
+  probar="CUEVA Y BOSQUE. Fuego (1) al arbusto de la punta: pasa al de al lado, prende el gas y el gas lleva la llama al arbusto del otro lado.")
+s("q_explosion", "barril", filas=filas((4, 3, 4, 3, "l"), (3, 2, 3, 2, "z"), (2, 3, 2, 3, "g"), (2, 4, 2, 4, "g")), demo=["fuego", "esperar:4"],
+  probar="CUEVA Y BOSQUE. Fuego (1) al barril: además de romper, la explosión prende el tronco, el arbusto y la hierba pegados.")
+s("q_cadena_cortada", "barril", filas=filas((5, 3, 5, 3, "l")), pieza=(3, 3), obj=(4, 3), desde=(4, 5), extra=["; pieza q_cadena_cortada_b barril 4 3"],
+  demo=["agua:4,3", "esperar:1", "ir:3,5", "fuego:3,3", "esperar:3"],
+  probar="Riega (2) el barril de la derecha y enciende (1) el de la izquierda: el mojado no explota, solo se seca. Sin regarlo, F5 y repite: saltan los dos.")
+s("q_choque_muro", "muro", "golpes=2", demo=["fuego", "esperar:1.2", "agua", "esperar:2"],
+  probar="RUINAS Y CUEVA. Fuego (1) al muro: se pone al rojo 8 s. Agua (2) mientras está al rojo: se parte con vapor. Antes solo lo abría la tierra.")
+s("q_choque_tinaja", "muro", "golpes=2", extra=["; pieza q_choque_tinaja_t tinaja_fragil 4 3"], demo=["fuego", "esperar:1.2", "fuego:4,3", "esperar:2"],
+  probar="RUINAS Y CUEVA, sin hechizo de agua. Fuego (1) al muro y otro fuego a la tinaja de al lado: el agua que derrama lo parte.")
+s("q_cortafuegos", "seto", filas=filas((1, 3, 5, 3, "z")), demo=["agua:3,3", "esperar:0.6", "ir:1,5", "fuego:1,3", "esperar:8"],
+  probar="BOSQUE. Riega (2) el arbusto del centro y prende (1) el de la izquierda: el fuego corre hasta el regado y se para; los de la derecha se salvan. Dura 12 s.")
+s("q_tronco_astillado", "tronco", filas=filas((1, 3, 1, 3, "l"), (5, 3, 5, 3, "l")), obj=(1, 3), desde=(1, 5), sin_pieza=True,
+  demo=["tierra:1,3", "esperar:1", "fuego:1,3", "ir:5,5", "fuego:5,3", "esperar:5"],
+  probar="BOSQUE. Tierra (3) al tronco de la izquierda: se astilla. Quema (1) los dos: el astillado arde en la mitad de tiempo y abre antes el paso.")
+# 22/12: la puerta común del fuego (`QUIMICA.GRUPO`): lo que arde alcanza a lo que tiene al lado.
+s("q_incendio", "seto", extra=["; pieza q_incendio_s seta 2 3", "; pieza q_incendio_r ramas 3 2", "; pieza q_incendio_c caja 2 2"], demo=["fuego", "esperar:6"],
+  probar="BOSQUE. Fuego (1) solo al arbusto: el incendio asa la seta, hace carbón de las ramas y quema la caja de al lado.")
+# 22/12, segunda tanda: el agua (`mundo/quimica_agua_3d.gd`).
+s("q_resina_rio", "jarron", "contenido=resina", filas=filas((1, 0, 2, 6, "~"), (0, 2, 0, 2, "z"), (0, 3, 0, 3, "T")), pieza=(5, 2), obj=(1, 3), desde=(5, 3),
+  extra=["; pieza q_resina_rio_b brasero 0 3"], demo=["coger:q_resina_rio", "esperar:1.6", "lanzar:1,3", "esperar:2", "ir:3,3", "agua:1,3", "esperar:2.5", "ir:3,5", "agua:1,3", "esperar:4"],
+  probar="Coge (E) el jarrón de resina y tíralo (E) al río: flota ardiendo. Empújalo con agua (2) hacia la otra orilla: enciende el brasero; empújalo de lado y prende el arbusto. Con tierra (3) se hunde.")
+s("q_inundacion", "brasero", "encendido=si", filas=filas((5, 5, 5, 5, "z"), (3, 0, 3, 1, "c")), obj=(1, 4), desde=(3, 6),
+  extra=["; pieza q_inundacion_m manantial 3 0 caudal=6 volumen=70 rampa=no inicia=no", "; pieza q_inundacion_c cuenca 3 1 celdas=3,1..3,1"],
+  demo=["accion:q_inundacion_m.abrir_cauce", "esperar:14"],
+  probar="No hay que lanzar nada: el manantial rebosa e inunda la sala. Cuando el agua llega al brasero lo apaga, con vapor, y empapa el arbusto: ya no prende.")
+s("q_apagar", "ramas", extra=["; pieza q_apagar_b ramas 1 3", "; pieza q_apagar_c caja 5 3"],
+  demo=["fuego:3,3", "agua:3,3", "ir:1,5", "fuego:1,3", "tierra:1,3", "ir:5,5", "fuego:5,3", "esperar:0.6", "agua:5,3", "esperar:3"],
+  probar="Prende (1) las ramas y apágalas: con agua (2) sale vapor; con tierra (3) se ahogan sin él. Prende la caja y riégala: queda chamuscada pero entera.")
+s("q_gas_lavado", "nube_veneno", "vida=600 radio=1.6", demo=["agua", "esperar:2.5"],
+  probar="CUEVA. Agua (2) a la nube de veneno: se la lleva y puedes pasar. Antes solo la quitaban el viento y el fuego.")
+s("q_bejin", "bejin", extra=["; pieza q_bejin_b bejin 5 3"], demo=["fuego", "esperar:3", "ir:5,5", "tierra:5,3", "esperar:4"],
+  probar="BOSQUE. Fuego (1) o tierra (3) al bejín: revienta en una nube de esporas y los enemigos que haya dentro te pierden de vista. Pierdes el bejín.")
+s("q_vapor", "brasero", "encendido=si", demo=["agua", "esperar:5"],
+  probar="Agua (2) al brasero encendido: sube una nube de vapor de una casilla a cada lado que dura 4 s y tapa la vista de los enemigos.")
+s("q_llama_seca", "brasero", "encendido=si", filas=filas((2, 3, 2, 3, "z"), (6, 3, 6, 3, "z")), pieza=(1, 3), obj=(2, 3), desde=(2, 5),
+  demo=["agua:2,3", "ir:6,5", "agua:6,3", "ir:4,5", "esperar:6"],
+  probar="Riega (2) los dos arbustos. El que está pegado al brasero se seca en unos 4 s; el otro tarda 12.")
+
+# 31/12 (MS-1070): piezas de Gondemunde, físicas y de habla que faltaban por medir. Al final, para no mover los demás sellos. Sin «Qué probar»: nadie las ha revisado jugando aquí.
+s("brasas", "brasas", "celdas=3,3..4,3")
+for t in ["pez", "cuenco"]:
+    s("lengua_" + t, "lengua", "tipo=%s reja=lengua_%s_rj flag=mr.lengua_%s.puerta" % (t, t, t), extra=["; pieza lengua_%s_rj puerta 1 2 modelo=reja" % t])
+s("pasarela_raices", "pasarela_raices", "celdas=3,3+3,2 raices=2,1..4,1 flag=mr.pasarela_raices.raices", pieza=(3, 4), obj=(3, 1), desde=(3, 5))
+s("puente_tablas", "puente_tablas", "celdas=3,3+3,2 margen=0.2", filas=filas((3, 2, 3, 3, "c")), pieza=(3, 3), obj=(3, 3), desde=(3, 5),
+  extra=["; pieza puente_tablas_c cuenca 3 2 celdas=3,2..3,3 nivel=0.1"])
+s("mazo_colgado", "mazo_colgado")
+s("torno", "torno", "molino=torno_mol pide=2 ayuda=1 lado=n", filas=CAUCE, pieza=(5, 3), obj=(5, 3), desde=(5, 5),
+  extra=["; pieza torno_mol molino 3 2 umbral=0.3", "; pieza torno_m manantial 3 0 caudal=1.5 rampa=no", "; pieza torno_c cuenca 3 1 celdas=3,1..3,3",
+         "; pieza torno_d cuenca 3 4 fijo=0.02"])
+s("ascensor", "ascensor", "plato=3,4 pide=1 niveles=2 vel=0.6", pieza=(3, 2), obj=(3, 4), desde=(3, 6))
+s("viga_baja", "viga_baja", "eje=z")
+s("vado", "vado")
+s("pnj", "pnj", "quien=guardia nombre=Guardia mira=s dice=Alto.")
+s("nota", "nota", "titulo=Apunte flag=mr.nota.leida texto=Una_nota_de_prueba.")
 
 
 def _mover(linea, ox, oy):

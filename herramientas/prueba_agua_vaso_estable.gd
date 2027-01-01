@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Pruebas del VASO ESTABLE de AguaSim3D (2/12), sin ventana. Patrón de prueba_agua_sim.gd.
 ## Ejecutar desde la carpeta del proyecto:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_agua_vaso_estable.gd
@@ -9,7 +9,6 @@ const S: float = 2.3
 const Q: float = 2.0                  ## u³/s del manantial
 const OBJETIVO: float = 0.5           ## u de profundidad que debe tener el sensor
 const MARGEN: float = 0.15            ## ±15 % del tiempo teórico
-var _fallos: int = 0
 
 
 func _init() -> void:
@@ -21,14 +20,7 @@ func _init() -> void:
 	_compuerta_a_ras()
 	_compuerta_vertedero()
 	_coste()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
+	_cerrar_prueba()
 
 
 func _correr(a: AguaSim3D, segundos: float) -> void:

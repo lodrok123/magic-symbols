@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## C2 de PLAN_EOW (21/10, Juego): condiciones compuestas en `si=` de Puzle3D: «+» (Y), «|» (O), «!» (NO), `casilla(x,y).<estado>`,
 ## `flag.<nombre>` y la plantilla `$`. Parte 1: el parseo (sin mundo). Parte 2: una sala montada con el mundo falso de prueba_flags:
 ## «la puerta abre si las tres casillas están mojadas y el brasero apagado» (el «brasero» es un pulsador: `!br.activo`; montar uno
@@ -27,14 +27,6 @@ class MundoFalso extends Node3D:
 	func _letra(c: Vector2i) -> String:
 		return String(_mapa[c.y][c.x])
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
@@ -43,8 +35,7 @@ func _initialize() -> void:
 	_errores()
 	await _sala()
 	_bancales()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 const BASE: String = "; pieza b pulsador 1 1\n; pieza br pulsador 2 1\n; pieza k compuerta 3 1\n; pieza p puerta 4 1\n"

@@ -1,0 +1,44 @@
+{
+  "lote": "revision_gotera",
+  "descripcion": "La gotera · Tres intentos independientes para comparar páginas.",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtGotera",
+      "base": "prueba",
+      "kit": "pruebas",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 3,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "bosque",
+        "luz": "bosque",
+        "kit": "pruebas",
+        "runas": "fuego,flecha,haz,muro,rebote,buscar,suelo",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "camara_a": true,
+        "titulo_nivel": "La gotera"
+      },
+      "receta_de": "revision_gotera",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://laboratorios/gotera.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

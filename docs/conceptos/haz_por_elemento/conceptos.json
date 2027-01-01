@@ -1,0 +1,92 @@
+{
+ "puzzles": [
+  {
+   "id": "cubo_contrapeso",
+   "titulo": "1 · El cubo del contrapeso (agua: llenar)",
+   "nivel": "Demo (fuego, agua y tierra); el viento queda fuera de la demo",
+   "sala": 0,
+   "receta": "`peso_colgante_3d.gd` en modo cubo (ya tiene `llenar()` y `verter()`) con el torno de `sistema_poleas.gd`; reja de salida.",
+   "objetivo": "Enseñar el verbo del haz de agua (llenar) con una pieza que ya existe y que se lee sola: un cubo vacío.",
+   "antes": "Una sala con la salida cerrada por una reja; de su cuerda cuelga un cubo vacío junto a la pared.",
+   "solucion": "Agua + haz al cubo y mantener ≈ 2 s: se llena, baja y sube la reja.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que el haz de agua sostenido vierta (`llenar_por(segundos)` en el cubo) y que una flecha solo salpique."
+  },
+  {
+   "id": "foso_del_cofre",
+   "titulo": "2 · El cofre en el foso (agua: llenar un sitio)",
+   "nivel": "Demo (fuego, agua y tierra); el viento queda fuera de la demo",
+   "sala": 0,
+   "receta": "Foso (`cuenca` de Puzle3D) con agua de `AguaSim3D` (`llenar_casilla`) y una caja flotante con el cofre encima (como la `balsa` de cofre_balsa).",
+   "objetivo": "Que «llenar un sitio» se vea con el agua de verdad del juego (la simulación), no con una barra.",
+   "antes": "Un foso cuadrado de paredes lisas en medio de la sala; en el fondo, una caja de madera con un cofre.",
+   "solucion": "Agua + haz sostenido dentro del foso unos 3 s: el agua sube, la caja flota a ras del borde y se abre el cofre.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que el haz de agua sostenido eche agua en la simulación (hoy solo moja el suelo) y una caja que flote con el nivel."
+  },
+  {
+   "id": "balanza_justa",
+   "titulo": "3 · La balanza justa (agua: cuánto sostener)",
+   "nivel": "Demo (fuego, agua y tierra); el viento queda fuera de la demo",
+   "sala": 0,
+   "receta": "Balanza de `sistema_poleas.gd` (rv_balanza) con una tinaja que se llena (`llenar(segundos)`) y una pesa fija; reja con margen de igualdad.",
+   "objetivo": "Un segundo paso del agua: no basta con sostener, hay que soltar a tiempo.",
+   "antes": "Una balanza de piedra con dos platos: en uno, una tinaja vacía; en el otro, una pesa labrada.",
+   "solucion": "Agua + haz a la tinaja hasta que los platos se igualan (≈ 2 s) y soltar: la reja sube y se queda arriba mientras están iguales.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la tinaja que se llena por fracciones y la regla «iguales con margen» en la balanza."
+  },
+  {
+   "id": "fila_de_rocas",
+   "titulo": "4 · Las dos rocas en fila (tierra: púas)",
+   "nivel": "Demo (fuego, agua y tierra); el viento queda fuera de la demo",
+   "sala": 0,
+   "receta": "Rocas empujables y placas de peso de Puzle3D; el haz de tierra (púas, `SOLIDOS_CON_HAZ`) que ya empuja lo de su recorrido.",
+   "objetivo": "Enseñar que las púas mueven toda la fila a la vez, y que la flecha solo mueve lo primero.",
+   "antes": "Una sala con dos rocas sueltas en fila, cada una delante de su placa; la reja al fondo.",
+   "solucion": "Tierra + haz desde la entrada, en la línea de las rocas: las dos avanzan una casilla a la vez y pisan sus placas.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: comprobar que el haz de púas mueve una casilla a cada roca de la línea, el reinicio de las rocas y la plantilla."
+  },
+  {
+   "id": "limos_al_agua",
+   "titulo": "5 · Los limos en fila (tierra: combate)",
+   "nivel": "Demo (fuego, agua y tierra); el viento queda fuera de la demo",
+   "sala": 0,
+   "receta": "Limos (`L`) que se acercan en fila; agua honda al fondo; el haz de púas que ya golpea y empuja a todo lo de la línea.",
+   "objetivo": "Que el haz de tierra tenga su papel en combate: la fila entera, contra la flecha que golpea a uno.",
+   "antes": "Un pasillo ancho que acaba en un estanque; por él vienen limos uno detrás de otro.",
+   "solucion": "Ponerse en su línea y tierra + haz: los tres reculan y los de atrás caen al agua.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que los enemigos empujados al agua honda se pierdan (o se ahoguen) y medir el combate con el registro."
+  },
+  {
+   "id": "manantial_helado",
+   "titulo": "6 · El manantial helado (examen: calor y agua)",
+   "nivel": "Demo (fuego, agua y tierra); el viento queda fuera de la demo",
+   "sala": 0,
+   "receta": "Tapón de hielo con `calentar` (como el sello de cera de la tanda haz_y_flecha), manantial y surco (`abrir_cauce`), foso con caja flotante (lámina 2).",
+   "objetivo": "Examen de los dos verbos del haz: calor y llenar, con dos páginas de haz.",
+   "antes": "Una boca de manantial cegada por hielo al fondo; un surco seco baja hasta un foso con el cofre.",
+   "solucion": "Fuego + haz sostenido al hielo; el agua corre y empieza a llenar; agua + haz sostenido al foso para acabar antes de que se hiele.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el tapón de hielo que se funde con calor, el foso de la lámina 2 y que el surco se vuelva a helar a los pocos segundos."
+  },
+  {
+   "id": "viento_rafaga",
+   "titulo": "7 · Viento: la ráfaga (por definir, fuera de la demo)",
+   "nivel": "Demo (fuego, agua y tierra); el viento queda fuera de la demo",
+   "sala": 0,
+   "receta": "Propuesta, sin pieza: veleta o molino que gira mientras la ráfaga la toca (gancho por paso, como `calentar`), y braseros o velas que se apagan.",
+   "objetivo": "Definir la ráfaga para que el viento siga la misma regla que los demás: un verbo, y sostener = más de lo mismo.",
+   "antes": "Una sala con una veleta en un lado y un brasero en el otro.",
+   "solucion": "Según la opción: la ráfaga gira la veleta (y abre algo) o apaga el brasero.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que elijas la opción. El viento no está en la demo: no se monta hasta después."
+  },
+  {
+   "id": "regla_haz_sostenido",
+   "titulo": "8 · El haz según el elemento y el haz sostenido",
+   "nivel": "Todo el juego",
+   "sala": 0,
+   "receta": "Ganchos por paso del haz sostenido: `calentar(segundos, elemento)` (hecho) y `llenar(segundos, elemento)` (nuevo); púas que vuelven a empujar en cada paso (propuesta).",
+   "objetivo": "Que cada elemento tenga un verbo de haz y que sostener sea siempre «más de lo mismo».",
+   "antes": "Decisión de Pablo del 18/12: fuego calor, agua llenar, tierra púas, viento ráfaga; el haz se sostiene con todos.",
+   "solucion": "Aceptar la regla y, sobre todo, la propuesta de las púas sostenidas.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el gancho de llenar y el vertido del haz de agua; las púas sostenidas; la ráfaga (lámina 7)."
+  }
+ ]
+}

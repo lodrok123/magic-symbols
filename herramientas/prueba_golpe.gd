@@ -79,6 +79,10 @@ func _medir(fichero: String, montaje: String) -> Dictionary:
 
 func _initialize() -> void:
 	await process_frame
+	# 30/12: R3 (`AGUA_VALE`) viene encendida; esta tabla compara con la de antes de HC3, así que se apaga aquí (R3: `prueba_balance_combate`).
+	var balance: GDScript = load("res://nucleo/balance_combate.gd")
+	var agua_antes: bool = balance.AGUA_VALE
+	balance.AGUA_VALE = false
 	_mapa()
 	var tabla: Dictionary = {}
 	for el in ELEMENTOS:
@@ -96,6 +100,7 @@ func _initialize() -> void:
 				var v: float = float(medido.get(campo, -999.0))
 				_ok(absf(e - v) < 0.06, "%s: %s = %.2f, antes %.2f" % [clave, campo, v, e])
 		_ok(tabla.size() == ANTES.size(), "faltan montajes en la tabla (%d de %d)" % [tabla.size(), ANTES.size()])
+	balance.AGUA_VALE = agua_antes
 	print("RESULTADO golpe: %d montajes · FALLOS: %d" % [tabla.size(), _fallos])
 	quit(1 if _fallos > 0 else 0)
 
@@ -110,7 +115,8 @@ const ANTES: Dictionary = {
 	"agua/mojado": { "dano": 12.4, "mojado": 6.0, "quemando": 0.0, "congelado": 0.0, "lento": 0.0, "interrupcion": 0.6, "stun": 0.0, "empuje": 5.6 },
 	"agua/elemental": { "dano": 0.0, "mojado": 0.0, "quemando": 0.0, "congelado": 0.0, "lento": 0.0, "interrupcion": 0.0, "stun": 0.0, "empuje": 0.0 },
 	"tierra/normal": { "dano": 11.8, "mojado": 0.0, "quemando": 0.0, "congelado": 0.0, "lento": 3.0, "interrupcion": 0.6, "stun": 0.0, "empuje": 15.3 },
-	"tierra/mojado": { "dano": 11.8, "mojado": 3.0, "quemando": 0.0, "congelado": 0.0, "lento": 3.0, "interrupcion": 0.6, "stun": 0.0, "empuje": 15.3 },
+	# 27/12/2026: `lento` 3 → 6 (EMPAPADO, Pablo 21/11, diario 550: tierra sobre mojado dura el doble, `LENTO_MOJADO_MULT`).
+	"tierra/mojado": { "dano": 11.8, "mojado": 3.0, "quemando": 0.0, "congelado": 0.0, "lento": 6.0, "interrupcion": 0.6, "stun": 0.0, "empuje": 15.3 },
 	"tierra/elemental": { "dano": 11.8, "mojado": 0.0, "quemando": 0.0, "congelado": 0.0, "lento": 3.0, "interrupcion": 0.6, "stun": 0.0, "empuje": 4.6 },
 	"hielo/normal": { "dano": 8.8, "mojado": 0.0, "quemando": 0.0, "congelado": 1.5, "lento": 0.0, "interrupcion": 0.6, "stun": 0.0, "empuje": 5.6 },
 	"hielo/mojado": { "dano": 14.2, "mojado": 3.0, "quemando": 0.0, "congelado": 2.5, "lento": 0.0, "interrupcion": 0.6, "stun": 0.0, "empuje": 5.6 },

@@ -368,10 +368,14 @@ func _trampa(elemento: String, archivo: String, estado: Callable) -> void:
 		await _limpiar()
 		return
 	var s: GlifoSuelo = vivos[0]
-	var mats: Array = s._vfx.get_meta("mats")
-	var espera: StandardMaterial3D = mats[0]
+	# 26/12/2026: fuego y agua plantan la CASILLA VIVA (sin aro ni runa); los demás elementos, el símbolo.
+	var viva: bool = elemento in GlifoSueloVfx.CasillaViva.ELEMENTOS
 	var color: Color = GlifoSuelo.color_de(h)
-	_ok("%s4 mientras espera el símbolo es DISCRETO (alpha %.2f, sin mezcla aditiva)" % [elemento, espera.albedo_color.a], espera.albedo_color.a < 0.45 and espera.blend_mode != BaseMaterial3D.BLEND_MODE_ADD)
+	if viva:
+		_ok("%s4 mientras espera es la casilla viva de su elemento, sin símbolo" % elemento, s._vfx is GlifoSueloVfx.CasillaViva.Trampa and not s._vfx.has_meta("mats") and s._vfx.elemento == elemento)
+	else:
+		var espera: StandardMaterial3D = (s._vfx.get_meta("mats") as Array)[0]
+		_ok("%s4 mientras espera el símbolo es DISCRETO (alpha %.2f, sin mezcla aditiva)" % [elemento, espera.albedo_color.a], espera.albedo_color.a < 0.45 and espera.blend_mode != BaseMaterial3D.BLEND_MODE_ADD)
 	var vida0: float = g.health
 	var cerca0: float = cerca.health
 	await avanzar_s(1.5)
@@ -379,9 +383,12 @@ func _trampa(elemento: String, archivo: String, estado: Callable) -> void:
 	g.position = _pos(c)
 	await avanzar(1)
 	_ok("%s6 entra un enemigo: EXPLOTA y se gasta (un solo uso)" % elemento, s.disparada and not s.activo and lanzador.suelos_vivos().is_empty())
-	var lit: StandardMaterial3D = (s._vfx.get_meta("mats") as Array)[0]
-	_ok("%s7 el símbolo se ilumina con el COLOR del elemento (mezcla aditiva, tono %s)" % [elemento, str(color)], lit.blend_mode == BaseMaterial3D.BLEND_MODE_ADD
-		and (lit.albedo_color.r - lit.albedo_color.b) * (color.r - color.b) > 0.0 and lit.albedo_color.r >= color.r and lit.albedo_color.b >= color.b)
+	if viva:
+		_ok("%s7 la casilla viva se dispara (con su destello)" % elemento, s._vfx.gastada and s._vfx.get_node_or_null("Destello") != null)
+	else:
+		var lit: StandardMaterial3D = (s._vfx.get_meta("mats") as Array)[0]
+		_ok("%s7 el símbolo se ilumina con el COLOR del elemento (mezcla aditiva, tono %s)" % [elemento, str(color)], lit.blend_mode == BaseMaterial3D.BLEND_MODE_ADD
+			and (lit.albedo_color.r - lit.albedo_color.b) * (color.r - color.b) > 0.0 and lit.albedo_color.r >= color.r and lit.albedo_color.b >= color.b)
 	_ok("%s8 le llega el golpe del hechizo: daño %.1f y su estado" % [elemento, vida0 - g.health], g.health < vida0 and estado.call(g))
 	_ok("%s9 también al de la casilla de al lado (radio %.1f casilla) y NO al de cuatro casillas" % [elemento, GlifoSuelo.RADIO_TRAMPA_CAS], cerca.health < cerca0 and lejos.health >= 100000.0)
 	await avanzar_s(2.0)
@@ -471,5 +478,5 @@ func _a_los_pies() -> void:
 	await _limpiar()
 	var datos_p: Dictionary = _preparar_pos("tierra", "earth")
 	_ok("P10 con posición, demasiado lejos se rechaza por alcance («%s»)" % lanzador.rechazo_de_construccion(datos_p, _pos(_libre + Vector2i(9, 0)), ESTE), not datos_p.is_empty() and lanzador.rechazo_de_construccion(datos_p, _pos(_libre + Vector2i(9, 0)), ESTE) == "queda fuera de tu alcance")
-	_ok("P11 con posición, en la propia casilla se rechaza («%s»)" % lanzador.rechazo_de_construccion(datos_p, _pos(_libre), ESTE), lanzador.rechazo_de_construccion(datos_p, _pos(_libre), ESTE) != "")
+	_ok("P11 con posición, la propia casilla vale (24/12, bajo los pies) («%s»)" % lanzador.rechazo_de_construccion(datos_p, _pos(_libre), ESTE), lanzador.rechazo_de_construccion(datos_p, _pos(_libre), ESTE) == "")
 	await _limpiar()

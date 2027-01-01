@@ -155,6 +155,9 @@ func _sumergir() -> void:
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (tapar las pozas con la losa quieta, apartado 7b): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA, true)
@@ -459,10 +462,12 @@ func _escenario() -> void:
 	_sumergir()
 	_limpiar_hechizos()
 	await avanzar_s(0.5)
-	# Hacia agua sin ninguna poza al alcance: el agua corta el tramo, como siempre.
+	# Hacia agua sin ninguna poza al alcance: el agua corta el tramo. 19/12/2026 (tierra_identidad, lámina 0): el hechizo SALE y su losa se HUNDE a la vista (`TierraHundida`); no queda nada pisable.
+	var hundidas_antes: int = TierraHundida.hundidas
 	var salio_agua: bool = _lanzar_hacia("tierra", ["suelo", "flecha"], Vector2i(6, 7), NORTE)
 	await avanzar_s(0.6)
-	_ok("7b hacia agua sin poza al alcance (desde (6,7)) no se tiende nada", not salio_agua and Terreno3D.plataformas_tierra.is_empty(), "el hechizo salió: %s · losas %s" % [str(salio_agua), str(Terreno3D.plataformas_tierra.keys())])
+	_ok("7b hacia agua sin poza al alcance (desde (6,7)) no se tiende nada: la losa se hunde", Terreno3D.plataformas_tierra.is_empty() and (not salio_agua or TierraHundida.hundidas == hundidas_antes + 1),
+		"el hechizo salió: %s · hundidas +%d · losas %s" % [str(salio_agua), TierraHundida.hundidas - hundidas_antes, str(Terreno3D.plataformas_tierra.keys())])
 	_limpiar_hechizos()
 	await avanzar_s(0.5)
 	# La poza (5,4) está a 3 casillas de la orilla: el tramo de 2 no llega; con una línea más (3), sí.
@@ -597,6 +602,7 @@ func _escenario() -> void:
 	co._cambiar(Coca3D.Fase.CALMA)
 	await avanzar(2)
 	_ok("8 calmada no hay ningún aviso rojo vivo (se forzó uno: había %d)" % con_aviso2, con_aviso2 == 1 and _avisos_vivos() == 0 and co.fase == Coca3D.Fase.CALMA)
+	GlifoSuelo.SUELO_AVANZA = avanza_antes
 
 
 func _runa_apagada() -> bool:

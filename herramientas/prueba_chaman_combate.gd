@@ -67,6 +67,7 @@ func _escenario() -> void:
 	_ok("0 el chamán lleva el bastón con el orbe aparte", _ch.pj.baston() != null and _ch.pj.baston().orbe != null)
 	for g in gs:
 		(g as Combate3D).quieto = true
+	var recetas: Array = gs.map(func(g: Combate3D) -> Dictionary: return g.receta())		# para la sección 5: en la 4 muere uno
 
 	# ---- 1 · escuda primero --------------------------------------------------------------------------------------
 	print("--- 1 · escuda primero")
@@ -93,6 +94,7 @@ func _escenario() -> void:
 
 	# ---- 2 · se mantiene lejos y dispara -------------------------------------------------------------------------
 	print("--- 2 · se mantiene lejos y dispara bolas de veneno")
+	Chaman3D.CHAMAN_APOYO = false          # 27/12: el chamán de serie ya no ataca; esto es el chamán v2 (interruptor apagado). Se devuelve tras 2b
 	_ch.position = _pos(Vector2i(17, 5))
 	_jugadora(Vector2i(13, 5))
 	await avanzar_s(0.5)
@@ -118,6 +120,8 @@ func _escenario() -> void:
 	var d1: float = _dist_a(_ch.position)
 	_ok("2.6 con la jugadora muy cerca (%.1f u) retrocede (ahora %.1f u)" % [d0, d1], d1 > d0 + 0.5 or d1 >= Chaman3D.DIST_MIN - 0.3)
 
+	Chaman3D.CHAMAN_APOYO = true
+
 	# ---- 3 · interrumpir el trazo ---------------------------------------------------------------------------------
 	print("--- 3 · le pegan trazando")
 	_quitar_escudos()
@@ -127,7 +131,7 @@ func _escenario() -> void:
 	_jugadora(Vector2i(12, 4))
 	var r0: int = _ch.rituales
 	t = 0.0
-	while t < 12.0 and _ch.c_estado != "ritual":
+	while t < 20.0 and _ch.c_estado != "ritual":          # empieza lejos de los aliados: tiene que ir hasta ellos andando
 		await avanzar_s(0.2)
 		t += 0.2
 	_ok("3.1 empieza otro ritual", _ch.c_estado == "ritual" and _ch.rituales == r0 + 1)
@@ -142,13 +146,15 @@ func _escenario() -> void:
 	_ok("3.5 el orbe vuelve a apagarse (o se enciende de veneno para lanzar)", _ch.pj.baston().energia_orbe == 0.0 or _ch.c_estado == "lanzando")
 	_ok("3.2 el golpe interrumpe el trazo: runa cancelada y ritual roto", _ch.rituales_rotos == rotos0 + 1 and cancel_vista[0] and _ch.c_estado == "vigila")
 	await avanzar_s(1.0)
-	_ok("3.3 nadie recibió escudo", (gs[0] as Combate3D).escudo_natural == null and (gs[1] as Combate3D).escudo_natural == null and _ch.escudos_dados == 2)
+	var del_ritual: Array = gs.filter(func(g: Combate3D) -> bool: return g.escudo_natural != null and g.escudo_natural.vida_max >= EscudoNaturaleza3D.VIDA)
+	_ok("3.3 nadie recibió el escudo del ritual roto (la hoja de guardia, de 12, sí puede saltar: tienen a la jugadora encima)", del_ritual.is_empty() and _ch.escudos_dados == 2)
 	_ok("3.4 espera el enfriamiento antes de intentarlo otra vez", _ch._cd_ritual > 5.0, "(%.1f s)" % _ch._cd_ritual)
 	
 	# ---- 4 · el escudo ----------------------------------------------------------------------------------------------
 	print("--- 4 · el escudo absorbe y el fuego lo quema")
 	_ch.quieto = true
 	_ch.objetivo = null
+	_ch.position = _pos(Vector2i(2, 1))		# 27/12: de apoyo se queda detrás de los goblins; fuera de la línea del hechizo de 4.4
 	var g0: Combate3D = gs[0]
 	var g1: Combate3D = gs[1]
 	g0.health = g0.vida_max
@@ -198,7 +204,104 @@ func _escenario() -> void:
 	var b2: BolaVeneno3D = BolaVeneno3D.lanzar(maqueta, q + Vector3(0, 1, 3), q, _ch, j, lanzador)
 	await avanzar_s(b2.t_vuelo + 0.3)
 	_ok("4.7 la que cae lejos de ella no la toca", not b2.acerto)
+	await _apoyo(recetas)
 	_ch.quieto = false
 	_ch.receive_damage(1000.0)
 	await avanzar(5)
 	_ok("4.8 el chamán muere y su ritual no deja nada colgando", _ch.muerto and _ch.ritual == null)
+
+## 27/12/2026 · APOYO PURO: no ataca, se esconde detrás de los goblins respecto a ella, sigue curando y escudando, y sin goblins huye.
+func _apoyo(recetas: Array) -> void:
+	print("--- 5 · apoyo")
+	var j: Jugador3D = jugador as Jugador3D
+	_ok("5.0 el apoyo está encendido de serie", Chaman3D.CHAMAN_APOYO)
+	for viejo in _guerreros():
+		(viejo as Combate3D).retirar()
+	await avanzar(3)
+	var gs: Array = []
+	for i in range(recetas.size()):
+		var r: Dictionary = (recetas[i] as Dictionary).duplicate()
+		r["nombre_nodo"] = "guerrero_apoyo_%d" % i
+		var nuevo: Combate3D = Combate3D.recrear(r, maqueta as Node3D, j, lanzador)
+		if nuevo != null:
+			nuevo.quieto = true
+			gs.append(nuevo)
+	_ok("5.0b dos guerreros nuevos para esta sección", gs.size() == 2)
+	if gs.size() != 2:
+		return
+	var g0: Combate3D = gs[0]
+	var g1: Combate3D = gs[1]
+	g0.position = _pos(Vector2i(14, 4))
+	g1.position = _pos(Vector2i(14, 6))
+	for g in gs:
+		var c: Combate3D = g
+		c.quemando = 0.0
+		c.health = c.vida_max
+		if c.escudo_natural == null or not is_instance_valid(c.escudo_natural) or not c.escudo_natural.activo():
+			EscudoNaturaleza3D.poner(c)
+	_jugadora(Vector2i(12, 5))
+	_ch.position = _pos(Vector2i(12, 2))
+	_ch.quieto = false
+	_ch.objetivo = null
+	_ch.c_estado = "vigila"
+	_ch._cd_ritual = 999.0
+	_ch._cd_flecha = 0.0
+	_ch._cd_bola = 0.0
+	var f0: int = _ch.flechas
+	var b0: int = _ch.bolas
+	var con_tiro: int = 0
+	for i in range(75):
+		await avanzar_s(0.2)
+		j.vida = 100000.0
+		if _dist_a(_ch.position) <= Chaman3D.ALCANCE_FLECHA and Terreno3D.linea_libre(_ch.position, j.position):
+			con_tiro += 1
+	_ok("5.1 15 s teniendo tiro (%d de 75 muestras) y no lanza nada" % con_tiro, con_tiro >= 60 and _ch.flechas == f0 and _ch.bolas == b0 and _ch.c_estado != "lanzando",
+		"(flechas +%d, bolas +%d)" % [_ch.flechas - f0, _ch.bolas - b0])
+	_ok_detras("5.2 se coloca detrás de los goblins respecto a ella", gs)
+	var antes: Vector3 = _ch.position
+	await avanzar_s(1.0)
+	_ok("5.3 y allí se queda quieto (no tiembla)", antes.distance_to(_ch.position) < 0.15, "(%.2f u)" % antes.distance_to(_ch.position))
+	_jugadora(Vector2i(17, 5))
+	await avanzar_s(10.0)
+	_ok_detras("5.4 ella da la vuelta: él se pasa al otro lado", gs)
+	g0.health = g0.vida_max * 0.25
+	var curar0: int = _ch.rituales_curar
+	var vida_g: float = g0.health
+	_ch._cd_ritual = 0.0
+	var t: float = 0.0
+	while t < 20.0 and not (g0.health > vida_g):
+		await avanzar_s(0.2)
+		t += 0.2
+	_ok("5.5 sigue curando al herido", _ch.rituales_curar == curar0 + 1 and g0.health > vida_g)
+	await avanzar_s(1.5)
+	_quitar_escudos()
+	var escudos0: int = _ch.escudos_dados
+	_ch._cd_ritual = 0.0
+	t = 0.0
+	while t < 20.0 and _ch.escudos_dados == escudos0:
+		await avanzar_s(0.2)
+		t += 0.2
+	_ok("5.6 y escudando", _ch.escudos_dados > escudos0)
+	await avanzar_s(1.5)
+	_quitar_escudos()
+	for g in gs:
+		(g as Combate3D).receive_damage(10000.0)
+	await avanzar(5)
+	_ch.position = _pos(Vector2i(10, 5))
+	_ch.c_estado = "vigila"
+	_jugadora(Vector2i(8, 5))
+	var d0: float = _dist_a(_ch.position)
+	f0 = _ch.flechas
+	b0 = _ch.bolas
+	await avanzar_s(3.0)
+	var d1: float = _dist_a(_ch.position)
+	_ok("5.7 sin aliados huye de ella (%.1f → %.1f u) y no ataca" % [d0, d1], _ch.aliados().is_empty() and d1 > d0 + 1.0 and _ch.flechas == f0 and _ch.bolas == b0)
+	await avanzar_s(6.0)
+	_ok("5.8 a más de DIST_HUIR_SOLO se queda donde está", _dist_a(_ch.position) >= Chaman3D.DIST_HUIR_SOLO - 0.3 and _dist_a(_ch.position) <= Chaman3D.DIST_HUIR_SOLO + 1.5, "(%.1f u)" % _dist_a(_ch.position))
+
+
+func _ok_detras(que: String, gs: Array) -> void:
+	var centro: Vector3 = ((gs[0] as Combate3D).position + (gs[1] as Combate3D).position) * 0.5
+	var lejos := Vector2(centro.x - jugador.position.x, centro.z - jugador.position.z).normalized()
+	var el := Vector2(_ch.position.x - centro.x, _ch.position.z - centro.z)
+	_ok(que, el.normalized().dot(lejos) > 0.85 and el.length() > 1.2 and el.length() < Chaman3D.DETRAS_GRUPO + 0.8, "(coseno %.2f, a %.2f u del centro)" % [el.normalized().dot(lejos), el.length()])

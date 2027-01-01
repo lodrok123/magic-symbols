@@ -101,8 +101,19 @@ func _datos() -> void:
 		if not hay:
 			sin_receta.append(id)
 	_ok("1 todos tienen receta", sin_receta.is_empty(), str(sin_receta))
-	_ok("1 los doce lanzables no entran en la R; los bebibles nuevos sí", Objetos.LANZABLES.size() == 12 and not Objetos.CONSUMIBLES.has("bomba_resina")
-		and Objetos.CONSUMIBLES.has("pocion_mayor") and Objetos.CONSUMIBLES.has("savia_aislante") and Objetos.CONSUMIBLES.has("elixir_filtro"), str(Objetos.LANZABLES))
+	# 27/12/2026: la síntesis elemental (`nucleo/grados_sintesis.gd`) añade orbes y grados lanzables, así que ya no son doce: se exige que sigan los doce
+	# de las tandas y que NINGÚN lanzable entre en la R.
+	var faltan: Array = []
+	for id in ["bulbo_luz", "bomba_resina", "bola_helada", "fruto_chispa", "bomba_humo", "tarro_baba", "cebo_miel", "odre_rocio", "piedra_repique",
+			"ovillo_raices", "saquito_vendaval", "semilla_imantada"]:
+		if not Objetos.LANZABLES.has(id):
+			faltan.append(id)
+	var en_r: Array = []
+	for id in Objetos.LANZABLES:
+		if Objetos.CONSUMIBLES.has(id):
+			en_r.append(id)
+	_ok("1 los doce lanzables de las tandas siguen y ningún lanzable entra en la R; los bebibles nuevos sí", faltan.is_empty() and en_r.is_empty()
+		and Objetos.CONSUMIBLES.has("pocion_mayor") and Objetos.CONSUMIBLES.has("savia_aislante") and Objetos.CONSUMIBLES.has("elixir_filtro"), "faltan %s · en la R %s" % [faltan, en_r])
 	_ok("1 en la bolsa, los lanzables van con las pociones", Objetos.categoria("bola_helada") == "pociones")
 
 

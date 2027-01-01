@@ -366,8 +366,7 @@ Ahora mismo hay 106 llamadas a `set_shader_parameter` solo en `agua_render_3d.gd
 `prueba_test2.gd`: parametros que viajan por script hasta cada material. Un bloque global los
 sustituye y, mas importante, **hace que un asset nuevo entre ya integrado**.
 
-Esto es tambien lo que `docs/PLAN_HOMOGENEIZAR_ARTE.md` persigue, pero atacado por el lado correcto:
-no homogeneizar los assets, sino quitarles la decision.
+Es homogeneizar el arte por el lado correcto: no homogeneizar los assets, sino quitarles la decision.
 
 ### Prioridad 2 — una rampa de luz unica
 

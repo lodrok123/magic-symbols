@@ -1,0 +1,32 @@
+; catalogo cu_contrapeso
+; titulo El contrapeso
+; tipo premio
+; necesita fuego+flecha
+; validacion pendiente
+; pide fuego
+; resuelto el.arriba
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 3
+; diseno La plataforma solo sube con peso en el plato, y el peso tiene que llegar cuando ella ya está encima. La cuesta lo trae sola. (pesos y rampas, 22/12/2026)
+; alternativa A: Subir la roca, soltarla y correr a la plataforma.
+; alternativa B: Calzar la roca en la cuesta con un jarrón, subirse y romperlo de una flecha.
+############
+#.........##
+#.........##
+#..ggg......
+............
+............
+............
+............
+; desnivel 1 1 5 2
+; desnivel 1 3 2 3
+; rampa 3 3 5 3 o
+; desnivel 6 1 9 1 2
+; desnivel 7 2 9 2 2
+; pieza el ascensor 6 2 plato=6,3 pide=1 niveles=2 vel=0.6
+; pieza cofre cofre 9 1 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza ro roca_empujable 8 3 tam=pequena
+; pieza ja jarron 9 6 botin=nada
+; pieza jb jarron 2 6 botin=nada

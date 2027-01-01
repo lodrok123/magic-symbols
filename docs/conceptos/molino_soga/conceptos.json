@@ -1,0 +1,28 @@
+{
+ "puzzles": [
+  {
+   "id": "molino_hueco",
+   "titulo": "1 · La soga en un hueco del muro",
+   "nivel": "Catálogo, Gondemunde (fuera de la ruta)",
+   "sala": 0,
+   "receta": "Fuego + Flecha · Agua + Flecha.",
+   "objetivo": "El arreglo más pequeño: que la soga exista y se le pueda dar.",
+   "antes": "La acequia está llena y parada. La compuerta, abajo, sigue atada con una soga.",
+   "solucion": "Quemar la soga: la compuerta cae, el agua corre, la rueda gira y la reja se abre.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Nada por construir.",
+   "huella": "ca9f7e459a77"
+  },
+  {
+   "id": "molino_rueda_seca",
+   "titulo": "2 · La rueda en seco, bajo la compuerta",
+   "nivel": "Catálogo, Gondemunde (fuera de la ruta)",
+   "sala": 0,
+   "receta": "Fuego + Flecha · Agua + Haz · Agua + Flecha.",
+   "objetivo": "Que se entienda mirando que a la rueda le falta agua, y que haya dos ideas: soltar la del pueblo o echar la tuya.",
+   "antes": "Arriba, el manantial choca con una compuerta atada. Debajo, la rueda está parada en una acequia seca.",
+   "solucion": "Quemar la soga para soltar el agua, o echar agua propia a la acequia. La rueda gira y la reja se abre.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Nada por construir.",
+   "huella": "0406f65c4874"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/carbon.glb" id="1_f6win"]
+
+[node name="carbon" type="Node3D" unique_id=123131650]
+metadata/id = "carbon"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=2058093674]
+
+[node name="carbon2" type="Node3D" parent="modelo" unique_id=2108842717 instance=ExtResource("1_f6win")]
+transform = Transform3D(0.95214784, 0, 0, 0, 0.95214784, 0, 0, 0, 0.95214784, 0, 0, 0)

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 22/10 · SER EMPUJADO Y LEVANTARSE de los goblins (clips «BeHit_FlyUp» y «Stand_Up1», ver Pj3D._preparar_empujado). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_empujado_goblin.gd
 ## Lo que comprueba, para el guerrero Y el arquero:
@@ -16,16 +16,10 @@ const IDS: Array = ["goblin_warrior_chibi", "goblin_archer_chibi", "goblin_asesi
 
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	await process_frame
 	_montar()
 	for id in IDS:
@@ -33,9 +27,8 @@ func _initialize() -> void:
 		_vuelo(id)
 		_muerte_en_vuelo(id)
 	_suave()
-	_escudo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	await _escudo()
+	_cerrar_prueba()
 
 
 func _montar() -> void:
@@ -222,7 +215,8 @@ func _vuelo(id: String) -> void:
 	_ok("%s · ya no está empujado" % id, not g.en_empujado())
 	g.quieto = true                      # (si no, se iría a por la jugadora, que está al lado)
 	# 28/10: 10 fotogramas y no 6: el idle de un goblin va a ×RITMO_GOBLIN (0,8) y la mezcla con la pose del levantarse (que va sin ritmo) tarda ~1 fotograma más en acabar.
-	for _i in range(10):
+	# 26/12: 25 y no 10: al caer empieza a perseguirla y el filtro de locomoción (11/12) sostiene el paso LOCO_PARADA s; a los 10 aún frenaba y se medía media mezcla.
+	for _i in range(25):
 		_paso(g)
 	var c2: Vector3 = _cadera(g)
 	_ok("%s · vuelve a Idle" % id, g.pj.estado_anim() == "idle", g.pj.estado_anim())
@@ -272,6 +266,7 @@ func _escudo() -> void:
 	var lejos: float = 0.0
 	for _i in range(60):
 		_paso(g)
+		await process_frame      # 27/12/2026: el agarre (`AgarreEscudo3D`) se calcula al actualizar el esqueleto, y eso solo pasa en un fotograma del motor
 		e._colocar()
 		y_max = maxf(y_max, e.global_position.y)
 		var c: Array = g.pj.cadera_mundo()

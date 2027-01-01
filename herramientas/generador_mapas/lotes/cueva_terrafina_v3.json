@@ -37,6 +37,19 @@
 					"jefe_da": "fragmento_savia:1+engarce_glifo:1+oro:150+pocion_grande:2"
 			},
 			"receta_de": "cueva_terrafina_v3",
+			"parametros_pieza": {
+				"23,106": "dormido=si hambre=0",
+				"28,106": "hambre=75",
+				"25,109": "hambre=25 somnolencia=20",
+				"30,110": "hambre=80",
+				"27,111": "hambre=25 somnolencia=20"
+			},
+			"piezas_mano": [
+				"pieza gat_sal_1 sal 23 104",
+				"pieza gat_sal_2 sal 31 111",
+				"pieza gat_ranura sal 22 103 forma=ranura dir=n",
+				"pieza gat_jaula jaula 21 107 dir=e"
+			],
 			"anadidos": [
 				{
 					"que": "enemigo",

@@ -1,18 +1,19 @@
 # Haz de gas: port fiel a Godot 4.7 de la demo de gas 3D de three.js (9/11/2026)
 
+> Puesto al día el 27/12/2026 contra el código y DECISIONES_VIGENTES.
+
 Origen: https://github.com/lejrimostfa/force-field-vfx-threejs (MIT, Copyright (c) 2026 lejrimostfa). El aviso completo está en
-`laboratorios/haz_gas/LICENSE_force_field_vfx.txt` y cada archivo portado lo cita en su cabecera. Es una **prueba aislada del lab**: no toca `fuego_toy.gd`
-ni nada del juego. La versión CPU de bocanadas (F12, `laboratorios/haz_masa/`, `docs/HAZ_FUEGO_VS_DEMO_2026-11-09.md`) se queda para comparar.
+`presentacion/vfx/haz_gas/LICENSE_force_field_vfx.txt` y cada archivo portado lo cita en su cabecera. Empezó como prueba aislada del lab; hoy **el juego lo usa**
+para los haces (`presentacion/vfx/toy/haz_gas_juego.gd`, ver «En el JUEGO»). Se conserva como referencia técnica y por la atribución.
 
 ## Cómo abrirlo
 
 - `laboratorios/LabVfxComparativa3D.tscn` (F6) y **Mayús+F12**: esfera escudo → muro → nada (sale). Al entrar se esconden el suelo, los cubos, el sol y el panel del lab,
   y el entorno pasa a negro con ACES y glow, como la demo. Al salir vuelve todo.
 - Dentro: **ESPACIO** chorro sí/no · **C** cámara (la de la demo → órbita automática de la demo → la cámara del juego) · **O** esfera/muro · **1 2 3 4** calidad low/med/high/ultra ·
-  **K** paleta (pablo/demo) · **T** filtro temporal · **P** pausa · **H** HUD · ratón: arrastrar orbita, rueda acerca. A la derecha están los **8 mandos de la demo** (Viento, Empuje tras el choque,
+  **Y** paleta (pablo/demo) · **T** filtro temporal · **P** pausa · **H** HUD · **AvPág / RePág** reacción del choque · **Tab** identidad del elemento sí/no · ratón: arrastrar orbita, rueda acerca. **Z** (del lab) cambia de elemento. A la derecha están los **8 mandos de la demo** (Viento, Empuje tras el choque,
   Turbulencia, Remolinos, Desgarro fino, Viscosidad, Espesor del humo, Humo del fuego). Arriba: calidad, celdas, fps y ms de GPU por etapa.
 - Prueba: `godot --path . --resolution 1280x720 --script res://herramientas/prueba_gas_haz.gd` (con ventana; sin ventana solo hace lo de CPU y lo dice con AVISO). `-- ms` solo mide tiempos.
-- Capturas: `godot --path . --resolution 1280x720 --script res://herramientas/captura_gas_haz.gd -- [carpeta] [esfera,muro] [demo,cerca,contra,juego] [1,3,6] [low] [pablo|demo]`.
 - Recursos horneados (solo si se cambian los generadores): `godot --headless --path . --script res://herramientas/hornear_haz_gas.gd`.
 
 ## Archivo por archivo
@@ -50,7 +51,7 @@ ni nada del juego. La versión CPU de bocanadas (F12, `laboratorios/haz_masa/`, 
 3. **Bloom**: el glow del WorldEnvironment en vez del BloomNode de three (mismo umbral 1,1; el reparto por niveles no es idéntico). La **viñeta** va antes del bloom (en la demo, después).
 4. **Paleta**. Pablo: rojos y naranjas con contraste, NUNCA amarillo ni blanco quemado. Con la paleta exacta de la demo el núcleo del chorro sale (246, 191, 64) en pantalla (amarillo).
    Por defecto va la paleta **«pablo»**: el tramo «yellow» de fireColor pasa a (1, 0,27, 0,02) y el «white» a (1, 0,34, 0,05), y holdHue comprime más (0,5 en vez de 0,22); núcleo
-   (239, 135, 27). Las chispas: (1, 0,3, 0,05)·(calor²·6 + 0,6). **K** vuelve a la de la demo tal cual (y la HOJA_RESUMEN tiene las dos).
+   (239, 135, 27). Las chispas: (1, 0,3, 0,05)·(calor²·6 + 0,6). **Y** vuelve a la de la demo tal cual (y la HOJA_RESUMEN tiene las dos).
 5. **Chispas bajo el suelo**: la esfera de la demo (centro a 2 m, radio 2,1) entra 0,1 m en el suelo; en la demo algunas chispas pasan un fotograma bajo el suelo (tapadas por él). Aquí nacen
    encima y, si tras el rebote siguen dentro del escudo, se sacan en horizontal. Así la prueba puede exigir que ninguna atraviese suelo ni escudo.
 6. **normalize(viento)** con el viento a 0 da NaN en la demo; aquí la dirección no depende del módulo (con viento > 0 es idéntico).
@@ -89,17 +90,6 @@ cociente no cambia, y casi toda esa divergencia está en el chorro (34 m/s forza
 masa que se amontona contra el escudo y lo envuelve pasado su ecuador, pliegues oscuros de hollín donde se frena, chispas en estela que rebotan en el suelo, suelo y acantilado iluminados por el
 fuego y la lámpara azul con humo azulado al otro lado. Suelo medido: (100, 28, 0) frente a (109, 33, 0) en demo_6.
 
-## Qué haría falta para meterlo en el juego
-
-- **Coste**: low cuesta 0,5-1,6 ms de GPU en una 3070 por instancia (0,5 M celdas + raymarch a media resolución). Para el juego (2.5D, varios hechizos, gama media) haría falta una rejilla más
-  pequeña y ajustada al haz (p. ej. 64×32×32 sobre 4×2×2 m: ~1/8 de celdas), Jacobi 8-12, raymarch a 1/3 de resolución con 32 pasos, y quizá un paso de simulación cada dos fotogramas.
-- **Dominio móvil siguiendo al haz**: el dominio ya es un nodo con transformación (la vista de juego lo usa). Para que siga a la jugadora mientras se mueve hay que desplazar el contenido
-  (advección por el movimiento del dominio, o recentrar por celdas enteras y vaciar la franja que entra) en vez de mover solo la caja; y orientarla con el haz.
-- **Varias instancias**: un HazGasSolver por haz vivo (las texturas son de cada uno) y un solo CompositorEffect que haga raymarch de todas las cajas en una pasada (o una por caja con
-  mezcla), con tope (2-3) y reciclado; o un único dominio compartido si los haces están cerca.
-- **Estilo**: el juego es de bordes recortados; este volumen es suave. Si se integra habría que decidir con Pablo si se quiere el volumen tal cual o un umbral/banda sobre él.
-- **Plataformas**: necesita Forward+ o Mobile con RenderingDevice (no Compatibility) y compute; sin ventana no hay nada (las pruebas de GPU van con ventana).
-
 ## Prototipo A (9/11): MODO TOON con el lenguaje de FuegoToy
 
 La simulación es la misma; solo cambia el DIBUJO (`shaders/raymarch_toon.glsl`). Es el modo **por defecto** de Mayús+F12 y se ve en el entorno NORMAL del lab (suelo, cubos, sol, cámara del juego). **R** alterna toon / realista (el realista vuelve al escenario negro de la demo), con la misma simulación y la misma cámara.
@@ -115,9 +105,7 @@ La simulación es la misma; solo cambia el DIBUJO (`shaders/raymarch_toon.glsl`)
 
 **Prueba** (`prueba_gas_haz.gd`, con ventana, 0 fallos): en los píxeles de fuego el H medio es ~19°, el p95 ~36° y no hay ninguno en 45-70°; S media 0,88; transición del borde ~2 px de pantalla (realista: 4-7 px); hay humo pardo (H ~16°).
 
-**Capturas**: `docs/capturas/vfx_en_juego/haz_gas_toon/` (`<toon|realista|fuegotoy>_<esfera|muro>_<juego|lateral>_<1s|3s|6s|apagado>.png` y `HOJA_RESUMEN.jpg`). Script: `herramientas/captura_gas_toon.gd`.
-
-**Opinión**: el color, el borde y las lenguas son ya los del fuego aprobado (misma rampa, mismo umbral y blandura). Contra la esfera se lee como una bola de FuegoToy grande que envuelve el escudo, y se ve bien. Lo que todavía delata la simulación: (1) contra la cara plana del muro el fuego se aplasta en una lámina y salen cantos rectos y algún peine vertical, que es la rejilla de 0,19 m de la demo vista de canto; (2) al disiparse, el hollín queda en manchas pardas deshilachadas, no en bocanadas; (3) es mucho más GRANDE que el haz del juego (la masa ocupa el tamaño del obstáculo) y no tiene el resplandor ni la mancha de luz del FuegoToy. Si Pablo ve el canto del muro como rejilla, la opción B sería no dibujar el campo sino emitir bocanadas (las láminas billboard de FuegoToy) donde la simulación diga que hay fuego (un MultiMesh leído del gas), que esconde la rejilla del todo.
+**Capturas**: `docs/capturas/vfx_en_juego/haz_gas_toon/` (`<toon|realista|fuegotoy>_<esfera|muro>_<juego|lateral>_<1s|3s|6s|apagado>.png` y `HOJA_RESUMEN.jpg`).
 
 ## Modo PROCEDURAL (9/11): la estructura se respeta al cambiar el haz
 
@@ -127,7 +115,7 @@ La simulación es la misma; solo cambia el DIBUJO (`shaders/raymarch_toon.glsl`)
 - **Grosor**: w = (ancho/0,15)/(largo/3). beamR0 = 0,3w y beamR1 = 0,8w.
 - **Escala transversal**: M = max(R1/0,8, tamaño del obstáculo / el de la demo), entre 0,4 y 3. Escalan con M (`ESC_M` en los shaders): la piel (0,5) y el wrap del escudo, el radio (0,9) y las ráfagas de la alimentación y su punto (0,35), el bamboleo del eje y del objetivo, los periodos de la turbulencia (16, 9) y del desgarro fino (4,5, 2,3), las lenguas del toon y los márgenes del dominio (2,6 detrás, 7,7M aguas abajo o 10,8M sin obstáculo, 7,9M encima, 3,9M a los lados).
 - **Celda**: h = 0,1875·clamp(min(M, R1/0,8), 0,5, 2). La rejilla se ajusta (de 88×56×64 a 280×176×176) con tope 320×192×192. El raymarch toon da pasos de ≤ 1,2 celdas.
-- **Teclas** dentro de Mayús+F12: U/J largo, I/K alto, O/L ancho (×1,2), B obstáculo (esfera → caja → nada), N/M su tamaño, V/F su distancia. Cada cambio rehace la simulación. El rótulo enseña los valores y lo derivado. La paleta pasa a Y.
+- **Teclas** dentro de Mayús+F12: U/J largo, I/K alto, O/L ancho (×1,2), B obstáculo (esfera → caja → nada), N/M su tamaño, V/F su distancia. Cada cambio rehace la simulación. El rótulo enseña los valores y lo derivado.
 - **Prueba** (`prueba_gas_haz.gd -- barrido`, con ventana): 20 casos (largo ×0,5/1/2 × ancho ×0,5/1/2, alto ×0,7/1,5, esfera 0,4/1,2, caja 0,7/1,4, sin obstáculo, ᚲ+ᛁ, ᚲ+ᛁᛁᛁ, ᚲ+ᛁ+ᛏ, ᚲ+ᛁ+ᚷ), todos OK:
   - eje caliente (T 0,73-1,40);
   - hollín del eje ≤ 1/2 del de la masa (cociente 2,4-13);
@@ -141,7 +129,7 @@ La simulación es la misma; solo cambia el DIBUJO (`shaders/raymarch_toon.glsl`)
   2. Con largo ×2 y ancho ×0,5 (w = 0,25), R0 = 0,075 u = 0,8 celdas: la simulación lo sostiene, pero el chorro toon se rompe en el tramo medio. Lo arregla bajar el tope inferior de la celda (0,5 → 0,25) y subir RES_MAX, o un dominio más estrecho alrededor del chorro.
   3. Con un umbral absoluto de vuelta (2 u/s), los casos con M ≥ 2 daban un 3-5,7 %: el chapoteo del choque escala con la masa. Si se quiere absoluto, el parámetro es el viento o el empuje × M.
   4. Con una caja alta, el fuego la rodea por los lados y apenas pasa por encima (32 celdas).
-- **Capturas**: `docs/capturas/vfx_en_juego/haz_gas_procedural/` (`HOJA_LATERAL.jpg`, `HOJA_JUEGO.jpg`; `captura_gas_procedural.gd`).
+- **Capturas**: `docs/capturas/vfx_en_juego/haz_gas_procedural/` (`HOJA_LATERAL.jpg`, `HOJA_JUEGO.jpg`).
 - **Tamaño de los haces (12/11)**: la escala transversal **k** (`HazGas.escala_de`) entra en `derivar_haz` como `cfg["escala"]`. Ver la sección «Tamaño de los haces» de `docs/GAS_VIENTO_RAYO_2026-11-11.md`. Con k = 1 todo es lo de arriba, sin cambios.
 
 ## En el JUEGO (9/11): el haz de gas toon contra cualquier sólido
@@ -165,12 +153,6 @@ La simulación es la misma; solo cambia el DIBUJO (`shaders/raymarch_toon.glsl`)
 
 **Coste** (RTX 3070, 1280×720, calidad low): 2,4-7,2 ms de GPU por haz. De frente, unos 4; en diagonal y en esquina, 6-7, porque el dominio orientado cubre más píxeles. Con 2 a la vez, hasta ~12 ms.
 
-**Lo que no está bien todavía**:
-1. Al apagarse el haz (0,9 s) la masa se enfría bajo el umbral del toon en ~0,5 s: a 1,6 s casi no queda fuego ni humo visible. Si Pablo quiere que se quede más, el parámetro es el enfriamiento (`cool`) o el umbral del humo después del corte.
-2. La foto del dragón sale tapada por el decorado del lab.
-3. Los muros del juego son cajas de casilla: contra una cara plana el fuego se aplasta y se notan cantos rectos, como en el lab.
-4. Coste: 2 haces de gas en diagonal llevan la GPU a ~12 ms.
-
 **Capturas**: `docs/capturas/vfx_en_juego/haz_gas_juego/` (`<caso>_juego.jpg`, `_juego_16.jpg`, `_lateral.jpg`, dragón y `HOJA_RESUMEN.jpg`).
 
 ## MODO AGUA (10/11): el haz de agua con el mismo gas
@@ -181,5 +163,5 @@ Item 5 del top 5 de `docs/TECNICAS_REPO_GAS_OTROS_ELEMENTOS_2026-11-10.md`. **No
 - **Dibujo** (`shaders/raymarch_toon_agua.glsl`, misma superficie: umbral 0,3 y blandura 0,22): los tres tonos por umbral del AguaToy (HONDO/SOMERO en 3 bandas y ESPUMA), las cáusticas T_Noise_Wf4, el flujo T_Noise_W5i/Wo14 arrastrado por la velocidad del gas y el borde por fresnel con la normal del campo. Los colores llegan en una textura de 8×1 hecha con `AguaPaleta` (`HazGas.paleta_agua`). Las chispas son gotas (`haz_gas_gotas_toon.gdshader`, 1 de cada 3, SOMERO con cabeza de ESPUMA). El fuego sigue con `raymarch_toon.glsl` sin tocar.
 - **Juego**: `VfxToyJuego._haz` → `HazGasJuego.haz(..., "agua")` si `HazGasJuego.disponible("agua")`: ajuste `magic_symbols/vfx_haz_gas_agua` (true de serie) y RenderingDevice. El AguaToy se crea igual y se esconde (`ocultar_toy`). Sin GPU, con el ajuste apagado o con el tope lleno (2 gases entre fuego y agua), sale el AguaToy HAZ de siempre. Un dominio solo se reutiliza para el mismo elemento.
 - **Lab** (`LabVfxComparativa3D`): **Z** hasta «AGUA» y **Mayús+F12** (esfera) → **Mayús+F12** otra vez (el muro de prueba del lab, 1 × 2,4 × 0,3 m) → otra vez sale. Dentro: **B** esfera → caja → nada (al aire), **C** cámara (juego / lateral), ESPACIO chorro. Con el gas puesto, Z lo pasa de agua a fuego y vuelta.
-- **Prueba**: `herramientas/prueba_haz_gas_agua.gd` (sin ventana: ajuste, parámetros, fuego intacto, dominio, paleta y fallback; con ventana: al aire y contra un muro en el Bosque 01, tope mixto, fallback del ajuste, lógica igual y coste). **Capturas**: `docs/capturas/vfx_en_juego/haz_agua_gas/` (`aire_*`, `muro_*` del juego y `lab_*` del lab; `herramientas/captura_gas_agua.gd`).
+- **Prueba**: `herramientas/prueba_haz_gas_agua.gd` (sin ventana: ajuste, parámetros, fuego intacto, dominio, paleta y fallback; con ventana: al aire y contra un muro en el Bosque 01, tope mixto, fallback del ajuste, lógica igual y coste). **Capturas**: `docs/capturas/vfx_en_juego/haz_agua_gas/` (`aire_*`, `muro_*` del juego y `lab_*` del lab).
 - **Coste** (RTX 3070, 1280×720, low): en el juego 0,9-1,5 ms de GPU por haz (simulación 0,15-0,2 y volumen 0,7-1,25), más barato que el de fuego (dominio más bajo y sin humo). En el lab, con el haz de referencia y la cámara cerca, 1,9-3,2 ms.

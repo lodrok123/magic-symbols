@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://presentacion/vfx/toy/impacto_toy_base.gd"
 
 ## IMPACTO POR CAPAS (25/11/2026, prueba de traducir impactos de Effekseer a nuestros shaders).
 ## Un reproductor GENÉRICO: recibe una «receta» (lista de capas con tiempos, tamaños y fundidos, recetas_effekseer.gd) y la dibuja SOLO con piezas que ya existen en el juego:
@@ -37,15 +37,11 @@ const TEXTURAS: Dictionary = {"destello": SpriteToy.T_DESTELLO, "estallido": Spr
 
 var receta: Dictionary = {}
 var elemento: String = "fuego"
-var normal: Vector3 = Vector3.UP
-var radio: float = RADIO_REF
 var suelo_y: float = -1.0e9                   ## altura (mundo) del suelo: chispas, gotas y piedras no bajan de aquí (el lab pone 0)
 
-var _t: float = -1.0
 var _dur: float = 1.0
 var _k: float = 1.0
 var _pal: Dictionary = {}
-var _plano: Node3D = null
 var _capas: Array = []                        ## [{def, nodos: [...], parts: [...], mm, humo, emitidas}]
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _giro_esfera: float = 0.0
@@ -112,20 +108,8 @@ func _ready() -> void:
 	avanzar_a(0.0)
 
 
-func lanzar(_v: float = -1.0) -> void:
-	pass
-
-
-func morir() -> void:
-	queue_free()
-
-
 func duracion() -> float:
 	return _dur
-
-
-func tiempo() -> float:
-	return maxf(_t, 0.0)
 
 
 func _process(delta: float) -> void:

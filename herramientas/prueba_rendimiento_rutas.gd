@@ -7,7 +7,7 @@ extends "res://herramientas/escenario_base.gd"
 ##     (solo mira solidez), la regla de altura la invalida y el A* propio recorre todo lo alcanzable antes de rendirse. Se restaura el terreno al acabar.
 ## Mide mediana y p99 (en us) por separado para las consultas con ruta y sin ruta, y afirma:
 ##   · que «hay ruta» o «no hay» coincide con las componentes conexas calculadas aquí aparte (BFS con `arista_ok`, sin tocar el código de Caminos3D);
-##   · que las rutas encontradas son IDÉNTICAS casilla a casilla a las de referencia (huella del texto de todas, medida con el A* anterior a la tarea 19).
+##   · que las rutas encontradas son IDÉNTICAS casilla a casilla a las de referencia (huella del texto de todas; ver `REFERENCIA`).
 ## El tiempo NO es comprobación (depende de la carga de la máquina): si el p99 sin ruta pasa de 1 ms se imprime `AVISO`.
 
 const MAPAS: Array = [
@@ -20,10 +20,11 @@ const PARES_SIN_RUTA: int = 300
 const PASADAS: int = 3                           ## cada consulta se repite en tres pasadas y las tres cuentan en la estadística (la primera es la que compara rutas)
 const LIMITE_SIN_RUTA_US: float = 1000.0
 ## Huellas de REFERENCIA: «mapa|lote» -> [huella del texto de todas las rutas encontradas, casillas totales, consultas con ruta, consultas sin ruta].
-## Medidas con el A* ANTERIOR a la tarea 19 (commit 681fc8f3). Si cambian, ya no se devuelven las mismas rutas.
+## Las de la cueva, medidas con el A* ANTERIOR a la tarea 19 (commit 681fc8f3). Las del bosque, regrabadas el 31/12/2026: sus colisiones cambiaron del 17 al 22/12 y el buscador no (la cueva sigue
+## dando la huella de entonces). Si cambian, ya no se devuelven las mismas rutas: mirar antes si ha cambiado el mapa o el buscador.
 const REFERENCIA: Dictionary = {
-	"Bosque 01 v01|natural": [903628519, 9020, 300, 300],
-	"Bosque 01 v01|barrera": [3013291275, 5817, 300, 300],
+	"Bosque 01 v01|natural": [3344962387, 8729, 300, 300],
+	"Bosque 01 v01|barrera": [782568052, 5451, 300, 300],
 	"Cueva Resonante|natural": [3013720149, 2792, 300, 300],
 	"Cueva Resonante|barrera": [66092694, 2811, 300, 300],
 }
@@ -128,6 +129,7 @@ func _lote(nombre: String, lote: String, lado: int) -> void:
 	var casillas: int = 0
 	var mal_con: int = 0
 	var mal_sin: int = 0
+	var mal_paso: int = 0                       # pasos de una ruta que no son entre vecinas o que no se pueden dar
 	var rapidas0: int = int(red.get("sin_ruta_rapidas")) if "sin_ruta_rapidas" in red else 0
 	for pasada in range(PASADAS):
 		for par in con:
@@ -139,6 +141,10 @@ func _lote(nombre: String, lote: String, lado: int) -> void:
 					mal_con += 1
 				casillas += r.size()
 				texto += str(r) + "\n"
+				for i in range(1, r.size()):
+					var d: Vector2i = r[i] - r[i - 1]
+					if maxi(absi(d.x), absi(d.y)) != 1 or not Caminos3D.transitable(r[i]) or not Caminos3D.arista_ok(r[i - 1], r[i]):
+						mal_paso += 1
 		for par in sin:
 			var t0: int = Time.get_ticks_usec()
 			var r: Array[Vector2i] = Caminos3D.camino(par[0], par[1])
@@ -148,6 +154,7 @@ func _lote(nombre: String, lote: String, lado: int) -> void:
 	var huella: int = texto.hash()
 	_ok("%s %s: las %d consultas de pares conectados encuentran ruta" % [nombre, lote, con.size()], mal_con == 0, "%d sin ruta o mal formada" % mal_con)
 	_ok("%s %s: las %d consultas entre componentes distintas no encuentran ruta" % [nombre, lote, sin.size()], mal_sin == 0, "%d con ruta" % mal_sin)
+	_ok("%s %s: cada paso de cada ruta es entre casillas vecinas y se puede dar" % [nombre, lote], mal_paso == 0, "%d pasos imposibles" % mal_paso)
 	if lote == "barrera":
 		_ok("%s %s: hay consultas sin ruta (el caso difícil existe en el lote)" % [nombre, lote], sin.size() >= 100, "%d" % sin.size())
 	else:

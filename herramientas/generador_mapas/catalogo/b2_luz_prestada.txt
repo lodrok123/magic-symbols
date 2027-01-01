@@ -1,0 +1,33 @@
+; catalogo b2_luz_prestada
+; titulo La luz prestada
+; tipo premio
+; necesita fuego+flecha+rebote
+; validacion pendiente
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; pide encender el farol móvil. El candil izquierdo es opcional.
+; El candil frío atrae a Buscar. Ya encendido deja libre el tiro. Con dos rebotes se puede saltar la preparación.
+; prueba solucion prepara: golpe fuego cerca con flecha desde 2:4 | espera cerca encendido | reinicia br | golpe fuego 4:0 con flecha+rebote+buscar desde 4:5 | espera br encendido | max 8 | abre cofre
+; prueba solucion prepara2: golpe fuego cerca con flecha desde 2:4 | espera cerca encendido | reinicia br | reposo 0.6 | golpe fuego 4:0 con flecha+rebote+buscar desde 4:5 | espera br encendido | max 8
+; prueba nada_senuelo: reinicia br | golpe fuego 4:0 con flecha+rebote+buscar desde 4:5 | nunca br encendido | durante 8
+; prueba control_desfase: reinicia br | reposo 0 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | nunca br encendido | durante 8
+; prueba solucion manual1: reinicia br | reposo 0.25 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | espera br encendido | max 8
+; prueba solucion manual2: reinicia br | reposo 0.5 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | espera br encendido | max 8
+; prueba solucion manual3: reinicia br | reposo 0.75 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | espera br encendido | max 8
+##########
+#........#
+#.T......#
+##.#.#...#
+#....#.T.#
+#....#####
+#........#
+..........
+; muros_ruina 0 0 9 5
+; pieza m1 decorado 2 3 modelo=ss_wall_dmg_02 bajo=si
+; pieza cerca brasero 2 2
+; pieza mv0 decorado 4 3 modelo=ss_wall_dmg_02 bajo=si
+; pieza br brasero 7 4 ruta=8,4 vel=2.5
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 8 6 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

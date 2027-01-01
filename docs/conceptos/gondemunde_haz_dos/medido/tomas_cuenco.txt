@@ -1,0 +1,37 @@
+; catalogo tomas_cuenco
+; titulo Las dos tomas: el cuenco y la lejana
+; tipo paso
+; necesita agua+haz+flecha | agua+muro+flecha | agua+haz
+; validacion pendiente
+;  29/12/2026 · Medida para la tanda gondemunde_haz_dos con el haz de 2 casillas. NO está en el catálogo ni montada: espera la revisión de Pablo.
+;  Medir: tools\gd_claude.ps1 comprobar_puzles_agua -Extra "tomas_cuenco +catalogo=<ruta absoluta de esta carpeta>"
+; resuelto rj.abierta
+; bioma ruinas
+; espejo no
+; solo_mano si
+; prueba solucion A: golpe agua cu con linea_x desde 3:2 | reposo 1.4 | cruza 3:2 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4 | reposo 1 | cruza 3:4 a 4:2
+; prueba solucion B: golpe agua cu con linea_z desde 5:3 | reposo 1 | cruza 5:3 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+; prueba solucion C: golpe agua tb con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 4:3 corriendo | golpe agua cu con linea_x desde 4:3 | espera rj abierta | max 4
+; prueba solucion D: golpe agua cu con linea_x desde 3:2 | reposo 1.4 | cruza 3:2 a 2:6 corriendo | golpe agua tb con linea_x desde 2:6 | espera rj abierta | max 4
+; prueba solucion E: golpe agua cu con flecha+linea_z desde 4:4 | reposo 1 | cruza 4:4 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+; prueba solucion F_lenta: golpe agua cu con linea_x desde 3:2 | reposo 5 | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+; prueba solucion G_cinco_flechas: golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+; prueba solucion H: golpe agua tb con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 5:3 corriendo | golpe agua cu con linea_z desde 5:3 | espera rj abierta | max 4
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_flechas: golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua tb con flecha desde 3:4 | nunca rj abierta | durante 4
+; prueba nada_ancho: golpe agua cu con linea_z+linea_z+linea_z desde 5:3 | nunca rj abierta | durante 5
+; prueba nada_un_sitio: golpe agua cu con linea_x desde 4:3 | reposo 1.4 | golpe agua tb con linea_x+linea_x+linea_x desde 4:3 | nunca rj abierta | durante 4
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza rj puerta 4 1 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza cu lengua 5 2 tipo=cuenco reja=rj fuga=0.15 flag=$NIVEL.$ID.puerta
+; pieza tb pulsador 1 7 modo=agua rearme=3
+; pieza cierre logica 4 1 modo=y entradas=cu.suelta+tb.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir y=cu.fijar

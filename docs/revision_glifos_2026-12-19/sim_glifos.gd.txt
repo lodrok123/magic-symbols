@@ -1,0 +1,107 @@
+extends SceneTree
+## Simulación de dibujo con la GEOMETRÍA DE LA RUNA (no con la tabla): proporciones del PNG, giro de la mano, escala, temblor,
+## esquinas redondeadas, sentido y orden de trazos al azar. Cuenta aciertos, rechazos y confusiones por glifo.
+
+const RUNAS_SELLOS := {
+	"flecha": [[Vector2(21, 11), Vector2(15, 3), Vector2(15, 28), Vector2(7, 20)]],
+	"rebote": [[Vector2(4, 2), Vector2(4, 28), Vector2(28, 2), Vector2(28, 28), Vector2(4, 2)]],
+	"barrera": [[Vector2(14, 2), Vector2(4, 14), Vector2(14, 26), Vector2(24, 14), Vector2(14, 2)]],
+	"repeticion": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 10), Vector2(18, 2)], [Vector2(8, 18), Vector2(18, 10)]],
+	"pulso": [[Vector2(4, 2), Vector2(24, 30)], [Vector2(24, 2), Vector2(4, 30)]],
+	"raido": [[Vector2(6, 30), Vector2(6, 2), Vector2(18, 9), Vector2(6, 16), Vector2(20, 30)]],
+	"permanencia": [[Vector2(14, 2), Vector2(14, 30)], [Vector2(4, 2), Vector2(14, 14), Vector2(24, 2)]],
+	"perforar": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 8), Vector2(20, 16), Vector2(8, 24)]],
+	"buscar": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 4), Vector2(18, 12)], [Vector2(8, 14), Vector2(18, 22)]],
+	"suelo": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 2), Vector2(18, 9), Vector2(8, 16), Vector2(18, 23), Vector2(8, 30)]],
+	"altura": [[Vector2(14, 4), Vector2(14, 30)], [Vector2(4, 14), Vector2(14, 4), Vector2(24, 14)]],
+	"retardo": [[Vector2(4, 2), Vector2(24, 2), Vector2(4, 30), Vector2(24, 30), Vector2(4, 2)]],
+	"retardo_z": [[Vector2(4, 2), Vector2(24, 2), Vector2(4, 30), Vector2(24, 30)]],
+	"retardo_4trazos": [[Vector2(4, 2), Vector2(24, 2)], [Vector2(4, 30), Vector2(24, 30)], [Vector2(4, 2), Vector2(24, 30)], [Vector2(24, 2), Vector2(4, 30)]],
+}
+const RUNAS_ELEMENTOS := {
+	"fuego": [[Vector2(20, 4), Vector2(8, 16), Vector2(20, 28)]],
+	"agua": [[Vector2(8, 28), Vector2(8, 4), Vector2(17, 13)]],
+	"tierra": [[Vector2(4, 28), Vector2(4, 4), Vector2(14, 13), Vector2(24, 4), Vector2(24, 28)]],
+	"rayo": [[Vector2(2, 8), Vector2(10, 16), Vector2(18, 8), Vector2(26, 16)]],
+	"hielo": [[Vector2(12, 2), Vector2(12, 30)], [Vector2(6, 8), Vector2(18, 22)]],
+	"viento": [[Vector2(4, 28), Vector2(4, 4), Vector2(20, 14), Vector2(20, 28)]],
+}
+
+var rng := RandomNumberGenerator.new()
+
+func _initialize() -> void:
+	rng.seed = 1912
+	var sellos: Dictionary = TrazosRectos.SELLOS.duplicate()
+	var candidato: String = OS.get_environment("RETARDO")
+	if candidato == "":
+		candidato = "R,DL,R,UL"
+	sellos["retardo"] = candidato
+	print("RETARDO candidato = ", candidato)
+	_vocab("SELLOS", RUNAS_SELLOS, sellos)
+	_vocab("ELEMENTOS", RUNAS_ELEMENTOS, TrazosRectos.ELEMENTOS)
+	quit()
+
+func _vocab(titulo: String, runas: Dictionary, vocab: Dictionary) -> void:
+	print("== ", titulo)
+	for nombre in runas:
+		var esperado: String = String(nombre).replace("_4trazos", "").replace("_z", "")
+		var bs := 0; var ts := 0
+		var bien := 0; var rech := 0; var conf := {}; var total := 0; var lect := {}
+		for giro in [-15.0, -8.0, 0.0, 8.0, 15.0]:
+			for escala in [Vector2(1, 1), Vector2(0.8, 1.2), Vector2(1.25, 0.85)]:
+				for ruido in [0.0, 1.5, 3.0]:
+					for redondeo in [0.0, 0.12]:
+						total += 1
+						if absf(giro) < 10.0:
+							ts += 1
+						var trazos: Array = _dibujar(runas[nombre], giro, escala, ruido, redondeo)
+						var r: Dictionary = TrazosRectos.reconocer(trazos, vocab)
+						if bool(r["accepted"]) and String(r["name"]) == esperado:
+							bien += 1
+							if absf(giro) < 10.0:
+								bs += 1
+						elif bool(r["accepted"]):
+							conf[r["name"]] = int(conf.get(r["name"], 0)) + 1
+							lect[r["secuencia"]] = true
+						else:
+							rech += 1
+							if lect.size() < 3:
+								lect[String(r["secuencia"]) + " ~" + String(r["name"])] = true
+		print("%-16s giro<=8: %2d/%d · todo: %3d/%d bien · %3d rechazados · confundido: %s · lecturas malas: %s" % [nombre, bs, ts, bien, total, rech, str(conf), str(lect.keys().slice(0, 3))])
+
+func _dibujar(trazos_runa: Array, giro_g: float, escala: Vector2, ruido: float, redondeo: float) -> Array:
+	var orden: Array = range(trazos_runa.size())
+	orden.shuffle()
+	var res: Array = []
+	for i in orden:
+		var pts: Array = (trazos_runa[i] as Array).duplicate()
+		if rng.randf() < 0.5:
+			pts.reverse()
+		var poly: Array = []
+		for p in pts:
+			poly.append((Vector2(p) * escala * 6.0).rotated(deg_to_rad(giro_g)))
+		poly = _redondear(poly, redondeo)
+		# Temblor SUAVE (la mano ondula, no salta de píxel en píxel): dos senos de fase al azar a lo largo del recorrido.
+		var fino: Array = []
+		var f1 := rng.randf() * TAU; var f2 := rng.randf() * TAU; var s := 0.0
+		for k in range(poly.size() - 1):
+			var a: Vector2 = poly[k]; var b: Vector2 = poly[k + 1]
+			var n: int = maxi(2, int(a.distance_to(b) / 3.0))
+			for j in range(n):
+				var q: Vector2 = a.lerp(b, float(j) / float(n))
+				s += 3.0
+				fino.append(q + Vector2(sin(s / 23.0 + f1), cos(s / 31.0 + f2)) * ruido * 2.0)
+		fino.append(poly[poly.size() - 1])
+		res.append(fino)
+	return res
+
+func _redondear(poly: Array, f: float) -> Array:
+	if f <= 0.0 or poly.size() < 3:
+		return poly
+	var out: Array = [poly[0]]
+	for k in range(1, poly.size() - 1):
+		var p: Vector2 = poly[k]
+		out.append(p.lerp(poly[k - 1], f))
+		out.append(p.lerp(poly[k + 1], f))
+	out.append(poly[poly.size() - 1])
+	return out

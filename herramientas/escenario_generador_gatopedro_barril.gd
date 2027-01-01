@@ -71,6 +71,7 @@ func _escenario() -> void:
 		var cg: Vector2i = Terreno3D.celda_de(g.global_position)
 		var cerca: Vector2i = cg + Vector2i(2, 0) if Terreno3D.pisable(cg + Vector2i(2, 0), 0, true, 1, false) else cg + Vector2i(-2, 0)
 		colocar_jugador(cerca)
+		g.miedo = 70.0          # 27/12: verla ya no basta para huir (con poco miedo solo mira); se le pone en la banda de huida
 		var d0: float = g.global_position.distance_to(jugador.position)
 		var huye: bool = false
 		var t: float = 0.0

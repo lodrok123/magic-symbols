@@ -1,5 +1,7 @@
 # Hielo y rayo «toy» (`HieloToy`, `RayoToy`), B1, 2/11/2026
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque contiene algo que no está recogido en otro sitio.
+
 Rama `claude/b1-hielo-rayo` (worktree `E:\tmp\wt_b1_hielo_rayo`, desde `main` en 34112d15, sin push). Dos clases hermanas de `FuegoToy` y `AguaToy`, ambas `extends EfectoToy` y con la misma API (figura, `semieje_x/y/z`, `viaja`, `definir`, `describir(h)`, `desde_hechizo(h)`, `empezar_carga`, `soltar`, `impactar_en`, `rebotar`, `terminar_sin_choque`, `finalizar`, `cancelar_carga`) y las mismas cinco figuras (bola, muro, pilar, barrera, haz). `describir` es el de `FuegoToy` (misma casilla de 2,3 m, misma escala: un hechizo cambia de elemento sin cambiar de tamaño). No se ha tocado `FuegoToy` ni `AguaToy`; la máquina de carga e impacto está copiada, no compartida (como hizo `AguaToy`).
 
 **Lámina:** `LAMINA_hielo_rayo.png` (2834 × 2426) y `LAMINA_hielo_rayo_reducida.png` (1600 × 1369): las cinco figuras de cada elemento con los tamaños de la prueba 3 y tres fotogramas del ciclo (hielo: crece, vive, se rompe; rayo: nace, vive, muere), más la paleta de cada uno leída de `hielo_paleta.gd` / `rayo_paleta.gd`.

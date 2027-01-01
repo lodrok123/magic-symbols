@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 2/12/2026 (Pablo, MS-206 «B: columna»): EL PUZLE DE LA COLUMNA CONTRA EL JEFE ELEMENTAL (objetos/columna_jefe_3d.gd + ElementalJefe sección 10). Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_columna_jefe.gd
 ##   1. La columna existe, bloquea su casilla y NO la rompen ni el fuego, ni el agua, ni un pulso, ni una explosión (solo el puñetazo del jefe).
@@ -32,18 +32,11 @@ class MundoFalso extends Node3D:
 class JugadorFalso extends Jugador3D:
 	pass
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
 var _runas: Dictionary = {}
 var _nodos: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -56,8 +49,7 @@ func _initialize() -> void:
 	await _jugadora_delante()
 	await _se_aparta()
 	_normal()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

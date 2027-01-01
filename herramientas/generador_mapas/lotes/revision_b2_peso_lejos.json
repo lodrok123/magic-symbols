@@ -1,0 +1,44 @@
+{
+  "lote": "revision_b2_peso_lejos",
+  "descripcion": "29/12: El peso tras la ventana (tanda criba_2112), suelto para que Pablo lo juegue antes de decidir si entra en el Bosque 02. Libro del Bosque 02 (kit bosque02).",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtPesoVentana",
+      "base": "prueba",
+      "kit": "bosque02",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 3,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "bosque",
+        "luz": "bosque",
+        "kit": "bosque02",
+        "runas": "fuego,flecha,haz,muro,rebote",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "camara_a": true,
+        "titulo_nivel": "Revisión: Bosque 02, El peso tras la ventana"
+      },
+      "receta_de": "revision_b2_peso_lejos",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

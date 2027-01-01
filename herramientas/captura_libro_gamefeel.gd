@@ -1,10 +1,11 @@
 extends "res://herramientas/escenario_base.gd"
 ## CAPTURAS DEL GAMEFEEL DEL LIBRO (29/12/2026, «elegir mirando»): la tinta, el color de los sellos, el relleno automático y las pestañas con más de cuatro páginas. CON ventana:
-##   godot --fixed-fps 30 --path E:\magic-symbols --script res://herramientas/captura_libro_gamefeel.gd -- <carpeta>
+##   godot --fixed-fps 30 --path . --script res://herramientas/captura_libro_gamefeel.gd -- <carpeta>
 ## (sin tarjeta gráfica: xvfb-run -a godot --rendering-driver opengl3 …). Los trazos son de «mano»: lentos en las esquinas, rápidos en los tramos y con algo de temblor,
 ## para que se vea lo que hace la tinta con un ratón de verdad y no con una plantilla perfecta. Con `-- <carpeta> antes` apaga los interruptores nuevos (el libro del 28/12).
 
 const ESCENA: String = "res://escenas/PruebaPtNuevos1.tscn"
+const TintaViva = preload("res://presentacion/ui/tinta_viva.gd")
 var _dir: String = ""
 var _rng := RandomNumberGenerator.new()
 
@@ -49,18 +50,30 @@ func _mano(lr: LibroRojo, nombre: String, escala: float = 150.0) -> Array:
 	return salida
 
 
+## Deja `gesto` dibujado en la página (con `hasta` < 1, el último trazo a medias), con una `TintaViva` por trazo como si se hubiera hecho con el ratón.
 func _poner(lr: LibroRojo, gesto: Array, hasta: float = 1.0) -> void:
 	lr._trazos.clear()
-	lr._trazos_t.clear()
+	lr._tintas.clear()
 	lr._trazo = PackedVector2Array()
 	lr._dibujando = false
 	for i in range(gesto.size()):
 		var t: PackedVector2Array = gesto[i]
-		if i < gesto.size() - 1 or hasta >= 1.0:
-			lr._trazos_t.append(lr._reloj - (1.0 if i < gesto.size() - 1 else 0.0))
+		var entero: bool = i < gesto.size() - 1 or hasta >= 1.0
+		if not entero:
+			t = t.slice(0, maxi(int(float(t.size()) * hasta), 2))
+		var tinta := TintaViva.new()
+		var hora: float = lr._reloj - (1.0 if i < gesto.size() - 1 else 0.0)
+		for j in range(t.size()):
+			tinta.punto(t[j].distance_to(t[maxi(j - 1, 0)]) * 30.0, hora)
+		if entero:
+			tinta.levantar()
 			lr._trazos.append(t)
+			lr._tintas.append(tinta)
 		else:
-			lr._trazo = t.slice(0, maxi(int(float(t.size()) * hasta), 2))
+			lr._trazo = t
+			lr._tinta = tinta
+			lr._pluma_pos = t[t.size() - 1]
+			lr._pluma_pos_prev = lr._pluma_pos
 			lr._dibujando = true
 
 
@@ -78,7 +91,7 @@ func _escenario() -> void:
 	await cargar(ESCENA, false)
 	RenderingServer.render_loop_enabled = true
 	if antes:
-		LibroRojo.TRAZO_BONITO = false
+		TintaViva.TRAZO_BONITO = false
 		LibroRojo.COLOR_ELEMENTO = false
 		LibroRojo.RELLENO_INTELIGENTE = false
 	lanzador.select_page(0)

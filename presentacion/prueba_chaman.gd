@@ -1,13 +1,15 @@
 extends Node3D
 
-## ESCENA DE PRUEBA DEL CHAMÁN (28/10; escenas/PruebaChaman.tscn): el chamán goblin de pie con su bastón en una sala, con la cámara del juego (inclinación 60°, zoom 6).
+## ESCENA DE PRUEBA DEL CHAMÁN (28/10; escenas/PruebaChaman.tscn): el chamán goblin de pie con su bastón en una sala, con la cámara del juego (inclinación 45°, zoom 6).
 ## Teclas:  1 andar / quieto  ·  2 ritual completo en bucle (trazar el rombo -> clavar -> onda verde)  ·  3 interrumpir (la runa se rompe)  ·  4 lanzar una bola de veneno
 ##          Q / E girar la cámara a los lados.
+## 27/12/2026, clips nuevos (solo el gesto, sin comportamiento). CHAMÁN: 5 acechar · 6 ritual roto · 7 huir · T trazar bajo · V clavar a dos manos.
+##          DRUIDA (mismo modelo): 8 asomar · 9 lanzar alto · 0 disparar · R retirada · C correr agachado. Los de bucle se quedan hasta pulsar otra tecla.
 ## Sirve para ver el rig, el bastón agarrado/plantado, el orbe y la runa; no hay IA: la IA vive en Chaman3D (SalaChaman).
 
 const ALTO_CHAMAN: float = 0.85
 const LADO_SALA: float = 5.0                    ## casillas de lado de la sala
-const INCLINACION: float = 60.0
+const INCLINACION: float = 45.0
 const ZOOM: float = 6.0
 const VEL_ANDAR: float = 1.2
 const PAUSA_BUCLE: float = 1.2
@@ -21,6 +23,12 @@ var _giro_cam: float = 0.0
 var _pausa: float = 0.0
 var _info: Label = null
 var _t_andar: float = 0.0
+var _clip_andando: String = "walk"             ## el clip con el que anda en círculo
+var _turno: int = 0                            ## para que un gesto suelto no corte al que se pida después
+
+const CLIPS_NUEVOS: Dictionary = {KEY_5: "acechar", KEY_6: "ritual_roto", KEY_7: "huir", KEY_T: "trazar_bajo", KEY_V: "clavar_dos_manos",
+	KEY_8: "asomar", KEY_9: "lanzar_alto", KEY_0: "disparar", KEY_R: "retirada", KEY_C: "correr_agachado"}
+const CLIPS_AL_ANDAR: Array = ["huir", "retirada", "correr_agachado"]
 
 
 func _ready() -> void:
@@ -114,11 +122,40 @@ func _unhandled_input(ev: InputEvent) -> void:
 			interrumpir()
 		KEY_4:
 			lanzar_bola()
+		var tecla:
+			if CLIPS_NUEVOS.has(tecla):
+				probar_clip(String(CLIPS_NUEVOS[tecla]))
+
+
+## Un clip nuevo: los de desplazarse, andando en círculo; los sueltos vuelven a `idle` al acabar.
+func probar_clip(rol: String) -> void:
+	interrumpir()
+	if ritual != null and ritual.en_curso():
+		return
+	_turno += 1
+	var turno: int = _turno
+	_pausa = 0.0
+	andando = CLIPS_AL_ANDAR.has(rol)
+	if andando:
+		_clip_andando = rol
+	else:
+		chaman.position = Vector3.ZERO
+		chaman.rotation.y = 0.0
+		_t_andar = 0.0
+	chaman.animacion_actual = ""
+	chaman.jugar(rol, true)
+	if not AnimacionesChamanDruida.EN_BUCLE.has(rol):
+		await get_tree().create_timer(AnimacionesChamanDruida.duracion_de(rol) + 0.3).timeout
+		if turno == _turno:
+			chaman.animacion_actual = ""
+			chaman.jugar("idle")
 
 
 func alternar_andar() -> void:
 	if ritual != null and ritual.en_curso():
 		return
+	_turno += 1
+	_clip_andando = "walk"
 	andando = not andando
 	if not andando:
 		chaman.position = Vector3.ZERO
@@ -194,4 +231,4 @@ func _process(delta: float) -> void:
 				if en_bucle:
 					_lanzar_ritual()
 	var fase: String = ritual.fase if ritual != null and is_instance_valid(ritual) else "-"
-	_info.text = "1 andar/quieto · 2 ritual en bucle · 3 interrumpir · 4 bola de veneno · Q/E cámara\nclip: %s   ritual: %s%s" % [chaman.animacion_actual, fase, " (bucle)" if en_bucle else ""]
+	_info.text = "1 andar/quieto · 2 ritual en bucle · 3 interrumpir · 4 bola de veneno · Q/E cámara\nCHAMÁN nuevo: 5 acechar · 6 ritual roto · 7 huir · T trazar bajo · V clavar a dos manos\nDRUIDA: 8 asomar · 9 lanzar alto · 0 disparar · R retirada · C correr agachado\nclip: %s   ritual: %s%s" % [chaman.animacion_actual, fase, " (bucle)" if en_bucle else ""]

@@ -161,22 +161,27 @@ for f in bm.faces:
     col.append(tuple(sum(c[k] for c in cs) / len(cs) for k in range(3)))
 semilla = [f for f in bm.faces if es_piedra(col[f.index]) and f.calc_center_median().y < 0]
 # la mancha más grande del lado de la piedra
-semilla_set = set(f.index for f in semilla)
-vistas = set(); grupos2 = []
-for f0 in semilla:
-    if f0.index in vistas:
-        continue
-    pila, g = [f0.index], []
-    vistas.add(f0.index)
-    while pila:
-        k = pila.pop(); g.append(k)
-        for e in bm.faces[k].edges:
-            for f2 in e.link_faces:
-                if f2.index in semilla_set and f2.index not in vistas:
-                    vistas.add(f2.index); pila.append(f2.index)
-    grupos2.append(g)
-grupos2.sort(key=len, reverse=True)
-ps = [bm.faces[i].calc_center_median() for i in grupos2[0]]
+def isla_principal(indices):
+    pendientes = set(indices)
+    mayor = set()
+    while pendientes:
+        pila = [pendientes.pop()]
+        isla = set(pila)
+        while pila:
+            for arista in bm.faces[pila.pop()].edges:
+                for vecina in arista.link_faces:
+                    if vecina.index in pendientes:
+                        pendientes.remove(vecina.index)
+                        isla.add(vecina.index)
+                        pila.append(vecina.index)
+        if len(isla) > len(mayor):
+            mayor = isla
+    if not mayor:
+        raise ValueError("No se encontró la piedra central del brazal")
+    return mayor
+
+
+ps = [bm.faces[i].calc_center_median() for i in isla_principal(f.index for f in semilla)]
 cx = sum(p.x for p in ps) / len(ps); cz = sum(p.z for p in ps) / len(ps)
 ax = max(abs(p.x - cx) for p in ps) * 1.12; az = max(abs(p.z - cz) for p in ps) * 1.12
 ymax = max(p.y for p in ps)
@@ -197,6 +202,9 @@ for f in bm.faces:
     if bronce(col[f.index]):
         continue
     gema.add(f.index)
+# El óvalo también alcanza facetas de los cristales laterales y el interior.
+# Solo la superficie continua del cabujón debe recibir el tinte de las esencias.
+gema = isla_principal(gema)
 print("PIEDRA: óvalo", round(ax, 3), round(az, 3), "centro", round(cx, 3), round(cz, 3), "caras", len(gema))
 bm.to_mesh(me)
 if LARGO > 0:

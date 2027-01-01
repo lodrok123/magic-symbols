@@ -80,16 +80,24 @@ func _init() -> void:
 	_ok(con_cuerpo >= 20, "al menos 20 de las nuevas llevan cuerpo")
 	print("# ningún casco sobresale del modelo ni de la franja")
 	for id in ColisionPieza.MODO.keys():
-		var vis2: Node3D = Pieza3D.crear_visual(id)
-		if vis2 == null:
-			continue
-		var caja: AABB = Pieza3D._caja(vis2, Transform3D.IDENTITY).grow(0.011)
-		vis2.free()
-		for n in Pieza3D.cascos_colision(id):
-			for p in (n as PackedVector3Array):
-				if not caja.has_point(p) and p.y > 0.0:
-					_ok(false, "%s: punto %s fuera del modelo %s" % [id, p, caja])
-					break
+		# 27/12/2026: desde el 26/11 cada pieza puede salir con una variante al azar (`TablaVariantes`). Los cascos y la caja se miden sobre EL MISMO visual,
+		# variante por variante: medir `cascos_colision(id)` contra otro visual creado aparte comparaba dos modelos distintos.
+		var variantes: Array = TablaVariantes.lista(id)
+		if variantes.is_empty():
+			variantes = [""]
+		for ruta in variantes:
+			var vis2: Node3D = Pieza3D.visual_variante(id, String(ruta)) if String(ruta) != "" else Pieza3D.crear_visual_original(id)
+			if vis2 == null:
+				continue
+			var caja: AABB = Pieza3D._caja(vis2, Transform3D.IDENTITY).grow(0.011)
+			var modo_v: String = ColisionPieza.modo(id)
+			var cascos_v: Array = ColisionPieza.cascos(vis2, "contorno" if modo_v == "ninguna" else modo_v, ColisionPieza.banda_min(id))
+			vis2.free()
+			for n in cascos_v:
+				for p in (n as PackedVector3Array):
+					if not caja.has_point(p) and p.y > 0.0:
+						_ok(false, "%s [%s]: punto %s fuera del modelo %s" % [id, String(ruta).get_file() if String(ruta) != "" else "original", p, caja])
+						break
 	# formas_colision: un CollisionShape3D por casco y con la escala aplicada
 	var fs: Array = Pieza3D.formas_colision("arco_puerta", 2.0)
 	_ok(fs.size() == Pieza3D.cascos_colision("arco_puerta").size() and fs[0] is CollisionShape3D, "formas_colision: un cuerpo por casco")

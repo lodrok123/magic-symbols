@@ -1,0 +1,88 @@
+{
+ "titulo": "El haz de 2 casillas: dos salas de Gondemunde",
+ "nota": "Con el haz a 2 casillas, estas dos salas de la ruta se quedaban casi solo con el Muro de tres líneas. Cada una conserva su tamaño, su reja y su sitio. Plano de arriba en casillas; esquema, no el aspecto final. Medido en simulación, sin montar y sin jugar.",
+ "fecha": "2026-12-29",
+ "puzles": [
+  {
+   "id": "tomas_cuenco",
+   "titulo": "1 · Las dos tomas: una con sed y otra lejos",
+   "nivel": "Gondemunde, Torre de Hedra (Las dos tomas)",
+   "etapa": "gondemunde",
+   "filas": ["####.####", "####H####", "#..J.U..#", "#.......#", "#.......#", "#.......#", "#.......#", "#T......#", "####.####"],
+   "leyenda": {
+    "U": {"color": "#4f86b8", "icono": "U", "texto": "cuenco que gotea: lleno, levanta la barra", "paso": "no"},
+    "T": {"color": "#4f86b8", "icono": "T", "texto": "toma: con un golpe de agua, 3 s", "paso": "no"},
+    "H": {"color": "#66626e", "icono": "reja", "texto": "reja: abre con las dos a la vez", "paso": "abrible"}
+   },
+   "textos": [
+    ["Qué cambia", ["Hoy son dos tomas iguales y juntas. Una pasa", "a ser un cuenco y la otra se va al rincón."]],
+    ["Qué enseña", ["Haz y Muro echan mucha agua, de cerca.", "La Flecha echa poca, pero llega lejos."]],
+    ["Lo que no llega", ["Tres Flechas al cuenco. El Muro más ancho.", "Quedarse en un sitio y usar solo Haz."]],
+    ["Soluciones", ["· Haz al cuenco y Flecha a la toma", "· Muro al cuenco y Flecha a la toma", "· Flecha + Muro (la ola) y Flecha", "· Haz al cuenco, correr y Haz a la toma"]]
+   ],
+   "flechas": [
+    {"de": [3, 2], "a": [4.55, 2], "color": "azul", "que": "Haz: llena el cuenco de una vez"},
+    {"de": [3, 4], "a": [1.35, 6.45], "color": "verde", "que": "Flecha a la toma, mientras gotea"}
+   ],
+   "objetivo": "Que cada forma sirva para lo suyo: cantidad de cerca, puntería de lejos.",
+   "antes": "Una barra cruza la reja, unida a un cuenco que gotea. En el rincón de enfrente, una toma como las de siempre.",
+   "solucion": "Llenar el cuenco de cerca con algo que eche mucha agua y, antes de que baje, mojar la toma lejana.",
+   "fallo": "Con una Flecha el agua del cuenco sube un poco y la barra se levanta a medias: falta cantidad. Si tardas, la barra vuelve a bajar.",
+   "soluciones": [
+    {"pasos": [{"sello": "agua", "glifos": ["haz"], "como": "al cuenco"}, {"sello": "agua", "glifos": ["flecha"], "como": "a la toma"}]},
+    {"pasos": [{"sello": "agua", "glifos": ["muro"], "como": "al cuenco"}, {"sello": "agua", "glifos": ["flecha"], "como": "a la toma"}]},
+    {"pasos": [{"sello": "agua", "glifos": ["flecha", "muro"], "como": "la ola, al cuenco"}, {"sello": "agua", "glifos": ["flecha"], "como": "a la toma"}]},
+    {"pasos": [{"sello": "agua", "glifos": ["haz"], "como": "al cuenco"}, {"sello": "agua", "glifos": ["haz"], "como": "a la toma, corriendo hasta ella"}]}
+   ],
+   "analisis": {
+    "existe": "Todo: el cuenco con su barra (el de los cerrojos de Gondemunde), la toma y la reja. Cabe en la misma sala, sin picar roca.",
+    "falta": "Nada por construir. El cuenco está hecho, pero aún no lo has validado: solo sale en el nivel de cerrojos, fuera de la ruta.",
+    "riesgo": "Medido: una descarga de Haz o de Muro deja 2,7 de agua y hacen falta 1,6; una Flecha suma 0,4. Lleno aguanta unos 8 s. A fuerza de Flechas también sale: tres al cuenco no bastan, cinco seguidas (una por segundo) sí. Es lento, pero vale. También vale al revés: primero la toma y luego el cuenco.",
+    "mejora": "Sustituye a las dos láminas anteriores de esta sala (tomas_deposito y tomas_espolon): no hay que ampliarla y no depende de tener el Rebote.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "pilas_grietas",
+   "titulo": "2 · Las tres pilas: una sana y dos rajadas",
+   "nivel": "Gondemunde, Prisión Moura (Las tres pilas de la guardia)",
+   "etapa": "gondemunde",
+   "filas": ["#H#######", "#.......#", "#...Jrr.#", "#.......#", "#.......#", "#.S.....#", "#.......#", "#.......#", "####.####"],
+   "leyenda": {
+    "r": {"color": "#4f86b8", "icono": "R", "texto": "pila rajada: se vacía en 0,6 s", "paso": "no"},
+    "S": {"color": "#3d6f9c", "icono": "S", "texto": "pila sana: aguanta 8 s", "paso": "no"},
+    "H": {"color": "#66626e", "icono": "reja", "texto": "reja: abre con las tres llenas a la vez", "paso": "abrible"}
+   },
+   "textos": [
+    ["Qué cambia", ["Hoy son tres iguales en fila. Una se aparta", "y aguanta; las otras dos se vacían enseguida."]],
+    ["Qué enseña", ["A pensar el orden: primero la que aguanta.", "Y a ponerse en línea para mojar dos de un golpe."]],
+    ["Lo que no llega", ["Empezar por las rajadas. El Muro o el Haz de", "tres líneas solos. Tres Flechas sin calcular."]],
+    ["Soluciones", ["· Flecha a la sana y Haz a lo largo de las dos", "· Flecha a la sana y Muro de dos", "· Flecha a la sana y la ola (Flecha + 2 Muros)", "· Dos Haces, o dos Muros, corriendo"]]
+   ],
+   "flechas": [
+    {"de": [4, 3], "a": [2.4, 4.6], "color": "verde", "que": "primero, la sana"},
+    {"de": [4, 2.32], "a": [6.4, 2.32], "color": "azul", "que": "después, Haz: atraviesa las dos"}
+   ],
+   "objetivo": "Que el orden y el sitio decidan, no el Muro más ancho.",
+   "antes": "Dos pilas juntas con una raja por la que se va el agua y otra entera, apartada.",
+   "solucion": "Llenar la sana, colocarse en la punta de las dos rajadas y mojarlas de un solo golpe.",
+   "fallo": "Si empiezas por las rajadas, se vacían a la vista antes de llegar a la otra. Si las mojas de una en una, la primera ya está seca.",
+   "soluciones": [
+    {"pasos": [{"sello": "agua", "glifos": ["flecha"], "como": "a la sana"}, {"sello": "agua", "glifos": ["haz"], "como": "a lo largo de las dos rajadas"}]},
+    {"pasos": [{"sello": "agua", "glifos": ["flecha"], "como": "a la sana"}, {"sello": "agua", "glifos": ["muro", "muro"], "como": "de frente a las dos"}]},
+    {"pasos": [{"sello": "agua", "glifos": ["flecha"], "como": "a la sana"}, {"sello": "agua", "glifos": ["flecha", "muro", "muro"], "como": "la ola, desde lejos"}]},
+    {"pasos": [{"sello": "agua", "glifos": ["haz"], "como": "a la sana"}, {"sello": "agua", "glifos": ["haz"], "como": "a las dos rajadas"}]},
+    {"pasos": [{"sello": "agua", "glifos": ["muro"], "como": "a la sana"}, {"sello": "agua", "glifos": ["muro", "muro"], "como": "a las dos rajadas"}]}
+   ],
+   "analisis": {
+    "existe": "Las pilas, sus tiempos y la reja. Es mover una pila y cambiar lo que aguanta cada una. Cabe en la misma sala.",
+    "falta": "Que se distingan: una raja por la que se escape el agua en dos de ellas. Hoy las tres se ven iguales, y sin eso el orden no se deduce mirando.",
+    "riesgo": "Todo depende de que se vea qué pila pierde agua. Tres Flechas a 0,6 s una de otra no abren desde la misma distancia, pero sí tirando a la primera rajada desde más lejos, para que las dos lleguen casi juntas (medido). Es maña y pide varias páginas; yo la dejaría.",
+    "mejora": "Se parece en algo al tronco del Bosque 01 (mojar o encender dos de un golpe); lo nuevo es el orden.",
+    "coste": "medio",
+    "recomendacion": "aceptar"
+   }
+  }
+ ]
+}

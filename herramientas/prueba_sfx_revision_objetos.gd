@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 6/12/2026 (revisión SFX de Pablo, OBJETOS Y PUZLES): cada objeto que se puede montar sin escena completa suena su clave UNA vez en su transición
 ## (y no en las que no tocan: carga, estado estable, recogida, soltar antes de tiempo...). Sin ventana: se cuenta con `Sfx.REGISTRAR`.
 ## Antes de cada comprobación se vacía la veda antirráfaga (`Sfx._ultima`) para que un segundo disparo de verdad cuente.
@@ -24,14 +24,7 @@ class Rompible extends Node3D:
 	func recibir_explosion(_punto: Vector3) -> void:
 		roto_ya = true
 
-var _fallos: int = 0
 var _mundo: Node3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Vacía el registro y la veda (si no, dos disparos en el mismo milisegundo cuentan uno).
@@ -77,8 +70,7 @@ func _initialize() -> void:
 	await _puentes()
 	await _tronco()
 	Terreno3D.agua_sim = null
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Un mapa de mentira, todo suelo con borde de pared (20 × 16): sin él, varios objetos preguntan la letra de su casilla a un mundo que no existe.

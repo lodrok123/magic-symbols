@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba del RAYO («haz») de ᛁ `linea` (decisión de Pablo, 21/10): el muro pasa SOLO a `barrera`; `linea` + elemento = un haz recto desde la mano hacia donde apunta,
 ## que golpea lo que toca en su recorrido y se para en paredes y bloques sólidos. «rayo» es también el elemento relámpago (ᛊ): en el código la forma se llama `haz`.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_haz.gd
@@ -33,18 +33,11 @@ const ELEMENTOS: Dictionary = {"fuego": "fire", "agua": "water", "tierra": "eart
 ## 6/11 (Pablo, «sí, haz de púas»): la TIERRA vuelve a ser haz (`Hechizo.SOLIDOS_CON_HAZ`) — un haz de púas que golpea y empuja sin construir —, así que aquí solo queda el hielo.
 const SIN_HAZ: PackedStringArray = ["hielo"]
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
 var _volumenes: Array = []                        ## lo que lleva la señal hechizo_v2 de cada lanzamiento
 var _runas: Dictionary = {}
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -60,8 +53,7 @@ func _initialize() -> void:
 	await _dibujo()
 	await _haz_de_puas()
 	await _haz_sobre_lava()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:
@@ -250,11 +242,12 @@ func _se_para() -> void:
 
 	# 30/10 (playtest de Pablo): ᚦ perforar sin flecha deja ATRAVESAR `perfora` casillas sólidas: fuego + ᛁ×4 + ᚦ atraviesa una pared de 1 casilla y quema lo que hay detrás;
 	# con una pared de 2 casillas y un solo ᚦ se para en ella como siempre; con dos ᚦ la atraviesa.
-	for caso in [[[Vector2i(8, 8)], 0, false], [[Vector2i(8, 8)], 1, true], [[Vector2i(8, 8), Vector2i(9, 8)], 1, false], [[Vector2i(8, 8), Vector2i(9, 8)], 2, true]]:
+	# 18/12/2026: el haz ya no pasa de 4 casillas (antes 6); la pared y el enemigo se acercan (antes pared en 8-9 y enemigo en 10, a 5 casillas de la salida en 5): así se sigue midiendo el perforar y no el alcance.
+	for caso in [[[Vector2i(6, 8)], 0, false], [[Vector2i(6, 8)], 1, true], [[Vector2i(6, 8), Vector2i(7, 8)], 1, false], [[Vector2i(6, 8), Vector2i(7, 8)], 2, true]]:
 		_montar()
 		for b in (caso[0] as Array):
 			_m._bloqueadas[b] = true
-		var detras_p: Combate3D = _enemigo(Vector2i(10, 8))
+		var detras_p: Combate3D = _enemigo(Vector2i(8, 8))
 		var vt_p: float = detras_p.health
 		var glifos_p: Dictionary = {"linea_x": 4}
 		if int(caso[1]) > 0:

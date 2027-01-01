@@ -1,20 +1,13 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## F1 de PLAN_BASE_DATOS (29/10, Juego): el botín por tablas. Sin escena: `Botin` (pesos, `nada`, `independiente`, `tirada_forzada`, zona → tabla, cifras de ayer), `BotinObjeto3D` (modelo o
 ## esfera con aro, bolsa llena deja la pieza en el suelo, parte entra y el resto espera), `Botin.soltar` (oro = moneda de siempre), el envoltorio `BotinGoblin`, `tener.<objeto>` en las `si=`
 ## de Puzle3D, `da=tabla:<id>` y la llave gastada de `CofrePuzle`, las piezas nuevas de Reactivo3D (sacudible, helable, seto quemado), la colmena, el nido, la geoda y el cristal.
 ## Lo que necesita la escena de verdad (un limo que muere, lava que se enfría, la jugadora cogiendo del suelo) está en `escenario_botin.gd`.
 ##   godot --headless --path . --script res://herramientas/prueba_botin.gd
 
-var _fallos: int = 0
 var _x: float = 0.0
 var _fx: Vfx3D = null
 var _mundo: Node3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -38,8 +31,7 @@ func _initialize() -> void:
 	await _reactivos()
 	await _piezas_nuevas()
 	Terreno3D.olvidar_datos()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _lista_a_texto(l: Array) -> String:

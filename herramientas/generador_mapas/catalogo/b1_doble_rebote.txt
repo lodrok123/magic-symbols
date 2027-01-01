@@ -2,7 +2,7 @@
 ; titulo La antorcha de los dos rebotes
 ; tipo premio
 ; necesita fuego+flecha+rebote
-; validacion pendiente
+; validacion aceptado
 ; pide fuego, flecha y dos rebotes
 ; resuelto cofre.abierto
 ; bioma bosque

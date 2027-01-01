@@ -11,7 +11,7 @@ extends CanvasLayer
 ## Fuente: la que haya por defecto (el libro no usa una fuente propia todavía; cuando el Pipeline la entregue, `FUENTE`).
 ## Cómo se engancha: `Jugador3D.montar` crea una y la llama desde `_morir` (`mostrar`). Si no hay pantalla, el jugador reaparece solo a los
 ## `TIEMPO_REAPARECER` como siempre (laboratorios y pruebas sin ella).
-## Lo que NO hace: no cambia la vida ni la posición por su cuenta; solo pide `reaparecer()` al jugador en el momento en que todo está en negro.
+## Lo que NO hace: no cambia la vida ni la posición por su cuenta; solo pide `reaparecer()` al jugador (si sigue muerto) en el momento en que todo está en negro.
 
 const COLOR_TEXTO: Color = Color("8a2a2a")
 ## 6/12 (auditoría de gamefeel, tanda 1; era el punto 2.4 de PLAN_GAMEFEEL_2026-11-22): de 0,6 + 1,5 + 0,45 = 2,55 s hasta reaparecer (medido en las partidas) a
@@ -188,7 +188,8 @@ func _en_negro() -> void:
 	fase = "salida"
 	_desenfoque.modulate.a = 0.0
 	_texto.modulate.a = 0.0
-	if is_instance_valid(_jugador) and _jugador.has_method("reaparecer"):
+	# 31/12 (MS-1067): si ya está viva (la han reanimado durante el fundido), ni se mueve ni cambia su vida; la secuencia sigue igual.
+	if is_instance_valid(_jugador) and _jugador.has_method("reaparecer") and _jugador.get("muerto") != false:
 		_jugador.call("reaparecer")
 	_restaurar_ui()
 	PlayLog.event("pantalla_muerte", {"fase": "reaparece"})

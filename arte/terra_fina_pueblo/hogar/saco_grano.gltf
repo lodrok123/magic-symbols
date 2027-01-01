@@ -1,0 +1,184 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "separar_hoja_hogar.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "saco_grano",
+   "mesh": 0
+  }
+ ],
+ "meshes": [
+  {
+   "name": "saco_grano",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "TEXCOORD_0": 1,
+      "NORMAL": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "metallicFactor": 1.0,
+    "roughnessFactor": 1.0,
+    "baseColorTexture": {
+     "index": 0,
+     "texCoord": 0
+    },
+    "metallicRoughnessTexture": {
+     "index": 1,
+     "texCoord": 0
+    }
+   },
+   "normalTexture": {
+    "index": 2,
+    "texCoord": 0
+   },
+   "alphaMode": "OPAQUE",
+   "doubleSided": true,
+   "name": "hogar_meshy"
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 77860,
+   "type": "VEC3",
+   "min": [
+    -0.16511598229408264,
+    0.0,
+    -0.1403765082359314
+   ],
+   "max": [
+    0.16511598229408264,
+    0.3636363744735718,
+    0.1403765082359314
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 77860,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 77860,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5125,
+   "count": 418956,
+   "type": "SCALAR"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 934320,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 934320,
+   "byteLength": 622880,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 1557200,
+   "byteLength": 934320,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 2491520,
+   "byteLength": 1675824,
+   "target": 34963
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "saco_grano.bin",
+   "byteLength": 4167344
+  }
+ ],
+ "images": [
+  {
+   "uri": "hogar_color.png",
+   "mimeType": "image/png",
+   "name": "hogar_color"
+  },
+  {
+   "uri": "hogar_metal_rugosidad.png",
+   "mimeType": "image/png",
+   "name": "hogar_metal_rugosidad"
+  },
+  {
+   "uri": "hogar_normales.png",
+   "mimeType": "image/png",
+   "name": "hogar_normales"
+  }
+ ],
+ "textures": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 1,
+   "source": 1
+  },
+  {
+   "sampler": 2,
+   "source": 2
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9729,
+   "minFilter": 9987,
+   "wrapS": 10497,
+   "wrapT": 10497
+  },
+  {
+   "magFilter": 9729,
+   "minFilter": 9987,
+   "wrapS": 10497,
+   "wrapT": 10497
+  },
+  {
+   "magFilter": 9729,
+   "minFilter": 9987,
+   "wrapS": 10497,
+   "wrapT": 10497
+  }
+ ]
+}

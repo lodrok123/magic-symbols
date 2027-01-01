@@ -78,6 +78,21 @@ const MODO: Dictionary = {
 	"cartel_runa_roja": "contorno", "cartel_runa_naranja": "contorno", "cartel_runa_verde": "contorno",
 	"cartel_runa_azul": "contorno", "cartel_runa_amarilla": "contorno", "cartel_runa_cian": "contorno",
 	"bloque_hierba": "contorno", "cubo_hielo": "contorno",
+	# 31/12: hoja «mecanismos_bosque». Los dos zarcillos tumbados se pisan y el brasero va colgado de una pared: sin cuerpo.
+	"zarza_barrera": "contorno", "tronco_trenzado": "contorno", "vasija_piedra_pico": "contorno", "postes_zarcillo": "contorno", "jardinera_brote": "contorno",
+	"tocon_raices": "contorno", "anfora_pico": "contorno", "pedestal_cuernos": "contorno", "fuente_concha": "contorno",
+	"zarcillos_tejido": "ninguna", "zarcillos_extremo": "ninguna", "brasero_pared": "ninguna",
+	# 31/12: hoja «terrafina_casas». Lo que va colgado de una fachada o por encima de la cabeza, sin cuerpo.
+	"puerta_arco_ventanuco": "contorno", "puerta_arco_verde": "contorno", "porton_doble_trisquel": "contorno", "barandilla_balaustres": "contorno",
+	"ventana_contras_verdes": "ninguna", "balcon_aspas": "ninguna", "mensula_voluta": "ninguna", "jardinera_ventana": "ninguna",
+	"toldo_rayas_verde": "ninguna", "toldo_rayas_rojo": "ninguna", "estandarte_trisquel": "ninguna", "tejadillo_teja": "ninguna",
+	# 31/12 · hoja cueva_piezas: la repisa y el techo de estalactitas van por encima de la cabeza, sin cuerpo.
+	"cv_pared_recta": "contorno", "cv_pared_remate": "contorno", "cv_pilar_roca": "contorno", "cv_rincon": "contorno", "cv_talud": "contorno",
+	"cv_colada": "contorno", "cv_portico_mina": "contorno", "cv_pilar_trisquel": "contorno", "cv_vagoneta": "contorno", "cv_roca_zarpazo": "contorno",
+	"cv_repisa_musgo": "ninguna", "cv_techo_estalactitas": "ninguna",
+	# 31/12 · hoja materiales_botin: botín suelto, se coge y se pisa.
+	"colmillo_goblin": "ninguna", "pelaje_loberno": "ninguna", "bejin": "ninguna", "jiron_escudo": "ninguna", "garra_canouro": "ninguna",
+	"baya_suelta": "ninguna", "baba_limo": "ninguna", "resina": "ninguna", "corteza": "ninguna", "carbon": "ninguna", "zanahoria": "ninguna",
 	# 4/11 (diario 353): las pociones de la alquimia se recogen o decoran: sin cuerpo (igual que la `pocion` de antes).
 	"pocion_alq_0": "ninguna", "pocion_alq_1": "ninguna", "pocion_alq_2": "ninguna", "pocion_alq_3": "ninguna", "pocion_grande": "ninguna",
 	# 4/11: rocas estilizadas. Las rocas y las dos piedras mayores bloquean; las otras tres (<= 0,32 u de alto) se pisan.

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Revisión de menús · 20/12/2026</title>
+<style>
+  :root { --papel:#f3ead8; --tinta:#3b2c1e; --suave:#7a6650; --oro:#c8963e; --rojo:#a3242e; --verde:#2f5a3a; }
+  body { margin:0; background:#2b241c; color:var(--tinta); font:16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:32px 24px 64px; }
+  header, section { background:var(--papel); border-radius:14px; padding:24px 28px; margin-bottom:22px; box-shadow:0 4px 18px #0006; }
+  h1 { margin:0 0 4px; font-size:30px; }
+  h2 { margin:0 0 10px; font-size:22px; }
+  h3 { margin:18px 0 6px; font-size:17px; }
+  .sub { color:var(--suave); margin:0; }
+  .reglas { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .caja { background:#fffaf0; border:1px solid #d8c7a8; border-radius:10px; padding:12px 16px; }
+  .caja.no { border-color:#d9a5a5; background:#fff4f2; }
+  ul { margin:6px 0; padding-left:20px; }
+  li { margin:3px 0; }
+  .foto { position:relative; display:inline-block; width:100%; margin:8px 0 4px; }
+  .foto img { width:100%; display:block; border-radius:8px; border:1px solid #0003; }
+  .m { position:absolute; transform:translate(-50%,-50%); width:28px; height:28px; border-radius:50%; background:var(--rojo); color:#fff;
+       font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px #0008; }
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+  ol.notas { padding-left:0; list-style:none; counter-reset:n; }
+  ol.notas li { counter-increment:n; padding-left:36px; position:relative; margin:8px 0; }
+  ol.notas li::before { content:counter(n); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%; background:var(--rojo); color:#fff;
+       font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .zelda { color:var(--verde); font-style:italic; }
+  table { border-collapse:collapse; width:100%; margin-top:8px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #d8c7a8; vertical-align:top; }
+  th { background:#eadcc0; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:10px; background:#eadcc0; margin-right:4px; }
+  .rec { background:#e6f0e2; border:1px solid #9dbb93; border-radius:10px; padding:12px 16px; margin-top:12px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Revisión de menús: hacia una interfaz limpia</h1>
+  <p class="sub">20/12/2026 · Fotos sacadas hoy del juego con <code>herramientas/captura_menus_actuales.gd</code> (fondo liso, 1152×648). El HUD no entra aquí: ya tiene su maqueta en «Para revisar» («Maqueta del HUD nuevo (8 mejoras)»).</p>
+</header>
+
+<section>
+  <h2>Qué tomamos de Zelda y qué no</h2>
+  <p>Lo que se copia de Zelda (Breath of the Wild, Tears of the Kingdom, Link's Awakening) son <b>reglas de orden</b>, no su aspecto. El libro con cintas sigue siendo nuestro sello (decisión del 2/12: «que para el menú sea el libro, marcapáginas como secciones»), y la savia sigue en lugar de los corazones.</p>
+  <div class="reglas">
+    <div class="caja">
+      <b>Reglas que sí tomamos</b>
+      <ul>
+        <li><b>Una cosa elegida y su ficha.</b> Siempre hay algo elegido y, al lado, su ficha grande. Nunca queda media pantalla vacía.</li>
+        <li><b>Teclas siempre en el mismo sitio.</b> Abajo a la derecha, solo 2 o 3 acciones, y cambian según lo que tengas elegido.</li>
+        <li><b>Las pestañas se recorren con un par de teclas</b> (L/R en Zelda, Q/E aquí), y se ven en los dos extremos de la fila de pestañas.</li>
+        <li><b>Pocas palabras.</b> Sin «orden: tipo», sin «8/12 huecos» sueltos: un número en la esquina del hueco basta.</li>
+        <li><b>El sistema va en su propia pestaña.</b> En BotW, la pausa (opciones, guardar, salir) es la última pestaña del mismo menú.</li>
+        <li><b>La pantalla de título deja ver el mundo</b>, con el logo y muy pocas opciones.</li>
+      </ul>
+    </div>
+    <div class="caja no">
+      <b>Lo que no tomamos</b>
+      <ul>
+        <li>Corazones ni contenedores de corazón (decisión del 24/11: savia de Giamonios).</li>
+        <li>La rejilla azul translúcida de BotW, ni el menú de Echoes of Wisdom: el 2/12 se cambió justo para dejar de parecerse a él.</li>
+        <li>La rueda de armas o materiales en mitad del combate: en combate solo hay glifos y chuletas (decisión del 2/12).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>1 · El libro: la bolsa</h2>
+  <div class="foto">
+    <img src="pestana_0_inventario_baya.png" alt="La bolsa">
+    <span class="m" style="left:11.5%;top:21%">1</span>
+    <span class="m" style="left:67.5%;top:86%">2</span>
+    <span class="m" style="left:50%;top:5%">3</span>
+    <span class="m" style="left:32%;top:62%">4</span>
+    <span class="m" style="left:27%;top:30%">5</span>
+    <span class="m" style="left:66%;top:13%">6</span>
+  </div>
+  <ol class="notas">
+    <li><b>Fallo:</b> el botón «Equipo [B]» tiene el aspecto por defecto de Godot y se pinta encima de la tapa (<code>menu_pestanas.gd:318</code>, del 19/12). La cinta «Equipo» ya hace lo mismo: quitarlo, o enseñar la B en la propia cinta.</li>
+    <li>El pie tiene 7 teclas en dos líneas, dentro del papel. <span class="zelda">Zelda: 2 o 3, abajo a la derecha.</span> Propuesta: un pie fijo en la tapa, igual en todas las cintas, con las teclas dibujadas como chapitas: «Enter equipar · X sacar · F más». F y R se explican la primera vez y luego se quitan del pie.</li>
+    <li>Las 7 cintas tienen el mismo tamaño y color apagado; la elegida apenas sube unos píxeles. Propuesta: la elegida, más alta y pegada al papel (del color de la página); las demás, más oscuras. Un icono pequeño en cada una y <b>Q</b> y <b>E</b> dibujadas en los extremos de la fila, como L/R en Zelda.</li>
+    <li>Los huecos son pequeños (unos 36 px) y la mitad de abajo de la página queda vacía. Propuesta: huecos más grandes que llenen la página. La rejilla de 8×3 cabe igual.</li>
+    <li>Texto que sobra: «Q usa · R cambia» (eso ya lo dice el HUD), «8/12 huecos», «orden: tipo» y la etiqueta «Zurrón». Propuesta: dejar solo el contador «8/12» en la esquina del zurrón.</li>
+    <li>El tintero y la savia (0/3, «Te faltan 3») encabezan la ficha del objeto, pero no tienen que ver con él. Propuesta: subirlos a la cabecera de la página izquierda, junto al oro, como fila de «lo que llevas».</li>
+  </ol>
+</section>
+
+<section>
+  <h2>2 · El libro: páginas medio vacías</h2>
+  <div class="dos">
+    <div class="foto"><img src="pestana_1_misiones.png" alt="Misiones"><span class="m" style="left:68%;top:45%">7</span></div>
+    <div class="foto"><img src="pestana_3_bestiario.png" alt="Bestiario"><span class="m" style="left:68%;top:45%">8</span></div>
+    <div class="foto"><img src="pestana_2_mapa.png" alt="Mapa"><span class="m" style="left:32%;top:45%">9</span></div>
+    <div class="foto"><img src="pestana_4_vestuario.png" alt="Equipo"><span class="m" style="left:50%;top:45%">10</span></div>
+  </div>
+  <ol class="notas" start="7" style="counter-reset:n 6">
+    <li><b>Misiones sin misiones:</b> dos páginas en blanco y una línea gris. <span class="zelda">Zelda enseña un estado vacío con dibujo y una pista.</span> Propuesta: un dibujo a tinta en la derecha y «Habla con la gente de Sumicio».</li>
+    <li><b>Bestiario:</b> la página derecha siempre está vacía. Propuesta: la ficha de la criatura elegida (dibujo, punto débil y elemento), que es MS-67. Mientras no haya arte, poner su silueta, «vencidos: 6» y a qué elemento es débil, que el juego ya sabe.</li>
+    <li><b>Mapa sin cartografiar:</b> la página izquierda está vacía. Propuesta: la lista de lugares por los que has pasado (Cueva de Terra Fina, Bosque 1…). Así la cinta sirve antes de que Marimanta te enseñe el mapa.</li>
+    <li><b>Equipo</b> sale vacío en esta foto, que se hace sin jugadora; en el juego quizá se ve. <b>Sin comprobar.</b> Lo miro jugando antes de tocarlo.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>3 · Pausa y ajustes</h2>
+  <div class="dos">
+    <div class="foto"><img src="pausa.png" alt="Pausa">
+      <span class="m" style="left:56%;top:33%">11</span>
+      <span class="m" style="left:30%;top:79%">12</span></div>
+    <div>
+      <ol class="notas" start="11" style="counter-reset:n 10">
+        <li>Hay 10 filas que mezclan ir a sitios (Continuar, Salir) con ajustar (tres volúmenes, Sensación). Ya lo anotaba MS-323: «separar la navegación de los volúmenes».</li>
+        <li>«Salir al menú principal» y «Salir» están pegados, y no se ve que «Salir» cierra el juego. «Créditos» en mitad de la partida sobra: ya está en el menú principal.</li>
+      </ol>
+      <p>La pausa es el único menú de la partida que no está en el libro.</p>
+      <ul>
+        <li><b>Opción A (la recomiendo):</b> Esc abre el libro por una última cinta, «Ajustes», como la pestaña de sistema de BotW. A la izquierda, Continuar, Controles, Reiniciar nivel y Salir…; a la derecha, los volúmenes, la Sensación y la Calidad (la tarjeta «Calidad de presentación: opción en el menú» entra aquí).</li>
+        <li><b>Opción B:</b> la pausa sigue en su ventana, pero con solo 5 filas (Continuar · Ajustes ▸ · Controles · Reiniciar nivel · Salir ▸). «Ajustes» abre los volúmenes en otra página y «Salir» pregunta si vas al menú o al escritorio.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>4 · Menú principal</h2>
+  <div class="dos">
+    <div class="foto"><img src="menu_principal.png" alt="Menú principal"><span class="m" style="left:50%;top:50%">13</span></div>
+    <div>
+      <ol class="notas" start="13" style="counter-reset:n 12">
+        <li>Es el único menú oscuro y genérico: degradado casi negro, título en texto y un recuadro negro. Es lo primero que se ve de la demo y no se parece a nada del juego.</li>
+      </ol>
+      <p><span class="zelda">BotW: el mundo de fondo, el logo y «Continuar» como opción principal.</span> Propuesta:</p>
+      <ul>
+        <li>De fondo, una vista quieta de la entrada de la Cueva de Terra Fina, que es donde empieza la demo, o el libro verde cerrado sobre una mesa.</li>
+        <li>«Continuar» grande, con el resumen de la partida: lugar, tiempo jugado y los glifos que llevas. Debajo, en pequeño: Nueva partida · Cargar · Ajustes · Créditos · Salir.</li>
+        <li>Las filas, en el pergamino del resto de menús (<code>TemaInterfaz.tema_pergamino</code>) y no en el recuadro negro.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>5 · Ventanas sueltas: tienda, cofre, síntesis y diálogo</h2>
+  <div class="dos">
+    <div class="foto"><img src="tienda.png" alt="Tienda">
+      <span class="m" style="left:54%;top:16%">14</span>
+      <span class="m" style="left:64%;top:77%">15</span></div>
+    <div class="foto"><img src="sintesis_rellena.png" alt="Síntesis">
+      <span class="m" style="left:41%;top:53%">16</span>
+      <span class="m" style="left:38%;top:68%">17</span>
+      <span class="m" style="left:50%;top:5%">18</span></div>
+    <div class="foto"><img src="almacen.png" alt="Cofre mágico"></div>
+    <div class="foto"><img src="dialogo.png" alt="Diálogo"><span class="m" style="left:80%;top:80%">19</span></div>
+  </div>
+  <ol class="notas" start="14" style="counter-reset:n 13">
+    <li>«[Tab] cambiar» flota encima de las pestañas Comprar / Vender. Propuesta: Tab dibujada como chapita en el extremo de las pestañas, como Q/E en el libro.</li>
+    <li>«Comprar» aparece dos veces: en la pestaña y en el botón rojo. El botón podría decir «Comprar 1 · 15 oro» y la pestaña quedarse como pestaña.</li>
+    <li>La síntesis lista objetos clave (la llave goblin) como ingredientes, en gris. No deberían salir: no se pueden usar.</li>
+    <li>«flor» sale en minúscula y con el rombo de «sin icono»; le faltan el nombre y el icono (la tarjeta «Huevo asado y ámbar: icono…» es del mismo tipo).</li>
+    <li>Hay dos marcos distintos: la tienda y el cofre usan cuero cosido, y la síntesis y la pausa un borde marrón liso. Propuesta: uno solo (el cosido), con la misma cabecera en todas (título a la izquierda, oro a la derecha) y el mismo pie de teclas que el libro.</li>
+    <li>El diálogo ya está limpio. Solo falta lo que hace Zelda: el nombre en una pestañita sobre el borde y una flecha que late abajo a la derecha cuando hay que pulsar para seguir.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Propuesta por tandas</h2>
+  <table>
+    <tr><th>Tanda</th><th>Qué entra</th><th>Cambia el aspecto</th><th>Coste</th></tr>
+    <tr><td><b>1 · Limpieza</b></td><td>1 (botón Equipo), 2 (pie de teclas único), 3 (cintas), 5 (texto que sobra), 14, 15, 16 y 17</td><td>Poco: ordena lo que ya hay</td><td>Bajo</td></tr>
+    <tr><td><b>2 · Páginas llenas</b></td><td>4 (huecos grandes), 6, 7, 8 y 9 (estados vacíos, ficha del bestiario sin arte, lista de lugares)</td><td>Medio</td><td>Medio</td></tr>
+    <tr><td><b>3 · Pausa en el libro</b></td><td>11 y 12, con la opción A o la B, más la calidad de presentación</td><td>Medio</td><td>Medio</td></tr>
+    <tr><td><b>4 · Título y marcos</b></td><td>13 (menú principal con el mundo de fondo), 18 (un solo marco) y 19 (diálogo)</td><td>Sí</td><td>Medio (el fondo necesita una foto o una escena)</td></tr>
+  </table>
+  <div class="rec"><b>Recomendación:</b> empezar por la tanda 1, que no cambia la dirección aprobada y quita el ruido. Luego la 3 (opción A) y la 4 antes de la build de la demo, porque son lo primero que verá quien la juegue.</div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Reacciones con el entorno: cobertura actual e integración (6/11/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 Contraste entre `REACCIONES_ENTORNO_PROPUESTA_PABLO_2026-11-06.md` (el diseño de Pablo, v1.1) y lo que hay hoy en el repo. Los ejemplos del diseño no se toman al pie de la letra: lo que se integra es el **principio** (elemento × material × estado × dosis, por datos) sobre lo que ya existe, con los cambios más pequeños posibles.
 
 ## 0. Decisiones de integración (las que no cambian el diseño, solo cómo se aterriza)

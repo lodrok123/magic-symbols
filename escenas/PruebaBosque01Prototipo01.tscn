@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://laboratorios/lab_camara_perspectiva_3d.gd" id="1_poc"]
+[ext_resource type="Script" path="res://presentacion/acabado_bosque/bosque01_hierba.gd" id="1_poc"]
 [ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
 
 [node name="PruebaBosque01Prototipo01" type="Node3D"]
@@ -16,7 +16,7 @@ kit = "bosque01"
 modo_inicial = 1
 decorado_bioma = true
 riqueza_suelo = true
-semilla_decorado = 108
+semilla_decorado = 9
 camara_por_sala = true
 metadata/generador_mapas = true
 

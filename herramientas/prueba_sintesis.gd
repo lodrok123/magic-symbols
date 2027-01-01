@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## F3 de PLAN_BASE_DATOS (29/10, Juego): síntesis, mejoras, defensa, protecciones, pigmentos como objetos y ropa bordada, por API y sin ventana.
 ## Comprueba: (1) cada receta de la tabla (las 29 filas) es o no posible como dice su `requiere` (bolsa vacía = ninguna; bolsa rica = las que se pueden sin gastar un épico que no sea
 ## ancla; el resto falla SOLO por «raro» y con un épico a mano sale); (2) `sugerir` nunca gasta un épico que no sea ancla; (3) `hacer` quita lo justo (lo que sobra no vuelve), da lo que
@@ -12,8 +12,6 @@ extends SceneTree
 
 const CARPETA: String = "user://prueba_sintesis/"
 const EPICOS: Array = ["nucleo_eco", "geoda_resonante", "savia_elemental"]
-
-var _fallos: int = 0
 
 
 class JugadorFalso extends Node:
@@ -40,12 +38,6 @@ class JugadorFalso extends Node:
 		return estado == "veneno" and veneno
 
 
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
-
 func _initialize() -> void:
 	await process_frame
 	_nuevo()
@@ -66,8 +58,7 @@ func _initialize() -> void:
 	Repertoire.reset_to_p0()
 	Repertoire.max_pages = 0
 	Repertoire.max_sigils_per_page = 0
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Partida nueva: singletons vacíos y sin protecciones.
@@ -113,7 +104,7 @@ func _alcanza_sin_epicos(r: Dictionary) -> bool:
 
 func _recetas_una_a_una() -> void:
 	var filas: int = BD.recetas().size()
-	_ok("1 la tabla trae 40 recetas", filas == 40, str(filas))      # 30/11: cinco recetas de lanzables; sus efectos se implementan aparte
+	_ok("1 la tabla trae 49 recetas", filas == 49, str(filas))      # 30/11: cinco recetas de lanzables; sus efectos se implementan aparte
 	# Bolsa vacía: ninguna sale (todas piden algo).
 	var ninguna: bool = true
 	for id in BD.recetas():
@@ -122,6 +113,11 @@ func _recetas_una_a_una() -> void:
 	_ok("1 con la bolsa vacía no sale ninguna receta", ninguna)
 	# Bolsa rica.
 	_bolsa_rica()
+	for gema in Estado.GEMAS:
+		var rid := String(gema).replace("gema_", "esencia_")
+		var bloqueo := Sintesis.puede(rid,Sintesis.sugerir(rid))
+		_ok("1 sin %s no se prepara %s" % [gema,rid],not bloqueo.ok and bloqueo.motivo=="gema")
+		Estado.i().agregar(gema)
 	var mal: PackedStringArray = []
 	var con_epico: PackedStringArray = []
 	for id in BD.recetas():
@@ -141,7 +137,7 @@ func _recetas_una_a_una() -> void:
 			if not bool(Sintesis.puede(String(id), el)["ok"]):
 				mal.append("%s no sale ni con un núcleo de eco" % id)
 			con_epico.append(String(id))
-	_ok("1 las 29 recetas son posibles justo como dice su requiere", mal.is_empty(), str(mal))
+	_ok("1 las 49 recetas son posibles justo como dice su requiere", mal.is_empty(), str(mal))
 	_ok("1 la única que pide un épico a mano es la de raro sin ancla (11/11: defensa_2; las de páginas y frascos ya no existen)", con_epico.size() == 1 and con_epico[0] == "defensa_2", str(con_epico))
 	# Los límites de una receta concreta: pocion = vital>=3.
 	Estado.nuevo()
@@ -286,16 +282,20 @@ func _se_conoce() -> void:
 	_ok("4 siempre: la poción se conoce sin nada", Sintesis.conocidas().has("pocion") and Sintesis.conocidas("hoguera").has("pocion"))
 	_ok("4 siempre no se apunta como descubierta", not Partida.recetas_conocidas.has("pocion") and nuevas.is_empty())
 	# al tener los ingredientes
-	_ok("4 al tener los ingredientes: el bálsamo no se conoce con la bolsa vacía", not Sintesis.conocidas().has("balsamo_protector"))
+	_ok("4 al tener los ingredientes: la savia aislante no se conoce con la bolsa vacía", not Sintesis.conocidas().has("savia_aislante"))
 	e.items = {"colmillo_goblin": 2}                    # tierra 4, proteccion 4
-	_ok("4 con 2 colmillos de goblin el bálsamo aparece (y la savia aislante, que pide lo mismo: 10/11)", Sintesis.conocidas("hoguera").has("balsamo_protector") and nuevas == ["balsamo_protector", "savia_aislante"], str(nuevas))
+	# 27/12/2026: el bálsamo ya no se descubre por los ingredientes (lo enseña su cofre del Bosque 03), aunque la bolsa dé para hacerlo.
+	_ok("4 con 2 colmillos de goblin aparece la savia aislante, y el bálsamo (que es de cofre) no", Sintesis.conocidas("hoguera").has("savia_aislante") and not Sintesis.conocidas().has("balsamo_protector") and nuevas == ["savia_aislante"], str(nuevas))
 	e.items = {}
-	_ok("4 y se queda para siempre (lo descubierto viaja en recetas_conocidas)", Sintesis.conocidas().has("balsamo_protector") and Partida.recetas_conocidas.has("balsamo_protector"))
-	_ok("4 no se avisa dos veces", nuevas.size() == 2)
+	_ok("4 y se queda para siempre (lo descubierto viaja en recetas_conocidas)", Sintesis.conocidas().has("savia_aislante") and Partida.recetas_conocidas.has("savia_aislante"))
+	_ok("4 no se avisa dos veces", nuevas.size() == 1)
 	# flag
 	_ok("4 flag: la poción grande no aparece sin su flag", not Sintesis.conocidas().has("pocion_grande"))
-	Flags.i().poner("bosque1.alquimista.grande")
+	Flags.i().poner("bosqueproto02.cat5.cofre")          # la de su cofre raro (la poza)
 	_ok("4 flag: con la flag aparece (solo en el alquimista)", Sintesis.conocidas("alquimista").has("pocion_grande") and not Sintesis.conocidas("hoguera").has("pocion_grande"))
+	_ok("4 flag: cada flag enseña la suya, no las demás (el bálsamo sigue sin salir)", not Sintesis.conocidas().has("balsamo_protector"))
+	Flags.i().poner("bosquecabana.cat14.cofre")
+	_ok("4 flag: y con la de su cofre aparece el bálsamo", Sintesis.conocidas("hoguera").has("balsamo_protector"))
 	# mejora
 	_ok("4 mejora: Piel de corteza II pide la I", not Sintesis.conocidas().has("defensa_2"))
 	Mejoras.subir("defensa")
@@ -527,7 +527,8 @@ func _guardado() -> void:
 	Mejoras.subir("frascos_tinta")
 	Mejoras.subir("tinta_frasco")
 	e.items = {"colmillo_goblin": 2}
-	Sintesis.conocidas()                                 # descubre el bálsamo (por los ingredientes) y las que piden una mejora ya subida (II, III...)
+	Flags.i().poner("bosquecabana.cat14.cofre")          # 27/12/2026: el cofre que enseña el bálsamo
+	Sintesis.conocidas()                                 # descubre el bálsamo (por la flag de su cofre) y las que piden una mejora ya subida (II, III...)
 	var conocidas_antes: Array = Partida.recetas_conocidas.duplicate()
 	_ok("10 antes de guardar: capacidad 14, vida 140, libro de 2 glifos (máx(2, 1 + 1 engarce)), 4 frascos", e.capacidad == 14 and is_equal_approx(e.vida_max, 140.0) and Repertoire.max_sigils_per_page == 2 and Tinta.frascos_max() == 4
 		and conocidas_antes.has("balsamo_protector") and conocidas_antes.has("defensa_2") and not conocidas_antes.has("pocion"), "%d %s" % [e.capacidad, str(conocidas_antes)])

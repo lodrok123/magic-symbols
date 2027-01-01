@@ -1,5 +1,7 @@
 # Animales de cuatro patas: movimiento del CANOURO (hiena) y del LOBERNO (lobo) — 4/11/2026
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Encargo de Pablo (4/11): «Quiero que revises personajes de tipo animal. Para el CANOURO usa de referencia el movimiento de una HIENA y para el LOBERNO (el lobo marrón) el movimiento de un LOBO. Primero compara y después ejecuta.»
 
 Este documento recoge la **Fase 1 (comparar)** y el resultado de la **Fase 2 (ejecutar)** (§7). Aviso de método: las medidas de la Fase 1 se tomaron antes de implementar nada, pero el texto se cerró **después** de probar un primer prototipo de la capa (me adelanté a escribirlo antes: no se entregó la Fase 1 por separado). Rama `claude/pt-animales`. Todo lo medido sale de `herramientas/medir_animales.gd` (esqueleto muestreado clip a clip, sin ventana) y de `herramientas/prueba_marcha_animales.gd` (Combate3D real, 30 fps fijos). Las tiras de fotogramas están en `docs/capturas/animales/` (cámara del juego: ortogonal, inclinación 60°, el animal mira a la derecha; las rayas del suelo están cada 0,25 u).

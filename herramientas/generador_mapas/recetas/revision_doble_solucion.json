@@ -1,0 +1,46 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Dos caminos"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "b1_postigos_gemelos"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "b2_luz_prestada"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "r2_relevo_cantera"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "tesoro"
+    }
+  ]
+}

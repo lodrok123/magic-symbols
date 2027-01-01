@@ -1,0 +1,98 @@
+{
+ "fecha": "2026-12-22",
+ "autor": "Claude",
+ "titulo": "Puzles flojos rehechos con los glifos de cada nivel",
+ "juego": true,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Del 1 al 6: montados con piezas que ya existen y medidos en el juego; con la tecla J se ven las fotos. Del 7 al 11: conceptos con un objeto nuevo, sin medir. Cada lámina dice qué glifos hay en ese punto de la ruta y cuántos huecos pide cada solución. Plano de arriba en casillas, el norte arriba.",
+ "puzles": {
+  "cu_dragon_piedra": {
+   "existe": "Todo: dragón, roca, peso colgado con su soga y reja. Montado y medido en el juego.",
+   "falta": "Nada. Al quitar la roca, el chorro cruza el pasillo: para volver hay que esperar a que pare (quita 20 de vida si te pilla).",
+   "riesgo": "La vía B es fácil si ya estás detrás de la roca. Lo compensa que ahí se aprende que la roca es un escudo.",
+   "mejora": "Hollín en la cara de la roca que mira al dragón.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "cu_barril_mano": {
+   "existe": "Todo. El barril pequeño se coge, se lanza y, desde hoy, rueda con el golpe F.",
+   "falta": "Nada. Si el barril explota donde no debía, vuelve a su sitio a los 12 segundos.",
+   "riesgo": "Es el más sencillo de los seis: en todas las vías hay que mover el barril.",
+   "mejora": "Dos muros agrietados y un solo barril: elegir cuál abres.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "b1_mecha_zarza": {
+   "existe": "Todo. Medido: con una sola flecha no pasa nada en 10 s.",
+   "falta": "Nada para montarlo. En el Bosque 01 oficial las ruinas y las raíces ya son estas piezas.",
+   "riesgo": "Las raíces se confunden con la hierba en la foto. Ponerlas sobre tierra desnuda ayudaría a leer la mecha.",
+   "mejora": "Un reguero de hojas secas pintado en el hueco: dice que ahí faltaba zarza.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "b2_peso_lejos": {
+   "existe": "Todo. Medido: el rebote entra con dos punterías distintas; tres flechas, haz, pulso, muro que viaja y buscar no.",
+   "falta": "Una tercera vía. No la he encontrado con el libro del Bosque 02.",
+   "riesgo": "La roca encajada contra una pared no tiene vuelta atrás: dejar una casilla libre alrededor, o que vuelva a su sitio.",
+   "mejora": "Que la soga se vea entera por encima del muro: es lo que une la reja con el peso.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "b3_dos_entradas": {
+   "existe": "Todo. El mazo que cae cuando se quema su soga está aceptado; las raíces que rebrotan ya se usan en el Bosque 01.",
+   "falta": "Nada. Con flecha + muro también se alcanza el mazo (1,9 s), pero la flecha queda fuera de este nivel.",
+   "riesgo": "La ventana tiene que leerse como sitio desde donde tirar. En el Bosque 02 ya se enseña con el farol.",
+   "mejora": "Limpiar de hierba la fila de las zarzas: en la foto se confunden con el prado.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "b3_dos_sogas": {
+   "existe": "Todo. Medido que no se cruza a nado y que una soga sola no basta.",
+   "falta": "Nada.",
+   "riesgo": "Es fácil: vale porque está en el camino obligatorio. Hace el mismo papel que «El árbol que sujetan las raíces»: poner uno en cada bosque, o solo el que prefieras.",
+   "mejora": "El puente cruje y cede un palmo al romper la primera soga.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "vagoneta_lena": {
+   "existe": "Vagoneta que se empuja y toma curvas (vagoneta_pista, aceptada), setos que arden, brasero encendido, fuego que calienta con el haz.",
+   "falta": "La carga de leña (arde y contagia) y la barricada con aguante. Las dos sirven para más salas.",
+   "riesgo": "La solución B es gratis. Si se descubre sin querer, el puzle se pasa sin entenderlo: el brasero tiene que verse antes de empujar.",
+   "mejora": "Que la leña encendida ilumine la sala mientras rueda: la recompensa es verla pasar.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "estacas_madera": {
+   "existe": "Setos que arden, rocas que se empujan, pinchos con daño. El comportamiento de quemarse es el del seto.",
+   "falta": "El modelo de estaca y que la roca la parta.",
+   "riesgo": "Si el fuego salta de una estaca a otra, una sola flecha quema todo y la forma deja de importar. Tienen que estar separadas y no contagiarse.",
+   "mejora": "Que las quemadas dejen un tocón negro: se lee qué forma tuvo tu hechizo.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "saco_y_roca": {
+   "existe": "Pesos colgantes: cesta, cubo, balanza y contrapeso, con rocas y agua (peso_colgante_3d.gd). La cuerda ya se quema.",
+   "falta": "El saco de arena y que la balanza reste su peso al vaciarse.",
+   "riesgo": "La roca no puede quedarse encajada contra una pared: dejar una casilla libre alrededor, para no repetir el atasco de rocas_dos_placas.",
+   "mejora": "Que la arena caiga en chorro y la balanza suba despacio, no de golpe.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "arbol_raices": {
+   "existe": "El tronco que cae y se queda de puente (tronco_puente_3d.gd) y raíces que arden. El jabalí ya choca y se aturde.",
+   "falta": "Hoy el tronco cae con un fuego en su base. Hay que atarlo a las dos raíces y avisarle del choque del jabalí.",
+   "riesgo": "Que caiga siempre hacia el arroyo: la inclinación tiene que verse desde la cámara del juego.",
+   "mejora": "Al quemar la primera raíz, el árbol cruje y se vence un poco: dice que falta la otra.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "torre_llena": {
+   "existe": "Pozo con plataforma que flota, compuerta atada (gm_molino), cuencas con volumen, tierra que hace subir el agua (tierra_sube_agua, aceptada).",
+   "falta": "Que una roca normal también desplace el agua. Hoy está hecho para la piedra de tierra.",
+   "riesgo": "Si el pozo rebosa con la cisterna y las rocas a la vez, que no se quede sin salida: un rebosadero a la altura de la cornisa.",
+   "mejora": "Marcas de humedad en la pared del pozo: dicen hasta dónde llegó el agua antes.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  }
+ }
+}

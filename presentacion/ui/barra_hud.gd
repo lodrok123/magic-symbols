@@ -118,15 +118,44 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
+var icono := ""
+var grande := false
+
+func _compacta(f: Font) -> Rect2:
+	var valor := rotulo.get_slice(" ",1)
+	var rota := rotulo == "Guardia rota"
+	var bajo := icono=="fragmento_tintero" and fraccion<Tinta.UMBRAL_BAJA
+	if rota:
+		valor = "Guardia rota"
+	elif bajo:
+		valor += " !"
+	var ancho := 120 if rota or grande else 91
+	var pista := Rect2(40,9,size.x-44-ancho,14)
+	if icono == "guardia":
+		draw_texture_rect_region(preload("res://art/ui/pasivas.png"),Rect2(3,1,30,30),Rect2(512,0,512,512))
+		if rota:
+			draw_line(Vector2(24,3),Vector2(12,27),Color("f5ebd6"),3,true)
+	else:
+		BolsaUI.ArteMorral.dibujar(self,icono,Vector2(18,16),30)
+	draw_string(f,Vector2(pista.end.x,22),valor,1,ancho,18 if grande else 15,Color("f5ebd6"))
+	if bajo:
+		var x := pista.position.x+pista.size.x*Tinta.UMBRAL_BAJA
+		draw_line(Vector2(x,5),Vector2(x,27),Color("f5ebd6"),2,true)
+	return pista
+
+
+
 func _draw() -> void:
 	var f: Font = TemaInterfaz.fuente()
-	if rotulo != "":
+	if rotulo != "" and icono == "":
 		draw_string_outline(f, Vector2(2.0, ALTO_ROTULO_PX - 4.0), rotulo, HORIZONTAL_ALIGNMENT_LEFT, size.x, TAM_ROTULO, TemaInterfaz.CONTORNO_PX, TemaInterfaz.CONTORNO)
 		draw_string(f, Vector2(2.0, ALTO_ROTULO_PX - 4.0), rotulo, HORIZONTAL_ALIGNMENT_LEFT, size.x, TAM_ROTULO, TemaInterfaz.TEXTO)
 	var pista := Rect2(0.0, ALTO_ROTULO_PX, size.x, ALTO_PX)
+	if icono != "":
+		pista = _compacta(f)
 	var caja := StyleBoxFlat.new()
-	caja.bg_color = FONDO_PISTA
-	caja.border_color = TemaInterfaz.BORDE_CALIDO_OSCURO
+	caja.bg_color = FONDO_PISTA if icono=="" else Color("112721")
+	caja.border_color = TemaInterfaz.BORDE_CALIDO_OSCURO if icono=="" else Color("ac9f81")
 	caja.set_border_width_all(BORDE_PX)
 	caja.set_corner_radius_all(ESQUINA_PX)
 	caja.anti_aliasing = true

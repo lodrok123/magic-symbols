@@ -133,17 +133,6 @@ func _ready() -> void:
 	_preparar_nucleo()
 
 
-func _buscar_jugador() -> void:
-	if not is_inside_tree():
-		return
-	for grupo in ["spellcaster", "player"]:
-		var l: Node = get_tree().get_first_node_in_group(grupo)
-		if l != null and l.get("jugador") is Jugador3D:
-			jugador = l.get("jugador") as Jugador3D
-			lanz = l as Lanzador3D if l is Lanzador3D else jugador.lanz
-			return
-
-
 ## =====================================================================================================
 ##  El núcleo: la pieza `nucleo_golem` del pecho, que brilla más cuando está a la vista
 ## =====================================================================================================
@@ -269,7 +258,13 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		_piedra(d)                                   # el viento ya habló en `push` («Ni se inmuta» o resbala)
 	if objetivo == null and jugador != null and not muerto and _ve(RADIO_SOLTAR):
 		objetivo = jugador
-	PlayLog.event("golpe_goblin", {"elemento": hechizo.elemento, "dano": snappedf(dano, 0.1), "vida": snappedf(health, 0.1), "mult": float(dec["mult"]), "golem": g_estado})
+	PlayLog.event("golpe_goblin", {"elemento": hechizo.elemento, "dano": snappedf(dano, 0.1), "vida": snappedf(health, 0.1), "mult": float(dec["mult"]), "golem": g_estado,
+		"enemigo": nombre, "glifos": PlayLog.glifos_de(hechizo), "toque": hechizo.toque})
+
+
+## 27/12 R1: la llama le llega ×MULT_NUCLEO (`receive_damage`).
+func factor_llama() -> float:
+	return MULT_NUCLEO
 
 
 ## El daño que no pasa por `golpe` (pulsos de zona, estalagmitas, geodas, el golpe F): de pie no pasa; con el núcleo a la vista, ×MULT_NUCLEO.
@@ -619,6 +614,11 @@ func _physics_process(delta: float) -> void:
 	if _hips_adv > 0.0:
 		# el clip `attack` adelanta el modelo con la cadera: como el NODO ya avanzó lo mismo, se le resta para que modelo, colisión y aviso estén en el mismo sitio
 		pj.position -= Vector3(sin(pj.rotation.y), 0.0, cos(pj.rotation.y)) * _hips_adv
+
+
+## 22/12: resbalando, tumbado o a medio golpe no se duerme aunque esté lejos y fuera de cámara (se quedaba congelado a medias; ver Combate3D._dormido_lejos).
+func _sigue_tranquilo() -> bool:
+	return super() and g_estado == "armado"
 
 
 func _ia(delta: float) -> void:

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PULSO3D SOLO (23/10, FASE 1 del Pulso resonante; docs/PLAN_PULSO_RESONANTE.md §3), sin escena ni ventana y con una rejilla falsa de conductores:
 ##   · la BÚSQUEDA compartida con la fuente eléctrica (`EmisorRayo3D.ola`): pasos, alcance, 4 vecinas sin diagonales, y que `agua_conectada` sigue dando lo de siempre;
 ##   · ALCANCE: nada pasa del paso `alcance`;
@@ -36,14 +36,7 @@ class ReceptorNo extends Node:
 	func on_pulso(_p: Pulso3D) -> bool:
 		return false
 
-var _fallos: int = 0
 var _conduce: Dictionary = {}                  ## la rejilla falsa: casilla -> true
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _f(c: Vector2i) -> bool:
@@ -76,8 +69,7 @@ func _initialize() -> void:
 	_receta_pulso()
 	_momento_de_ejecucion()
 	_crecer_y_nombres()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 # ---------------------------------------------------------------------------------------------------------------------

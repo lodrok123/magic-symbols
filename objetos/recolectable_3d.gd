@@ -1,5 +1,5 @@
 class_name Recolectable3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## RECOLECTABLE (la Cueva, 23/10; docs/PLAN_BOSQUE_EOW.md §6). Una planta del suelo (hoy, las setas de la cueva) que se COGE con `E` estando
 ## cerca y da un INGREDIENTE a la mochila (`Estado.agregar`). Antes de cogerla se le puede lanzar un elemento: se transforma en el ingrediente
@@ -48,7 +48,8 @@ const MODELO_PACK: Dictionary = {
 	"flor_luna": ["shd_flower_white_04", 2.0],
 	"flor_ardiente": ["shd_flower_red_03", 1.6],
 	"petalos": ["shd_flower_pink_04", 1.5],
-	"lavanda": ["shd_flower_pink_03", 1.4],
+	"lavanda": ["res://arte/piezas/mata_lavanda.tscn", 1.0],
+	"flor_silvestre": ["res://arte/piezas/mata_silvestre.tscn", 1.0],
 	"nenufar": ["shd_waterlily_patch_01", 1.0],
 	"espadana": ["shd_bulrush_02", 1.2],
 	# 7/12: dos fuentes del pack Lost Cave (arte/lostcave, fuera de git). Si el primer elemento empieza por `res://` es la RUTA COMPLETA; si no, `RUTA_PACK % id`.
@@ -138,11 +139,10 @@ func preparar(p_celda: Vector2i, p_variante: String = "", p_rebrota: float = 0.0
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	add_to_group("recolectable")
+	add_to_group(HechizoVivo.GRUPO_TOCABLE)       # 21/12: el toque y el muro quieto también la alcanzan
+	add_to_group(QUIMICA.GRUPO)                   # 22/12: el incendio también la asa (`recibir_fuego`)
 	add_to_group(PistaProximidad.GRUPO)           # gamefeel U6: la pista «[E] Recoger» cuando está a mano
 	PistaProximidad.asegurar(get_tree())
 	if madura:
@@ -356,6 +356,59 @@ func _usa_pieza_propia() -> bool:
 	return pieza_propia != "" and objeto == String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
 
 
+# Un único cuadrado compartido. El shader recibe la posición del jugador del sistema de oclusión.
+static var _reflejo_rebusca: QuadMesh
+
+static func _reflejo_suelo() -> QuadMesh:
+	if _reflejo_rebusca != null:
+		return _reflejo_rebusca
+	Ocluso3D.preparar()
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, blend_add, depth_draw_never;
+global uniform vec4 oc_jugador;
+varying float intensidad;
+void vertex() {
+	vec3 p = MODEL_MATRIX[3].xyz;
+	float cerca = 1.0 - smoothstep(2.0, 3.8, distance(p.xz, oc_jugador.xz));
+	float pulso = pow(max(0.0, sin(TIME * 2.8 + dot(p.xz, vec2(1.7, 0.6)))), 6.0);
+	intensidad = oc_jugador.w > 0.0 ? cerca * (0.18 + 0.82 * pulso) : 0.0;
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	VERTEX.xy *= 0.57 + 0.43 * pulso;
+}
+void fragment() {
+	vec2 d = abs(UV * 2.0 - 1.0);
+	float estrella = 1.0 - smoothstep(0.55, 1.0, d.x + d.y + 7.0*d.x*d.y);
+	ALBEDO = vec3(1.8, 1.35, 0.62);
+	ALPHA = intensidad * estrella;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	_reflejo_rebusca = QuadMesh.new()
+	_reflejo_rebusca.size = Vector2(0.23, 0.31)
+	_reflejo_rebusca.material = mat
+	return _reflejo_rebusca
+
+
+func _detalle_rebusca(base: Node3D) -> Node3D:
+	var grupo := Node3D.new()
+	grupo.add_child(base)
+	var es_bosque := bioma == "bosque"
+	var escena := preload("res://arte/piezas/hojarasca_rebusca.tscn") if es_bosque else preload("res://arte/piezas/cascote_rebusca.tscn")
+	var detalle := escena.instantiate() as Node3D
+	grupo.add_child(detalle)
+	Ocluso3D.convertir_nodo(detalle)
+	var luz := MeshInstance3D.new()
+	luz.name = "reflejo"
+	luz.mesh = _reflejo_suelo()
+	luz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	luz.position = Vector3(0.04, 0.49 if es_bosque else 0.55, 0.0)
+	grupo.add_child(luz)
+	return grupo
+
+
 func _poner_visual() -> void:
 	var id: String = _id_visual()
 	var n: Node3D = modelo_pack(objeto) if planta != REBUSCA and planta != "ramas" and not _usa_pieza_propia() else null
@@ -379,6 +432,8 @@ func _poner_visual() -> void:
 		n = _primitiva()
 	if n == null:
 		return
+	if planta == REBUSCA and objeto != "" and not _usa_pieza_propia() and VISUAL_REBUSCA.has(bioma):
+		n = _detalle_rebusca(n)
 	n.name = "visual"
 	n.rotation.y = deg_to_rad(90.0 * float(absi(celda.x * 31 + celda.y * 17) % 4))      # 4/11: múltiplo de 90° (antes % 360)
 	add_child(n)
@@ -541,6 +596,12 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if recogido_ya:
 		regar()
 		return
+	if arde_t > 0.0:
+		apagar_fuego(_via(rune_data, hechizo) != "tierra")
+		return
+	if _estalla(rune_data, hechizo):
+		estallar()
+		return
 	var via: String = _via(rune_data,hechizo)
 	var nuevo: String = String(_tabla()[via])
 	objeto = nuevo
@@ -576,6 +637,95 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	Sfx.play(self, "sello_ok")
 
 
+const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+## 22/12 (química): qué apaga lo que arde. El agua o el frío (`agua_apaga_piezas`) y, sin vapor, la tierra (`tierra_sofoca`). Lo que ya se ha hecho carbón o ámbar sigue siéndolo.
+func _apaga(rune_data: RuneData, hechizo: Hechizo = null) -> bool:
+	if arde_t <= 0.0:
+		return false
+	var via: String = _via(rune_data, hechizo)
+	return (via in ["agua", "hielo"] and QUIMICA.vale("agua_apaga_piezas")) or (via == "tierra" and QUIMICA.vale("tierra_sofoca"))
+
+
+func esta_ardiendo() -> bool:
+	return arde_t > 0.0
+
+
+func apagar_fuego(con_agua: bool = true) -> bool:
+	if arde_t <= 0.0 or not QUIMICA.vale("agua_apaga_piezas" if con_agua else "tierra_sofoca"):
+		return false
+	arde_t = 0.0
+	if _combustion != null:
+		_combustion.carbonizar()
+		_combustion.apagar()
+	Sfx.play(self, "agua" if con_agua else "tierra")
+	Mundo3D.avisar_reaccion(Mundo3D.R_APAGADO_AGUA if con_agua else Mundo3D.R_CONSUMIDO, global_position + Vector3(0.0, 0.3, 0.0), self)
+	set_process(not coge_si.is_empty() or _rebrotando or brillo > 0.0)
+	return true
+
+
+## 22/12 (química, `bejin_estalla`): el bejín maduro revienta con el fuego o con un golpe de tierra y suelta sus esporas: los enemigos de dentro te pierden de vista, como con la bomba de humo.
+## Se pierde el bejín: o te lo guardas o lo usas.
+const ESPORAS_RADIO: float = 1.8        ## casillas
+const ESPORAS_S: float = 3.5
+const ESPORAS_COLOR: Dictionary = {"claro": Color(0.93, 0.86, 0.55), "sombra": Color(0.70, 0.58, 0.30), "viejo": Color(0.60, 0.52, 0.34), "opacidad": 0.85}
+var estallidos: int = 0
+
+func _estalla(rune_data: RuneData, hechizo: Hechizo = null) -> bool:
+	return planta == "bejin" and not recogido_ya and disponible and _via(rune_data, hechizo) in ["fuego", "tierra"] and QUIMICA.vale("bejin_estalla")
+
+
+func estallar() -> void:
+	if recogido_ya or not is_inside_tree():
+		return
+	estallidos += 1
+	recogido_ya = true
+	collision_layer = 0
+	if _visual != null:
+		_visual.visible = false
+	var lanz: Node = get_tree().get_first_node_in_group("spellcaster")
+	var j: Node3D = lanz.get("jugador") as Node3D if lanz != null else null
+	var ciegos: int = Lanzables._humo(get_tree(), j, global_position, ESPORAS_RADIO, ESPORAS_S)
+	JarronCargado.nube_humo(get_tree(), global_position, ESPORAS_RADIO * Terreno3D.casilla, ESPORAS_S, ESPORAS_COLOR)
+	Sfx.play(self, "panal_cae")
+	QUIMICA._apuntar("bejin_estalla", global_position, maxi(1, ciegos))
+	if rebrota > 0.0:
+		_t = 0.0
+		_plazo = rebrota
+		_rebrotando = true
+		set_process(true)
+
+
+## 22/12 · Química del entorno: el fuego del mundo (hierba, arbusto, gas, explosión) le hace lo mismo que un hechizo de fuego: la seta se asa, las ramas dan carbón, la resina arde.
+func recibir_fuego(desde: Vector3, _causa: String) -> bool:
+	if recogido_ya or not spell_reacts(QUIMICA.FUEGO):
+		return false
+	var antes: Vector3 = Lanzador3D.ultimo_impacto
+	Lanzador3D.ultimo_impacto = desde
+	on_spell_hit(QUIMICA.FUEGO)
+	Lanzador3D.ultimo_impacto = antes
+	return true
+
+
+## 21/12 («el haz calienta»): la seta asada que sigue bajo el haz sostenido se pasa y queda en CARBÓN. Un toque o una flecha solo la asan.
+const SE_PASA: Dictionary = {"seta_asada": "carbon"}
+const T_SE_PASA: float = 1.0
+var _calor_s: float = 0.0
+func calentar(segundos: float, elemento: String) -> void:
+	if elemento != "fuego" or recogido_ya or not disponible or not SE_PASA.has(objeto):
+		return
+	_calor_s += segundos
+	if _calor_s < T_SE_PASA:
+		return
+	_calor_s = 0.0
+	objeto = String(SE_PASA[objeto])
+	if _visual != null:
+		Paleta3D.tintar(_visual, Objetos.color(objeto))
+	if get_parent() is Node3D and is_inside_tree():
+		VfxPuzle3D.polvo(get_parent() as Node3D, position + Vector3(0.0, 0.3, 0.0), 0.35)
+	Sfx.play(self, "fuego")
+	PlayLog.event("variante_forma", {"objeto": planta, "gesto": "haz", "efecto": objeto})
+
+
 ## La resina ardiendo pega fuego a lo inflamable que tenga a una casilla (en las cuatro direcciones y en diagonal).
 func _contagiar_llama() -> void:
 	if not is_inside_tree():
@@ -596,6 +746,10 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 		return disponible and not regada and Materia.riega(Materia.de(hechizo if hechizo != null else rune_data))
 	if rune_data == null or recogido_ya or not disponible or planta == REBUSCA:
 		return false
+	if arde_t > 0.0:
+		return _apaga(rune_data, hechizo)
+	if _estalla(rune_data, hechizo):
+		return true
 	var base: String = String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
 	var admite_paso: bool = objeto == base or (planta == "seta" and objeto == OBJETO_MADURO)
 	return admite_paso and _tabla().has(_via(rune_data, hechizo))
@@ -604,10 +758,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 ## 13/11 (tarea 11): la tabla de la planta va por nombre de elemento; el nombre sale de las PROPIEDADES del hechizo (`Materia.via`), no de sus etiquetas.
 func _via(rune_data: RuneData, hechizo: Hechizo) -> String:
 	return Materia.via(Materia.de(hechizo if hechizo != null else rune_data))
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

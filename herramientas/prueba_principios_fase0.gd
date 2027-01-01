@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## 16/12/2026 · Fase 0 de docs/PRINCIPIOS_PUZLES_2026-12-16.md (docs/FASE0_REVISION_PUZLES_R1_R5_2026-12-16.md, arreglos 1–3):
+## 16/12/2026 · Fase 0 de docs/PRINCIPIOS_PUZLES_2026-12-16.md (revisión de los puzles R1–R5, arreglos 1–3):
 ##   · la pila de agua (embudo, `pulsador modo=agua`) se llena con el agua del MUNDO, no solo con el golpe de un hechizo: una fuente del
 ##     simulador en su casilla, el chorro de una tinaja que cae en ella o la casilla inundada; mientras entra sigue llena y al dejar de entrar
 ##     se vacía en `rearme` s;

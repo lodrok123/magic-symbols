@@ -1,5 +1,5 @@
 class_name ImpactoRayoToy
-extends Node3D
+extends "res://presentacion/vfx/toy/impacto_toy_variantes.gd"
 
 ## IMPACTO DEL RAYO «TOY» (2/11/2026, rama claude/b1-hielo-rayo; PRIMERA VERSIÓN SENCILLA; el equivalente de ImpactoAguaToy e ImpactoFuegoToy). Misma API: `crear(variante, normal, radio)`, `tiempo()`, `duracion()`,
 ## `avanzar_a(t)`, `lanzar()` / `morir()` (contrato de EfectoVfx3D). Es luz: ADITIVO, sin luces propias, DURA MUY POCO (0,3-0,8 s; el golpe, ~0,2 s). Todo se libera solo.
@@ -13,7 +13,6 @@ extends Node3D
 
 const RayoTrazos = preload("res://presentacion/vfx/toy/rayo_trazos.gd")
 
-enum Variante { GOLPE, FIN, REBOTE, AREA }
 
 ## Por variante: nº de chispas, nº de descargas, tamaño del destello (× radio), duración (s).
 const PARAMS: Dictionary = {
@@ -22,8 +21,6 @@ const PARAMS: Dictionary = {
 	Variante.REBOTE: {"chispas": 8, "descargas": 3, "dest": 1.8, "dur": 0.3},
 	Variante.AREA: {"chispas": 30, "descargas": 5, "dest": 2.0, "dur": 0.8}}
 const RADIO_AREA_REF: float = 1.8
-const COS_SUELO: float = 0.7
-const GRAVEDAD: float = 9.8
 const T_REDIBUJO: float = 0.05            ## s entre redibujos de las descargas
 const T_DESTELLO: float = 0.16
 const T_DESCARGA: float = 0.26            ## s que tarda en apagarse una descarga
@@ -33,16 +30,11 @@ const N_GRIETAS: int = 48                 ## tramos de la marca de grietas (tela
 const T_GRIETAS: float = 0.9              ## s que dura la marca (se apaga despacio; las descargas, 0,45 s)
 const T_DESCARGA_GOLPE: float = 0.45      ## el GOLPE crepita más tiempo que el resto (referencia en vídeo, «Impact»: ramas verticales que crepitan)
 
-@export var variante: Variante = Variante.GOLPE
-@export var normal: Vector3 = Vector3.UP
-@export_range(0.05, 4.0, 0.01, "or_greater") var radio: float = 0.4
 ## Altura (m) bajo el punto de la FIN a la que se supone el suelo: las chispas que caen hasta ahí se apagan.
 @export var altura_suelo: float = 0.7
 
-var _t: float = -1.0
 var _p: Dictionary = {}
 var _dur: float = 0.5
-var _plano: Node3D = null
 var _trazos: MultiMeshInstance3D = null
 var _grietas: MultiMeshInstance3D = null    ## GOLPE: la marca de grietas sobre la superficie
 var _grietas_base: Array = []               ## sus tramos (fijos; solo cambia el brillo y cuánto han crecido)
@@ -63,13 +55,6 @@ static func crear(var_: Variante, normal_: Vector3, radio_: float) -> ImpactoRay
 	return i
 
 
-## Se llama ANTES de añadirlo al árbol. La FIN y el AREA siempre suben (normal arriba).
-func configurar(var_: Variante, normal_: Vector3, radio_: float) -> void:
-	variante = var_
-	normal = Vector3.UP if var_ == Variante.FIN or var_ == Variante.AREA or normal_.length() < 0.001 else normal_.normalized()
-	radio = maxf(radio_, 0.05)
-
-
 func _ready() -> void:
 	_p = PARAMS[variante]
 	_dur = float(_p["dur"])
@@ -79,38 +64,10 @@ func _ready() -> void:
 	_construir()
 
 
-func lanzar(_v: float = -1.0) -> void:
-	pass
-
-
-func morir() -> void:
-	queue_free()
-
-
-func tiempo() -> float:
-	return maxf(_t, 0.0)
-
-
 func duracion() -> float:
 	if not _p.is_empty():
 		return _dur
 	return float(PARAMS[variante]["dur"])
-
-
-func es_suelo() -> bool:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	return variante != Variante.FIN and n.dot(Vector3.UP) >= COS_SUELO
-
-
-func es_pared() -> bool:
-	return variante != Variante.FIN and not es_suelo()
-
-
-func _base_normal() -> Basis:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	if n.dot(Vector3.UP) < -0.999:
-		return Basis(Quaternion(Vector3.RIGHT, PI))
-	return Basis(Quaternion(Vector3.UP, n))
 
 
 # ------------------------------------------------------------------ construcción ------------------------------------------------------------------
@@ -213,12 +170,6 @@ func _sitios_area() -> void:
 
 
 # ------------------------------------------------------------------ las chispas (fórmula cerrada) ------------------------------------------------------------------
-
-func _gravedad_local() -> Vector3:
-	var b: Basis = _plano.basis if _plano != null else _base_normal()
-	if is_inside_tree():
-		b = global_transform.basis * b
-	return b.inverse() * Vector3(0, -GRAVEDAD, 0)
 
 
 func _estado_chispa(d: Dictionary, t: float, g: Vector3) -> Dictionary:

@@ -1,0 +1,15 @@
+#############
+#####...#####
+######R######
+#...........#
+#...........#
+#...........#
+#...........#
+#...........#
+#.....S.....#
+#...........#
+#############
+; pieza reja puerta 6 2 modelo=reja
+; pieza carro vagoneta 3 4 rieles=3,4..9,4 sentido=e
+; pieza amarre cuerda 2 6
+; pieza carga barril 3 5

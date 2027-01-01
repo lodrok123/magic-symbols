@@ -13,6 +13,8 @@
 ; prueba mapa ancho=60 alto=50 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
 ; prueba solucion A: golpe fuego 2:1 con linea_z+linea_z desde 2:2 | espera ra consumido | espera rb consumido | max 8 | cruza 2:5 a 2:0
 ; prueba nada_flechas_rapidas: golpe fuego ra desde 2:2 | reposo 1.0 | golpe fuego rb desde 3:2 | nunca ra consumido | durante 8
+; prueba nada_barre: golpe fuego 2:1 con linea_x desde 2:3 sostener 1.2 barre 3:1 | nunca ra consumido | durante 5
+; prueba nada_barre_vuelta: golpe fuego 3:1 con linea_x desde 3:3 sostener 1.2 barre 2:1 | nunca ra consumido | durante 5
 ; prueba nada: nunca ra consumido | durante 4
 ##...##
 ##zz###
@@ -20,5 +22,5 @@
 .......
 .......
 .......
-; pieza ra seto 2 1 rebrota=$ID ventana=0.3
-; pieza rb seto 3 1 rebrota=$ID ventana=0.3
+; pieza ra seto 2 1 rebrota=$ID ventana=0.1
+; pieza rb seto 3 1 rebrota=$ID ventana=0.1

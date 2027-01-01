@@ -1,16 +1,9 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Gamefeel de la barra de vida de los goblins (15/10, Juego): invisible con la vida llena, aparece al primer golpe con el relleno en BLANCO
 ## un instante, y el trozo perdido se queda blanco `RETARDO_PERDIDA` s antes de vaciarse. Sin ventana ni modelo: un Combate3D suelto.
 ##   godot --headless --path . --script res://herramientas/prueba_barra_vida.gd
 
-var _fallos: int = 0
 const DT: float = 1.0 / 60.0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _paso(c: Combate3D, segundos: float) -> void:
@@ -41,5 +34,4 @@ func _initialize() -> void:
 	_paso(c, 0.1)
 	_ok("7 curado del todo vuelve a esconderse", not c._barra_fondo.visible)
 	c.free()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

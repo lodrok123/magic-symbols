@@ -1,0 +1,16 @@
+{
+  "tanda": "El molino: dónde va la soga",
+  "actualizado": "2026-12-31 21:44:20",
+  "puzles": {
+    "molino_rueda_seca": {
+      "decision": "aceptado",
+      "comentario": "Dicho en el chat el 31/12: «La 2, rueda seca» y, ya montada, «Aceptado». Sigue fuera de la ruta.",
+      "fecha": "2026-12-31 21:44:20"
+    },
+    "molino_hueco": {
+      "decision": "rechazado",
+      "comentario": "No elegida: Pablo se quedó con la versión 2, la rueda seca.",
+      "fecha": "2026-12-31 21:44:20"
+    }
+  }
+}

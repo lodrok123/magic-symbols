@@ -1,5 +1,7 @@
 # Conjuntos mecánicos con los assets existentes · 8/12/2026
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Encargo de Pablo, tras revisar el banco: «bien. Ahora intégralo con los assets
 creados». Se actualizan las tres escenas reutilizables y el mismo laboratorio:
 **`laboratorios/LabConjuntosMecanicos.tscn`**. El comando de apertura no cambia.

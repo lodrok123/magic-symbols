@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## H6 (paso 3 y 4): el contrato `on_spell_hit(rune, dir, hechizo = null)` / `spell_reacts(rune, dir, hechizo = null)` y `Reactivo3D` decidiendo por PROPIEDADES (Materia), sin etiquetas.
 ##   godot --headless --path . --script res://herramientas/prueba_materia_reactivos.gd
 
@@ -18,15 +18,8 @@ class Nuevo extends Area3D:
 	func on_spell_hit(_r: RuneData, _d: Vector3 = Vector3.ZERO, h: Hechizo = null) -> void:
 		hechizo_hit = h
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _x: float = 0.0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _nuevo(tipo: String, elemento: String = "") -> Reactivo3D:
@@ -66,8 +59,7 @@ func _initialize() -> void:
 	root.add_child(_fx)
 	_contrato()
 	_propiedades()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _contrato() -> void:
@@ -118,9 +110,10 @@ func _propiedades() -> void:
 	var humedo: RuneData = _lab({"humedad": 1.0})
 	_ok("humedad sin etiquetas apaga un seto que arde", seto.reaccion_a(humedo) == "apaga")
 	var seto3: Reactivo3D = _nuevo("seto")
-	_ok("humedad sin etiquetas no hace nada a un seto sano (no es mojable)", not seto3.spell_reacts(humedo, Vector3.ZERO) and seto3.reaccion_a(humedo) == "")
+	# 21/12 (R2 de Pablo, «la tabla manda»): lo vegetal regado crece (se moja), el rayo no lo prende y el hielo lo congela; antes, "", «prende» y "".
+	_ok("humedad sin etiquetas: el seto sano crece", seto3.spell_reacts(humedo, Vector3.ZERO) and seto3.reaccion_a(humedo) == "crece")
 	var rayo: RuneData = _lab({"conductividad": 1.0})
-	_ok("conductividad sin etiquetas prende un seto sano", seto3.reaccion_a(rayo) == "prende" and seto3.spell_reacts(rayo, Vector3.ZERO))
+	_ok("conductividad sin etiquetas no le hace nada a un seto sano", seto3.reaccion_a(rayo) == "" and not seto3.spell_reacts(rayo, Vector3.ZERO))
 	var soplo: RuneData = _lab({})
 	soplo.empuje = 1.0
 	soplo.estado = "gas"
@@ -135,7 +128,7 @@ func _propiedades() -> void:
 	leña.papeles = ps
 	leña.preparar("seto", Vector2i(30, 0), "", _fx, null)
 	root.add_child(leña)
-	_ok("el hielo no moja a la leña mojable", leña.reaccion_a(hielo) == "")
+	_ok("el hielo no moja a la leña mojable: la congela", leña.reaccion_a(hielo) == "congela")
 	_ok("el agua sí", leña.reaccion_a(load("res://nucleo/water_rune.tres") as RuneData) == "moja")
 	# el brasero y el brasero encendido, que lleva el viento: su fuego es un RuneData de solo etiquetas
 	var brasero: Reactivo3D = _nuevo("brasero")

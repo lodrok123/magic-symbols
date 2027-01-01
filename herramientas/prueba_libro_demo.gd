@@ -71,12 +71,13 @@ func _escenario() -> void:
 	# 10/12: la línea se partió en Haz y Muro (commit 05b9d1af7); el catálogo enseña «haz» en vez de «linea».
 	_ok("1 el catálogo de la demo no enseña barrera ni altura", not potencia.has("barrera") and not forma.has("altura") and potencia.has("raido") and forma.has("haz"), "%s · %s" % [str(forma), str(potencia)])
 	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
-	var con_interruptor_apagado: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
+	# 26/12/2026: la barrera ya no tiene trazo (el rombo es de Posición), así que no vuelve ni con el interruptor apagado ni en el lab; la altura, que sí se dibuja, sí vuelve.
+	var con_interruptor_apagado: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_FORMA).has("altura") and not _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
 	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = true
 	_lr.modo_demo = false
-	var fuera_de_demo: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
+	var fuera_de_demo: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_FORMA).has("altura") and not _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
 	_lr.modo_demo = true
-	_ok("1 con el interruptor apagado, o fuera de la demo (lab), la barrera vuelve al catálogo", con_interruptor_apagado and fuera_de_demo)
+	_ok("1 con el interruptor apagado, o fuera de la demo (lab), la altura vuelve al catálogo y la barrera (sin trazo) no", con_interruptor_apagado and fuera_de_demo)
 	_ok("1 se abre con la acción del libro", _lr.accion_abrir == "libro" and _lr.en_juego())
 	_ok("1 el libro de siempre sigue montado (y cerrado)", lanzador.libro != null and not bool(lanzador.libro.get("is_open")))
 	_ok("1 la hoja de las notas se carga", _lr.hoja_nota() != null)
@@ -136,8 +137,8 @@ func _escenario() -> void:
 	_ok("4 la hoja de Sellos solo trae sellos (los de la demo que se tienen)", sellos.has("fuego") and sellos.has("agua") and not sellos.has("flecha") and not sellos.has("viento"), str(sellos))
 	var ok_f: bool = _lr.cerrar_gesto(_trazos("fuego"))
 	_ok("4 fuego en el núcleo entra en la página del lanzador", ok_f and lanzador._gesture_name_of(_ficha()["element"]) == "fuego", lanzador.feedback_text)
-	# 29/12/2026 (relleno inteligente): hasta hoy aquí se comprobaba que el destino SEGUÍA en el núcleo. Ahora, escrito el sello, el libro pasa solo al primer hueco.
-	_ok("4 tras escribir el sello el libro pasa solo al primer hueco (hoja de Glifos)", _lr.destino == "hueco:0" and _lr.tab_notas() == "glifos", _lr.destino)
+	# 21/12/2026 (tanda 1 de PROPUESTA_DIBUJO_SATISFACTORIO, aceptada por Pablo): antes se seguía en Sellos y había que pulsar un hueco; ahora se pasa solo.
+	_ok("4 tras escribir el sello se pasa solo al primer hueco, hoja de Glifos", _lr.destino == "hueco:0" and _lr.tab_notas() == "glifos", _lr.destino)
 	_lr.elegir_destino("hueco:0")
 	_ok("4 destino hueco → delante la hoja de Glifos", _lr.tab_notas() == "glifos")
 	var glifos: Array = _lr.ids_de_tab("glifos")

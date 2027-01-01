@@ -608,12 +608,17 @@ func _aturdimiento() -> void:
 	await avanzar_s(0.5)
 	# --- el arquero: control (suelta una flecha) y con impacto (no suelta nada) ---
 	j.vida = 100000.0
-	var arq0: Combate3D = _enemigo(["goblin_archer_chibi"], _pos_celda(claro + Vector2i(2, 0)))
+	var arq0: Combate3D = _enemigo(["goblin_archer_chibi"], _pos_celda(claro + Vector2i(1, 0)))
 	if arq0 == null or not arq0.arquero:
 		_aviso("E6 no hay modelo de arquero; casos saltados")
 		_limpiar()
 	else:
 		arq0.fijo = true
+		# 22/12: desde el 18/12 el arquero solo tensa si sale en pantalla (`Combate3D._en_pantalla`). Sin ventana la pantalla es cuadrada, y con la de la partida la cámara abarca 5,3 u a cada
+		# lado: a dos casillas caía justo en el borde. Se pone la ventana de la partida y el arquero a UNA casilla (es de puesto: no retrocede).
+		root.size = Vector2i(1280, 720)
+		await avanzar(3)
+		_ok("E6a el arquero sale en pantalla (si no, no dispara: 18/12)", arq0._en_pantalla(), str(root.get_visible_rect().size))
 		var aa0: AvisoAtaque3D = await _esperar_aviso(arq0)
 		var salio: bool = false
 		var t2: float = 0.0
@@ -624,7 +629,7 @@ func _aturdimiento() -> void:
 		_limpiar()
 		await avanzar_s(1.0)
 		j.vida = 100000.0
-		var arq: Combate3D = _enemigo(["goblin_archer_chibi"], _pos_celda(claro + Vector2i(2, 0)))
+		var arq: Combate3D = _enemigo(["goblin_archer_chibi"], _pos_celda(claro + Vector2i(1, 0)))
 		arq.fijo = true
 		var aa: AvisoAtaque3D = await _esperar_aviso(arq)
 		_ok("E7 el arquero tensa el arco (aviso y línea de mira)", aa != null)

@@ -1,21 +1,13 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## REVISIÓN DE INTERFAZ, TANDA A (2/12/2026; plan en docs/propuesta_interfaz_2026-12-02/). Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_interfaz_a.gd
 ## 1 cinco pestañas, ninguna «Próximamente»;  2 solo se ven los huecos de la capacidad;  3 filtros (F) y orden (R);  4 punto de «nuevo» (hueco y pestaña)
 ## que se quita al elegir;  5 plaquita «Q» sobre el consumible equipado;  6 «Usos conocidos» sin «próximamente» y con las recetas conocidas;
 ## 7 la síntesis tira del cofre mágico (y lo gasta) y deshace bien si no cabe;  8 el pie de controles común.
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	call_deferred("_probar")
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _tecla(m: MenuPestanas, k: Key) -> void:
@@ -87,8 +79,16 @@ func _probar() -> void:
 	_tecla(m, KEY_R)
 	_ok("3 R otra vez: «cantidad», la pila mayor primero", m.orden_id() == "cantidad" and _zurron(m)[0] == "baya", str(_zurron(m)))
 	_tecla(m, KEY_R)
+	_ok("3 R muestra las adquisiciones recientes",m.orden_id()=="recientes")
+	e.agregar("seta",1)
+	_ok("3 recoger otra unidad mueve la pila al principio",_zurron(m)[0]=="seta")
+	_tecla(m,KEY_R)
+	_ok("3 favoritos",m.orden_id()=="favoritos")
+	_tecla(m,KEY_R)
+	_ok("3 más usados",m.orden_id()=="usados")
+	_tecla(m,KEY_R)
 	_ok("3 y R vuelve a «tipo»", m.orden_id() == "tipo")
-	_ok("3 el pie dice el orden", m._pie_huecos.text.contains("orden: tipo"), m._pie_huecos.text)
+	_ok("3 la capacidad sigue visible",m._pie_huecos.text.contains("3 / 12"),m._pie_huecos.text)
 
 	# 4 · nuevo
 	_ok("4 lo que ya llevabas al montar no es nuevo", not m.es_nuevo("baya") and not m.hay_nuevo())
@@ -164,7 +164,6 @@ func _probar() -> void:
 
 	# 8 · pie común
 	_ok("8 el pie común", TemaInterfaz.pie([["Esc", "cerrar"], ["Enter", "usar"]]) == "[Esc] cerrar   [Enter] usar")
-	_ok("8 el inventario usa el pie común con F, R y X", m.pista().contains("[F] filtrar") and m.pista().contains("[R] ordenar") and m.pista().contains("[X] sacar"), m.pista())
+	_ok("8 el pie ofrece sacar el consumible del bolsillo",m.pista().contains("[F] Filtrar") and m.pista().contains("[R] Ordenar") and m.pista().contains("[X] Sacar"),m.pista())
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

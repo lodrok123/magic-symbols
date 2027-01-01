@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## F2 de PLAN_BASE_DATOS (29/10, Juego): `Partida`, una partida en un archivo. Comprueba (a) guardar → reiniciar los singletons → cargar devuelve
 ## oro, bolsa, mejoras, tinta, flags con cadena y con entero, misiones, sellos/glifos/páginas, recetas y el sitio; (b) el JSON tiene las MISMAS
 ## claves que `nucleo/datos/partida_ejemplo.json` (primer y segundo nivel; las secciones cuyo contenido es un diccionario libre —items, mejoras,
@@ -14,14 +14,6 @@ const EJEMPLO: String = "res://nucleo/datos/partida_ejemplo.json"
 ## Secciones cuyo segundo nivel son ids libres (no tiene sentido compararlo con el ejemplo).
 const LIBRES: Array = ["mejoras", "estados", "flags", "mundo"]
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
@@ -34,8 +26,7 @@ func _initialize() -> void:
 	_copia_anterior()
 	_limpiar()
 	_restaurar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Todo a la carpeta de prueba (también los archivos de la versión 1) y singletons de partida nueva.

@@ -10,6 +10,7 @@ extends RefCounted
 ##   · rompibles (jarrón, caja): `golpear()`;
 ##   · piezas con el papel `sacudible` (el árbol, F1 de PLAN_BASE_DATOS): `sacudir()` (hojas y, si toca, resina o corteza: tabla `tronco_golpe`);
 ##   · bloques empujables: UNA casilla en la dirección cardinal del golpe (`empujar`), con su perfil de peso; el hielo resbala como con el viento;
+##   · barriles de pólvora (22/12): ruedan en la dirección cardinal del golpe hasta que chocan (`objetos/rodar_3d.gd`);
 ##   · el resto (placas, fuegos, agua, plantas, palancas…): nada. El golpe no enciende ni moja.
 ## No ve a través de las paredes de verdad: solo cuenta que el centro de la pieza esté dentro del cono y a ≤ `ALTO_MAX` de diferencia de altura.
 
@@ -26,6 +27,8 @@ const FACTOR_ESCUDO: float = 0.5         ## con un escudo ACTIVO de frente, el g
 const RADIO_ENEMIGO: float = 0.32
 const RADIO_ROMPIBLE: float = 0.45
 const RADIO_BLOQUE: float = 0.9
+const RADIO_BARRIL: float = 0.5
+const Rodar = preload("res://objetos/rodar_3d.gd")
 const RADIO_SACUDIBLE: float = 0.8        ## un tronco: algo más ancho que un jarrón
 const SONIDO: String = "clavar"          ## golpe seco existente (Sfx); con algo tocado suena además «dano» más grave
 const SONIDO_TOCA: String = "dano"
@@ -64,7 +67,7 @@ static func cardinal(mirada: Vector3) -> Vector2i:
 
 ## Lo que hay dentro del cono, SIN tocarlo: {enemigos: [Combate3D], rompibles: [Rompible3D], bloques: [BloqueEmpujable3D], sacudibles: [Reactivo3D]}.
 static func objetivos(arbol: SceneTree, origen: Vector3, mirada: Vector3) -> Dictionary:
-	var r: Dictionary = {"enemigos": [], "rompibles": [], "bloques": [], "sacudibles": []}
+	var r: Dictionary = {"enemigos": [], "rompibles": [], "bloques": [], "sacudibles": [], "barriles": []}
 	for n in arbol.get_nodes_in_group("combate3d"):
 		var c := n as Combate3D
 		if c != null and is_instance_valid(c) and not c.muerto and en_cono(origen, mirada, c.global_position, RADIO_ENEMIGO):
@@ -81,6 +84,10 @@ static func objetivos(arbol: SceneTree, origen: Vector3, mirada: Vector3) -> Dic
 		var b := n as BloqueEmpujable3D
 		if b != null and is_instance_valid(b) and en_cono(origen, mirada, b.global_position, RADIO_BLOQUE):
 			(r["bloques"] as Array).append(b)
+	for n in arbol.get_nodes_in_group(Barril3D.GRUPO_BARRILES):
+		var ba := n as Barril3D
+		if ba != null and is_instance_valid(ba) and not ba.explotado and not ba.en_brazos and en_cono(origen, mirada, ba.global_position, RADIO_BARRIL):
+			(r["barriles"] as Array).append(ba)
 	return r
 
 
@@ -104,7 +111,7 @@ static func tinta_del_golpe(tinta: Tinta, c: Combate3D, rc: Dictionary) -> float
 ## `jugador` pone el origen (sus pies) y el árbol; `mirada` la dirección del golpe.
 static func impactar(jugador: Node3D, mirada: Vector3) -> Dictionary:
 	var dir := Vector3(mirada.x, 0.0, mirada.z).normalized()
-	var res: Dictionary = {"enemigos": 0, "escudos": 0, "rompibles": 0, "bloques": 0, "movidos": 0, "sacudidos": 0}
+	var res: Dictionary = {"enemigos": 0, "escudos": 0, "rompibles": 0, "bloques": 0, "movidos": 0, "sacudidos": 0, "barriles": 0}
 	if dir.length() < 0.5 or not jugador.is_inside_tree():
 		return res
 	var ob: Dictionary = objetivos(jugador.get_tree(), jugador.global_position, dir)
@@ -125,8 +132,11 @@ static func impactar(jugador: Node3D, mirada: Vector3) -> Dictionary:
 		res["bloques"] = int(res["bloques"]) + 1
 		if (b as BloqueEmpujable3D).empujar(cd, false):
 			res["movidos"] = int(res["movidos"]) + 1
+	for ba in ob["barriles"]:
+		if Rodar.golpear(ba as Barril3D, cd):
+			res["barriles"] = int(res["barriles"]) + 1
 	# Sonido y temblor: el golpe seco siempre; el temblor y el «dano» solo si tocó algo.
-	var toco: bool = int(res["enemigos"]) + int(res["rompibles"]) + int(res["bloques"]) + int(res["sacudidos"]) > 0
+	var toco: bool = int(res["enemigos"]) + int(res["rompibles"]) + int(res["bloques"]) + int(res["sacudidos"]) + int(res["barriles"]) > 0
 	Sfx.play(jugador, SONIDO, 0.85)                # más grave que el clavar de siempre: un golpe seco
 	if toco:
 		Sfx.play(jugador, SONIDO_TOCA)

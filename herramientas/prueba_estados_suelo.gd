@@ -1,16 +1,8 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## B1 de PLAN_EOW (21/10, Juego): EstadosSuelo3D es el ÚNICO dueño del estado del suelo: hecho, intensidad, caducidad,
 ## transiciones en tabla y la textura (un píxel por casilla). Sin ventana.
 ##   godot --headless --path . --script res://herramientas/prueba_estados_suelo.gd
 ## o, desde la raíz del repo:  tools\prueba_una.cmd prueba_estados_suelo
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -52,7 +44,9 @@ func _initialize() -> void:
 	e.aplicar(s, "agua")
 	_ok("4 agua sobre seco = mojada", e.tiene(s, "mojada") and not e.tiene(s, "helada"))
 	e.aplicar(s, "agua")
-	_ok("4 dos aguas hielan", e.tiene(s, "helada") and not e.tiene(s, "mojada"))
+	_ok("4 dos aguas NO hielan (21/12/2026): sigue mojada", e.tiene(s, "mojada") and not e.tiene(s, "helada"))
+	e.aplicar(s, "frio")
+	_ok("4 frío sobre mojada = helada", e.tiene(s, "helada") and not e.tiene(s, "mojada"))
 	var r: Dictionary = e.aplicar(s, "agua")
 	_ok("4 agua sobre helada no hace nada", not bool(r["cambio"]) and e.tiene(s, "helada"))
 	e.aplicar(s, "calor")
@@ -71,7 +65,7 @@ func _initialize() -> void:
 	visto.clear()
 	e.aplicar(t, "agua")
 	e.aplicar(t, "agua")
-	_ok("5 dos aguas: tres avisos (mojada, -mojada, helada), sin repetidos", visto == [[t, "mojada", true], [t, "mojada", false], [t, "helada", true]], str(visto))
+	_ok("5 dos aguas: un solo aviso (mojada), el segundo agua no avisa ni hiela", visto == [[t, "mojada", true]] and e.tiene(t, "mojada") and not e.tiene(t, "helada"), str(visto))
 
 	# 6. Textura: el píxel correcto en la casilla correcta, canales R quemada · G mojada · B helada · A segada.
 	e.limpiar()
@@ -105,5 +99,4 @@ func _initialize() -> void:
 	_ok("7 Mundo3D.textura_estados() lee Terreno3D.estados", tm != null and tm.get_image().get_pixel(1, 1).b == 1.0)
 	Terreno3D.estados.limpiar()
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

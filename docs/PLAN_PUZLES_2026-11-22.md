@@ -1,8 +1,10 @@
 # Plan de puzles (22/11/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 22/11/2026 · contexto **PUZLES** (sesión nueva, nacida del reparto L1–L8) · **plan para que Pablo decida; nada implementado, sin commit.**
 
-Parte de `CONCEPTO_TEMPORIZADOR_2026-11-21.md`, de «Puzles y mundo» y de L6–L7 en `PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md`, de `PUZLES_DEMO_TRES_SELLOS_2026-11-20.md` y de los planes de combate, hechizos y gamefeel del mismo día. Todo lo que se cita del código se ha vuelto a mirar hoy.
+Parte de `CONCEPTO_TEMPORIZADOR_2026-11-21.md`, de «Puzles y mundo» y L6–L7 de las propuestas de la sesión de Mystralia, y de los planes de combate, hechizos y gamefeel del mismo día. Todo lo que se cita del código se ha vuelto a mirar hoy.
 
 **Coste:** B = pequeño (una tarde), M = medio (una pieza nueva o varios enganches), C = grande (mecánica nueva o toca la simulación).
 

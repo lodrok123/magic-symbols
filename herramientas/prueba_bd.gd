@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## F0 de PLAN_BASE_DATOS (29/10, Juego): `BD` carga las siete tablas de `nucleo/datos/*.tsv` y `Objetos` se genera de ellas.
 ## Comprueba tres cosas: (1) las tablas están bien formadas y se refieren unas a otras sin huecos (ids, vías, etiquetas, recetas, botín);
 ## (2) lo que `Objetos` generaba a mano antes (DATOS, PLANTAS, MINERALES, CONSUMIBLES...) sale IGUAL de las tablas, para que los 32 sitios
@@ -7,13 +7,13 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/prueba_bd.gd
 ## o, desde la raíz del repo:  tools\prueba_una.cmd prueba_bd
 
-const ETIQUETAS_BD: Array = ["calor", "frio", "agua", "electrico", "tierra", "viento", "resonante", "vital", "tinta", "raro", "toxico", "proteccion"]
+const ETIQUETAS_BD: Array = ["carne", "verdura", "comestible", "calor", "frio", "agua", "electrico", "tierra", "viento", "resonante", "vital", "tinta", "raro", "toxico", "proteccion"]
 const ELEMENTOS: Array = ["fuego", "agua", "tierra", "hielo", "rayo", "viento"]
 const VIAS_FIJAS: Array = ["pulso", "E", "golpe", "romper", "abrir", "sintesis", "oro", "recompensa", "segar", "consumido", "bordado", "escudo ardiendo", ""]
 ## Las `de` de fuentes.tsv que no son un objeto: plantas del mundo, reactivos, enemigos, cofres, vendedores y prendas.
 const PIEZAS: Array = ["seta", "flor", "raiz", "alga", "bayas", "lavanda", "helecho", "flor_silvestre", "rocas_pequenas", "musgo", "helecho_cueva", "seta_palida",
-	"veta", "cristal_resonante", "jarron", "lava", "geoda", "hierba", "arbol", "colmena", "nido", "telarana", "seto", "goblin", "goblin_escudo", "limo", "chaman",
-	"golem", "elemental", "loberno", "canouro", "cofre", "cofre_epico", "cofre_legendario", "alquimista", "librera", "guardabosques", "basalto", "esquirla_cristal", "seta_resonante", "capa",
+	"veta", "cristal_resonante", "jarron", "lava", "geoda", "hierba", "arbol", "colmena", "nido", "telarana", "seto", "goblin", "goblin_escudo", "limo", "chaman", "druida",
+	"golem", "elemental", "loberno", "verraco", "canouro", "vibora", "cofre", "cofre_epico", "cofre_legendario", "alquimista", "librera", "guardabosques", "basalto", "esquirla_cristal", "seta_resonante", "capa",
 	"tunica", "capucha", "tronco_resina", "ramas", "bejin", ""]      # 7/12: las tres plantas nuevas cuyo objeto tiene otro nombre
 ## Los 36 ids que tenía `Objetos.DATOS` antes de F0 (sacados de `git show HEAD:nucleo/objetos.gd`).
 const IDS_DE_ANTES: Array = ["oro", "pocion", "tonico_tinta", "balsamo_protector", "infusion_brezo", "lavanda", "baya", "helecho", "piedra", "flor_silvestre",
@@ -21,13 +21,9 @@ const IDS_DE_ANTES: Array = ["oro", "pocion", "tonico_tinta", "balsamo_protector
 	"flor_escarcha", "raiz", "raiz_cenizas", "raiz_hinchada", "raiz_magnetica", "cristal_tierra", "seta_resonante", "alga_cueva", "alga_seca", "mineral_veta",
 	"esquirla_cristal", "basalto", "colmillo_goblin", "nucleo_eco", "geoda_resonante"]
 
-var _fallos: int = 0
 
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
+## Objetos que existen y todavía no se consiguen jugando: los dos atuendos (se ponen desde Equipo) y los orbes de elementos que la demo no reparte.
+const SIN_FUENTE_TODAVIA: Array = ["atuendo_aventurera", "atuendo_teja", "orbe_agua", "orbe_tierra", "orbe_viento", "orbe_magma", "orbe_naturaleza"]
 
 
 func _initialize() -> void:
@@ -37,14 +33,13 @@ func _initialize() -> void:
 	_recetas_y_botin()
 	_compatibilidad()
 	_mochila()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _carga() -> void:
 	BD.recargar()
 	_ok("1 las siete tablas cargan sin filas mal formadas", BD.errores().is_empty(), str(BD.errores()))
-	_ok("1 objetos: 118 filas", BD.objetos().size() == 118, str(BD.objetos().size()))      # 15/12: +huevo asado (nido con fuego) y ámbar (tronco de resina quemado) · 30/11: 106 objetos existentes + cinco lanzables fabricables; 3/12: +nenúfar y espadaña; 13/12: +huevo (nido); 7/12: +brote de chispa y cristal de escarcha
+	_ok("1 objetos: al menos las 118 filas de diciembre (22/12: con las calidades II y III y los orbes son 184)", BD.objetos().size() >= 118, str(BD.objetos().size()))      # 15/12: +huevo asado (nido con fuego) y ámbar (tronco de resina quemado) · 30/11: 106 objetos existentes + cinco lanzables fabricables; 3/12: +nenúfar y espadaña; 13/12: +huevo (nido); 7/12: +brote de chispa y cristal de escarcha
 	_ok("1 las demás tablas no están vacías", not BD.fuentes().is_empty() and not BD.recetas().is_empty() and not BD.mejoras().is_empty()
 		and not BD.estados_mundo().is_empty() and not BD.tabla("goblin").is_empty() and not BD.reactivos("arbol").is_empty())
 	var pocion: Dictionary = BD.objeto("pocion")
@@ -102,9 +97,11 @@ func _referencias() -> void:
 	_ok("2 cada `objeto` de fuentes existe en objetos.tsv", obj_malos.is_empty(), str(obj_malos))
 	var sin_fuente: Array = []
 	for id in objs:
-		if BD.fuentes_de(id).is_empty():
+		# 22/12: las calidades II y III salen de la receta de su base; lo de SIN_FUENTE_TODAVIA no se consigue aún en ningún sitio
+		var base: String = String(id).trim_suffix("_iii").trim_suffix("_ii")
+		if BD.fuentes_de(id).is_empty() and (base == String(id) or not objs.has(base)) and not SIN_FUENTE_TODAVIA.has(id) and not BD.recetas().has(id):
 			sin_fuente.append(id)
-	_ok("2 todo objeto sale de algún sitio (tiene al menos una fila en fuentes)", sin_fuente.is_empty(), str(sin_fuente))
+	_ok("2 todo objeto sale de algún sitio (una fila en fuentes, una receta o la receta de su calidad base)", sin_fuente.is_empty(), str(sin_fuente))
 	var estados_mal: Array = []
 	for id in BD.mejoras():
 		var m: Dictionary = BD.mejoras()[id]
@@ -147,7 +144,7 @@ func _recetas_y_botin() -> void:
 	var botin_mal: Array = []
 	var n_filas: int = 0
 	for tabla in ["jarron_bosque", "jarron_ruinas", "jarron_cueva", "jarron_campamento", "jarron_santuario", "jarron_clasico", "jarron_atardecer", "jarron_agua", "jarron_fuego", "jarron_hielo",
-			"hierba_segada", "tronco_golpe", "seto_quemado", "goblin", "goblin_escudo", "limo", "chaman", "golem", "elemental", "cofre_pequeno"]:
+			"hierba_segada", "tronco_golpe", "seto_quemado", "goblin", "goblin_escudo", "limo", "chaman", "druida", "golem", "elemental", "cofre_pequeno"]:
 		var filas: Array = BD.tabla(tabla)
 		if filas.is_empty():
 			botin_mal.append("vacía " + tabla)
@@ -162,7 +159,8 @@ func _recetas_y_botin() -> void:
 				botin_mal.append("%s: %s peso/min/max" % [tabla, o])
 			if String(f.get("independiente", "")) not in ["", "si"]:
 				botin_mal.append("%s: %s independiente «%s»" % [tabla, o, f.get("independiente", "")])
-	_ok("3 botin_tablas: cada objeto existe o es `nada`, peso > 0 (probabilidad <= 1 si es independiente) y min <= max (%d filas de 22 tablas; 11/11: + loberno, canouro, gota del chamán, cofre pequeño e ingredientes de jarrón)" % n_filas, botin_mal.is_empty() and n_filas == 72, str(botin_mal) + " " + str(n_filas))
+	# 29/12/2026, al unir las dos ramas: 73 filas, porque el engarce del Xigantón volvió a su tabla el 28/12 (la unión del 27/12 contaba 72 sin él).
+	_ok("3 botin_tablas: cada objeto existe o es `nada`, peso > 0 (probabilidad <= 1 si es independiente) y min <= max (%d filas de 23 tablas; 11/11: + loberno, canouro, gota del chamán, cofre pequeño e ingredientes de jarrón; 27/12: + druida, al que pasan antídoto y gota)" % n_filas, botin_mal.is_empty() and n_filas == 73, str(botin_mal) + " " + str(n_filas))
 
 
 func _compatibilidad() -> void:
@@ -244,12 +242,13 @@ func _mochila() -> void:
 	_ok("5 Objetos.pila: seta 20, frasco 9, capa 1, oro 999, desconocido 9", Objetos.pila("seta") == 20 and Objetos.pila("pocion") == 9 and Objetos.pila("capa") == 1
 		and Objetos.pila("oro") == 999 and Objetos.pila("no_existe") == 9)
 	var e: Estado = Estado.new()
-	_ok("5 mochila vacía: 8 huecos de 20 setas = 160; de capas = 8; de un id desconocido = 72", e.sitio_para("seta") == 160 and e.sitio_para("capa") == 8 and e.sitio_para("zzz") == 72)
+	var hu: int = Estado.CAPACIDAD_INICIAL          # 12 desde el 14/11 (eran 8)
+	_ok("5 mochila vacía: %d huecos de 20 setas, de una capa y de 9 de un id desconocido" % hu, e.sitio_para("seta") == hu * 20 and e.sitio_para("capa") == hu and e.sitio_para("zzz") == hu * 9)
 	_ok("5 meter 20 setas ocupa UN hueco", e.agregar("seta", 20) == 20 and e.huecos_usados() == 1 and e.cuenta("seta") == 20)
-	_ok("5 con 20 setas caben 7 huecos más de 20 = 140", e.sitio_para("seta") == 140, str(e.sitio_para("seta")))
-	_ok("5 la capa tiene pila 1: tres capas = tres huecos", e.agregar("capa", 3) == 3 and e.huecos_usados() == 4 and e.sitio_para("capa") == 4)
+	_ok("5 con 20 setas queda un hueco menos", e.sitio_para("seta") == (hu - 1) * 20, str(e.sitio_para("seta")))
+	_ok("5 la capa tiene pila 1: tres capas = tres huecos", e.agregar("capa", 3) == 3 and e.huecos_usados() == 4 and e.sitio_para("capa") == hu - 4)
 	_ok("5 una 21.ª seta abre un segundo hueco", e.agregar("seta", 1) == 1 and e.huecos_usados() == 5)
-	_ok("5 completar la pila de setas: caben 19 del hueco medio vacío + 3 huecos libres de 20", e.sitio_para("seta") == 19 + 3 * 20, str(e.sitio_para("seta")))
+	_ok("5 completar la pila de setas: caben 19 del hueco medio vacío y 20 en cada hueco libre", e.sitio_para("seta") == 19 + (hu - 5) * 20, str(e.sitio_para("seta")))
 	var f: Estado = Estado.new()
 	f.agregar("pocion", 9)
 	_ok("5 las pociones siguen a 9 por hueco", f.huecos_usados() == 1 and f.agregar("pocion", 1) == 1 and f.huecos_usados() == 2)

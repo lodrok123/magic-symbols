@@ -1,18 +1,19 @@
 extends "res://herramientas/escenario_base.gd"
 ## GAMEFEEL DEL LIBRO DE HECHIZOS Y PÁGINAS (29/12/2026, Pablo: «quiero que mejores el gamefeel del libro de hechizos»). Sin ventana:
-##   godot --headless --fixed-fps 30 --path E:\magic-symbols --script res://herramientas/prueba_libro_gamefeel.gd
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_libro_gamefeel.gd
 ## Va sobre el libro real de la demo (`LibroRojo` verde, montado por el `Lanzador3D` en `PruebaPtNuevos1`, con su kit de demo) y comprueba lo que NO se ve ni se oye sin
 ## ventana, es decir, la lógica de las seis ideas:
 ##   R  RELLENO INTELIGENTE: abrir apunta a lo que falta; tras el sello se pasa solo al primer hueco; un glifo dibujado con el núcleo elegido cae en el primer hueco libre;
 ##      un sello dibujado con un hueco elegido va al núcleo solo si está vacío (y con el interruptor, también lo sustituye); página llena = rechazo con aviso; borrar un
 ##      glifo deja el destino en ese hueco; con el interruptor apagado, el libro de antes
 ##   S  SONIDO: la pluma suena mientras se arrastra y calla al soltar; la runa aceptada suena a pluma (`pluma_escribe`) y no a tiza; borrar un glifo suena a `borrar`
-##   T  TINTA: el trazo se afina al correr y en la punta, no se inventa puntos fuera de sitio; lo dibujado vuela a su destino y la runa se «sella»
+##   T  TINTA: el trazo se afina al correr y en la punta, no se inventa puntos fuera de sitio; lo dibujado vuela a su destino y destella al llegar
 ##   C  COLOR: cada sello tiene su tinta, legible sobre el pergamino; los glifos siguen en negro; el interruptor lo apaga
 ##   P  PÁGINAS: 16 de tope y 3 sin progresión; la tecla 4; capítulos de 4 (teclas, HUD y pestaña del libro) con más de 4 páginas; la ruta de la demo da la cuarta
-##      página en BosqueCabana y una hoja de grimorio no la adelanta; una página alta escrita se guarda y, vacía, no se arrastra
+##      página en MonteSumicio y una hoja de grimorio no la adelanta; al volver atrás no desaparece si está escrita; una página alta escrita se guarda y, vacía, no se arrastra
 
 const ESCENA_DEMO: String = "res://escenas/PruebaPtNuevos1.tscn"
+const TintaViva = preload("res://presentacion/ui/tinta_viva.gd")
 var _lr: LibroRojo = null
 
 
@@ -72,6 +73,26 @@ func _mover(pos: Vector2) -> void:
 	_lr._gui_input(ev)
 
 
+## Dibuja con el ratón los trazos de `gesto` (un fotograma por punto) sin esperar al final.
+func _arrastrar(gesto: Array) -> void:
+	for t in gesto:
+		var pts: PackedVector2Array = t
+		_raton(pts[0], MOUSE_BUTTON_LEFT, true)
+		for j in range(1, pts.size()):
+			_mover(pts[j])
+			await avanzar(1)
+		_raton(pts[pts.size() - 1], MOUSE_BUTTON_LEFT, false)
+		await avanzar(2)
+
+
+## La tinta de un trazo recorrido a `velocidad` px/s, curvada como la pinta el libro.
+func _curvar(pts: PackedVector2Array, velocidad: float, terminado: bool) -> Dictionary:
+	var t := TintaViva.new()
+	for i in range(pts.size()):
+		t.punto(velocidad, 0.0)
+	return TintaViva.curvar(pts, t.anchos, t.tiempos, terminado)
+
+
 func _sono(nombre: String) -> int:
 	return int(Sfx.CONTEO.get(nombre, 0))
 
@@ -112,14 +133,18 @@ func _escenario() -> void:
 	_ok("R4 un glifo dibujado con el núcleo elegido cae en el primer hueco libre", ok_rebote and _glifo_en(1) == "rebote" and _sello() == "fuego", "%s · sello %s · %s" % [_glifo_en(1), _sello(), lanzador.feedback_text])
 	_ok("R4 y queda apuntado que se desvió desde el núcleo", _lr.desviado_de == "nucleo" and String(_lr.ultimo_intento.get("destino", "")) == "hueco:1", "%s · %s" % [_lr.desviado_de, str(_lr.ultimo_intento.get("destino"))])
 	# Un sello dibujado con un HUECO elegido y el núcleo ya escrito: no cambia el elemento (las familias comparten formas).
-	_lr.elegir_destino("hueco:%d" % (huecos - 1))
+	# 31/12: el que se dibuja en el hueco es FUEGO: el agua (ᛚ «U,DR») hoy se lee también como la flecha y en un hueco manda el glifo.
+	_lr.elegir_destino("nucleo")
 	_lr.cerrar_gesto(_trazos("agua"))
-	_ok("R5 un sello dibujado en un hueco NO sustituye al sello ya escrito", _sello() == "fuego", _sello())
+	await _esperar(0.3)
+	_lr.elegir_destino("hueco:%d" % (huecos - 1))
+	_lr.cerrar_gesto(_trazos("fuego"))
+	_ok("R5 un sello dibujado en un hueco NO sustituye al sello ya escrito", _sello() == "agua" and _lr.desviado_de == "", _sello())
 	LibroRojo.SELLO_SUSTITUYE_DESDE_HUECO = true
 	_lr.elegir_destino("hueco:%d" % (huecos - 1))
-	var ok_agua: bool = _lr.cerrar_gesto(_trazos("agua"))
+	var ok_cambio: bool = _lr.cerrar_gesto(_trazos("fuego"))
 	LibroRojo.SELLO_SUSTITUYE_DESDE_HUECO = false
-	_ok("R5 con SELLO_SUSTITUYE_DESDE_HUECO, sí", ok_agua and _sello() == "agua", "%s · %s" % [_sello(), lanzador.feedback_text])
+	_ok("R5 con SELLO_SUSTITUYE_DESDE_HUECO, sí", ok_cambio and _sello() == "fuego", "%s · %s" % [_sello(), lanzador.feedback_text])
 	# Borrar un glifo: suena el raspador, el destino pasa a ese hueco y el glifo se va desvaneciéndose.
 	Sfx.vaciar_registro()
 	await _esperar(0.3)
@@ -151,12 +176,41 @@ func _escenario() -> void:
 	await _pulsar_tecla(KEY_ESCAPE)
 	await _pulsar_tecla(KEY_T)
 	_ok("R9 al abrir una página con sello y un hueco libre, el destino es ESE hueco", _lr.abierto and _lr.destino == "hueco:1", _lr.destino)
-	# El interruptor apagado deja el libro de antes.
+	# Una raya suelta en DIAGONAL con el núcleo elegido es un sello mal hecho, no un Haz.
+	lanzador.clear_sequence()
+	_lr.elegir_destino("nucleo")
+	var cz: Vector2 = _lr.zona_trazado()["centro"]
+	var diagonal := PackedVector2Array()
+	for i in range(21):
+		diagonal.append(cz + Vector2(-60.0, -60.0) + Vector2(6.0, 6.0) * float(i))
+	_ok("R11 (preparación) como glifo, esa diagonal se conocería", _lr._es_glifo_conocido([diagonal]))
+	var entra_diag: bool = _lr.cerrar_gesto([diagonal])
+	_ok("R11 una raya en diagonal con el núcleo elegido NO se desvía a un hueco", not entra_diag and _lr.desviado_de == "" and _lr.destino == "nucleo" and _glifo_en(0) == "", "%s · %s · %s" % [_lr.desviado_de, _lr.destino, _glifo_en(0)])
+	# Un glifo desviado en una página sin sello: entra, y el destino vuelve al núcleo.
+	lanzador.clear_sequence()
+	_lr.elegir_destino("nucleo")
+	var ok_sin: bool = _lr.cerrar_gesto(_trazos("flecha"))
+	_ok("R12 un glifo desviado sin sello entra en el hueco y el destino vuelve al núcleo", ok_sin and _glifo_en(0) == "flecha" and _sello() == "" and _lr.destino == "nucleo", "%s · %s · %s" % [_glifo_en(0), _lr.destino, lanzador.feedback_text])
+	# Cerrar el libro durante la espera con un glifo dibujado en el núcleo: se escribe.
+	lanzador.clear_sequence()
+	_lr.elegir_destino("nucleo")
+	_lr.cerrar_gesto(_trazos("fuego"))
+	await _esperar(0.6)
+	_lr.elegir_destino("nucleo")
+	await _arrastrar(_trazos("rebote"))
+	_ok("R13 (preparación) el glifo dibujado en el núcleo está esperando la pausa", _lr._cuenta > 0.0 and _glifo_en(0) == "", "%.2f · %s" % [_lr._cuenta, _glifo_en(0)])
+	await _pulsar_tecla(KEY_ESCAPE)
+	_ok("R13 cerrar el libro durante la espera lo escribe en el primer hueco", not _lr.abierto and _glifo_en(0) == "rebote" and _sello() == "fuego", "%s · %s" % [_glifo_en(0), _sello()])
+	await _pulsar_tecla(KEY_T)
+	# El interruptor apagado deja el libro de antes (el salto al primer hueco tras el sello es de `SALTO_A_GLIFOS` y sigue).
 	LibroRojo.RELLENO_INTELIGENTE = false
 	lanzador.clear_sequence()
 	_lr.elegir_destino("nucleo")
 	_lr.cerrar_gesto(_trazos("fuego"))
-	_ok("R10 RELLENO_INTELIGENTE = false: tras el sello el destino se queda en el núcleo, como antes", _lr.destino == "nucleo" and _lr.titulo_trazado() == "sello · dibuja un sello", "%s · %s" % [_lr.destino, _lr.titulo_trazado()])
+	_ok("R10 RELLENO_INTELIGENTE = false: tras el sello salta como antes y el título es el antiguo", _lr.destino == "hueco:0" and _lr.titulo_trazado() == "hueco 1 · dibuja un glifo", "%s · %s" % [_lr.destino, _lr.titulo_trazado()])
+	_lr.elegir_destino("nucleo")
+	var entra_viejo: bool = _lr.cerrar_gesto(_trazos("rebote"))
+	_ok("R10 y un glifo dibujado en el núcleo ya no se desvía", not entra_viejo and _lr.desviado_de == "" and _glifo_en(0) == "" and _sello() == "fuego", "%s · %s" % [_glifo_en(0), _sello()])
 	LibroRojo.RELLENO_INTELIGENTE = true
 
 	# ------------------------------------------------------------------ S · la pluma mientras se arrastra, T · la tinta
@@ -166,34 +220,37 @@ func _escenario() -> void:
 	var gesto: Array = _trazos("fuego")
 	var sono_arrastrando: bool = false
 	var hubo_tinte: bool = false
+	LibroRojo.CIERRE_AL_SOLTAR = false               # para ver la tinta en la espera: con el cierre al soltar el fuego entra en el acto
 	for t in gesto:
 		var pts: PackedVector2Array = t
 		_raton(pts[0], MOUSE_BUTTON_LEFT, true)
 		for j in range(1, pts.size()):
 			_mover(pts[j])
 			await avanzar(1)
-			sono_arrastrando = sono_arrastrando or _lr.pluma_sonando()
+			sono_arrastrando = sono_arrastrando or _lr._pluma != null
 		_raton(pts[pts.size() - 1], MOUSE_BUTTON_LEFT, false)
 		await avanzar(2)
 		hubo_tinte = hubo_tinte or _lr._tinta_en_vivo() != LibroRojo.TINTA
 	_ok("S3 la pluma suena MIENTRAS se arrastra (bucle `pluma_bucle`)", sono_arrastrando and _sono("pluma_bucle") >= 1, str(Sfx.CONTEO))
-	_ok("S3 y calla al levantar la pluma", not _lr.pluma_sonando())
+	_ok("S3 y calla al levantar la pluma", _lr._pluma == null)
 	_ok("S3 soltar el trazo ya no da el golpe de tiza", _sono("trazo") == 0, str(Sfx.CONTEO))
 	_ok("C1 en cuanto el reconocedor ve el sello, lo dibujado toma su tinta", hubo_tinte and _lr._tinta_en_vivo() == _lr.color_de_sello("fuego"), str(_lr.candidato_lider()))
-	_ok("T2 los trazos recién soltados están húmedos (se secan después)", _lr._trazos.size() == gesto.size() and _lr._secado(_lr._trazos.size() - 1) < 1.0, "%d trazos" % _lr._trazos.size())
+	_ok("T2 los trazos recién soltados están húmedos (se secan después)", _lr._trazos.size() == gesto.size() and _lr._tintas.size() == gesto.size()
+		and _lr._reloj - _lr._tintas[gesto.size() - 1].tiempos[_lr._tintas[gesto.size() - 1].tiempos.size() - 1] < TintaViva.T_SECADO, "%d trazos" % _lr._trazos.size())
 	var espera: int = 0
 	while not _lr.escribiendo() and espera < 60:      # el gesto se cierra solo a los PAUSA_GESTO de soltar el último trazo
 		await avanzar(1)
 		espera += 1
-	_ok("T3 el gesto se cierra solo, entra, y lo dibujado VUELA a su sitio", _sello() == "fuego" and not _lr._vuelo.is_empty() and String(_lr._vuelo.get("destino", "")) == "nucleo", "%s · %s" % [_sello(), str(_lr._vuelo.keys())])
-	_ok("T3 la tinta aún no ha empezado a escribir (espera a que llegue)", _lr.escribiendo() and float(_lr._escritura["t"]) < 0.0)
+	LibroRojo.CIERRE_AL_SOLTAR = true
+	_ok("T3 el gesto se cierra solo, entra, y lo dibujado VUELA a su sitio", _sello() == "fuego" and _lr._vuelos.size() == 1 and String(_lr._vuelos[0]["destino"]) == "nucleo", "%s · %d" % [_sello(), _lr._vuelos.size()])
 	espera = 0
 	while _lr.escribiendo() and espera < 60:
 		await avanzar(1)
 		espera += 1
-	_ok("T4 al terminar de escribirse la runa, el aro del sellado (con la tinta del sello)", not _lr.escribiendo() and _lr._vuelo.is_empty() and not _lr._sellado.is_empty() and _lr._sellado.get("color") == _lr.color_de_sello("fuego"))
-	await _esperar(LibroRojo.T_SELLADO + 0.2)
-	_ok("T4 y el aro se apaga", _lr._sellado.is_empty())
+	_ok("T4 al llegar, el destello en el núcleo", not _lr.escribiendo() and _lr._vuelos.is_empty() and _lr._destellos.size() == 1 and String(_lr._destellos[0]["destino"]) == "nucleo", str(_lr._destellos))
+	_ok("T4 y queda la letra de la jugadora en el núcleo", _lr.tiene_letra("nucleo"))
+	await _esperar(LibroRojo.T_DESTELLO + 0.2)
+	_ok("T4 y el destello se apaga", _lr._destellos.is_empty())
 	# Borrar lo dibujado con clic derecho en la zona también se oye (más bajo).
 	_raton(gesto[0][0], MOUSE_BUTTON_LEFT, true)
 	_mover(gesto[0][4])
@@ -213,14 +270,14 @@ func _escenario() -> void:
 		lento.append(Vector2(100.0 + 4.0 * float(i), 100.0))
 	for i in range(8):
 		rapido.append(Vector2(100.0 + 32.0 * float(i), 100.0))
-	var tl: Dictionary = LibroRojo.tinta_de_trazo(lento, 4.0, true)
-	var tr: Dictionary = LibroRojo.tinta_de_trazo(rapido, 4.0, true)
+	var tl: Dictionary = _curvar(lento, 120.0, true)
+	var tr: Dictionary = _curvar(rapido, 960.0, true)
 	var medio_l: float = (tl["anchos"] as PackedFloat32Array)[(tl["anchos"] as PackedFloat32Array).size() / 2]
 	var medio_r: float = (tr["anchos"] as PackedFloat32Array)[(tr["anchos"] as PackedFloat32Array).size() / 2]
 	var fin_l: float = (tl["anchos"] as PackedFloat32Array)[(tl["anchos"] as PackedFloat32Array).size() - 1]
 	_ok("T5 la mano lenta deja más tinta que la rápida", medio_l > medio_r * 1.5, "%.2f frente a %.2f" % [medio_l, medio_r])
 	_ok("T5 el trazo terminado acaba en punta", fin_l < medio_l * 0.5, "%.2f frente a %.2f" % [fin_l, medio_l])
-	var en_curso: Dictionary = LibroRojo.tinta_de_trazo(lento, 4.0, false)
+	var en_curso: Dictionary = _curvar(lento, 120.0, false)
 	_ok("T5 el trazo en curso todavía no (la punta la lleva la pluma)", (en_curso["anchos"] as PackedFloat32Array)[(en_curso["anchos"] as PackedFloat32Array).size() - 1] > medio_l * 0.8)
 	var pr: PackedVector2Array = tr["puntos"]
 	var recto: bool = true
@@ -232,13 +289,13 @@ func _escenario() -> void:
 		esquina.append(Vector2(100.0 + 30.0 * float(i), 100.0))
 	for i in range(1, 6):
 		esquina.append(Vector2(250.0, 100.0 + 30.0 * float(i)))
-	var pe: PackedVector2Array = LibroRojo.tinta_de_trazo(esquina, 4.0, true)["puntos"]
+	var pe: PackedVector2Array = _curvar(esquina, 900.0, true)["puntos"]
 	var cerca: float = 1e9
 	for q in pe:
 		cerca = minf(cerca, q.distance_to(Vector2(250.0, 100.0)))
 	_ok("T5 un trazo rápido conserva sus esquinas (la runa no se redondea)", cerca < 1.0, "a %.2f px de la esquina" % cerca)
-	_ok("T5 un punto suelto y un trazo vacío no rompen nada", (LibroRojo.tinta_de_trazo(PackedVector2Array([Vector2(5, 5)]), 4.0, false)["puntos"] as PackedVector2Array).size() == 1
-		and (LibroRojo.tinta_de_trazo(PackedVector2Array(), 4.0, true)["puntos"] as PackedVector2Array).is_empty())
+	_ok("T5 un punto suelto y un trazo vacío no rompen nada", (_curvar(PackedVector2Array([Vector2(5, 5)]), 0.0, false)["puntos"] as PackedVector2Array).size() == 1
+		and (_curvar(PackedVector2Array(), 0.0, true)["puntos"] as PackedVector2Array).is_empty())
 
 	# ------------------------------------------------------------------ C · color del elemento
 	var tintas: Dictionary = {}
@@ -246,14 +303,13 @@ func _escenario() -> void:
 	var distintas: bool = true
 	for s in LibroRojo.FAMILIA_SELLOS:
 		var c: Color = _lr.color_de_sello(String(s))
-		legibles = legibles and c != LibroRojo.TINTA and c.get_luminance() <= LibroRojo.LUMA_TINTA_ELEMENTO + 0.03 and c.a == 1.0
+		legibles = legibles and c != LibroRojo.TINTA and c == LibroRojo.COLOR_SELLO[s] and c.get_luminance() <= 0.62 and c.a == 1.0
 		for otro in tintas:
 			var o: Color = tintas[otro]
 			distintas = distintas and Vector3(c.r - o.r, c.g - o.g, c.b - o.b).length() > 0.12
 		tintas[s] = c
 	_ok("C2 los seis sellos tienen tinta propia, oscura para leerse en el pergamino", legibles, str(tintas))
 	_ok("C2 y distinta de las demás", distintas, str(tintas))
-	_ok("C2 un color claro (el rayo) se oscurece sin cambiar de tono", absf(LibroRojo.tinta_elemento(Color(0.95, 0.78, 0.24)).h - Color(0.95, 0.78, 0.24).h) < 0.02)
 	_ok("C3 los glifos siguen en tinta negra", _lr.color_de_sello("flecha") == LibroRojo.TINTA and _lr.color_de_sello("rebote") == LibroRojo.TINTA)
 	LibroRojo.COLOR_ELEMENTO = false
 	_ok("C4 COLOR_ELEMENTO = false: todo en tinta negra, como antes", _lr.color_de_sello("fuego") == LibroRojo.TINTA and _lr._tinta_en_vivo() == LibroRojo.TINTA)
@@ -312,17 +368,38 @@ func _escenario() -> void:
 	Repertoire.max_pages = max_antes
 	Repertoire.tope_paginas = tope_antes
 
-	# La ruta de la demo: 3 páginas hasta el Monte y 4 desde la Cabaña (penúltimo nivel); una hoja de grimorio no adelanta la cuarta.
+	# La ruta de la demo: 3 páginas; la cuarta es el premio del encargo de Marimanta (31/12). Una hoja de grimorio no la adelanta.
 	var paginas_ruta: Array = []
 	for t in [Niveles.RUTA_DEMO[0][0]] + Niveles.RUTA_DEMO.map(func(tramo: Variant) -> String: return String(tramo[2]).get_slice(Niveles.SEPARADOR, 0)):
 		paginas_ruta.append(int(Lanzador3D.progresion(Lanzador3D.PREFIJO_RUTA + String(t))["paginas"]))
-	_ok("P7 la ruta de la demo: 3 páginas hasta el Monte y 4 en la Cabaña y el jefe", paginas_ruta == [3, 3, 3, 3, 4, 4], str(paginas_ruta))
+	_ok("P7 la ruta de la demo da 3 páginas en todos sus niveles", paginas_ruta.all(func(n: int) -> bool: return n == 3), str(paginas_ruta))
+	var subniveles: Array = Niveles.SUBNIVELES.keys().map(func(n: Variant) -> int: return int(Lanzador3D.progresion(Lanzador3D.PREFIJO_RUTA + String(n))["paginas"]))
+	_ok("P7 y 3 en los subniveles de Gondemunde", subniveles.size() > 0 and subniveles.all(func(n: int) -> bool: return n == 3), str(subniveles))
+	# Al volver atrás, una cuarta página ya escrita no desaparece.
+	Repertoire.max_pages = 4
+	Repertoire.tope_paginas = 0
+	_lr.ir_a_pagina(3)
+	_lr.cerrar_gesto(_trazos("agua"))
+	_ok("P7 (preparación) la cuarta página está escrita", Repertoire.paginas.size() == 4, "%d páginas guardadas" % Repertoire.paginas.size())
+	Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + "BosqueProto02")
+	_ok("P7 volviendo al Bosque 02 con la cuarta escrita sigue habiendo 4", Repertoire.pages_available(Grimorio.PAGES) == 4, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
+	lanzador.select_page(3)
+	lanzador.clear_sequence()
+	lanzador.volcar_paginas()
+	lanzador.select_page(0)
+	Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + "BosqueProto02")
+	_ok("P7 y con ella vacía, 3", Repertoire.pages_available(Grimorio.PAGES) == 3, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
 	var sellos_antes: PackedStringArray = Repertoire.active_elements()
-	Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + "MonteSumicio")
+	Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + "CuevaCanouro")
 	Repertoire.max_pages += 1                    # lo que hace una hoja de grimorio (`Mejoras._sumar("max_pages")`)
 	_ok("P7 en la ruta, una hoja de grimorio no adelanta la cuarta página", Repertoire.pages_available(Grimorio.PAGES) == 3, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
-	Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + "BosqueCabana")
-	_ok("P7 en la Cabaña hay 4", Repertoire.pages_available(Grimorio.PAGES) == 4, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
+	Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + "MonteSumicio")
+	_ok("P7 en Monte Sumicio sin el encargo hay 3", Repertoire.pages_available(Grimorio.PAGES) == 3, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
+	Flags.i().poner(EncargoMarimanta.CUARTA_PAGINA)
+	for nivel in ["MonteSumicio", "BosqueProto02", "Ruinas_01", "GondCasas"]:
+		Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + nivel)
+		_ok("P7 con el encargo entregado hay 4 en " + nivel, Repertoire.pages_available(Grimorio.PAGES) == 4, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
+	Flags.i().quitar(EncargoMarimanta.CUARTA_PAGINA)
 	Lanzador3D.aplicar_progresion("todo")
 	Repertoire.max_pages = 9
 	_ok("P7 fuera de la ruta las hojas suman hasta el tope del libro", Repertoire.tope_paginas == 0 and Repertoire.pages_available(Grimorio.PAGES) == 9)

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Bloque 3 de la revisión EoW (23/10), sin ventana y con el mundo falso de `prueba_puzle.gd`:
 ##   1 · Zonas3D: las líneas `; zona` (buenas y malas), qué zona manda en cada casilla y la mezcla de luces de LuzZona3D.
 ##   2 · Lava3D: bloquea, se enfría con agua (la casilla y sus vecinas), se apaga entera, y con `vuelve` la roca vuelve a ser lava.
@@ -6,14 +6,6 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/prueba_bloque3_eow.gd
 
 const MundoFalso = preload("res://herramientas/prueba_puzle.gd").MundoFalso
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -31,8 +23,7 @@ func _initialize() -> void:
 	Lanzador3D.montar_agua_sim()
 	await _lava(m)
 	await _lava_mapa(m)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _zonas() -> void:

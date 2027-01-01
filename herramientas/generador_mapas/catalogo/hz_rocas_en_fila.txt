@@ -1,0 +1,33 @@
+; catalogo hz_rocas_en_fila
+; titulo Las dos rocas en fila
+; tipo paso
+; necesita tierra+haz
+; papel ensena haz
+; validacion aceptado
+; pide tierra y haz
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 18/12/2026 · Tanda haz_por_elemento, lámina 4, ACEPTADA por Pablo («Aceptado lo de agua y tierra»). Un pasillo de una casilla (x 2) con, de norte a sur: placa A, roca, placa B, roca.
+;  Las púas (tierra + haz, 4 casillas) desde la boca del pasillo empujan A LA VEZ las dos rocas una casilla (`HechizoVivo._haz_empuja_rocas`): cada una cae en su placa y la reja sube.
+;  A mano no sale: se empuja la de abajo hasta la placa B, pero a la de arriba ya no se llega (el pasillo está tapado). Una flecha de tierra no mueve rocas.
+; prueba solucion A: golpe tierra 2:2 con linea_x desde 2:6 | espera rj abierta | max 6
+; prueba nada_flecha: golpe tierra r2 con flecha desde 2:6 | nunca rj abierta | durante 5
+; prueba nada_a_mano: empuja r2 n 1 | nunca rj abierta | durante 5
+####R####
+##.#....#
+##.#....#
+##.#....#
+##.#....#
+#.......#
+#.......#
+####.####
+; pieza rj puerta 4 0 modelo=reja
+; pieza pa pulsador 2 1 modo=presencia peso=1 $MODELO
+; pieza r1 roca_empujable 2 2 tam=mediana
+; pieza pb pulsador 2 3 modo=presencia peso=1 $MODELO
+; pieza r2 roca_empujable 2 4 tam=mediana
+; puzle abre_a cuando=pa.pulsado si=pb.activo hace=rj.abrir
+; puzle abre_b cuando=pb.pulsado si=pa.activo hace=rj.abrir

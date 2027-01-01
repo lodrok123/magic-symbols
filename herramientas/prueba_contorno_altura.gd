@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## ContornoAltura (11/12): el contorno suavizado de las alturas, sin nodos ni escena. Casillas altas → bordes → cadenas con las
 ## esquinas redondeadas. Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_contorno_altura.gd
@@ -7,14 +7,6 @@ const S: float = 2.3
 const NIVEL: float = 1.035
 const ALTO0: float = 1.035
 const DIRS: Array = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Bordes de una región alta (casilla → nivel). `bajo_de`: Callable(c_baja) -> nivel de la vecina (por defecto 0).
@@ -171,5 +163,4 @@ func _initialize() -> void:
 	_ok("6 fila larga: 1 cadena cerrada, 4 salientes", c6.size() == 1 and _cuenta(e6, "saliente") == 4, "%d cadenas" % c6.size())
 	_comunes("6", r6, b6, c6)
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

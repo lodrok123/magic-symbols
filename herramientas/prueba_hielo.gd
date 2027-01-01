@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Hielo de verdad (11.13) con la maqueta falsa, sin ventana: hechizos, pisar, cobertura, atrapar, soltar, resbalar, y el canal de la
 ## tinaja (diario 12/10 15:30). Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_hielo.gd
@@ -22,14 +22,6 @@ class MundoFalso extends Node3D:
 
 class GoblinFalso extends Node3D:
 	var congelado: float = 0.0
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _mundo(mapa: PackedStringArray) -> MundoFalso:
@@ -55,8 +47,7 @@ func _initialize() -> void:
 	await _hielo()
 	await _canal(false)
 	_resbalar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _hielo() -> void:

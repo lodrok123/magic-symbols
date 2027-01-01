@@ -122,9 +122,9 @@ func _u3_misiones() -> void:
 	_ok("3 activar: la línea se ve con su texto", hud.visible and hud.text.contains("Prueba U3"), hud.text)
 	var tw: Variant = hud.get("_tw")
 	_ok("3 activar: tween vivo de la línea", tw is Tween and (tw as Tween).is_valid() and (tw as Tween).is_running())
-	_ok("3 activar: la línea parte desplazada a la izquierda y destellando (>1)", hud.position.x < MisionHud.POS.x - 1.0 and hud.modulate.r > 1.2, "%s %s" % [hud.position, hud.modulate])
+	_ok("3 activar: la línea parte desplazada a la izquierda y destellando (>1)", hud.position.x < hud.destino.x - 1.0 and hud.modulate.r > 1.2, "%s %s" % [hud.position, hud.modulate])
 	await avanzar(int(ceil(MisionHud.T_DESTELLO_S * 30.0)) + 4)
-	_ok("3 activar: llega a su sitio y recupera su color", hud.position.is_equal_approx(MisionHud.POS) and hud.modulate.is_equal_approx(Color.WHITE), "%s %s" % [hud.position, hud.modulate])
+	_ok("3 activar: llega a su sitio y recupera su color", hud.position.is_equal_approx(hud.destino) and hud.modulate.is_equal_approx(Color.WHITE), "%s %s" % [hud.position, hud.modulate])
 	_ok("3 activar: no suena el acierto ni la moneda", Sfx.veces("mision_completada") == 0 and Sfx.veces("moneda") == 0)
 
 	await _pausa()
@@ -156,9 +156,9 @@ func _u3_misiones() -> void:
 	Sfx.vaciar_registro()
 	await _pausa()
 	m.activar("u3c")
-	hud.position = MisionHud.POS
+	hud.position = hud.destino
 	_ok("3 ACTIVA=false: activar suena logro_pista", Sfx.veces("logro_pista") == 1)
-	_ok("3 ACTIVA=false: sin tween ni deslizamiento ni destello", hud.get("_tw") == null and hud.position.is_equal_approx(MisionHud.POS) and hud.modulate.is_equal_approx(Color.WHITE), "%s %s" % [hud.position, hud.modulate])
+	_ok("3 ACTIVA=false: sin tween ni deslizamiento ni destello", hud.get("_tw") == null and hud.position.is_equal_approx(hud.destino) and hud.modulate.is_equal_approx(Color.WHITE), "%s %s" % [hud.position, hud.modulate])
 	await _pausa()
 	m.objetivo_hecho("u3c", 0)
 	_ok("3 ACTIVA=false: el objetivo suena objetivo_cumplido", Sfx.veces("objetivo_cumplido") == 1)
@@ -186,7 +186,8 @@ func _u4_tienda_y_oro() -> void:
 	e.oro = Bosque3D.PRECIO_BARRERA - 7
 	await _pausa()
 	b._comprar_barrera()
-	_ok("4 sin oro: suena no_puedes (−14 dB)", Sfx.veces("no_puedes") == 1 and is_equal_approx(_db("no_puedes"), Bosque3D.DB_NO_PUEDES), str(Sfx.CONTEO))
+	# 27/12/2026: «no_puedes» aprobado a −20 dB (25/11, 0a05edda4); en un sonido validado el volumen de la tienda (DB_NO_PUEDES, −14) no lo sube.
+	_ok("4 sin oro: suena no_puedes (−20 dB)", Sfx.veces("no_puedes") == 1 and is_equal_approx(_db("no_puedes"), -20.0), str(Sfx.CONTEO))
 	_ok("4 sin oro: no suena comprar y el oro queda intacto", Sfx.veces("comprar") == 0 and e.oro == Bosque3D.PRECIO_BARRERA - 7, str(e.oro))
 	_ok("4 sin oro: la barrera no se compra", not b._barrera_comprada and not Repertoire.sigil_active("barrera"))
 
@@ -273,9 +274,15 @@ func _u1_u2_con_escena() -> void:
 	Sfx.vaciar_registro()
 	await _pausa()
 	lanzador.clear_sequence()
-	lanzador.add_sigil(Vector2(0, 1), "flecha")                 # «flecha» solo vale en plano; hacia abajo (y = 1) no
-	_ok("1 sello que no vale hacia ahí: suena sello_no", Sfx.veces("sello_no") == 1, str(Sfx.CONTEO))
-	_ok("1 y no se añadió el sello", lanzador.sigils_used() == 0)
+	# 27/12/2026: con el libro avanzado el glifo va a un hueco de la corona, no a una dirección, y add_sigil no aplica el filtro de eje (magia/grimorio.gd).
+	# El rechazo mudo que queda por ese camino es el hueco ocupado.
+	lanzador.add_sigil(Vector2(0, 1), "flecha")
+	_ok("1 libro avanzado: el sello entra en su hueco sin sello_no", Sfx.veces("sello_no") == 0 and lanzador.sigils_used() == 1, str(Sfx.CONTEO))
+	await _pausa()
+	lanzador.add_sigil(Vector2(0, 1), "flecha")
+	_ok("1 sello al mismo hueco: suena sello_no", Sfx.veces("sello_no") == 1, str(Sfx.CONTEO))
+	_ok("1 y no se añadió el sello", lanzador.sigils_used() == 1)
+	lanzador.clear_sequence()
 	Sfx.vaciar_registro()
 	await _pausa()
 	lanzador.add_sigil(Vector2(1, 0), "flecha")                 # hacia un lado sí: sin rechazo

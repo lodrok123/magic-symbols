@@ -72,6 +72,25 @@ static var recetas_conocidas: Array = []
 ## Estados de zona por mapa: {nivel: EstadoZona3D.a_dic()} (tormenta, vendaval y nubes de veneno vivas). Lo rellena el nivel con `extra["mundo"]` al guardar; al cargar queda aquí para que el nivel lo aplique.
 static var mundo: Dictionary = {}
 
+## 22/12/2026: AUTOGUARDADO POR PROGRESO. Además de al viajar y al completar una misión, se autoguarda unos `AGRUPAR_FLAGS_S` s después de que se ponga una flag de cofre abierto, jefe vencido,
+## sala limpia, puzle u obra resuelta (`es_flag_de_progreso`): un cuelgue ya no borra el nivel entero. Varias flags seguidas dan UN guardado. NUNCA con cualquier flag: `fraga.viaje.proteccion`
+## cambia cada segundo.
+const AGRUPAR_FLAGS_S: float = 2.0
+## Último tramo del nombre de una flag (`nivel.sala.<final>`) que marca algo ganado o resuelto.
+## 22/12/2026 (fusión con Gondemunde): puerta, ramal, riego y tierra son las rejas, las tomas del aljibe, la hiedra y el sello de sus subniveles; sin ellos, resolver esas salas no guardaba.
+const FLAG_FINALES: PackedStringArray = ["cofre", "hecho", "hecha", "limpia", "limpio", "abierto", "abierta", "salida", "premio", "resuelto", "resuelta", "vencido", "derrotado", "puente",
+	"puerta", "ramal", "riego", "tierra"]
+## La sala (segundo tramo) de las obras de las ruinas y del jefe: cualquier flag booleana suya cuenta (reja_baja, cuba_baja, antorchas…).
+const FLAG_SALAS: PackedStringArray = ["jefe", "obras", "molino", "torre", "pozo"]
+## Estados en cadena que dicen «resuelto» (Flags guarda «abierto», «roto», «derrotado»… como texto).
+const FLAG_ESTADOS: PackedStringArray = ["abierto", "roto", "derrotado", "hecho"]
+## Cuánto de lejos de una jugadora el jefe cuenta como «combate de jefe» al guardar (la arena del Xigantón mide 23 u).
+const RADIO_JEFE_GUARDAR: float = 40.0
+## true mientras `cargar` reparte las flags: ahí no se programa ningún autoguardado.
+static var cargando: bool = false
+static var _auto_programado: bool = false
+static var _generacion_auto: int = 0            ## 26/12 (Fase 6): sube al empezar o cargar una partida; un autoguardado programado por la anterior ya no cuenta
+
 static var _segundos_base: float = 0.0           ## lo jugado según el último archivo cargado/guardado
 static var _t0_ms: int = 0                       ## ticks (ms) en los que empezó a contar `_segundos_base`
 
@@ -117,7 +136,9 @@ static func guardar(ranura: int = -1, extra: Dictionary = {}) -> bool:
 	var dic: Dictionary = reunir(r, extra)
 	var dir_abs: String = ProjectSettings.globalize_path(carpeta)
 	if not DirAccess.dir_exists_absolute(dir_abs):
-		DirAccess.make_dir_recursive_absolute(dir_abs)
+		if DirAccess.make_dir_recursive_absolute(dir_abs) != OK:
+			push_warning("Partida: no se pudo crear el directorio de guardado")
+			return false
 	var destino: String = ruta(r)
 	var tmp: String = destino + ".tmp"
 	var fa := FileAccess.open(tmp, FileAccess.WRITE)
@@ -125,7 +146,13 @@ static func guardar(ranura: int = -1, extra: Dictionary = {}) -> bool:
 		push_warning("Partida.guardar: no se pudo abrir %s" % tmp)
 		return false
 	fa.store_string(JSON.stringify(dic, "  "))
+	fa.flush()
+	var fallo_escritura: Error = fa.get_error()
 	fa.close()
+	if fallo_escritura != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+		push_warning("Partida: escritura incompleta en %s" % tmp)
+		return false
 	var tmp_abs: String = ProjectSettings.globalize_path(tmp)
 	if _validar(_leer_archivo(tmp), tmp).is_empty():
 		push_warning("Partida.guardar: el temporal %s no se lee bien; la partida anterior se queda como estaba" % tmp)
@@ -133,19 +160,33 @@ static func guardar(ranura: int = -1, extra: Dictionary = {}) -> bool:
 		return false
 	var destino_abs: String = ProjectSettings.globalize_path(destino)
 	var anterior_abs: String = ProjectSettings.globalize_path(ruta_anterior(r))
-	var apartada: bool = false
+	var retirada: String = ""
 	if FileAccess.file_exists(destino):
-		if FileAccess.file_exists(ruta_anterior(r)):
-			DirAccess.remove_absolute(anterior_abs)          # la copia de hace dos guardados ya no hace falta: la principal de ahora es buena
-		apartada = DirAccess.rename_absolute(destino_abs, anterior_abs) == OK
-		if not apartada:
-			push_warning("Partida.guardar: no se pudo apartar %s; no se sobrescribe" % destino)
+		var original: Variant = _leer_archivo(destino)
+		if original is Dictionary and original.has("version") and not _version_compatible(original["version"]):
+			push_warning("Partida: versión incompatible, no se sustituye %s" % destino)
+			DirAccess.remove_absolute(tmp_abs)
+			return false
+		if _validar(original, destino).is_empty():
+			# Nunca rotar un fichero roto sobre la última copia legible.
+			retirada = destino_abs + ".danada_" + str(Time.get_ticks_usec())
+			if FileAccess.file_exists(retirada):
+				DirAccess.remove_absolute(tmp_abs)
+				return false
+		else:
+			retirada = anterior_abs
+			if FileAccess.file_exists(retirada) and DirAccess.remove_absolute(retirada) != OK:
+				push_warning("Partida: no se pudo rotar la copia anterior")
+				DirAccess.remove_absolute(tmp_abs)
+				return false
+		if DirAccess.rename_absolute(destino_abs, retirada) != OK:
+			push_warning("Partida: no se pudo apartar %s" % destino)
 			DirAccess.remove_absolute(tmp_abs)
 			return false
 	if DirAccess.rename_absolute(tmp_abs, destino_abs) != OK:
-		push_warning("Partida.guardar: no se pudo renombrar %s" % tmp)
-		if apartada:
-			DirAccess.rename_absolute(anterior_abs, destino_abs)   # la partida de antes vuelve a ser la principal
+		push_warning("Partida: no se publicó %s" % tmp)
+		if retirada != "" and DirAccess.rename_absolute(retirada, destino_abs) != OK:
+			push_error("Partida: restauración manual necesaria. Se conservan %s y %s" % [retirada, tmp])
 		return false
 	_segundos_base = float(dic["meta"]["segundos_jugados"])
 	_t0_ms = Time.get_ticks_msec()
@@ -165,6 +206,7 @@ static func reunir(ranura: int, extra: Dictionary = {}) -> Dictionary:
 	return {
 		"version": VERSION,
 		"meta": {
+			"pulso_adquirible": true,
 			"ranura": ranura,
 			"guardado_en": Time.get_datetime_string_from_system(),
 			"guardado_unix": Time.get_unix_time_from_system(),
@@ -217,6 +259,7 @@ static func cargar(ranura: int = -1) -> Dictionary:
 	var d: Dictionary = leer(r)
 	if d.is_empty():
 		return {}
+	_invalidar_autoguardado()
 	var est: Dictionary = {
 		"bolsa": d.get("bolsa", {}), "mejoras": d.get("mejoras", {}),
 		"tiendas": _dic(d.get("tiendas", {})),
@@ -234,8 +277,21 @@ static func cargar(ranura: int = -1) -> Dictionary:
 		Estado.i().frascos_tinta = clampi(int(td.get("frascos", Tinta.FRASCOS_INICIALES)), 0, Tinta.frascos_max())
 	Repertoire.desde_dic(_dic(d.get("grimorio", {})))
 	recetas_conocidas = _cadenas(d.get("recetas_conocidas", []))
+	cargando = true      # 22/12/2026: `desde_dic` avisa de cada flag; que ninguna de ellas dispare un autoguardado
 	Flags.i().desde_dic({"estados": _dic(d.get("estados", {})), "flags": _dic(d.get("flags", {}))})
+	# Las partidas anteriores recibían Pulso al entrar en B01. Evitar que se pierda al viajar.
+	var mapa_previo := String(_dic(d.get("jugadora", {})).get("mapa_actual", ""))
+	var libro_previo: Variant = _dic(d.get("grimorio", {})).get("glifos", [])
+	if not _dic(d.get("meta", {})).has("pulso_adquirible") and Niveles.en_ruta(mapa_previo) and libro_previo is Array and libro_previo.has("raido"):
+		Flags.i().poner("global.glifo.raido")
+		Flags.i().poner("bosque01prototipo01.campana.cofre")
+	cargando = false
+	# Los cofres abiertos antes de incorporar las gemas no se pueden volver a abrir.
+	for i in Estado.GEMAS.size():
+		if Flags.i().tiene(Estado.COFRES_GEMAS[i]) and not Estado.i().engarzada(i):
+			Estado.i().agregar(Estado.GEMAS[i])
 	Misiones.i().desde_dic(_dic(d.get("misiones", {})))
+	EncargoMarimanta.sumar_paginas_ganadas()             # 31/12: el nivel ya montó su libro antes de leer el archivo (las flags del premio y la página escrita llegan ahora)
 	Estadisticas.desde_dic(d.get("estadisticas", {}))      # A3: un archivo v2 no la trae = ceros
 	mundo = _dic(d.get("mundo", {})).duplicate(true)
 	var hora: Variant = _dic(d.get("meta", {})).get("hora_dia")           # un archivo de antes de C1 no la trae: la hora se queda como esté
@@ -275,12 +331,20 @@ static func _leer_archivo(p: String) -> Variant:
 
 
 ## ¿Es una partida que se puede cargar? Diccionario, versión conocida, con las secciones esenciales y cada sección del tipo correcto. `{}` si no (avisa).
+static func _numero_valido(v: Variant) -> bool:
+	return (v is int or v is float) and is_finite(float(v))
+
+
+static func _version_compatible(v: Variant) -> bool:
+	return _numero_valido(v) and float(v) == floorf(float(v)) and VERSIONES_LEIBLES.has(int(v))
+
+
 static func _validar(d: Variant, p: String) -> Dictionary:
 	if not (d is Dictionary):
 		push_warning("Partida.leer: %s no es una partida válida (JSON roto)" % p)
 		return {}
 	var dic: Dictionary = d
-	if not VERSIONES_LEIBLES.has(int(dic.get("version", -1))):
+	if not _version_compatible(dic.get("version", -1)):
 		push_warning("Partida.leer: %s es de la versión %s y solo se conoce la %d (y la 2)" % [p, str(dic.get("version", "?")), VERSION])
 		return {}
 	for s in SECCIONES_ESENCIALES:
@@ -291,6 +355,24 @@ static func _validar(d: Variant, p: String) -> Dictionary:
 		if dic.has(s) and not (dic[s] is Dictionary):
 			push_warning("Partida.leer: en %s la sección «%s» no es un diccionario" % [p, s])
 			return {}
+	for par in [["meta", "hora_dia"], ["meta", "segundos_jugados"], ["jugadora", "vida"], ["jugadora", "aguante"], ["tinta", "frascos"]]:
+		var grupo: Dictionary = dic.get(par[0], {})
+		if grupo.has(par[1]) and not _numero_valido(grupo[par[1]]):
+			push_warning("Partida: valor no numérico en %s/%s" % [p, par[1]])
+			return {}
+	var j: Dictionary = dic["jugadora"]
+	for clave in ["mapa_actual", "entrada"]:
+		if j.has(clave) and not (j[clave] is String):
+			return {}
+	if j.has("ropa_puesta") and not (j["ropa_puesta"] is Array):
+		return {}
+	if j.has("posicion"):
+		var pos: Variant = j["posicion"]
+		if not (pos is Array) or pos.size() < 3:
+			return {}
+		for eje in range(3):
+			if not _numero_valido(pos[eje]):
+				return {}
 	return dic
 
 
@@ -374,13 +456,22 @@ static func ranura_mas_reciente() -> int:
 	return RANURA_AUTO if _cuando(d0) > _cuando(d1) else 1
 
 
+## 26/12 (Fase 6): olvida el autoguardado por progreso que estuviera esperando sus 2 s. Sin esto, una flag puesta justo antes de «Salir al menú» y «Partida nueva» guardaba la nueva en la «auto».
+static func _invalidar_autoguardado() -> void:
+	_generacion_auto += 1
+	_auto_programado = false
+	diferido = false
+
+
 ## Pone a cero los sistemas que viven en singletons (oro, mochila, flags, misiones, glifos, estadísticas): una partida nueva empieza limpia aunque se llegue desde otra (Salir al menú).
 static func nueva() -> void:
+	_invalidar_autoguardado()
 	Estado.nuevo()
 	Flags.nuevo()
 	Misiones.nuevo()
 	Repertoire.reset_to_p0()
 	Repertoire.paginas = []
+	Repertoire.recordados = []
 	# El libro conseguido y las runas derivadas descubiertas son de la partida anterior: si no se olvidan, la nueva empezaría con el libro avanzado y sus medallones en color.
 	Repertoire.libro = ""
 	Repertoire.libro_conseguido = false
@@ -399,6 +490,7 @@ static func nueva() -> void:
 
 ## Prepara «Continuar»/«Cargar»: el próximo nivel que arranque carga la ranura `n` (los puntos de guardado siguen escribiendo en `ranura_actual`).
 static func preparar_carga(n: int) -> void:
+	_invalidar_autoguardado()
 	continuar = true
 	ranura_a_cargar = n
 
@@ -468,8 +560,11 @@ static func aplicar_continuar(mundo_nivel: Node, jug: Node) -> bool:
 			(pj as Object).call("vestir_por_defecto")
 	var pos: Array = j.get("posicion", []) as Array
 	var por_entrada: bool = String(_dic(d.get("meta", {})).get("punto", "")) == PUNTO_VIAJE        # el autoguardado de un viaje apunta a la ENTRADA del nivel nuevo, no a la salida del viejo
-	if String(j.get("mapa_actual", "")) == nivel and pos.size() >= 3 and not por_entrada:
-		var p := Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+	var p := Vector3(float(pos[0]), float(pos[1]), float(pos[2])) if pos.size() >= 3 else Vector3.ZERO
+	# 26/12 (Fase 6): si el mapa ha cambiado y aquel sitio ya no existe, a la entrada. NO se mira si la casilla está bloqueada: con las colisiones por forma se anda por casillas «bloqueadas»
+	# (junto a una pared, una puerta abierta) y se perdería el sitio bueno.
+	var hay_sitio: bool = pos.size() >= 3 and (not Terreno3D.hay_mundo() or Terreno3D.en_mapa(mundo_nivel.call("_celda_de", p)))
+	if String(j.get("mapa_actual", "")) == nivel and hay_sitio and not por_entrada:
 		mundo_nivel.call("ir_a", mundo_nivel.call("_celda_de", p))
 		(mundo_nivel.get("_jugador") as Node3D).position = p
 		(jug as Node3D).position = p
@@ -530,7 +625,92 @@ static func vigilar_misiones() -> void:
 	var m: Misiones = Misiones.i()
 	if not m.mision_completada.is_connected(_al_completar_mision):
 		m.mision_completada.connect(_al_completar_mision)
+	# 22/12/2026: también las flags de progreso (cofre, jefe, puzle, obra). `Flags.nuevo()` crea otra instancia, así que se vuelve a enganchar aquí, que corre en cada `Jugador3D.montar`.
+	var f: Flags = Flags.i()
+	if not f.flag_cambio.is_connected(_al_cambiar_flag):
+		f.flag_cambio.connect(_al_cambiar_flag)
 
 
 static func _al_completar_mision(_id: String) -> void:
 	autoguardar(Engine.get_main_loop() as SceneTree, "mision")
+
+
+## ¿Es una flag que marca progreso de verdad? Un booleano puesto cuyo último tramo o cuya sala está en las listas de arriba, o un estado en cadena «abierto/roto/derrotado/hecho».
+## Los enteros (contadores, `fraga.viaje.proteccion`) y las cadenas de estado continuo («agua:0.4») no cuentan.
+static func es_flag_de_progreso(nombre: String, valor: Variant) -> bool:
+	if valor is String:
+		return FLAG_ESTADOS.has(String(valor))
+	if not (valor is bool) or not bool(valor):
+		return false
+	var trozos: PackedStringArray = nombre.split(".")
+	if trozos.size() < 3:
+		return false
+	return FLAG_FINALES.has(trozos[trozos.size() - 1]) or FLAG_SALAS.has(trozos[1])
+
+
+static func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
+	if cargando or _auto_programado or not AUTOGUARDADO or not es_flag_de_progreso(nombre, valor):
+		return
+	if DisplayServer.get_name() == "headless" and not AUTOGUARDADO_EN_HEADLESS:
+		return
+	var arbol: SceneTree = Engine.get_main_loop() as SceneTree
+	if arbol == null:
+		return
+	_auto_programado = true
+	arbol.create_timer(AGRUPAR_FLAGS_S, false).timeout.connect(_autoguardar_por_flags.bind(_generacion_auto))      # false: no corre con el árbol en pausa
+
+
+static func _autoguardar_por_flags(generacion: int) -> void:
+	if generacion != _generacion_auto:
+		return
+	_auto_programado = false
+	autoguardar_seguro(Engine.get_main_loop() as SceneTree, "flag")
+
+
+## 22/12/2026: autoguardar sin los sitios malos. No guarda con un viaje en marcha (`Niveles.en_curso`/`entrando`: el guardado del viaje ya apunta a la entrada del destino y se pisaría) ni con una
+## carga pendiente. Y si la jugadora está en el aire, nadando o ante un jefe despierto, guarda su punto de inicio (la última entrada o raposa) en vez de la posición exacta, porque ese es el
+## sitio donde reaparecería al cargar: en el aire caería, en el agua o en plena arena no tendría sentido. Devuelve lo mismo que `autoguardar`.
+static func autoguardar_seguro(arbol: SceneTree, motivo: String = "", en_pausa: bool = false) -> bool:
+	if arbol == null or Niveles.en_curso or Niveles.entrando or continuar:
+		return false
+	var sobre: Dictionary = {}
+	var lanz: Node = arbol.get_first_node_in_group("spellcaster")
+	var jug: Node = lanz.get("jugador") as Node if lanz != null else null
+	if jug != null and is_instance_valid(jug) and jug.get("puntos_inicio") is Vector3 and posicion_dudosa(arbol, jug, lanz.get("mundo") as Node):
+		sobre["posicion"] = jug.get("puntos_inicio")
+	return autoguardar(arbol, motivo, sobre, en_pausa)
+
+
+## ¿La posición de ahora no sirve para guardar? En el aire, nadando o ante un jefe despierto cerca (el elemental del primer nivel o el Canouro).
+static func posicion_dudosa(arbol: SceneTree, jug: Node, nivel: Node) -> bool:
+	if jug.get("en_suelo") == false or jug.get("nadando") == true:
+		return true
+	return jefe_activo(arbol, jug, nivel)
+
+
+static func jefe_activo(arbol: SceneTree, jug: Node, nivel: Node) -> bool:
+	var pos: Vector3 = (jug as Node3D).global_position
+	for n in arbol.get_nodes_in_group("combate3d"):
+		if not is_instance_valid(n) or bool(n.get("muerto")) or not (n is Node3D):
+			continue
+		if n.get("_jefe_elem") != null and not _jefe_esperando(n.get("_jefe_elem")) and ((n as Node3D).global_position - pos).length() < RADIO_JEFE_GUARDAR:
+			return true
+	if nivel != null and is_instance_valid(nivel):
+		var jefe: Variant = nivel.get("jefe")
+		if jefe is Node3D and is_instance_valid(jefe) and bool(nivel.get("despierto")) and not bool((jefe as Object).get("muerto")):
+			return true
+	return false
+
+
+## ¿El jefe aún no ha empezado (sigue sentado o dormido, con su presentación sin disparar)? Entonces no hay combate: sin mirarlo, guardar en cualquier sala a menos de 40 u del Xigantón te
+## devolvía a la entrada de la cueva.
+static func _jefe_esperando(je: Variant) -> bool:
+	if not (je is ElementalJefe):
+		return false
+	var seq: SecuenciaJefe = (je as ElementalJefe).secuencia
+	return seq != null and is_instance_valid(seq) and seq.fase == SecuenciaJefe.Fase.ESPERA
+
+
+## 22/12/2026: el guardado de «Salir» y de la X de la ventana (`PlayLog3D.cerrar_juego`), separado del `quit` para poder probarlo. Con el árbol en pausa también guarda.
+static func guardar_al_cerrar(arbol: SceneTree) -> bool:
+	return autoguardar_seguro(arbol, "cerrar", true)

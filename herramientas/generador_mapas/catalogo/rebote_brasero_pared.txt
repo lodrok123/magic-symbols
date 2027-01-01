@@ -21,6 +21,7 @@
 ; prueba nd_8_7b: golpe fuego 10:4 con flecha+flecha+flecha+flecha+flecha desde 8:7 | nunca br encendido | durante 3
 ; prueba nada_sin_rebote: golpe fuego 13:2 con flecha+flecha+flecha+flecha+flecha desde 8:4 | nunca br encendido | durante 5
 ; prueba nada_cofre: nunca cofre cerrado | durante 5
+; prueba capilla_cerrada: no_cruza 8:4 a 11:4
 ;  Pablo (27/11): «pones una pared y un brasero siendo imposible encenderlo sin un rebote». Rehecho el 8/12 tras su playtest de PtFuegoBosque3 («es
 ;  skipeable: no te obliga a hacer nada que no sea fuego + flecha; usa muros para obligar a cambiar la estrategia»): antes el túnel se pisaba y desde
 ;  él había tiro directo. Ahora la sala tiene en su pared de la derecha una VENTANA de dos casillas (9,4 y 9,5: precipicio, no se pisa, la flecha pasa)
@@ -28,16 +29,21 @@
 ;  del muro de la sala: ninguna casilla de la sala lo ve (por la ventana solo se ve la parte de abajo de la capilla). Solución: flecha de fuego CON
 ;  REBOTE contra la pared del fondo de la capilla: entra por la ventana algo inclinada hacia arriba, rebota y vuelve arriba a la izquierda hasta el
 ;  brasero. La prueba apunta a 13:2, el «brasero espejo» detrás de esa pared, desde 8:5. Sin rebote la flecha muere en la pared del fondo.
+;  20/12: la ventana era « » (hueco) y al estampar quedaba como suelo de la sala: se entraba andando a la capilla. Ahora son dos muretes bajos
+;  (`decorado … bajo=si`, como en b1_antorcha_oculta): la flecha pasa por encima y la jugadora no. Una sima `_` no vale: corta el vuelo del hechizo.
+;  Lo vigila la prueba capilla_cerrada (`no_cruza`).
 ;  Al encenderse el brasero aparece un cofre en la sala. ALCANCE: unas 5,5 casillas: fuego + cinco flechas + rebote (con cuatro no llega).
 ###############
 ###############
 ##.......#T.###
 ##.......#..###
-##....... ..###
-##....... ..###
+##..........###
+##..........###
 ##.......######
 ##.......######
 .........######
 ; pieza br brasero 10 2 $MODELO
+; pieza mv0 decorado 9 4 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza mv1 decorado 9 5 modelo=ss_wall_dmg_02 giro=-90 bajo=si
 ; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
 ; pieza cofre cofre 8 2 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

@@ -1,0 +1,11 @@
+; Terra Fina, la Casa de Mid por dentro (la sala de la maqueta de Codex). Escena: escenas/PrototipoTerraFinaCasaMid.tscn.
+; Solo dice lo PISABLE: R = suelo, # = fuera de la sala. Las paredes de verdad y los muebles se cierran en escenas/terra_fina_casa_mid.gd.
+; material 0,0..5,5 roca
+; La puerta (el disparo fino lo hace el guion; con E también vale).
+; pieza inicio entrada 2 3 mira=n
+; pieza a_plaza salida 2 3 a=TerraFinaPlaza:casa_mid modo=usar celdas=2,3+3,3 marca=no alcance=1.6
+######
+#RRRR#
+#RRRR#
+#RSRR#
+######

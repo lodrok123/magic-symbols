@@ -5,8 +5,8 @@ extends Combate3D
 ##
 ## Reglas de UNA ánima (las de la procesión, en enemigos/santa_compana_3d.gd):
 ##   · NO persigue. Va donde la fila la lleva (la posición se la pone la procesión: así «la fila no se rompe nunca»). Se mueve con el clip «Walking» (el andar de ánima, Unsteady_Walk) y no pisa.
-##   · Si la jugadora se le CRUZA (a ≤ RADIO_TOQUE_CASILLAS casillas), le hace DANO_TOQUE y la deja ralentizada T_LENTO_TOQUE s (`Jugador3D.aplicar_estado("hielo", ...)`). Sin aviso: no es un ataque que
-##     elija, es lo que pasa si te metes en medio. CD_TOQUE s entre dos toques de la misma ánima.
+##   · Si la jugadora se le CRUZA (a ≤ RADIO_TOQUE_CASILLAS casillas), sale un aviso pequeño alrededor del ánima, que anda con ella, y a los T_AVISO_TOQUE s, si sigue dentro, le hace DANO_TOQUE y la
+##     deja ralentizada T_LENTO_TOQUE s (`Jugador3D.aplicar_estado("hielo", ...)`); si sale a tiempo, nada (27/12, R6: antes hería sin avisar). CD_TOQUE s entre dos toques de la misma ánima.
 ##   · Si a la procesión la atacan, SOLO EL GUÍA (la ánima que porta la CRUZ) se gira hacia la jugadora y lanza una MALDICIÓN con aviso (`AvisoAtaque3D`, T_AVISO_MALDICION s, el círculo cae donde ella
 ##     estaba al empezar): DANO_MALDICION y ralentizada T_LENTO_MALDICION s si sigue dentro. Clip `MageSoellCast001` (rol `cast_empuje`). El guía no se sale de la fila al lanzarla.
 ##   · Vida 25, defensa 0, masa 0,8; inmune al veneno. No se la puede empujar fuera de la fila (`push` no hace nada, `empujable_golpe = false`): lo que sí hace un golpe fuerte es pararla
@@ -43,7 +43,8 @@ const RADIO_TOQUE_CASILLAS: float = 1.0          ## casillas: se le cruza si est
 const DANO_TOQUE: float = 10.0
 const T_LENTO_TOQUE: float = 1.5                 ## s ralentizada tras el toque
 const CD_TOQUE: float = 1.5                      ## s entre dos toques de la misma ánima
-const ALCANCE_MALDICION_CASILLAS: float = 6.0    ## casillas: el guía solo maldice a quien está a esto o menos
+const T_AVISO_TOQUE: float = 0.5                 ## s entre que sale el aviso del toque y hiere (27/12, R6)
+const ALCANCE_MALDICION_CASILLAS: float = 6.0   ## casillas: el guía solo maldice a quien está a esto o menos
 const T_AVISO_MALDICION: float = 1.0             ## s entre que sale el aviso y cae la maldición
 const RADIO_MALDICION: float = 1.6               ## u del círculo de la maldición
 const DANO_MALDICION: float = 8.0
@@ -103,6 +104,8 @@ var cruces_recogidas: int = 0                    ## cruces que ha llegado a enga
 var _t_recoger: float = 0.0
 var _enganchada: bool = false                    ## la cruz ya está en su mano (pasado T_ENGANCHE)
 var _cd_toque: float = 0.0
+var _t_toque: float = -1.0                       ## >= 0: el toque está avisado y este es el tiempo que lleva (27/12, R6)
+var _aviso_toque: AvisoAtaque3D = null           ## aparte de `_aviso` (el de la maldición)
 var _cd_mal: float = 0.0
 var _t_mal: float = 0.0
 var _mal_hecha: bool = false
@@ -164,17 +167,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_quitar_aviso()
-
-
-func _buscar_jugador() -> void:
-	if not is_inside_tree():
-		return
-	for grupo in ["spellcaster", "player"]:
-		var l: Node = get_tree().get_first_node_in_group(grupo)
-		if l != null and l.get("jugador") is Jugador3D:
-			jugador = l.get("jugador") as Jugador3D
-			lanz = l as Lanzador3D if l is Lanzador3D else jugador.lanz
-			return
+	_cortar_toque()
 
 
 ## =====================================================================================================
@@ -210,6 +203,7 @@ func recoger_cruz() -> bool:
 	if muerto or latente or recogiendo:
 		return false
 	_cortar_maldicion()
+	_cortar_toque()
 	recogiendo = true
 	_enganchada = false
 	_t_recoger = 0.0
@@ -278,6 +272,7 @@ func _morir(ahogado: bool = false) -> void:
 	if muerto or latente:
 		return
 	_cortar_maldicion()
+	_cortar_toque()
 	maldiciendo = false
 	_cortar_recogida()
 	super(ahogado)
@@ -390,6 +385,11 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 
 
+## 22/12: maldiciendo o con la cruz no se duerme aunque esté lejos y fuera de cámara (se quedaba congelado a medias; ver Combate3D._dormido_lejos).
+func _sigue_tranquilo() -> bool:
+	return super() and not maldiciendo and not recogiendo and not alzando
+
+
 func _ia(delta: float) -> void:
 	_cd_toque = maxf(0.0, _cd_toque - delta)
 	_cd_mal = maxf(0.0, _cd_mal - delta)
@@ -399,6 +399,7 @@ func _ia(delta: float) -> void:
 		elif interrupcion > 0.0 and _fase_empuje == FASE_NINGUNA and congelado <= 0.0:
 			interrupcion -= delta
 		_cortar_maldicion()
+		_cortar_toque()
 		_cortar_recogida()
 		moviendo = 0
 		return
@@ -407,21 +408,39 @@ func _ia(delta: float) -> void:
 		_seguir_recoger(delta)
 		return
 	if quieto:
+		_cortar_toque()
 		moviendo = 0
 		return
 	moviendo = 1 if (procesion != null and procesion.hay_movimiento()) else 0
 	if jugador == null or not is_instance_valid(jugador) or jugador.muerto:
 		_cortar_maldicion()
+		_cortar_toque()
 		return
-	_tocar_si_se_cruza()
+	_tocar_si_se_cruza(delta)
 	if es_guia:
 		_ia_maldicion(delta)
 
 
-func _tocar_si_se_cruza() -> void:
-	if _cd_toque > 0.0 or _dist(jugador.position) > RADIO_TOQUE_CASILLAS * Terreno3D.casilla or absf(jugador.position.y - position.y) >= Terreno3D.ALTO_NIVEL * 0.9:
+## 27/12 (R6): el toque avisa. El círculo anda con el ánima (`seguir`) y mide lo mismo que el toque; el golpe se decide al acabar.
+func _tocar_si_se_cruza(delta: float) -> void:
+	var dentro: bool = _dist(jugador.position) <= RADIO_TOQUE_CASILLAS * Terreno3D.casilla and absf(jugador.position.y - position.y) < Terreno3D.ALTO_NIVEL * 0.9
+	if _t_toque < 0.0:
+		if _cd_toque > 0.0 or not dentro:
+			return
+		_cd_toque = CD_TOQUE
+		_t_toque = 0.0
+		if AVISAR_ATAQUES and mundo != null:
+			_aviso_toque = AvisoAtaque3D.circulo(mundo, global_position, RADIO_TOQUE_CASILLAS * Terreno3D.casilla, T_AVISO_TOQUE, self)
+			_aviso_toque.ventana = AvisoAtaque3D.VENTANA_CUERPO
+			_aviso_toque.seguir(self)
 		return
-	_cd_toque = CD_TOQUE
+	_t_toque += delta
+	if _t_toque < T_AVISO_TOQUE:
+		return
+	_t_toque = -1.0
+	_aviso_toque = null                                   # acaba solo en este instante
+	if not dentro:
+		return
 	var antes: float = jugador.vida
 	jugador.recibir_dano(DANO_TOQUE)                       # sin `desde`: no la empuja
 	if jugador.vida < antes:
@@ -480,6 +499,14 @@ func _caer_maldicion() -> void:
 			jugador.aplicar_estado("hielo", T_LENTO_MALDICION)
 			maldiciones_acertadas += 1
 	PlayLog.event("anima_maldicion_cae", {"acierta": rel.length() <= RADIO_MALDICION})
+
+
+## 27/12 (R6): el toque avisado se corta (con su aviso) en los mismos casos que la maldición.
+func _cortar_toque() -> void:
+	_t_toque = -1.0
+	if _aviso_toque != null and is_instance_valid(_aviso_toque):
+		_aviso_toque.cancelar()
+	_aviso_toque = null
 
 
 ## Golpeada, congelada, aturdida o muerta: la maldición se corta y su aviso, si aún no había caído.

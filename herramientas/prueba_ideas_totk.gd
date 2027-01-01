@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 15/12/2026: las seis ideas de la tanda `reactivos_totk` que Pablo aceptó en el chat («implementa las 5 primeras, también puedes implementar resina,
 ## que sería combustible»): campana señuelo, caldera de niebla, tocón que rebrota, tinaja que vuelca, nido con fuego y resina combustible. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_ideas_totk.gd
@@ -8,16 +8,9 @@ const FUEGO := preload("res://nucleo/fire_rune.tres")
 const AGUA := preload("res://nucleo/water_rune.tres")
 const CALDERA := preload("res://objetos/interaccion_blender_3d.gd")
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _mundo: Node3D = null
 var _x: int = 2
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _celda() -> Vector2i:
@@ -239,5 +232,4 @@ func _initialize() -> void:
 
 	CoberturaVapor.olvidar_pantallas()
 	Flags.nuevo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

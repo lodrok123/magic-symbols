@@ -1,0 +1,18 @@
+{
+ "fecha": "2026-12-29",
+ "autor": "Claude",
+ "titulo": "Salas de enemigos: el goblin hondero",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Plano visto desde arriba, una letra por casilla. Para otra sala, copia el bloque entero { ... } de la lista, sepáralo con una coma y cámbiale el id y el título.",
+ "puzles": {
+  "hondero_base": {
+   "existe": "El hondero, sus puestos, los setos, el parapeto y el murete bajo ya están en el juego.",
+   "falta": "Elegir el sitio en el nivel.",
+   "riesgo": "Buscar se gana dentro del Bosque 02: antes de ese cofre quedan dos maneras.",
+   "mejora": "",
+   "coste": "bajo",
+   "recomendacion": "cambiar"
+  }
+ }
+}

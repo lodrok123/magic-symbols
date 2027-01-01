@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## TEMA COMÚN DE LA INTERFAZ Y MARCOS POR CALIDAD (24/10; presentacion/ui/tema_interfaz.gd, marco_calidad.gd, pista_interaccion.gd, barra_hud.gd).
 ##   godot --headless --fixed-fps 30 --path . -s res://herramientas/prueba_tema_interfaz.gd
 ## Sin ventana: lo que se mide es la lógica y los píxeles de las texturas generadas, los estilos y el contraste (no «que se vea bien»: eso son las capturas
@@ -6,14 +6,6 @@ extends SceneTree
 
 const CONTRASTE_MIN: float = 7.0
 const LADO_HUECO: float = 58.0           ## BolsaUI.TAM_BOLSA: el tamaño de hit de un hueco de la mochila antes y después de pulir
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -24,8 +16,7 @@ func _initialize() -> void:
 	await _iconos_y_avisos()
 	await _pista_y_barra()
 	await _rotulo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 # ---------------------------------------------------------------------------------------------------------------------

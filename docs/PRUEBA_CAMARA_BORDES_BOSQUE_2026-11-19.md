@@ -1,5 +1,7 @@
 # Prueba de cámara en bordes de bosque y cueva
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 ## Revisión del planteamiento
 
 No se ha localizado en los documentos de esta copia una propuesta específica de bloqueo de cámara por bordes. La cámara actual de `presentacion/prueba_test2.gd` sigue al personaje con interpolación y adelanto, sin confinar el encuadre al nivel. Esta prueba concreta el comportamiento solicitado en un laboratorio independiente.

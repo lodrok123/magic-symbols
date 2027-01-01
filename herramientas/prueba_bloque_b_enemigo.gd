@@ -4,7 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ##        aviso `roto` (+20 de tinta una vez por enemigo) y la previsión dice «rompe_x2».
 ##   B2 · LLAMARADA: el viento sobre quien arde prende al vecino más cercano en el cono de ±45° a ≤ 2,5 u (no al de detrás ni al de más lejos) y refresca la quemadura;
 ##        CEGADO: el agua sobre quien arde lo apaga y lo ciega 2 s (`_ve` falla: no persigue); la previsión dice «llamarada» y «ciega».
-##   B7 · FUEGO AMIGO: la llama de tu propio fuego te quita `DANO_PROPIO_POR_TIC` por tic pasada la gracia (`GRACIA_PROPIA_S`), con `FUEGO_AMIGO = false` nada, y el rayo sobre el agua que pisas también.
+##   B7 · FUEGO AMIGO (apagado de serie, Pablo 17/12): con la configuración del juego tu propio fuego no te quita nada. La regla de `golpe_propio` (encendida a mano) se mide con el rayo sobre el agua que pisas.
 ##   + `Jugador3D.aplicar_estado` (agua, hielo, fuego, rayo, tierra) y que el limo lo encuentra.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_bloque_b_enemigo.gd
 
@@ -528,6 +528,9 @@ func _b2_cegado() -> void:
 ## 7/11 · el arquero de PUESTO (`fijo`) pasa por `_ve` como el resto: a tiro y con línea libre la ve; cegado o con vapor (suyo o de ella) no. Se llama a su IA a mano (`_ia_arquero_fijo`).
 func _b2_arquero_fijo() -> void:
 	var est: EstadosSuelo3D = Terreno3D.estados
+	# 27/12/2026: aquí se mide `_ve`, no la regla «el arquero solo dispara en pantalla» (Pablo, 17/12): la cámara no sigue a este goblin. La regla la comprueba `prueba_aviso_carga`.
+	var solo_pantalla: bool = Combate3D.ARQUERO_SOLO_EN_PANTALLA
+	Combate3D.ARQUERO_SOLO_EN_PANTALLA = false
 	var j: Jugador3D = _jugadora(Vector2i(11, FILA))
 	var a: Combate3D = _goblin(j.position + Vector3(3.5, 0, 0))      # 3,5 u: la distancia con línea libre ya probada en R4 y 2 (a 6 u algo de la fila la cortaba)
 	a.arquero = true
@@ -556,6 +559,7 @@ func _b2_arquero_fijo() -> void:
 	var p0: Vector3 = a.position
 	a._ia_arquero_fijo(1.0 / 30.0)
 	_ok("2 arquero fijo no se mueve del sitio", a.position == p0 and a.moviendo == 0)
+	Combate3D.ARQUERO_SOLO_EN_PANTALLA = solo_pantalla
 	await _limpiar()
 
 
@@ -586,40 +590,31 @@ func _b2_prevision() -> void:
 # ---------------------------------------------------------------------------------------------------------------- B7
 
 func _b7_fuego_amigo() -> void:
-	for con_fuego_amigo in [true, false]:
-		HechizoVivo.FUEGO_AMIGO = con_fuego_amigo
-		await _limpiar()
-		await avanzar(5)
-		var j: Jugador3D = _jugadora(Vector2i(12, FILA))
-		var d: Dictionary = _preparar(Vector2i(12, FILA), "fuego", ["barrera"])
-		var lanzo: bool = _lanzar(d, Vector3(-1, 0, 0), j.position)
-		_ok("7 [fuego amigo %s] se levanta la barrera de fuego sobre ella" % str(con_fuego_amigo), lanzo and not lanzador._zonas_v2.is_empty())
-		var vida_ant: float = j.vida
-		var primera: float = -1.0
+	# 27/12/2026: el fuego amigo está APAGADO (Pablo, 17/12: DECISIONES_VIGENTES, «Fuego amigo apagado»). Fuera la vuelta que lo encendía (el muro propio ya no hiere ni así). Se mide con el valor
+	# del juego, sin forzarlo, y con ella DENTRO de su llama (la barrera sola nace una casilla por delante desde el 23/11).
+	await _limpiar()
+	await avanzar(5)
+	var j: Jugador3D = _jugadora(Vector2i(12, FILA))
+	var d: Dictionary = _preparar(Vector2i(12, FILA), "fuego", ["barrera"])
+	var lanzo: bool = _lanzar(d, Vector3(-1, 0, 0), j.position)
+	var hay_zona: bool = lanzo and not lanzador._zonas_v2.is_empty()
+	_ok("7 se levanta la barrera de fuego propia", hay_zona)
+	if hay_zona:
+		var zona: Lanzador3D.ZonaV2 = lanzador._zonas_v2[0]
+		var celda: Vector2i = zona.celdas.keys()[0]
+		colocar_jugador(celda)
 		var bajadas: Array = []
+		var vida_ant: float = j.vida
+		var dentro: bool = true
 		var t: float = 0.0
 		while t < 2.0:
 			t += await avanzar_s(1.0 / 30.0)
+			dentro = dentro and is_instance_valid(zona) and zona.celdas.has(Terreno3D.celda_de(j.position))
 			if j.vida < vida_ant - 0.0001:
 				bajadas.append(snappedf(vida_ant - j.vida, 0.01))
-				if primera < 0.0:
-					primera = t
 			vida_ant = j.vida
-		var tic: float = Dano.tras_defensa(HechizoVivo.DANO_PROPIO_POR_TIC, j.defensa_total())
-		if con_fuego_amigo:
-			var todas_iguales: bool = not bajadas.is_empty()
-			for b in bajadas:
-				if absf(float(b) - tic) > 0.02:
-					todas_iguales = false
-			_ok("7 la jugadora en su propia llama pierde %.1f por tic (bajadas %s)" % [tic, str(bajadas)], todas_iguales and bajadas.size() >= 3)
-			_ok("7 sin daño durante la gracia (primera bajada a los %.2f s ≥ %.1f)" % [primera, HechizoVivo.GRACIA_PROPIA_S], primera >= HechizoVivo.GRACIA_PROPIA_S - 0.001)
-			var avisada: bool = false
-			for z in lanzador._zonas_v2:
-				if is_instance_valid(z) and (z as Lanzador3D.ZonaV2).avisada_jugadora:
-					avisada = true
-			_ok("7 el «¡Te quemas!» sale una vez por zona (marcada)", avisada)
-		else:
-			_ok("7 con FUEGO_AMIGO = false no pierde nada (bajadas %s)" % str(bajadas), bajadas.is_empty() and j.vida >= 1000.0 - 0.0001)
+		_ok("7 (control) la jugadora está dentro de su propia llama los 2 s", dentro)
+		_ok("7 con la configuración del juego (FUEGO_AMIGO apagado) su llama no le quita nada (bajadas %s)" % str(bajadas), not HechizoVivo.FUEGO_AMIGO and bajadas.is_empty() and j.vida >= 1000.0 - 0.0001)
 	HechizoVivo.FUEGO_AMIGO = true
 	# Invulnerable (voltereta): la atraviesa.
 	await _limpiar()

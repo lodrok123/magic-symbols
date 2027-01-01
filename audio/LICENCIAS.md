@@ -7,6 +7,22 @@ Pendientes de validación auditiva (hechos en una sesión en la nube, sin oírlo
 - `borrar_0..2.wav` (`Sfx.CATALOGO.borrar`, el raspador al quitar un glifo de su hueco): derivados de `fs_pluma_pergamino.mp3` (brktkrgll, Freesound 856167, CC0; crédito más abajo). Dos granos de 130 y 100 ms invertidos, remuestreo ×0,8, paso bajo de 24 dB/octava a 2 kHz y paso alto a 180 Hz, picos redondeados. Generador: `audio/gen_sfx_borrar.py`.
 - `Sfx.CATALOGO.pluma_escribe` no añade archivos: reutiliza `fs_conjuro_escritura_0..2.wav` (recortes de la misma pluma, crédito más abajo) a −17 dB.
 
+## Reemplazos de lo estridente y lo sintético (22/12/2026)
+
+Montajes de recortes grabados, sin síntesis: `audio/gen_sfx_reemplazos_2026_12_22.py` (ahí está cada fuente, tono y filtro).
+
+- `kenney_reaccion_tono_0`, `kenney_aturdido_0`, `kenney_dano_0..3`, `kenney_golpe_sordo_0..2`, `kenney_compuerta_madera_0`, `kenney_reja_hierro_0`: Kenney, CC0. En git.
+- `lc_empujado_0..2` y `lc_arco_0` (con un golpe de Kenney), `lc_pira_0`, `lc_secado_0`: Leonardo Calvo, CC BY 4.0. En git; el autor ya está en los créditos.
+- `sn_reaccion_tono_0`, `sn_aturdido_1`, `sn_tinta_sube_0`, `sn_brasero_linde_paso_0` (CB Sounddesign, kalimba), `sn_amb_pajaros_0..1` y `sn_conversacion_voz_0` (344 Audio), `sn_aviso_ataque_0` (InMotionAudio, con aire de Calvo): Sonniss GDC 2026. Fuera de git; sin ellos suena un respaldo (de Kenney en los dos primeros; en el resto, el sintetizado de antes). En otra máquina: ejecutar el script y copiar los `sn_*` a `audio/`.
+
+## Murmullos del portón de la Fraga (22/12/2026)
+
+`arte/porton_fraga/peaje.wav`, `saco.wav`, `mano.wav`, `rima.wav` y `puesto.wav`: síntesis propia, sin muestras ni voces. Los generó Codex con numpy; el guion está fuera del repo (`Documents/Codex/2026-12-21/r/work/susurro.py`). Sustituyen a unas voces provisionales de Windows que no llegaron a entrar en git. Falta que Pablo los escuche.
+
+## Resolución de sala y puzle (22/12/2026)
+
+`resolucion_sala.ogg`, `resolucion_puzle.ogg` y `nota_caida_0..4.ogg`: melodía y síntesis propias (`audio/gen_sfx_resolucion.py`), sin muestras. Elegidas por Pablo entre tres familias.
+
 ## Prototipo de avisos naturales (1/12/2026)
 
 Pendientes de validación auditiva en partida. `sn_aviso_goblin_respiro.wav`: recorte de `CREAHmn_Violent Humanoid Creature Exhale Short 4_SNDBTS_VB-SE.wav`, SoundBits Vox Bestiae, lote Sonniss GDC 2026. `sn_aviso_limo_compresion.wav`: `OBJTape_VelcroSqueeze01_InMotionAudio_Velcro.wav`, InMotionAudio, y textura invertida de `sn_limo_golpe_0.ogg` (Epic Stock Media, mismo lote). Ambos conservan la exclusión de publicación como recursos sueltos. `aviso_golem_roce.wav`: derivado del arrastre de piedra CC0 de kdd ya documentado. `aviso_natural_respaldo.wav`: copia del aviso sintetizado propio con −13 dB. Recortes, ajustes y mediciones en `output/prueba_avisos_naturales_2026-12-01/preparar.py` y `propuestas.json`.
@@ -519,3 +535,7 @@ Para regenerarlos en otra máquina hacen falta los packs en `C:\Users\pablo\Down
 | `rev_bolsa_registrar_respaldo.wav` | respaldo de bolsa_registrar | kenney_bolsa_tela.ogg |
 | `sn_rev_amb_cueva_espaciado.wav` | amb_cueva_espaciado (S22) | sn_amb_cueva_0.ogg |
 | `rev_amb_cueva_espaciado_respaldo.wav` | respaldo de amb_cueva_espaciado | amb_cueva_loop.wav |
+
+## Tapadera del goblin (27/12/2026)
+
+- `tapadera_golpe_0..1`, `tapadera_bote_0`, `tapadera_tic_0..2`, `tapadera_para_0..1` y `tapadera_coge`: recortes filtrados (≤3,6 kHz) de `metalPot1`, `impactPlate_medium_001/002`, `impactTin_medium_000/002/004` e `impactPlate_light_000`, Kenney, CC0 (en `audio/fuentes`). Guion: `herramientas/gen_sfx_tapadera.gd`. En git. Falta que Pablo los escuche.

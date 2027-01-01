@@ -1,5 +1,7 @@
 # Generador de mapas: claridad y escala · 3/12/2026
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 Pedido de Pablo: mejorar el generador sin perder versatilidad, que sea accesible, con distinciones claras y sin duplicidades, sin listas largas (o filtrables para cuando haya muchos puzles). No tiene que ser rígido: un mapa puede necesitar ajustes menores, y mejor si se hacen desde el propio generador.
 
 Base: inventario de la herramienta tal como quedó el 3/12 (después de las fases 0-4). Solo análisis: no se ha cambiado código.

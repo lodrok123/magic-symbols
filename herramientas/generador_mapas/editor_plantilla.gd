@@ -13,12 +13,15 @@ extends VBoxContainer
 ##     (si hay cambios sin guardar, pregunta).
 ##   · 10/12, bajo la vista previa: la LÁMINA de la plantilla (`docs/laminas_puzles/<id>.png`, si existe) y «Hacer lámina», que lanza `herramientas/lamina_puzle.gd` en otro Godot
 ##     (con ventana; usa la plantilla GUARDADA) y recarga la imagen cuando el archivo cambia.
+##   · 29/12, «Salas de enemigos (visual)»: en vez del texto, una paleta y la sala dibujada para montarla con el ratón (`modo_salas.gd` y `paleta_salas.gd`).
+##     El texto sigue siendo la fuente de verdad. `tools\hacer_salas.cmd` abre la herramienta ya así.
 ## La vista la crea la herramienta (su clase `Vista`) y se la pasa a `montar`: así no se dibuja el mapa de dos maneras.
 
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const Lamina = preload("res://herramientas/generador_mapas/lamina_puzle.gd")
+const ModoSalas = preload("res://herramientas/generador_mapas/modo_salas.gd")
 const PREFIJO_PRUEBA: String = "TmpPlantilla"
 const RETRASO_ANALISIS: float = 0.25          ## segundos sin escribir antes de volver a mirar el texto
 const RETRASO_VISTA: float = 0.6              ## …y antes de rehacer la vista previa (generar tarda algo más)
@@ -70,6 +73,12 @@ var btn_guardar: Button = null
 var btn_como: Button = null
 var btn_probar: Button = null
 var btn_volver: Button = null
+var salas: ModoSalas = null                   ## 29/12: el modo visual de salas de enemigos
+var btn_salas: Button = null
+var btn_lamina_sala: Button = null            ## 29/12: «Hacer lámina» del modo de salas (guarda, la hace y la abre)
+var abrir_lamina: bool = true                 ## la abre al acabar (la captura lo apaga)
+var _lamina_de: String = ""                   ## la sala cuya lámina se está haciendo desde ese botón ("" = ninguna)
+var _lamina_antes: int = 0                    ## la fecha del PNG al empezar
 
 
 ## Monta el editor con la vista que le da la herramienta (`Vista.new()`).
@@ -84,6 +93,8 @@ func montar(v: Control, mono: Font) -> void:
 	_titulo.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_titulo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	cab.add_child(_estado)
+	btn_salas = _boton(cab, "Salas de enemigos (visual)", func() -> void: modo_salas(not salas.activo),
+		"Cambia entre el texto de siempre y el editor visual de salas: paleta de enemigos y coberturas, y la sala para montarla con el ratón.")
 	add_child(cab)
 	var cuerpo: HSplitContainer = HSplitContainer.new()
 	cuerpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -93,7 +104,8 @@ func montar(v: Control, mono: Font) -> void:
 	var izq: VBoxContainer = VBoxContainer.new()
 	izq.custom_minimum_size = Vector2(560, 0)
 	cuerpo.add_child(izq)
-	izq.add_child(_rotulo("TEXTO DE LA PLANTILLA (el plano son las filas sin «;»; # pared · . suelo · ~ agua · c cauce · espacio = no tocar)", Color(0.95, 0.75, 0.35), 12))
+	var r_texto: Label = _rotulo("TEXTO DE LA PLANTILLA (el plano son las filas sin «;»; # pared · . suelo · ~ agua · c cauce · espacio = no tocar)", Color(0.95, 0.75, 0.35), 12)
+	izq.add_child(r_texto)
 	codigo = CodeEdit.new()
 	codigo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	codigo.size_flags_stretch_ratio = 2.0
@@ -107,7 +119,8 @@ func montar(v: Control, mono: Font) -> void:
 	codigo.set_gutter_width(_gutter, 22)
 	codigo.text_changed.connect(_al_cambiar_texto)
 	izq.add_child(codigo)
-	izq.add_child(_rotulo("HALLAZGOS (✖ error: no se puede guardar así · ⚠ aviso: vale, pero míralo). Clic = ir a la línea.", Color(0.95, 0.75, 0.35), 12))
+	var r_hall: Label = _rotulo("HALLAZGOS (✖ error: no se puede guardar así · ⚠ aviso: vale, pero míralo). Clic = ir a la línea.", Color(0.95, 0.75, 0.35), 12)
+	izq.add_child(r_hall)
 	lista_hall = ItemList.new()
 	lista_hall.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lista_hall.custom_minimum_size = Vector2(0, 120)
@@ -181,6 +194,9 @@ func montar(v: Control, mono: Font) -> void:
 		"Guarda el texto como una plantilla NUEVA con otro id (el nombre del archivo). Cambia la línea `; catalogo` del texto. No sobrescribe ninguna que ya exista.")
 	btn_probar = _boton(pie, "Probar esta plantilla", probar,
 		"Exporta la vista previa como el nivel TEMPORAL «%s_<id>» y lo abre en el juego (como «Probar en el juego»).\nNo guarda la plantilla ni toca ningún otro nivel; «Abrir mapa generado» no lo lista y se borra al cerrar la herramienta." % PREFIJO_PRUEBA)
+	btn_lamina_sala = _boton(pie, "Hacer lámina", lamina_de_sala,
+		"Guarda la sala, hace su lámina (plano y una captura real del juego) en docs/laminas_puzles/ y la abre. Abre otra ventana de Godot unos segundos.")
+	btn_lamina_sala.visible = false
 	var hueco2: Control = Control.new()
 	hueco2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pie.add_child(hueco2)
@@ -208,6 +224,52 @@ func montar(v: Control, mono: Font) -> void:
 	_dlg_como.add_child(caja)
 	_dlg_como.confirmed.connect(func() -> void: _decir_resultado(guardar_como(_le_como.text)))
 	add_child(_dlg_como)
+	salas = ModoSalas.new()
+	add_child(salas)
+	var sobra: Array = [r_p, fila_l, _img_lamina]
+	sobra.append_array(_botones_pincel.values())
+	salas.montar(self, {"izq": izq, "cen": cen, "texto": [r_texto, codigo, r_hall], "vista": [fila_p, vista, _info_vista], "abajo": sobra})
+
+
+func modo_salas(si: bool) -> void:
+	if salas.activo == si:
+		return
+	salas.activar(si)
+	btn_salas.text = "Volver al editor de texto" if si else "Salas de enemigos (visual)"
+	btn_probar.text = "Jugar la sala" if si else "Probar esta plantilla"
+	btn_lamina_sala.visible = si
+	analizar()
+
+
+## 29/12: el texto lo cambia el modo visual (se comprueba al momento; la vista previa, solo si se está viendo).
+func cambiar_texto(t: String) -> void:
+	if t == codigo.text:
+		return
+	_poniendo = true
+	codigo.text = t
+	_poniendo = false
+	analizar()
+	_t_vista = RETRASO_VISTA
+
+
+## 29/12: una plantilla nueva (sin guardar) con este texto.
+func abrir_texto_nuevo(cid: String, t: String) -> void:
+	id = cid
+	nueva = true
+	_guardado = ""
+	_poner_texto(t)
+	cb_reflejada.button_pressed = false
+	salas.al_abrir()
+	refrescar_ya()
+	_fecha_lamina = -1
+	_vigilar_lamina()
+
+
+## El estilo con que se genera la vista previa y la prueba: en el modo de salas, el de `; bioma`; en el editor de siempre, el de serie.
+func _opciones_estilo(op: Dictionary) -> Dictionary:
+	if salas != null and salas.activo:
+		op["estilo"] = salas.Paleta.estilo_de(codigo.text)
+	return op
 
 
 func _process(delta: float) -> void:
@@ -239,6 +301,7 @@ func abrir(cid: String) -> bool:
 	_guardado = t
 	_poner_texto(t)
 	cb_reflejada.button_pressed = false
+	salas.al_abrir()
 	refrescar_ya()
 	_fecha_lamina = -1
 	_vigilar_lamina()
@@ -255,6 +318,7 @@ func empezar_nueva(cid: String) -> String:
 	_guardado = ""
 	_poner_texto(texto_minimo(cid))
 	cb_reflejada.button_pressed = false
+	salas.al_abrir()
 	refrescar_ya()
 	_fecha_lamina = -1
 	_vigilar_lamina()
@@ -320,7 +384,11 @@ func analizar() -> void:
 	for h in analisis["hallazgos"]:
 		var err: bool = String(h["gravedad"]) == "ERROR"
 		var n: int = int(h["linea"])
-		lista_hall.add_item("%s %s%s" % ["✖" if err else "⚠", ("línea %d: " % n) if n > 0 else "", String(h["texto"])])
+		if salas != null and salas.activo:
+			lista_hall.add_item("%s %s" % ["✖" if err else "⚠", ModoSalas.en_llano(String(h["texto"]))])
+			lista_hall.set_item_tooltip(lista_hall.item_count - 1, ("línea %d: " % n if n > 0 else "") + String(h["texto"]))
+		else:
+			lista_hall.add_item("%s %s%s" % ["✖" if err else "⚠", ("línea %d: " % n) if n > 0 else "", String(h["texto"])])
 		lista_hall.set_item_metadata(lista_hall.item_count - 1, n)
 		lista_hall.set_item_custom_fg_color(lista_hall.item_count - 1, Color(1.0, 0.5, 0.45) if err else Color(0.95, 0.8, 0.4))
 		if n > 0 and n - 1 < codigo.get_line_count():
@@ -331,9 +399,11 @@ func analizar() -> void:
 				codigo.set_line_background_color(n - 1, Color(0.6, 0.1, 0.08, 0.35))
 			_lineas_marcadas.append(n - 1)
 	if lista_hall.item_count == 0:
-		lista_hall.add_item("✔ Sin errores ni avisos.")
+		lista_hall.add_item("✔ Se puede guardar." if salas != null and salas.activo else "✔ Sin errores ni avisos.")   # 29/12: en salas, los avisos van aparte
 		lista_hall.set_item_metadata(0, 0)
 	_actualizar_estado()
+	if salas != null:
+		salas.al_cambiar()
 
 
 func errores() -> PackedStringArray:
@@ -356,7 +426,7 @@ func _actualizar_estado() -> void:
 	if _titulo == null:
 		return
 	var e: Dictionary = analisis
-	_titulo.text = "PLANTILLA «%s»%s%s" % [id, (" — " + String(e.get("titulo", ""))) if not e.is_empty() else "", "  (nueva: aún no está en el disco)" if nueva else ""]
+	_titulo.text = "%s «%s»%s%s" % ["SALA" if salas != null and salas.activo else "PLANTILLA", id, (" — " + String(e.get("titulo", ""))) if not e.is_empty() else "", "  (nueva: aún no está en el disco)" if nueva else ""]
 	var partes: PackedStringArray = PackedStringArray()
 	if hay_cambios():
 		partes.append("● cambios sin guardar")
@@ -369,13 +439,15 @@ func _actualizar_estado() -> void:
 # --- vista previa --------------------------------------------------------------------------------------------------
 
 func actualizar_vista() -> void:
+	if salas != null and salas.activo and not vista.visible:
+		return                                # 29/12: en el modo de salas la vista previa solo se genera cuando se mira
 	var g: RefCounted = Generador.new()
 	var refl: bool = cb_reflejada.button_pressed
 	var puede: bool = analisis.is_empty() or Catalogo.se_puede_reflejar(analisis)
 	cb_reflejada.disabled = not puede and not refl
 	cb_reflejada.tooltip_text = ("Enseña la plantilla como se estampa REFLEJADA de este a oeste (con `v: 2` el generador puede ponerla así).\nLos pinceles siguen pintando la casilla correcta del texto (la espejo)."
 		if puede else "Esta plantilla NO se refleja: %s" % ("`; espejo no`" if String(analisis.get("espejo", "")) == "no" else "; ".join(PackedStringArray(analisis.get("espejo_motivos", [])))))
-	mapa = g.mapa_de_plantilla(id, {"texto": codigo.text, "espejo": refl, "semillas": SEMILLAS_VISTA})
+	mapa = g.mapa_de_plantilla(id, _opciones_estilo({"texto": codigo.text, "espejo": refl, "semillas": SEMILLAS_VISTA}))
 	vista.call("poner", mapa)
 	var info: Dictionary = mapa.get("plantilla", {})
 	_buscar_sitio()
@@ -630,12 +702,14 @@ func preparar_prueba() -> Dictionary:
 	if not errores().is_empty():
 		return {"ok": false, "error": "el texto tiene errores (%s)." % String(errores()[0])}
 	borrar_temporales()
-	var m: Dictionary = Generador.new().mapa_de_plantilla(id, {"texto": codigo.text, "espejo": cb_reflejada.button_pressed})
+	var m: Dictionary = Generador.new().mapa_de_plantilla(id, _opciones_estilo({"texto": codigo.text, "espejo": cb_reflejada.button_pressed}))
 	var info: Dictionary = m.get("plantilla", {})
 	if String(info.get("error", "")) != "":
 		return {"ok": false, "error": String(info["error"])}
 	var par: Dictionary = (m["parametros"] as Dictionary).duplicate(true)
 	par["nombre"] = nombre_prueba()
+	if salas != null and salas.activo:
+		par["camara_a"] = true              # 29/12: la sala se prueba con la cámara de juego (A), como PtHondero; con la de serie el hondero queda fuera de pantalla y no tira
 	m["parametros"] = par
 	var res: Dictionary = Exportador.exportar(m)
 	if not bool(res["ok"]):
@@ -672,11 +746,45 @@ func hacer_lamina() -> void:
 	aviso.emit("Haciendo la lámina de «%s» en otro Godot (con ventana, unos 30 s)%s. Aparece aquí cuando acabe." % [id, " (con el texto sin guardar NO: usa el guardado)" if hay_cambios() else ""])
 
 
+## 29/12, modo de salas: guarda si hace falta, lanza la lámina y la abre cuando acabe (`_vigilar_lamina`).
+func lamina_de_sala() -> void:
+	if hay_cambios():
+		var mal: String = guardar()
+		if mal != "":
+			aviso.emit(mal)
+			return
+	if _pid_lamina > 0 and OS.is_process_running(_pid_lamina):
+		aviso.emit("Ya se está haciendo una lámina: espera a que acabe.")
+		return
+	var ya: String = Lamina.lamina_si_existe(id)
+	_lamina_antes = FileAccess.get_modified_time(ya) if ya != "" else 0
+	hacer_lamina()
+	if _pid_lamina > 0:
+		_lamina_de = id
+		btn_lamina_sala.disabled = true
+		aviso.emit("Sala «%s» guardada. Haciendo su lámina en otra ventana de Godot; se abre sola al acabar." % id)
+
+
+func _acabar_lamina_de_sala() -> void:
+	var cid: String = _lamina_de
+	_lamina_de = ""
+	btn_lamina_sala.disabled = false
+	var r: String = Lamina.lamina_si_existe(cid)
+	if r == "" or FileAccess.get_modified_time(r) <= _lamina_antes:
+		aviso.emit("La lámina de «%s» no ha salido." % cid)
+		return
+	aviso.emit("Lámina de «%s» hecha: %s" % [cid, r])
+	if abrir_lamina:
+		OS.shell_open(ProjectSettings.globalize_path(r))
+
+
 ## Cada poco: ¿ha acabado el Godot de la lámina?, ¿ha cambiado el PNG? (entonces se vuelve a cargar, reducido, y se enseña bajo la vista previa).
 func _vigilar_lamina() -> void:
 	if _pid_lamina > 0 and not OS.is_process_running(_pid_lamina):
 		_pid_lamina = 0
 		btn_lamina.disabled = false
+		if _lamina_de != "":
+			_acabar_lamina_de_sala()
 	var r: String = Lamina.lamina_si_existe(id)
 	if r == "":
 		_img_lamina.visible = false
@@ -687,6 +795,8 @@ func _vigilar_lamina() -> void:
 		_fecha_lamina = f
 		_img_lamina.texture = Lamina.textura(id, 900)
 		_img_lamina.visible = _img_lamina.texture != null
+	if salas != null and salas.activo:
+		_img_lamina.visible = false
 
 
 ## «Volver al mapa»: si hay cambios sin guardar, pregunta.

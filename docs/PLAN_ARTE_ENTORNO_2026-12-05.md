@@ -1,6 +1,12 @@
 # Diagnóstico y plan de arte del entorno
 
-**Implementación actual:** [bosque antiguo V2](PILOTO_BOSQUE_ANTIGUO_V2_2026-12-05.md), con [comparación frente al primer piloto](capturas/piloto_bosque_antiguo_2026-12-05/index.html). Incluye recomposición del bosque, recursos de Fantasy Forest, musgo, santuario y relieve transitable, conservando el agua.
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque contiene algo que no está recogido en otro sitio.
+
+**Referencia vigente para Terrafina y Bosque 01 · 19/12/2026**
+
+La versión C define ambos entornos y la transición entre ellos. Consultar las [fichas de dirección artística](conceptos/entornos_c/README.md) y el [atlas visual](conceptos/entornos_c/index.html).
+
+**Antecedente del 5 de diciembre** — [bosque antiguo V2](PILOTO_BOSQUE_ANTIGUO_V2_2026-12-05.md), con [comparación frente al primer piloto](capturas/piloto_bosque_antiguo_2026-12-05/index.html). Incluye recomposición del bosque, recursos de Fantasy Forest, musgo, santuario y relieve transitable, conservando el agua.
 
 5 de diciembre de 2026. Referencias principales acordadas con Pablo: **Tiny Glade y Kena Bridge of Spirits**. Este trabajo cubre el entorno. Los hechizos y VFX se revisarán en una segunda etapa.
 
@@ -113,4 +119,4 @@ Herramienta: `herramientas/captura_arte_entorno_2026_12_05.gd`. Ejecutar desde e
 
 Para aislar cachés y registros de partida, la ejecución usada dirige `APPDATA` a `output/arte_entorno_2026-12-05/appdata`. El manifiesto registra cámara, posición, nivel, revisión de arte, renderer y GPU. La ejecución verificada está en `output/arte_entorno_2026-12-05/captura_verificada.log`.
 
-El diagnóstico original queda conservado en estas capturas. Tras la autorización de Pablo se ha preparado un [piloto jugable de arte del entorno](PILOTO_ARTE_ENTORNO_2026-12-05.md), con [comparación visual de base y piloto](capturas/piloto_arte_entorno_2026-12-05/index.html). Incluye suelo, hierba, bosque, talud, piedra y vestido terrestre de la ribera, manteniendo el agua. El traslado de sus reglas al generador sigue pendiente de evaluar este piloto. `docs/PLAN_HOMOGENEIZAR_ARTE.md` trata el pipeline 2D anterior; este plan se refiere al entorno 3D actual y a las referencias acordadas en esta conversación.
+El diagnóstico original queda conservado en estas capturas. Tras la autorización de Pablo se ha preparado un piloto jugable de arte del entorno, con [comparación visual de base y piloto](capturas/piloto_arte_entorno_2026-12-05/index.html). Incluye suelo, hierba, bosque, talud, piedra y vestido terrestre de la ribera, manteniendo el agua. El traslado de sus reglas al generador sigue pendiente de evaluar este piloto. Este plan se refiere al entorno 3D actual y a las referencias acordadas en esta conversación.

@@ -1,0 +1,33 @@
+; catalogo b1_amarra_esquina
+; titulo La amarra tras la esquina
+; tipo premio
+; necesita fuego+flecha+rebote
+; validacion pendiente
+; resuelto rj.abierta
+; bioma bosque
+; espejo no
+;  01/01/2027: de reserva. Flecha + Rebote, o las zarzas que llevan el fuego a la cuerda. La sala se parece demasiado a la de `b2_peso_lejos`: si Pablo la quiere, se cambia. Espera su revision.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=9 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion rebote: golpe fuego 11:1 con flecha+rebote desde 8:5 | espera rj abierta | max 7 | reposo 1 | cruza 2:3 a 2:2 | abre cofre
+; prueba solucion rebote_otro: golpe fuego 11:1 con flecha+rebote desde 7:5 | espera rj abierta | max 7
+; prueba solucion rebote_otro2: golpe fuego 11:2 con flecha+rebote desde 8:6 | espera rj abierta | max 7
+; prueba solucion mecha: golpe fuego 8:2 con flecha desde 8:5 | espera rj abierta | max 15
+; prueba nada_recto: golpe fuego cp con flecha desde 8:5, fuego cp con flecha desde 6:5, fuego cp con flecha desde 7:5 | nunca rj abierta | durante 6
+; prueba nada_haz: golpe fuego cp con linea_x desde 8:5 sostener 2.5 | nunca rj abierta | durante 5
+; prueba nada_cofre: nunca rj abierta | durante 4
+##########
+##.##....#
+##.##..zz#
+#...#....#
+#...####.#
+#........#
+#........#
+..........
+; muros_ruina 0 0 9 4
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza rj puerta 2 2 modelo=reja
+; pieza mv decorado 8 4 modelo=ss_wall_dmg_02 bajo=si
+; pieza cp colgante 6 1 tipo=contrapeso lado=n
+; puzle abre cuando=cp.tira hace=rj.abrir
+; pieza s1 seto 7 2
+; pieza s2 seto 8 2

@@ -1,0 +1,66 @@
+{
+ "fecha": "2026-12-18",
+ "autor": "Claude",
+ "titulo": "Haz y flecha: la flecha golpea, el haz calienta",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Seis puzles de solo fuego y la regla. 1 rehace «La fila que se apaga»; 2 y 3 enseñan el calor del haz; 4 la flecha de lejos; 5 el combate; 6 es el examen. La 7 pide la flecha más larga, sin la que la 4 y la 6 no caben en 3 huecos. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. «Aceptado» = se monta así; «A cambiar» con el comentario; lo rechazado no se monta.",
+ "puzles": {
+  "fila_que_se_apaga": {
+   "existe": "La plantilla `haz_fila_braseros` con sus pruebas, antorchas `modelo=pared` con `dura=`, tótem `contador`; ya está en el prototipo de la cueva.",
+   "falta": "Cambiar 8 → 4 antorchas y `dura` 3 → 1, y rehacer las pruebas.",
+   "riesgo": "Se parece mucho a «Las cuatro antorchas del tronco» del Bosque 01 (4 antorchas, `dura=2`). Si las dos salen en la demo, la del bosque sobra o pide otra cosa.",
+   "mejora": "Que la antorcha que se apaga suelte un chisporroteo: se oye que hay prisa.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "sello_de_cera": {
+   "existe": "El gancho `calentar(segundos, elemento)` que llama el haz sostenido en cada paso (commit ede018cca), puertas de puzle, braseros de pista.",
+   "falta": "La pieza entera: modelo, la barra que se llena y se vacía sola, el goteo y que bloquee el paso hasta fundirse.",
+   "riesgo": "Si la barra no se ve, mantener la tecla parece que no hace nada. Y que el calor se pierda poco a poco (no de golpe) al soltar: si no, castiga demasiado.",
+   "mejora": "Que la cera brille más naranja a medida que se calienta; al soltar, se apaga despacio.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "mazo_golpear_o_quemar": {
+   "existe": "`MazoColgado3D` (péndulo con tope, golpea la casilla vecina al tope, amarre que arde, peso sobre placa), `muro_agrietado_3d`, placas de peso.",
+   "falta": "Cambiar quién lo balancea y quién quema el amarre; el `calentar` del mazo; la plantilla.",
+   "riesgo": "Si se quema primero el amarre, el muro ya no se rompe: el orden importa. O el muro se puede romper de otra forma, o el cofre de la placa es lo secundario.",
+   "mejora": "Que la cuerda humee y se ponga negra mientras el haz la calienta: se ve que va a ceder.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "campana_del_barranco": {
+   "existe": "El pulsador de magia con su campana que se balancea (en todos los biomas desde el 13/12), simas, rejas.",
+   "falta": "Que el haz no lo active (hoy cualquier magia vale) y la flecha más larga.",
+   "riesgo": "Si la flecha no se alarga, la sala pide 5 glifos y la página tiene 3. Depende de la lámina 7.",
+   "mejora": "Que la campana tiemble con el haz (calor) pero no suene: se ve que falta un golpe.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "escudo_de_madera": {
+   "existe": "El guerrero con escudo (`escudo_3d.gd`, defensa 5), limos, el gancho `calentar` del haz.",
+   "falta": "Que el escudo pare la flecha de frente y arda con calor seguido; su aspecto quemándose.",
+   "riesgo": "Si el escudo para TODAS las flechas, flanquear deja de servir: que solo pare las de frente. Si arde en más de 1,5 s, el limo castiga demasiado.",
+   "mejora": "Flechas clavadas que se quedan en el escudo: se ve que de frente no pasa nada.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "dos_ritos": {
+   "existe": "Campana del pulsador de magia, simas, rejas; el gancho de calor.",
+   "falta": "`sello_cera` y la flecha larga (dependen de las láminas 2 y 7).",
+   "riesgo": "Si se monta antes de enseñar el sello y la campana por separado, es un muro: va después de las láminas 2 y 4 en el recorrido.",
+   "mejora": "Que la sala muestre las dos piezas desde la entrada, una a cada lado: la pregunta «¿con qué cada una?» se ve sola.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "regla_flecha_larga": {
+   "existe": "El alcance de la flecha es un dato (`Sigils.GLIFOS[\"flecha\"]`), y el rebote suma una flecha (`Hechizo.REBOTE_SUMA_FLECHA`).",
+   "falta": "Cambiar el número, el texto del libro y las pruebas que miden el alcance; repasar los puzles que dependen de él.",
+   "riesgo": "La antorcha escondida y la de los dos rebotes se diseñaron con tramos de 3 casillas: con 5 pueden aparecer tiros directos. El farol móvil pasaría a una sola flecha.",
+   "mejora": "Que la flecha deje una estela más larga cuanto más lejos va: se lee que es la de lejos.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  }
+ }
+}

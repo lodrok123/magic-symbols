@@ -1,16 +1,8 @@
-extends SceneTree
-## B9b · BARRERA LEGIBLE (22/11, docs/PLAN_HECHIZOS_2026-11-22.md §11; H14 §3) sin ventana. Lo escribe la sesión HECHIZOS.
+extends "res://herramientas/base_prueba.gd"
+## B9b · BARRERA LEGIBLE (22/11; H14 §3) sin ventana. Lo escribe la sesión HECHIZOS.
 ##   godot --headless --fixed-fps 30 --path E:\magic-symbols --script res://herramientas/prueba_barrera_legible.gd
 ## Comprueba: el rótulo «para… · no para…» sale de la tabla de contacto de COMBATE (`Contacto`) para cada elemento; qué hechizos lo enseñan (solidez > 0); la regla del tope
 ## de barreras compartida con `_materializar`; `Lanzador3D.barrera_que_se_ira` (la más antigua viva, solo con el tope lleno, sin disolver nada); y que los rótulos se pintan.
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _rune(elem: String) -> RuneData:
@@ -94,5 +86,4 @@ func _initialize() -> void:
 			(n as Node).queue_free()
 	lz.free()
 	await process_frame
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

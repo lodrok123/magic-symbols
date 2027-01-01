@@ -1,0 +1,44 @@
+; catalogo gq_maestro
+; titulo La casa del maestro de aguas
+; tipo premio
+; necesita fuego+flecha+agua | fuego+agua+haz
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 25/12/2026 · Gondemunde, subniveles (cerrojos, sin validar). El flotador de la puerta necesita la riada que guardan las tablas, y el desagüe de la pileta quedó abierto: el agua pasa y se va. La otra lengua sigue pegada con pez. Abandono: seco y pegado. Agua: orden y tiempo. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Soltar la riada y calentar la pez mientras el flotador aguanta arriba.
+; alternativa B Calentar la pez cuando las tablas estén a punto de reventar.
+; alternativa C Quemar la soga del desagüe para que la pileta guarde el agua, y hacerlo todo sin prisa.
+; alternativa D Llenar la pileta con agua propia y calentar la pez.
+; prueba solucion A: golpe agua embudo con flecha desde 3:7 | espera tb abierta | espera ma alcanzado | max 40 | golpe fuego la con flecha desde 9:6 | espera rj abierta | max 25 | abre cofre
+; prueba solucion B: golpe agua 6:4 con linea_x+linea_x desde 6:6 sostener 2.9 | golpe fuego la con flecha desde 9:6 | espera rj abierta | max 8 | abre cofre
+; prueba solucion C_segundo_intento: golpe agua embudo con flecha desde 3:7 | espera tb abierta | reposo 25 | golpe agua embudo con flecha desde 3:7 | espera ma alcanzado | golpe fuego la con flecha desde 9:6 | espera rj abierta | max 25 | abre cofre
+; prueba solucion D_sin_prisa: golpe fuego raja con flecha desde 8:6 | espera raja cerrada | golpe agua embudo con flecha desde 3:7 | espera tb abierta | reposo 12 | golpe fuego la con flecha desde 9:6 | espera rj abierta | max 25 | abre cofre
+; prueba nada: nunca rj abierta | durante 6
+; prueba nada_solo_pez: golpe fuego la con flecha desde 9:6 | nunca rj abierta | durante 9
+; prueba nada_solo_agua: golpe agua embudo con flecha desde 3:7 | nunca rj abierta | durante 30
+#############
+##########.##
+##########R##
+#...........#
+#cccc.cc....#
+#ccccccccc..#
+#...........#
+#...........#
+#####.#######
+; pieza cofre cofre 10 1 abierto=$NIVEL.$ID.cofre da=oro:60+tonico_tinta:1
+; pieza rj puerta 10 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza alta cuenca 1 4 celdas=1,4..4,5 nivel=0.7
+; pieza pileta cuenca 6 4 celdas=6,4..7,5
+; pieza raja compuerta 8 5 modelo=guillotina abierta=si caudal=1.5
+; pieza desague cuenca 9 5 fijo=0.02
+; pieza tb compuerta 5 5 modelo=tablas presion=0.75
+; pieza ma nivel 7 4 objetivo=0.34
+; pieza la lengua 9 3 tipo=pez reja=rj flag=$NIVEL.$ID.puerta
+; pieza cano manantial 1 4 caudal=5 volumen=0 rampa=no inicia=no
+; pieza embudo pulsador 1 7 modo=agua rearme=2
+; pieza cierre logica 10 2 modo=y entradas=ma.alcanzado+la.suelta memoria=si
+; puzle llena cuando=embudo.pulsado hace=cano.abrir_cauce(5,40)
+; puzle abre cuando=cierre.activado hace=rj.abrir y=la.fijar

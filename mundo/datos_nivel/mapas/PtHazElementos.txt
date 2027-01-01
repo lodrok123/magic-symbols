@@ -1,0 +1,147 @@
+#############################
+#############################
+##RRRRRRRR###################
+##RRRRRRRR###################
+##RRRRRRRR###################
+##RRRRRRRR###################
+##RRRRRRRR###################
+##RRRRRRRR###################
+##RRRRRRRR###################
+##RRRRRRRR###################
+##RRRRRRRR###################
+##RRRRRRRR###################
+##RRRRRRRR###################
+########g####################
+###...........###############
+###.#########.###############
+###.#~~~~~~~#.###############
+###.#~~~~~~~#.###############
+###.#.......#.###############
+###.#.......#.###############
+###.#.......#.###############
+###.#.......#.###############
+###.#.......#.###############
+###.#.......#.###############
+###.####.####.###############
+###...........###############
+###########g#################
+###########R#################
+#########.#....##############
+#########.#....##############
+#########.#....##############
+#########.#....##############
+########.......##############
+########.......##############
+###########.#################
+###########g#################
+###########R#################
+########........#############
+########........#############
+########........#############
+########........#############
+########........#############
+########........#############
+###############g#############
+############...........######
+############.#########.######
+############.#########.######
+############.###ccc###.######
+############.###ccc###.######
+############.###ccc###.######
+############.##.....##.######
+############.##.....##.######
+############...........######
+############...........######
+######################g######
+######################R######
+###################........##
+###################........##
+###################........##
+###################........##
+###################........##
+####################g########
+################...........##
+################...........##
+################...........##
+################...........##
+################.....S.....##
+################...........##
+################...........##
+################...........##
+################...........##
+################...........##
+#############################
+#############################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-18. Nivel «PtHazElementos», 29 × 74, algoritmo «recorrido», semilla 3.
+;  7 salas, 6 puertas, 3 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtHazElementos.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"ruinas","metodo":"fractal","n_salas":3,"nombre":"PtHazElementos","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"El haz: agua y tierra"},{"id":"s1","plantilla":"hz_cubo_contrapeso","tipo":"puzle"},{"id":"s2","plantilla":"hz_foso_cofre","tipo":"puzle"},{"id":"s3","plantilla":"hz_balanza_justa","tipo":"puzle"},{"id":"s4","plantilla":"hz_rocas_en_fila","tipo":"puzle"},{"id":"s5","plantilla":"hz_limos_al_agua","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"s5","de":"s4"},{"a":"tesoro","de":"s5"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,agua,tierra,flecha,linea","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: el haz con agua (llenar) y con tierra (púas)","titulos_claros":"","v":2}
+;
+; zona 1,1..27,72 ruinas mezcla=0.8 rotulo=Revisión:_el_haz_con_agua_(llenar)_y_con_tierra_(púas)
+;
+; camara 16,62..26,71
+; camara 19,55..26,60
+; camara 12,44..22,53
+; camara 8,36..15,42
+; camara 8,27..14,34
+; camara 3,14..13,25
+; camara 2,2..9,12
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 28 73
+; boquete 6.1 2.2 0.87
+; boquete 6.2 12.0 0.53
+; boquete 22.0 47.1 0.50
+; boquete 26.2 57.7 0.61
+; boquete 11.4 38.2 0.65
+; boquete 13.3 21.2 0.54
+; boquete 3.2 13.7 0.74
+; boquete 10.6 28.9 0.72
+; boquete 2.2 5.8 0.94
+; boquete 15.1 44.2 0.99
+; boquete 19.8 52.9 0.61
+; boquete 13.1 52.6 0.79
+; boquete 23.9 62.3 0.80
+; boquete 4.7 19.6 1.04
+; boquete 5.1 24.7 0.57
+; boquete 15.9 61.7 0.95
+; boquete 8.1 22.4 0.98
+; boquete 6.0 7.9 0.72
+; boquete 13.1 25.1 1.02
+; boquete 18.8 56.0 0.81
+; boquete 19.8 64.0 0.74
+; boquete 22.7 65.8 0.50
+;
+; pieza inicio entrada 21 66
+; pieza cats1_rj puerta 22 55 modelo=reja
+; pieza cats1_cb colgante 22 57 tipo=cubo pide=2 chorro=1.8 lado=n
+; puzle cats1_abre cuando=cats1_cb.tira hace=cats1_rj.abrir
+; puzle cats1_cierra cuando=cats1_cb.suelta hace=cats1_rj.cerrar
+; pieza cats2_foso cuenca 18 47 celdas=16,47..18,49 nivel=0.35 estable=si
+; pieza cats2_balsa balsa 16 47 ruta=17,47+18,47+18,48+18,49 cofre=cats2_cofre calado=0.5 vel=1.5
+; pieza cats2_cofre cofre 16 47 abierto=pthazelementos.cats2.cofre da=oro:40
+; pieza cats3_rj puerta 11 36 modelo=reja
+; pieza cats3_bz colgante 10 38 tipo=balanza en=12,38 lado=n chorro=3 justa=0.3 pesa=2
+; puzle cats3_abre cuando=cats3_bz.equilibrada hace=cats3_rj.abrir
+; puzle cats3_cierra cuando=cats3_bz.desequilibrada hace=cats3_rj.cerrar
+; pieza cats4_rj puerta 11 27 modelo=reja
+; pieza cats4_pa pulsador 9 28 modo=presencia peso=1
+; pieza cats4_r1 roca_empujable 9 29 tam=mediana
+; pieza cats4_pb pulsador 9 30 modo=presencia peso=1
+; pieza cats4_r2 roca_empujable 9 31 tam=mediana
+; puzle cats4_abre_a cuando=cats4_pa.pulsado si=cats4_pb.activo hace=cats4_rj.abrir
+; puzle cats4_abre_b cuando=cats4_pb.pulsado si=cats4_pa.activo hace=cats4_rj.abrir
+; pieza cats5_l1 limo 8 19 elemento=fuego
+; pieza cats5_l2 limo 8 20 elemento=fuego
+; pieza cats5_l3 limo 8 21 elemento=fuego
+; pieza cats5_vg vigia 11 18 de=5,18..11,23 flag=pthazelementos.cats5.limpio
+; pieza cats5_cofre cofre 6 23 aparece_si=flag.pthazelementos.cats5.limpio abierto=pthazelementos.cats5.cofre da=oro:30
+; pieza tesoro cofre 5 7 abierto=pthazelementos.tesoro.cofre da=oro:60+pocion:1
+; zona 19,55..26,60 ruinas mezcla=0.5 nombre=pt_hz_cubo_contrapeso rotulo=1._El_cubo_del_contrapeso
+; zona 12,44..22,53 ruinas mezcla=0.5 nombre=pt_hz_foso_cofre rotulo=2._El_cofre_en_el_foso
+; zona 8,36..15,42 ruinas mezcla=0.5 nombre=pt_hz_balanza_justa rotulo=3._La_balanza_justa
+; zona 7,27..15,34 ruinas mezcla=0.5 nombre=pt_hz_rocas_en_fila rotulo=4._Las_dos_rocas_en_fila
+; zona 3,14..13,25 ruinas mezcla=0.5 nombre=pt_hz_limos_al_agua rotulo=5._Los_limos_en_fila

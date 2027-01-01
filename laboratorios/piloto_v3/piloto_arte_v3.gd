@@ -1,4 +1,4 @@
-extends "res://laboratorios/lab_camara_perspectiva_3d.gd"
+extends "res://presentacion/camara_perspectiva_3d.gd"
 ## PILOTO DE ARTE V3 (5/12/2026): bosque de tarde dorada con un santuario castreño. Mapa propio (PilotoArteV3.txt, 30 × 30).
 ## Decisiones de Pablo en docs/DIARIO.md (5/12): luz libre con el agua igual, tarde dorada, mapa a mano, packs + piezas propias de Blender,
 ## santuario castreño, se compone para la cámara A4, belleza antes que rendimiento, jugable.

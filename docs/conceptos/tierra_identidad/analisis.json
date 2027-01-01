@@ -1,0 +1,90 @@
+{
+ "fecha": "2026-12-19",
+ "autor": "Claude",
+ "titulo": "Identidad de la tierra: peso y camino sobre el vacío, nunca sobre el agua",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Diez láminas: la regla del agua (0), cuatro formas de cruzar simas (1-4), peso (5-6), moverse montada (7), combate (8) y la tierra con el agua (9). Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. «Aceptado» = se monta así; «A cambiar» con el comentario; lo rechazado no se monta.",
+ "puzles": {
+  "regla_agua": {
+   "existe": "El tramo de tierra (tierra + suelo + flecha) solo sobre sima o cauce; sobre el agua se corta con el aviso «la tierra no cuaja sobre el agua» (glifo_suelo.gd, plan_tramo).",
+   "falta": "El VFX de hundirse (losa que cae al agua, burbujas, mancha turbia que se va) y el texto del libro. Lo mismo para la piedra que levita, el muro de tierra y las rocas empujadas.",
+   "riesgo": "La EXCEPCIÓN de la Coca (28/11): sus pozas sí se tapan con tierra + suelo (`pozas_tapables`). Choca con la regla nueva: o se queda como caso propio de ese jefe o se cambia a hielo. Hoy la Coca no está en la ruta.",
+   "mejora": "Que el agua honda se vea honda (orilla que cae) y la sima se vea vacía: lo que distingue un sitio del otro tiene que leerse antes de lanzar.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "piedra_encaja": {
+   "existe": "Tierra sola = piedra que levita, escuda y al acabar cae y daña (7/12). Sima `_` en plantillas. Plataformas de tierra pisables (`Terreno3D.plataformas_tierra`).",
+   "falta": "Que al caer sobre una casilla de vacío se registre como plataforma de tierra. Decidir si se queda para siempre o se deshace con el tiempo como el resto de la tierra.",
+   "riesgo": "Si dura poco, la jugadora queda al otro lado sin vuelta: que la vuelta no la pida, o que dure lo que el tramo.",
+   "mejora": "Polvo y un golpe seco al encajar, distinto del de romperse en el suelo: se oye que ha servido.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "muro_relleno": {
+   "existe": "Muro con flecha que nace delante y avanza (8/12); muro de tierra de tantas casillas como rayas (17/12); plataformas de tierra pisables.",
+   "falta": "La caída del muro viajero al vacío y su paso a suelo (las casillas que ocupa pasan a `plataformas_tierra`).",
+   "riesgo": "Que se rellene sin querer al lanzar el muro en combate cerca de una sima. Puede ser bueno (se aprende jugando) o molesto.",
+   "mejora": "El muro tiembla un instante sobre el hueco antes de caer: se ve que «pesa».",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "rellenar_sima": {
+   "existe": "Púas del haz que atraviesan y empujan toda la fila (18/12); rocas que se empujan (PruebaSalaEmpuje, «una roca en un callejón sin salida vuelve a su casilla»).",
+   "falta": "Roca que cae a la sima y la rellena. Que las púas empujen rocas. Que la roca que vuelve a su casilla no lo haga una vez dentro de la sima.",
+   "riesgo": "Que la jugadora tire las rocas mal y se quede sin solución: que reaparezcan en su sitio si caen a un hueco que no es el del paso.",
+   "mejora": "Las rocas, con musgo por un lado y raspadas por el otro: se lee hacia dónde se han movido antes.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "derribar_columna": {
+   "existe": "Tarjeta «Árbol que la tierra derriba: tocón y tronco (RF09)»; columnas que caen sobre el jefe elemental (puzle B); persistencia por banderas; el tronco puente del Bosque 01 (`TroncoPuente3D`).",
+   "falta": "La columna agrietada: hacia dónde cae según el golpe y que su largo quede como puente (reaprovechar `TroncoPuente3D`).",
+   "riesgo": "Que caiga de lado y no sirva: solo debe poder caer hacia la sima, o volver a levantarse si no.",
+   "mejora": "Grietas que miran a la sima y polvo que cae de ellas: dice hacia dónde va a caer.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "balanza": {
+   "existe": "Placa de peso que pesa con cualquier tierra; placa de peso 2 (ruinas); pesos colgantes con cuerda y física (PtRevisionPeso); `abre_si`.",
+   "falta": "La balanza como pieza: dos platos que se mueven a la vez según la diferencia de peso. Decidir cuánto pesa cada forma de tierra.",
+   "riesgo": "Si la tierra se deshace, el peso baja y la reja se cierra con la jugadora debajo: aviso (la reja tiembla) antes de cerrar.",
+   "mejora": "Marcas en el poste de la balanza: se ve cuánto falta para nivelar.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "ascensor_contrapeso": {
+   "existe": "Alturas −1/0/+1/+2 (concepto del 8/12); torno con contrapeso (molino y cesta); pesos colgantes con cuerda; placa que pesa con tierra.",
+   "falta": "Una plataforma móvil que lleve a la jugadora a +1 sin que la cámara ni las colisiones fallen; la cuerda que se ve tensa.",
+   "riesgo": "Bajar con la jugadora a mitad de camino: que baje despacio y nunca la deje entre dos alturas.",
+   "mejora": "Que el plato cruja y la cuerda se tense un instante antes de subir: se ve la causa.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "losa_viaja": {
+   "existe": "El tramo de losas (2 casillas por hechizo, se encadena); el muro que viaja con flecha.",
+   "falta": "Plataforma móvil que lleve a la jugadora (cámara, colisiones, caídas), y en qué glifo vive.",
+   "riesgo": "Hace lo mismo que el tramo de losas, pero cuesta mucho más. Puede quedar como capricho.",
+   "mejora": "Si se hace, que solo exista donde el tramo no sirve: una sima con viento o con la orilla en movimiento.",
+   "coste": "alto",
+   "recomendacion": "aparcar: el tramo ya cubre cruzar simas"
+  },
+  "empujar_sima": {
+   "existe": "Púas que atraviesan y empujan toda la fila (18/12); piedra que levita que escuda de proyectiles; sima `_`.",
+   "falta": "La caída de enemigos a la sima. Elegir qué enemigos no caen (jefes, gólem pesado).",
+   "riesgo": "Que se vuelva la solución de todos los combates junto a simas: pocas salas con sima, y enemigos que se apartan del borde.",
+   "mejora": "Los enemigos que caen gritan y se oye el golpe lejos: premia sin texto.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "desplazar_agua": {
+   "existe": "Agua simulada con volumen (AguaSim3D), compuertas y canales que llevan agua, ruedas y molinos (Gondemunde, torno de dos marchas).",
+   "falta": "Que la tierra que se hunde añada volumen y quede en el fondo; medir cuánto sube con cada hechizo.",
+   "riesgo": "La simulación de agua tiene sus trampas (vaciado, pozas que se secan): comprobar que el nivel subido se queda.",
+   "mejora": "Rocas del fondo que asoman al bajar el agua: se ve que la tierra sigue ahí.",
+   "coste": "medio",
+   "recomendacion": "aceptar como idea; montarla cuando haya agua"
+  }
+ }
+}

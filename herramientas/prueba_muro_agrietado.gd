@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## MuroAgrietado3D (bloque 2 de la revisión EoW, 23/10), sin escena ni ventana y con el mundo falso de `prueba_puzle.gd`:
 ##   · bloquea su casilla y solo «reacciona» a la tierra (el resto de hechizos no le hace nada);
 ##   · con `golpes` impactos de tierra se rompe: libera la casilla, deja de recibir golpes y emite `roto` UNA vez;
@@ -7,14 +7,6 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/prueba_muro_agrietado.gd
 
 const MundoFalso = preload("res://herramientas/prueba_puzle.gd").MundoFalso
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -42,9 +34,10 @@ func _initialize() -> void:
 	var veces: Array = [0]
 	mu.roto.connect(func() -> void: veces[0] += 1)
 	_ok("1 bloquea su casilla", Terreno3D.bloqueada(Vector2i(2, 4)))
-	_ok("1 solo reacciona a la tierra", mu.spell_reacts(tierra) and not mu.spell_reacts(fuego))
+	# 21/12 (choque térmico en cualquier muro, prueba_quimica_entorno §5): el fuego ya no lo ignora, lo pone al rojo; pero solo con fuego no se agrieta ni se rompe.
+	_ok("1 reacciona a la tierra y al fuego", mu.spell_reacts(tierra) and mu.reaccion_a(fuego) == "calienta")
 	mu.on_spell_hit(fuego)
-	_ok("1 el fuego no le hace nada", mu.recibidos == 0 and not mu.roto_ya)
+	_ok("1 el fuego solo no lo agrieta", mu.recibidos == 0 and not mu.roto_ya)
 	mu.on_spell_hit(tierra)
 	_ok("1 un golpe de tierra lo agrieta pero no lo rompe", mu.recibidos == 1 and not mu.roto_ya and mu.grietas > MuroAgrietado3D.GRIETAS_INICIO)
 	mu.on_spell_hit(tierra)
@@ -86,5 +79,4 @@ func _initialize() -> void:
 	(z.nodo("boton") as Pulsador3D).pulsar()
 	await process_frame
 	_ok("3 la acción romper (con si=mm.entero) lo rompe y su señal abre la puerta", mm != null and mm.roto_ya and bool(puerta.get("abierta")))
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

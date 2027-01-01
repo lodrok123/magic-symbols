@@ -1,0 +1,212 @@
+#################
+#~~~~~~~~b~~~~~~#
+#~~~~~~~~b~~~~~~#
+#~~~~~~~~b~~~~~~#
+#~~~~~~,,,,,~~~~#
+#~~~~~g,,,,,g~~~#
+#~~~~~g,,,,,g~~~#
+#~~~~~ggggggg~~~#
+#~~~~~vggggvg~~~#
+#~~~~~gvggggv~~~#
+#~~~~~ggggggg~~~#
+#~~~~~gggggvv~~~#
+#~~~~~gggg,gg~~~#
+##~~~~ggggggg~~~#
+##~~~~~,gggv~~~~#
+###~~~vvgg,g,~~~#
+#~~~~,g,gggv~~~~#
+#~~~~~~~b~~~~~~~#
+#~~~~~~~b~~~~~~~#
+##~~~g,ggggg~~~~#
+#~~~g,gg,gv~~~~~#
+#~~~~ggggg~~~~~##
+#~~~ggggggg~~~###
+#~~~gggg,gg~~~~~#
+##ggg,ggggggg####
+##,g,gg,g~ggg####
+##gg,g,,g,,g,####
+##g,,g~g~g,g,####
+##gggg,ggggg,####
+##,gg~~gggg~g####
+##,,gg,gggg~g####
+###ggggggggg#####
+###gggggg########
+####ggggggggg####
+#######gggggg####
+####ggggggggg####
+####ggggggggg####
+#####ggggSgggg###
+#####ggggggggg###
+#####ggggggggg###
+#################
+; ======================================================================================================================
+;  Nivel «TransitoPantano», 17 x 41 (21/12/2026). El paseo corto de las ruinas de Gondemunde a la cienaga: el FINAL DE LA DEMO. Lo monta escenas/PruebaTransitoPantano.tscn.
+;  La jugadora entra por el sur (`desde_ruinas01`, viene de Ruinas_01:a_transito) y sube hacia el norte, casi recto, unas ~34 casillas: a 1,12 u/s y 2,3 u por casilla son
+;  unos 70 s andando, mas dos grupos pequenos de goblins. Sin puzles. El terreno cambia de ruinas a cienaga: losas y muros caidos (y 31..39), barro y restos de muro (24..30),
+;  cienaga con un canal que se cruza por una pasarela (12..23), bruma que va a mas y el borde de la cienaga (1..11). Al llegar al borde (rect FINAL) escenas/transito_pantano.gd
+;  llama a FinDemo.terminar. Lo ablanda ese mismo guion con la niebla (sube con la y de la jugadora); la bruma del agua es `niebla_agua` de la escena.
+;  El mapa lo escribio herramientas/generar_transito_pantano.py (rejilla y decorado: no editar a mano la rejilla sin mirar la y del camino, `cx(y)` de ese script).
+; ======================================================================================================================
+; # limite o muro caido · . losa · g barro · , hierba corta · v hierba alta · ~ agua · b pasarela · S entrada
+;
+; ZONAS (la ultima declarada manda): luz «pantano» en todo, «ruinas» en las losas del principio y mas bruma al final. La mezcla es lo que tarda la luz en cambiar al entrar.
+; zona 1,1..15,39 pantano mezcla=6 nombre=transito_cienaga
+; zona 1,31..15,39 ruinas mezcla=1 nombre=transito_ruinas
+; zona 1,1..15,11 pantano mezcla=9 nombre=transito_borde
+;
+; pieza desde_ruinas01 entrada 9 37 mira=n
+; final 9 5    (el borde de la cienaga: lo mira herramientas/prueba_camino_transitable.gd; el disparo es CELDAS_FINAL de escenas/transito_pantano.gd)
+
+; pieza gob_a1 goblin 5 28
+; pieza gob_a2 goblin 9 27
+; pieza gob_b1 goblin 10 14
+; pieza gob_b2 goblin 7 13
+; pieza vigia_a vigia 7 28 de=2,25..12,30 flag=transitopantano.grupo_a.hecho
+; pieza vigia_b vigia 9 14 de=4,11..14,16 flag=transitopantano.grupo_b.hecho
+; ---- decorado (modelos de arte/piezas: ruinas, restos de muro, y el pantano de siempre) ----
+; pieza d_arco_ruina_1 decorado 8 35 modelo=arco_ruina
+; pieza d_columna_agrietada_1 decorado 6 38 modelo=columna_agrietada solido=si
+; pieza d_columna_agrietada_2 decorado 11 36 modelo=columna_agrietada solido=si
+; pieza d_columna_agrietada_3 decorado 5 33 modelo=columna_agrietada solido=si
+; pieza d_columna_agrietada_4 decorado 10 31 modelo=columna_agrietada solido=si
+; pieza d_muro_ruina_1 decorado 4 36 modelo=muro_ruina solido=si
+; pieza d_muro_ruina_2 decorado 13 38 modelo=muro_ruina solido=si
+; pieza d_losas_musgo_1 decorado 5 31 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_2 decorado 7 31 modelo=losas_musgo giro=0
+; pieza d_losas_musgo_3 decorado 9 31 modelo=losas_musgo giro=90
+; pieza d_losas_musgo_4 decorado 8 31 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_5 decorado 5 32 modelo=losas_musgo giro=180
+; pieza d_losas_musgo_6 decorado 7 32 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_7 decorado 8 32 modelo=losas_musgo giro=180
+; pieza d_losas_musgo_8 decorado 6 32 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_9 decorado 6 33 modelo=losas_musgo giro=90
+; pieza d_losas_musgo_10 decorado 8 33 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_11 decorado 9 33 modelo=losas_musgo giro=0
+; pieza d_losas_musgo_12 decorado 7 33 modelo=losas_musgo giro=90
+; pieza d_losas_musgo_13 decorado 8 34 modelo=losas_musgo giro=180
+; pieza d_losas_musgo_14 decorado 10 34 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_15 decorado 9 34 modelo=losas_musgo giro=90
+; pieza d_losas_musgo_16 decorado 7 34 modelo=losas_musgo giro=180
+; pieza d_losas_musgo_17 decorado 6 35 modelo=losas_musgo giro=0
+; pieza d_losas_musgo_18 decorado 9 35 modelo=losas_musgo giro=0
+; pieza d_losas_musgo_19 decorado 7 35 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_20 decorado 6 36 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_21 decorado 8 36 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_22 decorado 10 36 modelo=losas_musgo giro=90
+; pieza d_losas_musgo_23 decorado 7 37 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_24 decorado 11 37 modelo=losas_musgo giro=0
+; pieza d_losas_musgo_25 decorado 10 37 modelo=losas_musgo giro=90
+; pieza d_losas_musgo_26 decorado 8 37 modelo=losas_musgo giro=180
+; pieza d_losas_musgo_27 decorado 7 38 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_28 decorado 9 38 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_29 decorado 11 38 modelo=losas_musgo giro=0
+; pieza d_losas_musgo_30 decorado 10 38 modelo=losas_musgo giro=180
+; pieza d_losas_musgo_31 decorado 8 38 modelo=losas_musgo giro=180
+; pieza d_losas_musgo_32 decorado 7 39 modelo=losas_musgo giro=270
+; pieza d_losas_musgo_33 decorado 9 39 modelo=losas_musgo giro=0
+; pieza d_losas_musgo_34 decorado 11 39 modelo=losas_musgo giro=180
+; pieza d_losas_musgo_35 decorado 10 39 modelo=losas_musgo giro=180
+; pieza d_losas_musgo_36 decorado 8 39 modelo=losas_musgo giro=180
+; pieza d_piedras_1 decorado 6 39 modelo=piedras
+; pieza d_piedras_2 decorado 12 38 modelo=piedras
+; pieza d_piedras_3 decorado 6 33 modelo=piedras
+; pieza d_piedras_4 decorado 10 35 modelo=piedras
+; pieza d_hojas_caidas_1 decorado 12 37 modelo=hojas_caidas
+; pieza d_hojas_caidas_2 decorado 4 31 modelo=hojas_caidas
+; pieza d_hojas_caidas_3 decorado 10 30 modelo=hojas_caidas
+; pieza d_muro_curvo_piedra_1 decorado 3 29 modelo=muro_curvo_piedra solido=si
+; pieza d_muro_curvo_piedra_2 decorado 11 27 modelo=muro_curvo_piedra solido=si
+; pieza d_muro_curvo_piedra_3 decorado 2 25 modelo=muro_curvo_piedra solido=si
+; pieza d_tronco_musgoso_1 decorado 10 29 modelo=tronco_musgoso
+; pieza d_tronco_musgoso_2 decorado 4 27 modelo=tronco_musgoso
+; pieza d_tronco_musgoso_3 decorado 5 30 modelo=tronco_musgoso
+; pieza d_sauce_1 decorado 2 28 modelo=sauce
+; pieza d_sauce_2 decorado 12 26 modelo=sauce
+; pieza d_sauce_3 decorado 2 24 modelo=sauce
+; pieza d_sauce_4 decorado 12 30 modelo=sauce
+; pieza d_canas_1 decorado 4 24 modelo=canas
+; pieza d_juncos_1 decorado 11 25 modelo=juncos
+; pieza d_canas_2 decorado 4 27 modelo=canas
+; pieza d_juncos_2 decorado 9 27 modelo=juncos
+; pieza d_canas_3 decorado 3 28 modelo=canas
+; pieza d_juncos_3 decorado 3 29 modelo=juncos
+; pieza d_juncos_4 decorado 9 30 modelo=juncos
+; pieza d_nenufar_1 decorado 9 25 modelo=nenufar
+; pieza d_nenufar_2 decorado 6 27 modelo=nenufar
+; pieza d_nenufar_3 decorado 8 27 modelo=nenufar
+; pieza d_nenufar_4 decorado 5 29 modelo=nenufar
+; pieza d_nenufar_5 decorado 6 29 modelo=nenufar
+; pieza d_nenufar_6 decorado 11 29 modelo=nenufar
+; pieza d_nenufar_7 decorado 11 30 modelo=nenufar
+; pieza d_nenufar_flor_1 decorado 2 12 modelo=nenufar_flor
+; pieza d_nenufar_8 decorado 3 12 modelo=nenufar
+; pieza d_juncos_5 decorado 10 12 modelo=juncos
+; pieza d_nenufar_flor_2 decorado 15 12 modelo=nenufar_flor
+; pieza d_planta_agua_1 decorado 15 13 modelo=planta_agua
+; pieza d_nenufar_9 decorado 2 14 modelo=nenufar
+; pieza d_setas_pantano_1 decorado 11 14 modelo=setas_pantano
+; pieza d_nenufar_flor_3 decorado 12 14 modelo=nenufar_flor
+; pieza d_juncos_altos_1 decorado 7 15 modelo=juncos_altos
+; pieza d_setas_pantano_2 decorado 8 15 modelo=setas_pantano
+; pieza d_raices_musgo_1 decorado 11 16 modelo=raices_musgo
+; pieza d_nenufar_10 decorado 12 16 modelo=nenufar
+; pieza d_lirio_pantano_1 decorado 6 17 modelo=lirio_pantano
+; pieza d_planta_agua_2 decorado 10 17 modelo=planta_agua
+; pieza d_nenufar_11 decorado 13 17 modelo=nenufar
+; pieza d_nenufar_flor_4 decorado 14 17 modelo=nenufar_flor
+; pieza d_nenufar_12 decorado 15 17 modelo=nenufar
+; pieza d_nenufar_13 decorado 4 18 modelo=nenufar
+; pieza d_lirio_pantano_2 decorado 7 18 modelo=lirio_pantano
+; pieza d_nenufar_14 decorado 3 19 modelo=nenufar
+; pieza d_nenufar_flor_5 decorado 4 19 modelo=nenufar_flor
+; pieza d_lirio_pantano_3 decorado 12 19 modelo=lirio_pantano
+; pieza d_nenufar_15 decorado 13 19 modelo=nenufar
+; pieza d_canas_4 decorado 4 20 modelo=canas
+; pieza d_juncos_altos_2 decorado 6 20 modelo=juncos_altos
+; pieza d_raices_musgo_2 decorado 10 20 modelo=raices_musgo
+; pieza d_nenufar_16 decorado 14 20 modelo=nenufar
+; pieza d_setas_pantano_3 decorado 5 21 modelo=setas_pantano
+; pieza d_canas_5 decorado 6 21 modelo=canas
+; pieza d_planta_agua_3 decorado 11 21 modelo=planta_agua
+; pieza d_lirio_pantano_4 decorado 14 21 modelo=lirio_pantano
+; pieza d_lirio_pantano_5 decorado 3 22 modelo=lirio_pantano
+; pieza d_nenufar_17 decorado 3 23 modelo=nenufar
+; pieza d_nenufar_18 decorado 12 23 modelo=nenufar
+; pieza d_sauce_5 decorado 1 21 modelo=sauce
+; pieza d_arbol_manglar_1 decorado 14 19 modelo=arbol_manglar
+; pieza d_sauce_6 decorado 2 14 modelo=sauce
+; pieza d_arbol_manglar_2 decorado 15 13 modelo=arbol_manglar
+; pieza d_sauce_7 decorado 2 16 modelo=sauce
+; pieza d_tronco_enredadera_1 decorado 6 15 modelo=tronco_enredadera
+; pieza d_nenufar_flor_6 decorado 3 7 modelo=nenufar_flor
+; pieza d_canas_6 decorado 6 7 modelo=canas
+; pieza d_juncos_altos_3 decorado 10 7 modelo=juncos_altos
+; pieza d_juncos_6 decorado 12 7 modelo=juncos
+; pieza d_nenufar_flor_7 decorado 14 7 modelo=nenufar_flor
+; pieza d_planta_agua_4 decorado 3 8 modelo=planta_agua
+; pieza d_juncos_altos_4 decorado 5 8 modelo=juncos_altos
+; pieza d_juncos_altos_5 decorado 6 8 modelo=juncos_altos
+; pieza d_juncos_7 decorado 7 8 modelo=juncos
+; pieza d_juncos_8 decorado 8 8 modelo=juncos
+; pieza d_canas_7 decorado 10 8 modelo=canas
+; pieza d_juncos_9 decorado 11 8 modelo=juncos
+; pieza d_juncos_altos_6 decorado 2 9 modelo=juncos_altos
+; pieza d_canas_8 decorado 8 9 modelo=canas
+; pieza d_canas_9 decorado 11 9 modelo=canas
+; pieza d_juncos_altos_7 decorado 12 9 modelo=juncos_altos
+; pieza d_canas_10 decorado 15 9 modelo=canas
+; pieza d_nenufar_flor_8 decorado 2 10 modelo=nenufar_flor
+; pieza d_canas_11 decorado 8 10 modelo=canas
+; pieza d_juncos_altos_8 decorado 12 10 modelo=juncos_altos
+; pieza d_nenufar_flor_9 decorado 13 10 modelo=nenufar_flor
+; pieza d_canas_12 decorado 14 10 modelo=canas
+; pieza d_nenufar_flor_10 decorado 3 11 modelo=nenufar_flor
+; pieza d_juncos_10 decorado 6 11 modelo=juncos
+; pieza d_juncos_11 decorado 7 11 modelo=juncos
+; pieza d_canas_13 decorado 10 11 modelo=canas
+; pieza d_juncos_12 decorado 11 11 modelo=juncos
+; pieza d_juncos_13 decorado 12 11 modelo=juncos
+; pieza d_canas_14 decorado 14 11 modelo=canas
+; pieza d_arbol_manglar_3 decorado 4 5 modelo=arbol_manglar
+; pieza d_arbol_manglar_4 decorado 14 6 modelo=arbol_manglar
+; pieza d_sauce_8 decorado 14 9 modelo=sauce

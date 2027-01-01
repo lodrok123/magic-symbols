@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/corteza.glb" id="1_guvpc"]
+
+[node name="corteza" type="Node3D" unique_id=531563172]
+metadata/id = "corteza"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=838928046]
+
+[node name="corteza2" type="Node3D" parent="modelo" unique_id=621103826 instance=ExtResource("1_guvpc")]
+transform = Transform3D(0.98041624, 0, 0, 0, 0.98041624, 0, 0, 0, 0.98041624, 0, 0, 0)

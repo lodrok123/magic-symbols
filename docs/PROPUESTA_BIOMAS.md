@@ -1,5 +1,7 @@
 # Propuesta · assets de los biomas prototipo y sus packs GLB
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 7/11/2026 · para que Pablo la valide. Sale de leer el arte que ya hay (`arte/piezas/` con 269 piezas, láminas de `arte/meshy/`, rocas LeLu, pack
 Provencal), la guía (`docs/ARTE.md` §1, §2 y §10) y las tablas de `nucleo/datos/`. La lista completa, una fila por asset, está en
 `docs/assets_biomas.tsv` y en la hoja **Assets_biomas** de `docs/BD_INTERACTUABLES.xlsx`; el inventario de lo que existe, en la hoja **Assets**.

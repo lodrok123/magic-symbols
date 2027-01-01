@@ -4,6 +4,10 @@ extends "res://herramientas/catalogo_jugar.gd"
 ## tarda. Una plantilla nueva se valida escribiendo unas líneas en su .txt: no hay código nuevo. Cada prueba recarga el mapa (lo resuelto no se deshace).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/comprobar_puzles_agua.gd            (todas las plantillas con pruebas)
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/comprobar_puzles_agua.gd -- puente_aliviadero   (solo esa; admite varias)
+##   ... -- gotera_copia +catalogo=C:/ruta/a/una/carpeta/
+##       28/12: medir una plantilla que aún no está en el juego. Lee las plantillas de esa carpeta (absoluta o res://) EN VEZ DEL catálogo de siempre,
+##       así que allí tienen que estar todas las que se quieran medir. Sin la opción, el catálogo del juego. La heredan las herramientas que extienden esta.
+##   ... -- gs_cubo +largo       29/12: con el haz de antes (4 casillas, `Hechizo.HAZ_CORTO` apagado) en esta pasada, para comparar; `+corto` lo enciende (es lo de serie). También la heredan.
 ## Imprime una línea OK/FALLO por plantilla × solución × ancho con el TIEMPO medido y, al final, una tabla resumen plantilla × solución × ancho. Sale con código 1 si algo falla.
 ##
 ## FORMATO (líneas de comentario de la plantilla, que el generador ignora; documentado también en `catalogo_puzles.gd`):
@@ -16,8 +20,10 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##       Una prueba. `solucion A:`, `solucion B:` … deben RESOLVER; cualquier otro nombre (p. ej. `nada:`) suele llevar un `nunca` y debe NO resolver.
 ##       Los pasos se hacen en orden. Se pueden usar los comodines de la plantilla `$XC`, `$X1` y `$Y1`. Las casillas se escriben `x:y` (locales de la plantilla; sirven sumas y restas sencillas, p. ej. `$XC-1:3`).
 ##   Pasos:
-##     golpe <elemento> <pieza|x:y> [con <glifo>[+<glifo>…]] [desde x:y] [sostener <s>] [, otro golpe …]
+##     golpe <elemento> <pieza|x:y> [con <glifo>[+<glifo>…]] [desde x:y] [sostener <s> [barre x:y]] [, otro golpe …]
 ##         11/12: `sostener <s>` = HAZ SOSTENIDO: el haz sale en rápido y se mantiene la tecla `s` segundos (crece 4 casillas/s hasta 10; el golpe no termina hasta soltar: el tiempo de `espera` cuenta desde ahí).
+##         31/12: `barre x:y` = EL CHORRO QUE GIRA (`Hechizo.HAZ_GIRA`): sale hacia el blanco y, mientras se sostiene, el ratón está en esa otra casilla.
+##         20/12: con tierra + suelo + flecha, `sostener <s>` monta la LOSA QUE TE LLEVA (`Lanzador3D.montar_losa`) y espera `s` segundos.
 ##         Lanza ese hechizo (por defecto con el glifo `flecha`) a la casilla de la pieza, en orden y separados por `,`. `desde` fija la casilla de tiro (la orilla de entrada);
 ##         sin él se usa la casilla pisable más cercana al blanco (mejor ponerlo: si no, puede elegir una orilla que la jugadora no alcanza). Con el glifo `barrera` (la
 ##         tierra levantada en el blanco) el hechizo sale en el punto, como en la Cueva Resonante. 27/11: también salen en el punto `posicion` y la tierra/el hielo sin `flecha`;
@@ -32,12 +38,14 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##     max <s>                          tope para las `espera` (cuenta desde el último golpe). Si no se cumple a tiempo, FALLO (se sigue esperando hasta 3 × el tope solo para medir cuánto
 ##                                      tardaría de verdad y decirlo). Sin `max` el tope es de 60 s.
 ##     durante <s>                      lo que dura un `nunca`.
-##     cruza x:y a x:y [sin_dano|con_dano]  la jugadora anda DE VERDAD (WASD) de una casilla a otra: tiene que llegar y SIN nadar (un cruce a nado no vale).
+##     cruza x:y a x:y [sin_dano|con_dano] [corriendo]  la jugadora anda DE VERDAD (WASD) de una casilla a otra: tiene que llegar y SIN nadar (un cruce a nado no vale).
 ##                                      26/11 `sin_dano`: no puede perder vida por el camino (la trampa tiene que estar apagada o tapada) · `con_dano`: TIENE que perder (sin la solución la trampa hiere: prueba de «nada»).
 ##     empuja <pieza> n|e|s|o [veces]   26/11: un empujón (o varios) de verdad a una roca, un bloque o una vagoneta, desde la casilla de atrás (como `r.empujar(dir, true)`).
 ##     usa <pieza> [veces]              26/11: E de verdad junto a la pieza (girar un prisma, cambiar una aguja…).
+##     lleva <pieza> x:y desde x:y      22/12: coge de verdad un jarrón o un barril pequeño (`CargarObjeto3D`), lo lleva a la casilla `desde` y lo DEJA en x:y (la de al lado).
+##     lanza <pieza> x:y desde x:y      22/12: igual, pero lo LANZA desde esa casilla hacia x:y.
 ##     abre <cofre> [desde x:y]         26/11: la jugadora se pone junto al cofre y pulsa E de verdad; el cofre tiene que abrirse (sellado por `abre_si` o sin aparecer, no abre).
-##     vida <n>                         30/11 (salas de combate): pone la vida de la jugadora en n (9999 = no se muere mientras la sala pelea; es lo mismo que hace `prueba_niveles_bosque` al andar). Va antes de los demás pasos.
+##     vida <n>                         30/11 (salas de combate): pone la vida de la jugadora en n (9999 = no se muere mientras la sala pelea; es lo mismo que hace `base_nivel_andado` al andar). Va antes de los demás pasos.
 ##     derrota todos                    30/11 (salas de combate): deja fuera de juego a todos los enemigos cuya casilla de partida cae dentro de la plantilla, con el daño de verdad (`receive_damage(10000)`, como
 ##                                      `prueba_sala_cerrada`); repite hasta 5 pasadas por si nacen hijos (limos); 30/11: también al JABALÍ (`verraco`, que no es un Combate3D); 1/12: el GOBLIN ASESINO (`asesino`) sí es un Combate3D y cae por el mismo camino que el guerrero (`receive_damage` no mira su sigilo). FALLO si no había ninguno. Es lo que sustituye a «pelear»: el comprobador mira el cerrojo, el vigía y el premio, no la pelea.
 ##     no_abre <cofre> [desde x:y]      30/11: lo contrario de `abre`: con E de verdad el cofre NO se abre (está sellado por `abre_si`, o sin aparecer). Para el cofre a la vista y sellado de una sala de combate.
@@ -72,7 +80,7 @@ func _escenario() -> void:
 	prefijo = "CatComp%d_" % (OS.get_process_id() % 100000)       # 26/11: único por proceso (se pueden lanzar varias pasadas a la vez sin pisarse los mapas temporales)
 	_limpiar()
 	_barrer_restos()
-	var solo: PackedStringArray = OS.get_cmdline_user_args()
+	var solo: PackedStringArray = _catalogo_aparte(OS.get_cmdline_user_args())
 	_guardias = solo.has("+guardias")
 	if _guardias:
 		solo.remove_at(solo.find("+guardias"))
@@ -91,6 +99,26 @@ func _escenario() -> void:
 	_tabla()
 	_limpiar()
 	print("TIEMPO DE PARED: %.0f s" % (Time.get_ticks_msec() * 0.001 - t0))
+
+
+## `+catalogo=<carpeta>` (cabecera): cambia la carpeta de la que se leen las plantillas; `+corto` y `+largo` ponen el haz de 2 casillas o el de 4. Devuelve los argumentos sin esas opciones.
+func _catalogo_aparte(args: PackedStringArray) -> PackedStringArray:
+	var resto := PackedStringArray()
+	for a in args:
+		if a in ["+corto", "+largo"]:
+			Hechizo.HAZ_CORTO = a == "+corto"
+			print("INFO  haz de %s en esta pasada" % ("2 casillas" if Hechizo.HAZ_CORTO else "4 casillas"))
+			continue
+		if not a.begins_with("+catalogo="):
+			resto.append(a)
+			continue
+		var d: String = a.trim_prefix("+catalogo=").replace("\\", "/")
+		if not d.ends_with("/"):
+			d += "/"
+		_ok("existe la carpeta de +catalogo: %s" % d, DirAccess.dir_exists_absolute(d))
+		Catalogo.carpeta = d
+		Catalogo.recargar()
+	return resto
 
 
 ## 2/12: si una pasada se mata a medias (cierre de la ventana, fallo de Godot), sus mapas temporales `CatComp<pid>_P<n>` se quedaban para siempre en
@@ -205,7 +233,11 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 				colocar_jugador(s["a"] as Vector2i)
 				await avanzar_s(0.3)
 				var vida0: float = float(jugador.get("vida"))
+				if bool(s.get("corre", false)):
+					Input.action_press("correr")
 				var llego: bool = await _andar(s["b"] as Vector2i, 15.0)
+				if bool(s.get("corre", false)):
+					Input.action_release("correr")
 				if not llego:
 					return _fin(r, false, "la jugadora no llega andando de %s a %s (acaba en %s, vida %.0f de %.0f al empezar)" % [str(s["a"]), str(s["b"]), str(celda_jugador()), float(jugador.get("vida")), vida0])
 				if _nado_s > 0.0:
@@ -215,6 +247,12 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 					return _fin(r, false, "el cruce de %s a %s hizo perder %.0f de vida y tenía que ser limpio" % [str(s["a"]), str(s["b"]), perdio])
 				if String(s["dano"]) == "con" and perdio <= 0.01:
 					return _fin(r, false, "el cruce de %s a %s no hizo perder vida y tenía que doler (la trampa no hace su efecto)" % [str(s["a"]), str(s["b"])])
+			"no_cruza":
+				# 20/12: lo contrario de `cruza`: de a NO se llega andando a b (una capilla cerrada, una ventana de sima…). Se da 15 s, como a `cruza`.
+				colocar_jugador(s["a"] as Vector2i)
+				await avanzar_s(0.3)
+				if await _andar(s["b"] as Vector2i, 15.0):
+					return _fin(r, false, "la jugadora llega andando de %s a %s y no debería" % [str(s["a"]), str(s["b"])])
 			"empuja":
 				var nodo: Node = _z.nodo(String(s["id"]))
 				if nodo == null or not nodo.has_method("empujar"):
@@ -227,6 +265,11 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 					await avanzar(2)
 					if not cedio:
 						return _fin(r, false, "`empuja`: la pieza «%s» no cede al empujón %d hacia %s (está en %s)" % [String(s["id"]), paso_e + 1, str(s["dir"]), str(nodo.get("celda"))])
+			"lleva", "lanza":
+				var err_c: String = await _cargar_pieza(s)
+				if err_c != "":
+					return _fin(r, false, err_c)
+				t_golpe = reloj.t
 			"usa":
 				var pieza: Node = _z.nodo(String(s["id"]))
 				if pieza == null:
@@ -318,11 +361,46 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 				if total_d == 0:
 					return _fin(r, false, "`derrota`: no hay ningún enemigo vivo con su casilla de partida dentro de la plantilla (%s)" % str(zona_d))
 				t_golpe = reloj.t
-	if t_fin < 0.0 and not segs.any(func(s: Dictionary) -> bool: return String(s["k"]) == "cruza"):
+	if t_fin < 0.0 and not segs.any(func(s: Dictionary) -> bool: return String(s["k"]) in ["cruza", "no_cruza"]):
 		return _fin(r, false, "la prueba no tiene ninguna `espera`, `nunca` ni `cruza`: no comprueba nada")
 	r["t"] = t_fin
 	var nota: String = ("sin cambio durante %.0f s" % durante) if bool(r["nunca"]) else ("%.1f s (max %.0f)" % [t_fin, tope] if t_fin >= 0.0 else "cruza andando sin nadar")
 	return _fin(r, true, nota)
+
+
+## 22/12: coge la pieza (jarrón, barril pequeño) desde la casilla libre más cercana, se planta en `desde` mirando a `a` y la deja o la lanza. "" si ha ido bien.
+func _cargar_pieza(s: Dictionary) -> String:
+	var pieza: Node3D = _z.nodo(String(s["id"])) as Node3D
+	var manos: CargarObjeto3D = null
+	for n in jugador.find_children("*", "", true, false):
+		if n is CargarObjeto3D:
+			manos = n
+	if pieza == null or manos == null:
+		return "`%s`: no hay pieza «%s» o la jugadora no puede cargar" % [s["k"], s["id"]]
+	var cerca: Array = []
+	var cp: Vector2i = Terreno3D.celda_de(pieza.global_position)
+	for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
+		cerca.append(cp + d)
+	colocar_jugador(_mas_cerca(pieza.global_position, cerca)["c"] as Vector2i)
+	await avanzar_s(0.4)
+	await _hasta(func() -> bool: return manos.coger(pieza), 3.0)          # tras un hechizo la jugadora tarda un momento en tener las manos libres
+	if await _hasta(func() -> bool: return manos.estado == CargarObjeto3D.Estado.CARGANDO, 4.0) < 0.0:
+		return "`%s`: no se puede coger «%s»" % [s["k"], s["id"]]
+	colocar_jugador(s["desde"] as Vector2i)
+	await avanzar_s(0.3)
+	(jugador as Jugador3D).mirar_hacia(Terreno3D.centro_de(s["a"] as Vector2i, 0.0) - Terreno3D.centro_de(s["desde"] as Vector2i, 0.0))
+	await avanzar(2)
+	if not (manos.lanzar() if String(s["k"]) == "lanza" else manos.soltar()):
+		return "`%s`: no suelta «%s»" % [s["k"], s["id"]]
+	var ultima: Array = [Vector3.ZERO]
+	await _hasta(func() -> bool:
+		if is_instance_valid(pieza):
+			ultima[0] = pieza.global_position
+		return manos.estado == CargarObjeto3D.Estado.LIBRE and (String(s["k"]) == "lleva" or not is_instance_valid(pieza) or bool(pieza.get("roto_ya"))), 4.0)
+	print("   %s: «%s» acaba en %s (casillas desde el origen de la plantilla)" % [s["k"], s["id"], str(((ultima[0] as Vector3) - Terreno3D.centro_de(_o, 0.0)) / Terreno3D.casilla)])
+	if String(s["k"]) == "lleva" and is_instance_valid(pieza) and Terreno3D.celda_de(pieza.global_position) != (s["a"] as Vector2i):
+		return "`lleva`: «%s» acaba en %s y no en %s" % [s["id"], str(Terreno3D.celda_de(pieza.global_position)), str(s["a"])]
+	return ""
 
 
 func _fin(r: Dictionary, ok: bool, nota: String) -> Dictionary:
@@ -424,10 +502,20 @@ func _parsear(cuerpo: String) -> Dictionary:
 			"cruza":
 				var a: Variant = _casilla(t[1]) if t.size() > 1 else null
 				var b: Variant = _casilla(t[3]) if t.size() > 3 else null
+				var corre: bool = t.size() > 4 and t[t.size() - 1] == "corriendo"       # 25/12: con la tecla de correr (las brasas de las cocinas)
+				if corre:
+					t.remove_at(t.size() - 1)
 				if a == null or b == null or t[2] != "a" or (t.size() > 4 and not ["sin_dano", "con_dano"].has(t[4])):
 					plan["err"] = "«%s»: se escribe `cruza x:y a x:y [sin_dano|con_dano]`" % p
 					return plan
-				(plan["segs"] as Array).append({"k": "cruza", "a": a, "b": b, "dano": (t[4].trim_suffix("_dano") if t.size() > 4 else "")})
+				(plan["segs"] as Array).append({"k": "cruza", "a": a, "b": b, "corre": corre, "dano": (t[4].trim_suffix("_dano") if t.size() > 4 else "")})
+			"no_cruza":
+				var na: Variant = _casilla(t[1]) if t.size() > 1 else null
+				var nb: Variant = _casilla(t[3]) if t.size() > 3 else null
+				if na == null or nb == null or t[2] != "a":
+					plan["err"] = "«%s»: se escribe `no_cruza x:y a x:y`" % p
+					return plan
+				(plan["segs"] as Array).append({"k": "no_cruza", "a": na, "b": nb})
 			"empuja":
 				# empuja <pieza> <n|s|e|o> [veces]: un empujón andando contra una roca, un bloque o una vagoneta (como `r.empujar(dir, true)`), desde la casilla de atrás.
 				var dirs: Dictionary = {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "o": Vector2i(-1, 0)}
@@ -435,6 +523,13 @@ func _parsear(cuerpo: String) -> Dictionary:
 					plan["err"] = "«%s»: se escribe `empuja <pieza> n|s|e|o [veces]` (con una pieza de la plantilla)" % p
 					return plan
 				(plan["segs"] as Array).append({"k": "empuja", "id": _id_pieza(t[1]), "dir": dirs[t[2]], "n": (t[3].to_int() if t.size() > 3 else 1)})
+			"lleva", "lanza":
+				var c_a: Variant = _casilla(t[2]) if t.size() > 2 else null
+				var c_d: Variant = _casilla(t[4]) if t.size() > 4 else null
+				if c_a == null or c_d == null or t[3] != "desde" or _id_pieza(t[1]) == "":
+					plan["err"] = "«%s»: se escribe `%s <pieza> x:y desde x:y`" % [p, t[0]]
+					return plan
+				(plan["segs"] as Array).append({"k": t[0], "id": _id_pieza(t[1]), "a": c_a, "desde": c_d})
 			"usa":
 				# usa <pieza> [veces]: E de verdad junto a la pieza (girar un prisma, cambiar una aguja…).
 				if t.size() < 2 or _id_pieza(t[1]) == "":
@@ -472,7 +567,7 @@ func _parsear(cuerpo: String) -> Dictionary:
 					return plan
 				(plan["segs"] as Array).append({"k": "derrota"})
 			_:
-				plan["err"] = "paso desconocido «%s» (golpe, reposo, reinicia, espera, nunca, max, durante, cruza, empuja, usa, abre, no_abre, vida, derrota, muro_geometria)" % t[0]
+				plan["err"] = "paso desconocido «%s» (golpe, reposo, reinicia, espera, nunca, max, durante, cruza, no_cruza, empuja, usa, abre, no_abre, vida, derrota, muro_geometria)" % t[0]
 				return plan
 	if (plan["segs"] as Array).any(func(s: Dictionary) -> bool: return String(s["k"]) == "nunca") and float(plan["durante"]) <= 0.0:
 		plan["err"] = "un `nunca` necesita `durante <s>`"
@@ -512,6 +607,9 @@ func _parsear_golpe(txt: String) -> Dictionary:
 		elif t[k] == "sostener" and k + 1 < t.size() and t[k + 1].is_valid_float():
 			g["sostener"] = t[k + 1].to_float()            # 11/12: HAZ SOSTENIDO: tras lanzar el haz en rápido se mantiene la tecla esos segundos (ver `_lanzar_sostenido`)
 			k += 2
+		elif t[k] == "barre" and k + 1 < t.size() and _casilla(t[k + 1]) != null:
+			g["barre"] = _casilla(t[k + 1])
+			k += 2
 		else:
 			return {"err": "«%s»: no entiendo «%s»" % [txt, t[k]]}
 	return g
@@ -533,7 +631,7 @@ func _parsear_cond(t: PackedStringArray) -> Dictionary:
 		if t.size() < 2 or not ["herido", "sano"].has(t[1]):
 			return {"err": "«%s»: se escribe `jugador herido|sano`" % txt}
 		return {"k": "jugador", "estado": t[1], "txt": txt}
-	if t[0] == "trampa":
+	if t[0] == "trampa" and (_id_pieza("trampa") == "" or (t.size() > 1 and _casilla(t[1]) != null)):        # 31/12 (MS-1069): si la plantilla tiene una pieza llamada «trampa», `trampa apagada` habla de ella
 		# 8/12: `trampa x:y armada` = hay una TRAMPA de suelo (agua + suelo, fuego + suelo…) plantada y sin disparar en esa casilla (`GlifoSuelo`, caso TRAMPA, activa).
 		var cel_t: Variant = _casilla(t[1]) if t.size() > 1 else null
 		if cel_t == null or t.size() < 3 or t[2] != "armada":
@@ -647,15 +745,20 @@ func _golpear(g: Dictionary) -> String:
 			return "ERROR DE DISEÑO DE LA PLANTILLA en «%s»: entre la orilla de tiro %s y el blanco %s hay agua (%s) y la flecha de fuego se apaga al cruzar agua" % [g["txt"], str(desde), str(objetivo), str(medio)]
 	var glifos: Array = g["glifos"]
 	# 8/12/2026: el kit de pruebas no trae `posicion` (`add_sigil` rechaza un glifo inactivo y el golpe salía sin él): el comprobador da lo que pide el paso. La progresión de verdad la declara `; necesita` de la plantilla.
+	# 18/12/2026: el libro del kit puede estar lleno (6 glifos) y el glifo del paso no entraba (buscar en b2_farol_ruina): el comprobador agranda el libro lo justo.
+	if Repertoire.max_glifos > 0:
+		Repertoire.max_glifos = maxi(Repertoire.max_glifos, Repertoire._sigils.size() + glifos.size())
 	for gl in glifos:
 		Repertoire.unlock_sigil(String(gl))
 	var salio: bool = false
 	# 27/11: sale «en el punto» lo que nace donde se apunta: la barrera, la posición y un sólido (tierra, hielo) sin flecha (escalón, bloque).
-	var en_punto: bool = glifos.has("barrera") or glifos.has("posicion") or (["tierra", "hielo"].has(elem) and not glifos.has("flecha"))
+	# 18/12/2026: tierra + ᛁ horizontal (`linea_x`) es el HAZ DE PÚAS (`Hechizo.SOLIDOS_CON_HAZ`): sale de la mano, no en el punto.
+	var puas: bool = elem == "tierra" and glifos.has("linea_x") and not glifos.has("barrera") and not glifos.has("suelo")
+	var en_punto: bool = glifos.has("barrera") or glifos.has("posicion") or (["tierra", "hielo"].has(elem) and not glifos.has("flecha") and not puas)
 	if en_punto:
 		salio = await _lanzar_en_punto(elem, glifos, objetivo, desde)
 	elif float(g.get("sostener", 0.0)) > 0.0:
-		salio = await _lanzar_sostenido(elem, glifos, objetivo, desde, float(g["sostener"]))
+		salio = await _lanzar_sostenido(elem, glifos, objetivo, desde, float(g["sostener"]), g.get("barre"))
 	else:
 		salio = lanzar_a_celda(elem, glifos, objetivo, desde)
 	return "" if salio else "golpe «%s»: el hechizo no sale (desde %s al blanco %s)" % [g["txt"], str(desde), str(objetivo)]
@@ -664,7 +767,23 @@ func _golpear(g: Dictionary) -> String:
 ## 11/12/2026 · HAZ SOSTENIDO (`golpe … sostener <s>`): lo mismo que hace la jugadora con la tecla de la página (mantener y soltar = lanzamiento RÁPIDO; volver a pulsar con el haz a la vista y MANTENER lo
 ## alarga 4 casillas/s hasta 10, 3 s como mucho: magia/lanzador_3d.gd, `_empezar_haz_sostenido`). Aquí se pasa por los mismos métodos del lanzador (sin teclado): el hechizo sale como en `lanzar_pagina_ya`
 ## pero marcado `haz_sostenible` (lo que pone `_soltar` en el modo rápido), se abre la ventana del sostén, se empieza a sostener y se espera `seg` s de reloj; luego se suelta. Devuelve true si salió el haz.
-func _lanzar_sostenido(elem: String, glifos: Array, objetivo: Vector2i, desde: Vector2i, seg: float) -> bool:
+func _lanzar_sostenido(elem: String, glifos: Array, objetivo: Vector2i, desde: Vector2i, seg: float, barre: Variant = null) -> bool:
+	var gira_antes: bool = Hechizo.HAZ_GIRA
+	var puntero_antes: Callable = lanzador.puntero_externo
+	if barre != null:
+		Hechizo.HAZ_GIRA = true
+	# Sin `barre`, el ratón se queda en el blanco: con el giro de serie, el puntero suelto de la prueba desviaba el chorro (gm_pozo_claustro).
+	if Hechizo.HAZ_GIRA:
+		var meta: Vector3 = Terreno3D.centro_de((objetivo if barre == null else barre) as Vector2i, 0.0)
+		lanzador.puntero_externo = func() -> Vector2:
+			return lanzador.camara.unproject_position(Vector3(meta.x, float(jugador.call("y_pies_actual")), meta.z))
+	var salio: bool = await _sostener(elem, glifos, objetivo, desde, seg)
+	Hechizo.HAZ_GIRA = gira_antes
+	lanzador.puntero_externo = puntero_antes
+	return salio
+
+
+func _sostener(elem: String, glifos: Array, objetivo: Vector2i, desde: Vector2i, seg: float) -> bool:
 	colocar_jugador(desde)
 	var dir: Vector3 = Terreno3D.centro_de(objetivo, 0.0) - Terreno3D.centro_de(desde, 0.0)
 	dir = Vector3(dir.x, 0.0, dir.z).normalized()
@@ -690,6 +809,12 @@ func _lanzar_sostenido(elem: String, glifos: Array, objetivo: Vector2i, desde: V
 	lanzador.cambios_hechizo = previos
 	if not salio:
 		return false
+	# 20/12 (F5 de la tierra): con el TRAMO (tierra + suelo + flecha), «sostener» es volver a pulsar la página: la losa que te lleva. Se espera `seg` s.
+	if not lanzador._losa_ventana.is_empty():
+		if not lanzador.montar_losa():
+			return false
+		await avanzar_s(seg)
+		return true
 	var n: int = 0
 	while lanzador._haz_sost.is_empty() and n < 120:
 		await process_frame

@@ -1,4 +1,6 @@
 extends SceneTree
+## 27/12/2026: a paso fijo (mide con temporizador una animación de 0,12 s; sin él depende de la carga de la máquina).
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_reaccion_seta.gd
 var fallos: int = 0
 func comprobar(b: bool,t: String) -> void:
 	print("OK " if b else "FALLO ",t)

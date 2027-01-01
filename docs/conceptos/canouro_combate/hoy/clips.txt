@@ -1,0 +1,92 @@
+CANOURO · gestos de combate. Unidades del mundo, actor a tamaño de combate (ALTO = 1.819 u).
+Ejes del animal: x = su izquierda, y = arriba, z = delante.
+
+HUESOS (52): índice · nombre · padre · posición en reposo (x, y, z)
+  0  Body                    -                       (0.00, 0.05, 0.12)
+  1  Back                    Body                    (0.00, 1.36, -0.26)
+  2  BackShoulder.L          Back                    (-0.15, 1.20, -0.28)
+  3  BackLeg.L               BackShoulder.L          (-0.02, 1.21, -0.29)
+  4  BackUpperLeg.L          BackLeg.L               (0.02, 0.81, -0.09)
+  5  BackLowerLeg.L          BackUpperLeg.L          (0.12, 0.29, -0.60)
+  6  BackShoulder.R          Back                    (-0.24, 1.16, -0.49)
+  7  BackLeg.R               BackShoulder.R          (-0.35, 1.16, -0.47)
+  8  BackUpperLeg.R          BackLeg.R               (-0.31, 0.78, -0.28)
+  9  BackLowerLeg.R          BackUpperLeg.R          (-0.25, 0.28, -0.74)
+ 10  Tail1                   Back                    (-0.00, 1.25, -0.28)
+ 11  Tail2                   Tail1                   (0.00, 1.37, -0.39)
+ 12  Tail3                   Tail2                   (0.00, 1.03, -0.61)
+ 13  Tail4                   Tail3                   (0.00, 1.09, -0.82)
+ 14  Tail5                   Tail4                   (0.00, 1.12, -0.96)
+ 15  Tail6                   Tail5                   (0.00, 1.13, -1.21)
+ 16  Tail7                   Tail6                   (0.00, 1.12, -1.42)
+ 17  Tail8                   Tail7                   (0.00, 1.14, -1.67)
+ 18  Torso                   Back                    (0.00, 1.22, -0.10)
+ 19  Torso2                  Torso                   (-0.00, 1.21, 0.15)
+ 20  FrontShoulder.L         Torso2                  (0.16, 0.86, 0.69)
+ 21  FrontUpperLeg.L         FrontShoulder.L         (0.23, 0.87, 0.69)
+ 22  FrontLowerLeg.L         FrontUpperLeg.L         (0.25, 0.58, 0.66)
+ 23  FrontShoulder.R         Torso2                  (-0.23, 0.77, 0.57)
+ 24  FrontUpperLeg.R         FrontShoulder.R         (-0.31, 0.78, 0.56)
+ 25  FrontLowerLeg.R         FrontUpperLeg.R         (-0.30, 0.54, 0.51)
+ 26  Torso3                  Torso2                  (-0.00, 1.18, 0.53)
+ 27  Neck1                   Torso3                  (-0.00, 1.20, 0.71)
+ 28  Neck2                   Neck1                   (-0.00, 1.25, 0.88)
+ 29  Neck3                   Neck2                   (-0.00, 1.29, 0.99)
+ 30  Ear1.L                  Neck3                   (0.07, 1.46, 1.49)
+ 31  Ear2.L                  Ear1.L                  (0.10, 1.59, 1.52)
+ 32  Ear3.L                  Ear2.L                  (0.11, 1.66, 1.54)
+ 33  Ear4.L                  Ear3.L                  (0.13, 1.74, 1.55)
+ 34  Ear1.R                  Neck3                   (-0.08, 1.51, 1.24)
+ 35  Ear2.R                  Ear1.R                  (-0.13, 1.62, 1.28)
+ 36  Ear3.R                  Ear2.R                  (-0.16, 1.68, 1.30)
+ 37  Ear4.R                  Ear3.R                  (-0.19, 1.75, 1.33)
+ 38  Head                    Neck3                   (-0.00, 1.35, 1.25)
+ 39  PoleTarget.L            Body                    (0.43, 0.23, 2.38)
+ 40  PoleTarget.R            Body                    (0.06, 0.22, 2.26)
+ 41  PoleTargetBack.L        Body                    (0.34, 0.22, 2.64)
+ 42  PoleTargetBack.R        Body                    (0.16, 0.21, 2.38)
+ 43  IKBackLeg.L             -                       (0.18, 0.07, -0.43)
+ 44  FFB.L                   IKBackLeg.L             (0.18, 0.03, -0.33)
+ 45  IKBackLeg.R             -                       (-0.19, 0.07, -0.52)
+ 46  FFB.R                   IKBackLeg.R             (-0.18, 0.02, -0.42)
+ 47  IKFrontLeg.L            -                       (0.31, 0.11, 0.94)
+ 48  FF.L                    IKFrontLeg.L            (0.32, 0.04, 1.05)
+ 49  IKFrontLeg.R            -                       (-0.26, 0.11, 0.64)
+ 50  FF.R                    IKFrontLeg.R            (-0.25, 0.04, 0.71)
+ 51  Jaw                     Head                    (-0.06, 1.28, 1.57)
+
+CLIPS
+cadera = hueso «Back»; pata delantera = la más rápida de FrontLowerLeg.L, FrontLowerLeg.R, FF.L, FF.R. Desplazamientos y avances respecto al primer instante del clip; @ = fracción del clip.
+C01_Guardia | 2.20 s | cadera: despl 0.00, altura 1.36…1.39 | cabeza: altura 1.41…1.50, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 0.17 u/s @0.51 | pico pata 0.13 u/s @0.51 (FF.L) | sin pista de Jaw
+C02_Avance | 1.07 s | cadera: despl 0.02, altura 1.24…1.46 | cabeza: altura 1.08…1.42, avance 0.02 | mandíbula 0° @0.00 | pico cabeza 2.30 u/s @0.11 | pico pata 3.08 u/s @0.77 (FF.L) | sin pista de Jaw
+C03_Zarpazo_I | 1.00 s | cadera: despl 0.09, altura 1.35…1.44 | cabeza: altura 0.85…1.64, avance 0.01 | mandíbula 13° @0.43 | pico cabeza 10.61 u/s @0.42 | pico pata 6.37 u/s @0.35 (FrontLowerLeg.R)
+C04_Zarpazo_D | 1.00 s | cadera: despl 0.09, altura 1.35…1.55 | cabeza: altura 1.23…1.65, avance 0.01 | mandíbula 13° @0.43 | pico cabeza 11.55 u/s @0.42 | pico pata 5.48 u/s @0.38 (FrontLowerLeg.L)
+C05_Absorber | 0.73 s | cadera: despl 0.00, altura 1.35…1.36 | cabeza: altura 1.35…1.57, avance 0.00 | mandíbula 13° @0.32 | pico cabeza 1.44 u/s @0.16 | pico pata 0.55 u/s @0.16 (FF.L)
+C06_Deslumbrado | 0.77 s | cadera: despl 0.18, altura 1.21…1.36 | cabeza: altura 1.30…1.80, avance 0.00 | mandíbula 0° @0.00 | pico cabeza 7.25 u/s @0.11 | pico pata 3.57 u/s @0.11 (FF.L) | sin pista de Jaw
+C07_Expuesto | 1.60 s | cadera: despl 0.00, altura 1.27…1.30 | cabeza: altura 0.82…1.24, avance 0.00 | mandíbula 0° @0.00 | pico cabeza 2.93 u/s @0.57 | pico pata 0.07 u/s @0.97 (FrontLowerLeg.L) | sin pista de Jaw
+C08_Herida | 0.57 s | cadera: despl 0.17, altura 1.20…1.36 | cabeza: altura 1.35…1.49, avance 0.00 | mandíbula 13° @0.41 | pico cabeza 6.51 u/s @0.09 | pico pata 2.35 u/s @0.15 (FrontLowerLeg.R)
+C09_Retirada | 0.90 s | cadera: despl 0.47, altura 1.32…2.28 | cabeza: altura 0.99…2.49, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 7.60 u/s @0.69 | pico pata 12.08 u/s @0.24 (FF.L) | sin pista de Jaw
+C10_Patrulla | 0.83 s | cadera: despl 0.31, altura 1.22…1.61 | cabeza: altura 1.13…1.44, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 2.08 u/s @0.66 | pico pata 8.18 u/s @0.58 (FF.L) | sin pista de Jaw
+C11_Amago | 0.67 s | cadera: despl 0.00, altura 1.02…1.36 | cabeza: altura 0.92…1.35, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 3.02 u/s @0.17 | pico pata 2.27 u/s @0.23 (FF.L) | sin pista de Jaw
+C12_Rugido | 1.13 s | cadera: despl 0.00, altura 1.35…1.36 | cabeza: altura 1.35…1.76, avance 0.00 | mandíbula 28° @0.56 | pico cabeza 1.86 u/s @0.87 | pico pata 0.45 u/s @0.84 (FF.L)
+C13_Acecho | 3.60 s | cadera: despl 0.00, altura 0.96…1.25 | cabeza: altura 0.77…1.19, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 0.19 u/s @0.43 | pico pata 0.20 u/s @0.17 (FrontLowerLeg.L) | sin pista de Jaw
+C14_Salto | 0.83 s | cadera: despl 0.47, altura 1.32…2.47 | cabeza: altura 0.99…2.70, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 8.72 u/s @0.70 | pico pata 11.94 u/s @0.26 (FF.L) | sin pista de Jaw
+C15_Golpe_suelo | 0.83 s | cadera: despl 0.02, altura 1.26…1.36 | cabeza: altura 0.94…1.35, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 3.61 u/s @0.10 | pico pata 2.78 u/s @0.10 (FF.L) | sin pista de Jaw
+C16_Cegado_en_vuelo | 0.83 s | cadera: despl 0.47, altura 1.20…2.43 | cabeza: altura 0.73…2.67, avance 0.00 | mandíbula 0° @0.00 | pico cabeza 8.69 u/s @0.66 | pico pata 11.94 u/s @0.26 (FF.L) | sin pista de Jaw
+C17_Caida_cegado | 1.20 s | cadera: despl 0.04, altura 1.24…1.37 | cabeza: altura 0.94…1.25, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 2.18 u/s @0.13 | pico pata 2.79 u/s @0.13 (FF.R) | sin pista de Jaw
+C18_Romper_antorcha | 0.73 s | cadera: despl 0.37, altura 1.01…1.41 | cabeza: altura 0.71…1.35, avance 0.19 | mandíbula 0° @0.00 | pico cabeza 7.09 u/s @0.70 | pico pata 11.90 u/s @0.20 (FrontLowerLeg.L) | sin pista de Jaw
+C19_Seguir_objetivo | 1.40 s | cadera: despl 0.00, altura 1.20…1.36 | cabeza: altura 1.14…1.35, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 0.36 u/s @0.42 | pico pata 0.52 u/s @0.18 (FrontLowerLeg.L) | sin pista de Jaw
+C20_Fijar_rumbo | 1.80 s | cadera: despl 0.00, altura 0.94…1.20 | cabeza: altura 0.82…1.14, avance 0.01 | mandíbula 0° @0.00 | pico cabeza 0.37 u/s @0.14 | pico pata 0.51 u/s @0.14 (FrontLowerLeg.L) | sin pista de Jaw
+C21_Carga | 0.53 s | cadera: despl 0.31, altura 1.23…1.61 | cabeza: altura 1.16…1.47, avance 0.02 | mandíbula 0° @0.00 | pico cabeza 3.13 u/s @0.66 | pico pata 12.27 u/s @0.59 (FF.L) | sin pista de Jaw
+C22_Frenada | 0.67 s | cadera: despl 0.15, altura 1.23…1.38 | cabeza: altura 1.07…1.37, avance 0.00 | mandíbula 0° @0.00 | pico cabeza 3.47 u/s @0.13 | pico pata 4.15 u/s @0.13 (FF.L) | sin pista de Jaw
+C23_Giro_doble | 0.80 s | cadera: despl 0.13, altura 1.27…1.36 | cabeza: altura 1.18…1.35, avance 0.00 | mandíbula 0° @0.00 | pico cabeza 4.09 u/s @0.15 | pico pata 1.85 u/s @0.19 (FrontLowerLeg.R) | sin pista de Jaw
+C24_Mota | 0.70 s | cadera: despl 0.17, altura 1.21…1.36 | cabeza: altura 1.30…1.79, avance 0.00 | mandíbula 13° @0.43 | pico cabeza 7.72 u/s @0.07 | pico pata 3.88 u/s @0.12 (FF.L)
+C25_Choque_muro | 1.07 s | cadera: despl 0.28, altura 1.26…1.66 | cabeza: altura 0.92…1.99, avance 0.00 | mandíbula 24° @0.16 | pico cabeza 13.81 u/s @0.05 | pico pata 7.81 u/s @0.05 (FrontLowerLeg.R)
+C26_Pasos_laterales | 1.73 s | cadera: despl 0.00, altura 1.28…1.39 | cabeza: altura 1.02…1.18, avance 0.00 | mandíbula 5° @0.00 | pico cabeza 1.19 u/s @0.11 | pico pata 2.25 u/s @0.07 (FrontLowerLeg.R)
+C27_Recomponerse | 1.77 s | cadera: despl 0.00, altura 1.36…1.36 | cabeza: altura 1.05…1.36, avance 0.00 | mandíbula 9° @0.42 | pico cabeza 0.64 u/s @0.10 | pico pata 0.02 u/s @0.63 (FrontLowerLeg.R)
+C28_Tambaleo | 1.30 s | cadera: despl 0.07, altura 1.36…1.36 | cabeza: altura 1.30…1.35, avance 0.00 | mandíbula 0° @0.00 | pico cabeza 1.98 u/s @0.09 | pico pata 3.14 u/s @0.09 (FF.L) | sin pista de Jaw
+C29_Derrota | 3.70 s | cadera: despl 1.42, altura 0.47…1.47 | cabeza: altura 0.37…1.64, avance 0.01 | mandíbula 22° @0.23 | pico cabeza 4.17 u/s @0.59 | pico pata 2.49 u/s @0.61 (FrontLowerLeg.R)
+C30_Roer | 2.40 s | cadera: despl 0.00, altura 1.36…1.36 | cabeza: altura 0.91…0.95, avance 0.01 | mandíbula 22° @0.49 | pico cabeza 0.23 u/s @0.01 | pico pata 0.06 u/s @0.37 (FrontLowerLeg.R)
+C31_Mirada | 1.30 s | cadera: despl 0.00, altura 1.36…1.36 | cabeza: altura 0.93…1.39, avance 0.03 | mandíbula 9° @0.10 | pico cabeza 0.84 u/s @0.45 | pico pata 0.07 u/s @0.29 (FrontLowerLeg.R)
+C32_Mueca | 1.07 s | cadera: despl 0.00, altura 1.36…1.36 | cabeza: altura 1.37…1.39, avance 0.03 | mandíbula 29° @0.47 | pico cabeza 0.27 u/s @0.61 | pico pata 0.01 u/s @0.83 (FrontLowerLeg.R)
+C33_Velo | 1.70 s | cadera: despl 0.00, altura 1.33…1.36 | cabeza: altura 1.39…1.62, avance 0.00 | mandíbula 12° @0.43 | pico cabeza 0.54 u/s @0.19 | pico pata 0.31 u/s @0.17 (FF.L)

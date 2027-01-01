@@ -1,16 +1,8 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Piezas de puzle con los modelos de Meshy (Pipeline, 16/10): las tres láminas «puzle» separadas en piezas y cableadas en PiezaPuzle3D.
 ##   godot --headless --path . --script res://herramientas/prueba_piezas_puzle_modelos.gd
 ## Prueba que los GLB están y traen todas las piezas, que cada familia se construye con ellos y mide lo que dice CAJA, que los nodos con nombre
 ## y los estados siguen siendo los de siempre, y que el respaldo (`{"modelos": false}`) sigue funcionando. No prueba que «se vea bien»: capturas.
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -20,8 +12,7 @@ func _initialize() -> void:
 	_nodos_y_estados()
 	_respaldo()
 	await process_frame
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## AABB (en el espacio de la pieza) de todas las mallas visibles de un nodo.

@@ -61,7 +61,26 @@ static func gesto(clase: String, texto: String = "") -> void:
 	PlayLog.event("gesto_3d", {"clase": clase, "detalle": texto.left(80)})
 
 
-static func manifestaciones(n: int, forma: String, elemento: String) -> void:
+static var por_forma_interna: Dictionary = {}
+
+static func forma_jugada(glifos: Variant) -> String:
+	var g: Array = []
+	for id in glifos:
+		g.append({"linea_x": "haz", "linea": "haz", "linea_z": "muro"}.get(id, id))
+	if g.has("muro") and g.count("muro") >= g.count("haz") and not g.has("suelo"):
+		return "muro"
+	if g.has("haz") and not g.has("flecha"):
+		return "haz"
+	for id in ["suelo", "rebote", "buscar", "perforar", "retorno", "flecha", "raido"]:
+		if g.has(id):
+			return String(id)
+	return "toque" if g.is_empty() else String(g[0])
+
+
+static func manifestaciones(n: int, forma: String, elemento: String, glifos: Variant = null) -> void:
+	por_forma_interna[forma] = int(por_forma_interna.get(forma, 0)) + 1
+	if glifos != null:
+		forma = forma_jugada(glifos)
 	lanzamientos += 1
 	manifestaciones_total += n
 	manifestaciones_max = maxi(manifestaciones_max, n)
@@ -76,6 +95,7 @@ static func reiniciar() -> void:
 	manifestaciones_total = 0
 	manifestaciones_max = 0
 	por_forma.clear()
+	por_forma_interna.clear()
 	por_elemento.clear()
 	errores_total = 0
 	avisos_total = 0
@@ -124,9 +144,82 @@ var _t_recorrido: float = 0.0
 func _metricas_inicio() -> void:
 	PlayLog.event("nivel_info", {"nivel": String(mundo.get("nivel")) if mundo != null and mundo.get("nivel") != null else "",
 		"kit": Lanzador3D.progresion_de(mundo), "sellos": Array(Repertoire.active_elements()), "glifos": Array(Repertoire.active_sigils()),
-		"huecos": Repertoire.max_sigils_per_page, "paginas": Repertoire.max_pages})      # la vida va en cada «pos» (aquí la jugadora aún no está)
+		"huecos": Repertoire.max_sigils_per_page, "paginas": Repertoire.max_pages,      # la vida va en cada «pos» (aquí la jugadora aún no está)
+		"version": version_juego(), "prueba": es_prueba(get_tree())}.merged(cofres_al_entrar(String(mundo.get("nivel")) if mundo != null and mundo.get("nivel") != null else "")))
 	if not Flags.i().flag_cambio.is_connected(_al_cambiar_flag):
 		Flags.i().flag_cambio.connect(_al_cambiar_flag)
+
+
+## 30/12/2026 (I-7): niveles con cofres que pone su guion y no el mapa: de ellos no se apunta nada (el resumen dice «no se sabe» en vez de un total corto).
+const NIVELES_COFRES_DE_GUION: PackedStringArray = ["MonteSumicio"]
+const RUTA_MAPA: String = "res://mundo/datos_nivel/mapas/%s.txt"      # la de Zonas3D, repetida: el núcleo no depende de presentación
+static var _version: Variant = null
+
+
+## 30/12/2026 (I-7): los cofres del mapa (su flag `abierto=`) y los que ya estaban abiertos al entrar, para no contar como ignorados los de otra sesión. {} = no se sabe.
+static func cofres_al_entrar(nivel: String) -> Dictionary:
+	var ruta: String = RUTA_MAPA % nivel
+	if nivel in NIVELES_COFRES_DE_GUION or not FileAccess.file_exists(ruta):
+		return {}
+	var todos: Array = []
+	for bruta in FileAccess.get_file_as_string(ruta).split("\n"):
+		var p: PackedStringArray = bruta.strip_edges().split(" ", false)
+		if p.size() < 4 or p[0] != ";" or p[1] != "pieza" or p[3] != "cofre":
+			continue
+		for campo in p:
+			if campo.begins_with("abierto="):
+				todos.append(campo.trim_prefix("abierto="))
+	# Al continuar, este evento sale antes de `Partida.aplicar_continuar`: lo abierto es lo del archivo que se va a cargar, no lo que hay en memoria.
+	var guardadas: Variant = null
+	if Partida.continuar:
+		var d: Dictionary = Partida.leer(Partida.ranura_a_cargar if Partida.ranura_a_cargar >= 0 else Partida.ranura_actual)
+		if d.get("flags") is Dictionary:
+			guardadas = d["flags"]
+	var abiertos: Array = todos.filter(func(f: String) -> bool: return (guardadas as Dictionary).has(f) if guardadas != null else Flags.i().tiene(f))
+	return {"cofres": todos, "cofres_total": todos.size(), "cofres_abiertos": abiertos}
+
+
+## 30/12/2026 (I-7): con qué código se jugó. En el editor, el hash corto leído de .git (sin lanzar git); exportado, la versión del proyecto. "" = no se sabe.
+static func version_juego() -> String:
+	if _version == null:
+		_version = hash_git(ProjectSettings.globalize_path("res://")) if OS.has_feature("editor") \
+				else String(ProjectSettings.get_setting("application/config/version", ""))
+	return _version
+
+
+## 30/12/2026 (I-7): true si la partida la lleva una prueba y no una persona, para que el resumen no la tome por la última jugada. Los `herramientas/jugar_*.gd` también
+## arrancan con su propio árbol, pero son para que juegue Pablo.
+static func es_prueba(arbol: SceneTree) -> bool:
+	var guion: Script = arbol.get_script()
+	return guion != null and not guion.resource_path.get_file().begins_with("jugar_")
+
+
+static func hash_git(raiz: String) -> String:
+	var git: String = raiz.path_join(".git")
+	if FileAccess.file_exists(git):                # copia de trabajo aparte (worktree): `.git` es un archivo que dice dónde está
+		git = FileAccess.get_file_as_string(git).strip_edges().trim_prefix("gitdir: ")
+		if git.is_relative_path():
+			git = raiz.path_join(git)
+	var cabeza: String = FileAccess.get_file_as_string(git.path_join("HEAD")).strip_edges()
+	if not cabeza.begins_with("ref: "):
+		return cabeza.left(9)
+	var ref: String = cabeza.trim_prefix("ref: ")
+	var comun: String = git
+	if FileAccess.file_exists(git.path_join("commondir")):
+		comun = git.path_join(FileAccess.get_file_as_string(git.path_join("commondir")).strip_edges()).simplify_path()
+	if FileAccess.file_exists(comun.path_join(ref)):
+		return FileAccess.get_file_as_string(comun.path_join(ref)).strip_edges().left(9)
+	for linea in FileAccess.get_file_as_string(comun.path_join("packed-refs")).split("\n"):
+		if linea.strip_edges().ends_with(" " + ref):
+			return linea.left(9)
+	return ""
+
+
+## 30/12/2026 (I-7): lo que aún está contando al irse (libro abierto y zona en curso). Cada cosa se apunta una sola vez.
+func _cerrar_cuentas() -> void:
+	Estadisticas.libro_cerrado()
+	if is_inside_tree():
+		get_tree().call_group("zonas_diario", "cerrar_zona")
 
 
 func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
@@ -164,6 +257,7 @@ func _vida_jugadora() -> float:
 
 
 func _exit_tree() -> void:
+	Estadisticas.libro_cerrado()      # 30/12/2026: viajar, salir al menú o cargar con el libro abierto; la zona la cierra Zonas3D al salir del árbol
 	if Flags.i().flag_cambio.is_connected(_al_cambiar_flag):
 		Flags.i().flag_cambio.disconnect(_al_cambiar_flag)
 	if _captura != null:
@@ -171,19 +265,34 @@ func _exit_tree() -> void:
 		_captura = null
 	if instancia == self:
 		instancia = null
+		# 22/12/2026: `_ready` apaga el cierre automático para guardar antes de salir. Fuera de un nivel (el menú principal) nadie atiende la X de
+		# la ventana, así que se devuelve a su valor de siempre; si entra un nivel nuevo, su propio `_ready` vuelve a apagarlo.
+		if is_inside_tree():
+			get_tree().set_auto_accept_quit(true)
 
 
 func _notification(que: int) -> void:
 	if que == NOTIFICATION_WM_CLOSE_REQUEST:
-		escribir_resumen()
-		get_tree().quit()
+		cerrar_juego(get_tree())
+
+
+## 22/12/2026: UNA sola salida para «Salir» de la pausa y la X de la ventana. Guarda en la ranura «auto» (`Partida.guardar_al_cerrar`: no durante un viaje ni con
+## la jugadora en el aire, nadando o en pleno combate de jefe), escribe el resumen de métricas y cierra. Antes ninguna de las dos guardaba y un cuelgue o un cierre
+## en la cueva (donde aún no hay ranura) lo perdía todo.
+static func cerrar_juego(arbol: SceneTree) -> void:
+	if arbol == null:
+		return
+	Partida.guardar_al_cerrar(arbol)
+	if instancia != null and is_instance_valid(instancia):
+		instancia.escribir_resumen()
+	arbol.quit()
 
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F12:
 		_panel.visible = not _panel.visible
 		get_viewport().set_input_as_handled()
-	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F10:
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F10 and Repertoire.teclas_de_prueba():      # 22/12/2026: ver colisiones es de laboratorio; F12 se queda
 		_colisiones_visibles = not _colisiones_visibles
 		if _colisiones_visibles:
 			_t_colisiones = 99.0       # redibuja ya
@@ -281,6 +390,20 @@ func _pintar_formas(c0: Vector2i) -> void:
 		for h in (Terreno3D.huellas[cc] as Array):
 			var hv: Vector3 = h
 			usados = _pintar_forma(usados, Vector3(hv.x, Terreno3D.y_pies(cc) + 0.15, hv.y), Vector2(hv.z, hv.z), 0.0, true)
+	# 20/12: los cascos del modelo del decorado (Terreno3D.huellas_poli), como la caja de cada casco en planta (una casilla puede repetir el de una pieza vecina)
+	var vistos: Dictionary = {}
+	for celda2 in ({} if por_nodos else Terreno3D.huellas_poli):
+		var cc2: Vector2i = celda2
+		if absi(cc2.x - c0.x) > RADIO_COLISIONES or absi(cc2.y - c0.y) > RADIO_COLISIONES:
+			continue
+		for poli in (Terreno3D.huellas_poli[cc2] as Array):
+			var r2 := Rect2((poli as PackedVector2Array)[0], Vector2.ZERO)
+			for v in (poli as PackedVector2Array):
+				r2 = r2.expand(v)
+			if vistos.has(r2):
+				continue
+			vistos[r2] = true
+			usados = _pintar_forma(usados, Vector3(r2.get_center().x, Terreno3D.y_pies(cc2) + 0.15, r2.get_center().y), r2.size, 0.0, false)
 	var centro_j: Vector3 = ((mundo.get("_jugador") as Node3D).position)
 	for b in mundo.get_tree().get_nodes_in_group("bloquea"):
 		if not (b is CollisionObject3D) or not is_instance_valid(b):
@@ -419,7 +542,7 @@ func resumen() -> Dictionary:
 		"gestos": gestos.duplicate(), "gestos_total": gtot,
 		"tasa_reconocido": snappedf(float(gestos["reconocido"]) / float(maxi(gtot, 1)), 0.01),
 		"hechizos": lanzamientos, "manifestaciones": manifestaciones_total,
-		"manifestaciones_max": manifestaciones_max, "por_forma": por_forma.duplicate(),
+		"manifestaciones_max": manifestaciones_max, "por_forma": por_forma.duplicate(), "por_forma_interna": por_forma_interna.duplicate(),
 		"por_elemento": por_elemento.duplicate(), "errores": errores_total, "avisos": avisos_total,
 	}
 
@@ -429,6 +552,7 @@ func escribir_resumen() -> void:
 	if _resumen_hecho:
 		return
 	_resumen_hecho = true
+	_cerrar_cuentas()
 	_volcar_errores()
 	PlayLog.event("resumen_3d", resumen())
 	PlayLog.volcar()

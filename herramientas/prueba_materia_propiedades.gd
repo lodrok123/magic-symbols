@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## H6 · Materia (nucleo/materia.gd): las propiedades físicas de los seis .tres, la fuente (Hechizo / RuneData con .tres / RuneData solo de etiquetas / elemento de laboratorio sin
 ## etiquetas), los predicados con umbral y la tabla material × elemento de MEJORAS_POTENCIA §5. Sin ventana.
 ##   godot --headless --path . --script res://herramientas/prueba_materia_propiedades.gd
@@ -19,14 +19,6 @@ const TABLA: Dictionary = {
 	"cristal": ["funde", "brilla", "crece", "carga", "", "rompe"],
 	"tela": ["prende", "pesa", "rigida", "", "ondea", ""],
 }
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _rune(el: String) -> RuneData:
@@ -114,5 +106,4 @@ func _initialize() -> void:
 	vapor.modificadores = {"temperatura": {"op": "fija", "valor": 0.8}, "humedad": {"op": "fija", "valor": 0.9}}
 	var mvap: Dictionary = Materia.de(vapor)
 	_ok("vapor (calor y humedad, sin etiquetas): prende la tela y calienta la piedra", Materia.reaccion(mvap, "tela", {}) == "prende" and Materia.reaccion(mvap, "piedra", {}) == "calienta")
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

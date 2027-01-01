@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## C3 de docs/PLAN_EOW.md (21/10, Juego): SALA QUE SE CIERRA HASTA DERROTAR A TODOS. Sin ventana, con enemigos y cofre REALES:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_sala_cerrada.gd
 ## Sala de Puzle3D con `vigia` + `cerrojo` + `cofre` (la gramática exacta está en la cabecera de escenas/puzle.gd):
@@ -27,17 +27,10 @@ const TEXTO: String = """
 ; puzle abre cuando=v.todos_derrotados hace=cj.abrir
 """
 
-var _fallos: int = 0
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
 var _lanz: FalsoLanzador = null
 var _cuerpo_jugador: Node3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -46,8 +39,7 @@ func _initialize() -> void:
 	_montar_terreno()
 	await _sala_completa()
 	await _vigia_sin_enemigos()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 # ---------------------------------------------------------------------------------------------------------------------

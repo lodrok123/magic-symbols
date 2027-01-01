@@ -106,7 +106,8 @@ const OPERATOR: Dictionary = {
 ## FORM, el libro lo dibuja con el trazo a mano de siempre.
 const GLYPHS: Dictionary = {
 	"flecha": preload("res://art/ui/glyphs/flecha.png"),
-	"barrera": preload("res://art/ui/glyphs/barrera.png"),
+	"barrera": preload("res://art/ui/glyphs/barrera.png"),       # los laboratorios la siguen pintando (sin trazo desde el 26/12)
+	"posicion": preload("res://art/ui/glyphs/barrera.png"),      # 26/12/2026 (MS-1026): ᛜ, ese PNG es el rombo, que ahora es de Posición
 	"levitacion": preload("res://art/ui/glyphs/levitacion.png"),
 	"repeticion": preload("res://art/ui/glyphs/repeticion.png"),
 	"amplificar": preload("res://art/ui/glyphs/amplificar.png"),
@@ -139,7 +140,7 @@ const GLYPHS: Dictionary = {
 ## NOMBRE QUE VE EL JUGADOR (23/10, decisión de Pablo): el id de un glifo es el de sus muestras grabadas (`GestureLibrary`), su PNG y las tablas, y NO se renombra. Lo que se
 ## muestra (chuleta del libro, paleta, «se parece a…») pasa por aquí: el ᚷ de siempre (id `pulso`, parámetro `crece`) se ve como «crecer», y el ᚱ nuevo (id `raido`, parámetro
 ## `resuena`) se ve como «pulso». Un id que no esté aquí se muestra tal cual.
-const NOMBRE_VISIBLE: Dictionary = {"pulso": "crecer", "raido": "pulso", "retardo": "carga", "linea_x": "haz", "linea_z": "muro"}      # 10/12: las dos lecturas de ᛁ se ven como Haz y Muro      # 30/10: ⧖ retardo se ve como «carga» (más potente a cambio de esperar); el id no cambia
+const NOMBRE_VISIBLE: Dictionary = {"pulso": "crecer", "raido": "pulso", "retardo": "carga", "linea_x": "haz", "linea_z": "muro", "posicion": "posición"}     # 10/12: las dos lecturas de ᛁ se ven como Haz y Muro      # 30/10: ⧖ retardo se ve como «carga» (más potente a cambio de esperar); el id no cambia
 
 
 static func nombre_visible(id: String) -> String:
@@ -182,7 +183,10 @@ static func flotar(actual: Vector2, objetivo: Vector2, delta: float) -> Vector2:
 ## QUALITY_MIN es el factor con el trazo justo en el límite de ser aceptado; un
 ## trazo limpio da 1.0. El factor multiplica la duración de lo que se queda y el
 ## alcance del muro y de la flecha.
-const QUALITY_MIN: float = 0.6
+##
+## 21/12/2026 (Pablo aceptó la idea 6 de PROPUESTA_DIBUJO_SATISFACTORIO): 1.0 = la calidad YA NO RESTA. Un trazo aceptado vale entero; antes (0.6) una runa algo torcida
+## duraba hasta un 40 % menos sin que nada lo dijera. Lo bien dibujado se celebra con brillo y sonido en el libro, no con números. Para volver a lo de antes: 0.6.
+const QUALITY_MIN: float = 1.0
 
 ## Cuánto dura un hechizo quieto normal. Levitación suma sobre esto.
 const BASE_LIFETIME: float = 1.5
@@ -384,7 +388,7 @@ static var HAZ_ACTIVO: bool = true
 ##   salta   (opcional) los k primeros glifos no cuentan: n = max(n − k, 0), y con n = 0 el modificador no se aplica («persiste +1 por cada glifo SUCESIVO»: salta 1)
 ##   desde   valor de partida si ningún otro glifo ha tocado ya ese campo (opcional; p. ej. la solidez parte de 1 con el primer glifo y vale 0 sin ninguno)
 ## `cuenta_dano` (H3, opcional, por defecto true): ¿suma este glifo al recuento OFENSIVO que fija el daño (`Hechizo.n_glifos_dano`)? Los de geometría (ᛁ linea_x, ᛁ linea_z, ᛏ altura) no: cuestan tinta pero no dan daño (PLAN_SISTEMA_HECHIZOS §4.1).
-##   22/11 (B9a de docs/PLAN_HECHIZOS_2026-11-22.md, P9 decidida por Pablo; H14 §10): tampoco los de FORMA o TRANSPORTE: ᛇ flecha, ᚷ crecer (`pulso`), ᛉ permanencia, ᚨ buscar, ᚢ rebote y ᚠ repetición
+##   22/11 (B9a, P9 decidida por Pablo; H14 §10): tampoco los de FORMA o TRANSPORTE: ᛇ flecha, ᚷ crecer (`pulso`), ᛉ permanencia, ᚨ buscar, ᚢ rebote y ᚠ repetición
 ##   (su beneficio es el alcance, el tamaño, la duración o las copias, y siguen costando tinta). Siguen contando los de POTENCIA: ᛜ barrera, ᚱ pulso (`raido`), ᚦ perforar, ⧖ carga (×2) y ᛒ suelo. ᛃ retorno no se decidió: sigue contando.
 ## `tinta` (H4, opcional): {por_glifo, tope} = lo que suma este glifo a la tinta BASE (`Dano.desglose_tinta`: min(por_glifo × n, tope)); sin la clave, 0. 6/11 (bloque A3): valores de partida APLICADOS (Pablo los afinará): flecha 2 · barrera 4 · repetición 3 · rebote 2 · pulso (crecer) 2 · permanencia 3 · raido 4 · ejes, altura, perforar, retorno, buscar y retardo 0.
 ##   Los topes escritos (3-4 glifos de cada uno) son los de la propuesta de DANO_Y_TINTA §2 y no se han tocado.
@@ -397,7 +401,7 @@ const GLIFOS: Dictionary = {
 	# La flecha (18/10, diseño de Pablo): el 1.er glifo la pone en marcha (velocidad 4 u/s) y da 2 casillas de alcance; cada glifo SUCESIVO suma 1 casilla (solo alcance, la velocidad no cambia).
 	"flecha": {"cuenta_dano": false, "repertorio": "flecha", "cooldown": 1.0, "tinta": {"por_glifo": 2.0, "tope": 8.0}, "momento": "continuo", "paso": 3, "modificadores": [
 		{"campo": "velocidad", "op": "fija", "valor": "@velocidad_flecha"},
-		{"campo": "distancia_max", "op": "suma", "valor": 1.0, "tope": 6.0, "desde": 1.0},
+		{"campo": "distancia_max", "op": "suma", "valor": 1.0, "tope": 8.0, "desde": 3.0},      # 18/12/2026 (Pablo: «haz que flecha llegue a distancia 4»; +1 por flecha, tope 8): una flecha = 4 casillas. Antes desde 1 (= 2) y tope 6.
 			{"campo": "impulso_salida", "op": "suma", "valor": IMPULSO_POR_FLECHA_V2, "salta": 1}]},
 	# La barrera (18/10): solidez 1 · 1,5^n (tope 3). 30/10 (playtest de Pablo, «mejor que no sea apuntable, más intuitivo»): YA NO nace donde apuntas (sin `en_punto`): nace en el lanzador y lo rodea, como antes del 18/10;
 	# los sólidos quietos (tierra, hielo) siguen naciendo donde apuntas por `Hechizo.SOLIDO_QUIETO_EN_PUNTO` (un bloque no puede nacer bajo la jugadora). Cada glifo sucesivo suma 1 s de PERMANENCIA (salta 1; antes iba a `persiste`, ESPEC_HECHIZO §0.3). Ya NO hay radio mínimo: el tamaño lo ponen solo los ejes X/Y/Z. 23/11 (Pablo): ya no rodea; la barrera que nace en la mano es un MURO DELANTE (`MURO_*_MIN_V2`) y toda barrera dura `BARRERA_DURA_BASE_S`.
@@ -474,6 +478,7 @@ static func glifo_v2(sigil_name: String) -> String:
 ## 1/12/2026 (Pablo: «puedes poner 2 líneas pero no línea + muro»; «que sea una regla del mundo, con un rechazo sutil en el propio libro borrando los dos»):
 ## REGLA DEL MUNDO «rayo o muro». En una página no conviven las dos orientaciones de ᛁ: la horizontal (`linea_x`, rayo) y la vertical (`linea_z`, muro).
 ## Repetir la misma sí (más largo o más ancho). Si se escribe la contraria, el libro BORRA todas las ᛁ de la página y la nueva no entra (`Grimorio._anular_lineas`).
+## 22/12/2026: ahora la regla lee la tabla de categorías (`formas_chocan`): vale para dos glifos de Forma distintos, no solo haz y muro.
 ## false = como antes (se mezclan y en empate gana el muro, `Hechizo.muro_geo`). Solo lo aplica el libro: `Hechizo.construir` y los laboratorios no lo miran.
 static var LINEAS_SIN_MEZCLA: bool = true
 ## 10/12/2026 (Pablo: Haz y Muro son dos glifos y solo vale una geometría por página): lo que dice el libro al borrar las líneas de la página, y al trazar la orientación de un glifo que aún no se tiene.
@@ -490,14 +495,44 @@ static func aviso_linea_desconocida(sigil_name: String) -> String:
 	return ""
 
 
-## La orientación de ᛁ que choca con `sigil_name` según la regla «rayo o muro» («linea_z» para «linea_x» y al revés); "" si no es una línea.
-static func linea_contraria(sigil_name: String) -> String:
-	match glifo_v2(sigil_name):
-		"linea_x":
-			return "linea_z"
-		"linea_z":
-			return "linea_x"
+## 22/12/2026 (Pablo: «una sola forma por hechizo»): LAS CATEGORÍAS DE GLIFO. Una tabla única, en el orden en que el libro las enseña (notas, catálogo y cuaderno): Forma ·
+## Lugar · Viaje · Tiempo · Eco. Las claves son los ids del libro/Repertoire (`repertorio_de`: haz = linea_x, muro = linea_z; `pulso` es «crecer», `raido` es «pulso» y `retardo`
+## es «carga»: el nombre visible no cambia, `nombre_visible`). Un glifo que no esté aquí (barrera) no tiene categoría: el libro lo enseña al final, bajo «Otros».
+const CATEGORIAS: Array = [
+	{"id": "forma", "titulo": "Forma", "glifos": ["haz", "muro", "pulso", "altura"]},
+	{"id": "lugar", "titulo": "Lugar", "glifos": ["suelo", "posicion"]},
+	{"id": "viaje", "titulo": "Viaje", "glifos": ["flecha", "rebote", "buscar", "retorno", "perforar"]},
+	{"id": "tiempo", "titulo": "Tiempo", "glifos": ["permanencia", "retardo"]},
+	{"id": "eco", "titulo": "Eco", "glifos": ["repeticion", "raido"]},
+]
+## La forma que choca solo con otra forma distinta de las LÍNEAS (haz/muro) vale en cualquier sitio; crecer y altura están fuera de la demo y los laboratorios los combinan con haz o
+## muro, así que su choque solo se aplica en los niveles de la ruta (`Repertoire.en_ruta`).
+const FORMAS_LINEA: PackedStringArray = ["haz", "muro"]
+
+
+## La categoría ("forma", "lugar"…) de un glifo, por su id del libro o por su nombre de receta (linea_x, levitacion…); "" si no tiene.
+static func categoria_de(sigil_name: String) -> String:
+	var id: String = repertorio_de(glifo_v2(sigil_name))
+	for c in CATEGORIAS:
+		if (c["glifos"] as Array).has(id):
+			return String(c["id"])
 	return ""
+
+
+## El id del libro de un glifo de FORMA (haz, muro, pulso, altura); "" si no es de Forma.
+static func forma_de(sigil_name: String) -> String:
+	return repertorio_de(glifo_v2(sigil_name)) if categoria_de(sigil_name) == "forma" else ""
+
+
+## ¿Chocan dos glifos por la regla «una sola forma por hechizo»? Dos de Forma DISTINTOS sí; repetir el mismo no. Solo lo aplica el libro (`Hechizo.construir` y los laboratorios no lo miran).
+static func formas_chocan(a: String, b: String) -> bool:
+	if not LINEAS_SIN_MEZCLA:
+		return false
+	var fa: String = forma_de(a)
+	var fb: String = forma_de(b)
+	if fa == "" or fb == "" or fa == fb:
+		return false
+	return (FORMAS_LINEA.has(fa) and FORMAS_LINEA.has(fb)) or Repertoire.en_ruta()
 
 
 ## Volumen del elipsoide en casillas cúbicas. Lo usa el coste y `Lanzador3D.GeometriaV2.volumen`.

@@ -215,6 +215,7 @@ func _escenario() -> void:
 		return
 	# 22/11: PruebaCueva lleva ya el kit de arranque de la demo («demo_inicio», PLAN_HECHIZOS §2.2b). Este escenario recorre la Cueva con el repertorio de pruebas, como antes.
 	Lanzador3D.aplicar_progresion("pruebas")
+	Repertoire.lock_sigil("raido")               # 27/12/2026: el kit «pruebas» trae ᚱ desde el 8/12 (lanzador_datos.gd); aquí el glifo lo tiene que dar el cofre de C6
 	await avanzar(10)
 	_z = maqueta.get_node_or_null("Puzles") as Puzle3D
 	_ok("1 Puzle3D monta la Cueva (27 × 25) sin avisos", _z != null and _z.avisos.is_empty(), str(_z.avisos) if _z != null else "sin Puzle3D")
@@ -467,11 +468,18 @@ func _c4() -> void:
 	var cris_b: CristalPulso3D = _z.nodo("cris_c4b") as CristalPulso3D
 	var veta_b: VetaPulso3D = _z.nodo("veta_c4b") as VetaPulso3D
 	_ok("5 C4: el cerrojo, el cofre de la llave, los dos cristales y las vetas están", cerrojo != null and cofre != null and cris_a != null and cris_b != null and veta_b != null and (_z.nodo("veta_c4a") as VetaPulso3D).aturde > 0.0)
-	_ok("5 C4: hay dos goblins en la sala y el cofre de la llave está oculto", _goblins().size() == 2 and cofre.es_oculto)
-	if not await _ruta("5 C4", [Vector2i(17, 4), Vector2i(19, 4)]):
+	# 27/12/2026: los goblins salen al encuentro (11/12, DECISIONES_VIGENTES) y pueden estar fuera de la sala: se cuentan por su casa. El cerrojo no
+	# cierra con ninguno fuera (17/12, puzle_clases.gd `_enemigos_fuera`): se entra y se espera a que estén los dos dentro y la reja cerrada.
+	_ok("5 C4: hay dos goblins de la sala y el cofre de la llave está oculto", get_nodes_in_group("combate3d").filter(func(n: Node) -> bool: return n is Combate3D and not (n as Combate3D).muerto and Rect2i(19, 1, 7, 8).has_point(Terreno3D.celda_de((n as Combate3D).casa))).size() == 2 and cofre.es_oculto)
+	# (21,4) y no (19,4): desde la entrada los goblins se quedan pegándole desde el propio hueco (18,4), que no es sala; hay que meterse para que entren.
+	if not await _ruta("5 C4", [Vector2i(17, 4), Vector2i(19, 4), Vector2i(21, 4)]):
 		return
-	await _esperar(func() -> bool: return cerrojo.cerrado, 2.0)
-	_ok("5 C4: al entrar la sala se CIERRA tras la jugadora (cerrojo en (18,4))", cerrojo.cerrado and Terreno3D.bloqueada(Vector2i(18, 4)))
+	var t_entrada: float = reloj.t
+	while not (cerrojo.cerrado and _goblins().size() == 2) and reloj.t - t_entrada < 15.0:
+		_curar()
+		await avanzar_s(0.1)
+	_ok("5 C4: al entrar la sala se CIERRA tras la jugadora (cerrojo en (18,4))", cerrojo.cerrado and Terreno3D.bloqueada(Vector2i(18, 4)),
+		"jugadora %s · goblins (casilla / casa) %s" % [str(celda_jugador()), str(get_nodes_in_group("combate3d").filter(func(n: Node) -> bool: return n is Combate3D and not (n as Combate3D).muerto and Rect2i(19, 1, 7, 8).has_point(Terreno3D.celda_de((n as Combate3D).casa))).map(func(n: Node) -> String: return "%s/%s" % [str(Terreno3D.celda_de((n as Combate3D).global_position)), str(Terreno3D.celda_de((n as Combate3D).casa))]))])
 	# El pulso de un cristal aturde al goblin que pisa la veta (se coloca uno encima de la veta del cristal A).
 	var gs: Array = _goblins()
 	var g: Combate3D = gs[0] as Combate3D

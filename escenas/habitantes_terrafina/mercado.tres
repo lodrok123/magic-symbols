@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+[ext_resource type="Script" path="res://escenas/habitantes_terrafina/ficha.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/modelos/dona_comba.glb" id="2"]
+[resource]
+script = ExtResource("1")
+nombre = "Comba"
+oficio = "Tendera"
+modelo = ExtResource("2")
+escala = 1.012
+saludo = "El mercado abre cuando se encienden los faroles."
+al_volver = "Hoy nos queda harina de castaña."
+accion = &"mercado"

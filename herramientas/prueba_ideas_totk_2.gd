@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 15/12/2026: segunda tanda de ideas de TOTK aceptadas por Pablo en el chat («ok aceptado»): setas que rebrotan con riego, la tinaja que al verter apaga
 ## y moja, la comida suelta que se asa junto al fuego y el tronco talado que flota. (El enjambre contra enemigos y la tinaja que moja a un goblin se
 ## prueban con goblins de verdad en prueba_senuelos.gd.) Sin ventana:
@@ -9,16 +9,9 @@ const FUEGO := preload("res://nucleo/fire_rune.tres")
 const AGUA := preload("res://nucleo/water_rune.tres")
 const C_AGUA := Vector2i(30, 20)
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _mundo: Node3D = null
 var _x: int = 2
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _celda() -> Vector2i:
@@ -166,5 +159,4 @@ func _initialize() -> void:
 	await _s(0.2)
 	_ok("4 al recargar sigue flotando y el paso está tendido, sin tala nueva", ar_b.esta_talado and ar_b.flota and ar_b.pasos_tendidos == 0 and ar_b.talas == 0 and not Terreno3D.es_agua(C_AGUA))
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

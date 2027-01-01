@@ -1,0 +1,52 @@
+{
+ "puzzles": [
+  {
+   "id": "postigos_gemelos",
+   "titulo": "1 · Los postigos gemelos",
+   "nivel": "Bosque 01, junto al petroglifo del oeste",
+   "sala": 0,
+   "receta": "Fuego + Flecha + Muro ×2 · Fuego + Flecha, y después Fuego + Flecha.",
+   "objetivo": "Juntar Flecha y Muro por primera vez: lo que viaja también puede ser ancho.",
+   "antes": "Dos copas detrás de una ventana de ruina con el muro roto. Al lado, una reja con un cofre detrás.",
+   "solucion": "Encender las dos copas antes de que se apague la primera, desde fuera de la ventana.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Nada por construir. Encajarlo en el cofre del petroglifo (18,61), que hoy se abre sin hacer nada.",
+   "huella": "38c18dc39958"
+  },
+  {
+   "id": "luz_prestada",
+   "titulo": "2 · La luz prestada",
+   "nivel": "Bosque 02, en el sitio de los tres braseros del claro",
+   "sala": 0,
+   "receta": "Fuego + Flecha, y después Fuego + Flecha + Rebote + Buscar · Fuego + Flecha + Rebote ×2.",
+   "objetivo": "Combinar Rebote y Buscar, y usar Buscar sabiendo a qué va.",
+   "antes": "Un candil apagado a la vista y, tras la esquina, la luz de un farol que se mueve sin que se le pueda apuntar.",
+   "solucion": "Quitar de en medio lo que distrae a la llama encendiéndolo, y mandar la siguiente contra la pared.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Encajarla en el sitio de los tres braseros y mover su cofre.",
+   "huella": "f0cba8efdc36"
+  },
+  {
+   "id": "luz_islote",
+   "titulo": "3 · La luz del islote",
+   "nivel": "Bosque 02, en una poza (sitio por encajar)",
+   "sala": 0,
+   "receta": "Fuego + Pulso ×2 · Fuego + Flecha + Pulso.",
+   "objetivo": "Combinar Pulso con Flecha para llegar a donde ningún glifo llega solo.",
+   "antes": "Una poza ancha, sin muros, y un brasero apagado en un islote al fondo. Todo está a la vista.",
+   "solucion": "Llevar el fuego por el agua: alargando el Pulso, o soltándolo a mitad de camino con una Flecha.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Encontrarle una poza en el Bosque 02. Y que se distinga mejor: apagado, el brasero se pierde sobre los árboles oscuros, y encendido la llama queda cortada por arriba.",
+   "huella": "43f52f039234"
+  },
+  {
+   "id": "amarra_esquina",
+   "titulo": "4 · La amarra tras la esquina",
+   "nivel": "Bosque 01, sala nueva opcional detrás del Rebote",
+   "sala": 0,
+   "receta": "Fuego + Flecha + Rebote · Fuego + Flecha.",
+   "objetivo": "Elegir entre apuntar bien y usar lo que arde.",
+   "antes": "Un peso sujeto por una cuerda, asomando tras la esquina, con zarzas secas al lado.",
+   "solucion": "Quemar la cuerda: el peso cae y sube la reja.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Otra forma de sala: la de ahora es casi la de «El peso tras la ventana», del Bosque 02.",
+   "huella": "8bb231f65212"
+  }
+ ]
+}

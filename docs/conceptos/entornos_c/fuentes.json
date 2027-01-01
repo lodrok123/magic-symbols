@@ -1,0 +1,110 @@
+[
+  {
+    "archivo": "terrafina.jpg",
+    "origen": "output/terrafina_relieve/C3.jpg",
+    "titulo": "El pasadizo",
+    "grupo": "Cueva de Terrafina"
+  },
+  {
+    "archivo": "juego/terrafina.jpg",
+    "origen": "output/terrafina_relieve/C4.jpg",
+    "titulo": "Galería de los gatopedros",
+    "grupo": "Cueva de Terrafina"
+  },
+  {
+    "archivo": "via.jpg",
+    "origen": "output/terrafina_enlace/2.jpg",
+    "titulo": "Desvío de la vagoneta",
+    "grupo": "Cueva de Terrafina"
+  },
+  {
+    "archivo": "veta.jpg",
+    "origen": "output/terrafina_enlace/21.jpg",
+    "titulo": "Desvío del cristal",
+    "grupo": "Cueva de Terrafina"
+  },
+  {
+    "archivo": "rele.jpg",
+    "origen": "output/terrafina_hechizos/2_2.jpg",
+    "titulo": "Relé de braseros",
+    "grupo": "Cueva de Terrafina"
+  },
+  {
+    "archivo": "cerrada.jpg",
+    "origen": "output/terrafina_relieve/cerrada0.jpg",
+    "titulo": "Puerta cerrada",
+    "grupo": "Cueva de Terrafina"
+  },
+  {
+    "archivo": "juego/terrafina_cerca.jpg",
+    "origen": "output/terrafina_relieve/abierta0.jpg",
+    "titulo": "Puerta abierta",
+    "grupo": "Cueva de Terrafina"
+  },
+  {
+    "archivo": "bosque01.jpg",
+    "origen": "output/bosque_raices/C_braseros.jpg",
+    "titulo": "Santuario de los tres braseros",
+    "grupo": "Bosque 01"
+  },
+  {
+    "archivo": "sendero.jpg",
+    "origen": "output/bosque_raices/C_sendero.jpg",
+    "titulo": "Muro natural",
+    "grupo": "Bosque 01"
+  },
+  {
+    "archivo": "muro.jpg",
+    "origen": "output/bosque_raices/C_muro.jpg",
+    "titulo": "Piedra de Muro",
+    "grupo": "Bosque 01"
+  },
+  {
+    "archivo": "juego/bosque01.jpg",
+    "origen": "output/bosque_raices/C_laxe.jpg",
+    "titulo": "Santuario de Rebote",
+    "grupo": "Bosque 01"
+  },
+  {
+    "archivo": "juego/bosque01_cerca.jpg",
+    "origen": "output/bosque_raices/C_doble.jpg",
+    "titulo": "Paso de la magia",
+    "grupo": "Bosque 01"
+  },
+  {
+    "archivo": "nudos.jpg",
+    "origen": "output/raices_magia/C_contra.jpg",
+    "titulo": "Contrafuego",
+    "grupo": "Bosque 01"
+  },
+  {
+    "archivo": "llama.jpg",
+    "origen": "output/raices_magia/cadena_arde.jpg",
+    "titulo": "Encendido individual",
+    "grupo": "Bosque 01"
+  },
+  {
+    "archivo": "salida.jpg",
+    "origen": "output/terrafina_enlace/31.jpg",
+    "titulo": "Última losa de la cueva",
+    "grupo": "De la cueva al bosque"
+  },
+  {
+    "archivo": "entrada.jpg",
+    "origen": "output/terrafina_enlace/33.jpg",
+    "titulo": "Primer claro del bosque",
+    "grupo": "De la cueva al bosque"
+  },
+  {
+    "archivo": "disolucion.jpg",
+    "origen": "output/terrafina_enlace/35.jpg",
+    "titulo": "Piedra entre hierba",
+    "grupo": "De la cueva al bosque"
+  },
+  {
+    "archivo": "vereda.jpg",
+    "origen": "output/terrafina_enlace/40.jpg",
+    "titulo": "Primeras zarzas",
+    "grupo": "De la cueva al bosque"
+  }
+]

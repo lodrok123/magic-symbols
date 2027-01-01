@@ -1,0 +1,26 @@
+; Terra Fina, el valle de Giamonios (la zona exterior de la maqueta de Codex). Escena: escenas/PrototipoTerraFinaValle.tscn.
+; ESCRITO POR herramientas/terra_fina_codex/exportar_valle.gd: no lo edites a mano.
+; Solo dice lo PISABLE: R = suelo, S = la jugadora, # = fuera. Las casillas sobran a propósito: dónde se para Mid lo dicen
+; la rejilla medida (arte/terra_fina_pueblo/valle_suelo.res) y sus barreras (escenas/terra_fina_valle.gd).
+; material 0,0..17,17 roca
+; La bajada a la Mourindade (casa-cantera del sureste; con E también vale). Sale al marco «Subida a Terra Fina» de la plaza.
+; pieza ciudad entrada 12 11 mira=s
+; pieza a_ciudad salida 12 11 a=TerraFinaPlaza:valle modo=usar celdas=12,11 marca=no alcance=1.6
+##################
+##################
+##################
+##################
+##RRRRR####RRRRRR#
+##RRRRR##RRRRRRRR#
+#RRRRRRRRRRRRRRRR#
+#RRRRRRRRRRRRRRRR#
+##RRRRRRRRRRRRRRR#
+#RRRRRRRRRRRRRRRR#
+##RRRRRRRRRRRRRRR#
+##RRRRRRRSRRRRRR##
+###RRRRRRRRRRRRR##
+###RRRRRRRRRRRR###
+##################
+##################
+##################
+##################

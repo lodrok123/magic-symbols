@@ -1,5 +1,7 @@
 # La Cueva Resonante — la Cueva como mazmorra de EoW
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 27/10/2026 · contexto JUEGO · **listo para playtest**.
 
 - **Mapa (editable):** `mundo/datos_nivel/mapas/CuevaResonante.txt`
@@ -164,7 +166,7 @@ tools/Godot_v4.7.2-stable_win64.exe --headless --fixed-fps 30 --path . --script 
 ## 8. Para el playtest
 
 - Abre `escenas/PruebaCuevaResonante.tscn` (F6). Con el kit de pruebas se entra con todos los elementos y glifos menos ᚱ.
-- **ᚱ todavía no tiene muestras grabadas** (`PENDIENTES.md`): tras el cofre, el glifo está en el libro pero **no se reconoce dibujándolo**. Para la pared hueca de la salida, ponlo con la paleta (F1) o graba sus muestras con `G` antes de jugar.
+- **ᚱ todavía no tiene muestras grabadas**: tras el cofre, el glifo está en el libro pero **no se reconoce dibujándolo**. Para la pared hueca de la salida, ponlo con la paleta (F1) o graba sus muestras con `G` antes de jugar.
 - El hueco de veta pide **tierra + barrera**: una página sin glifos no se lanza.
 - **El autoplay no puede comprobar estas cosas:**
   - si la reja (losa) del nicho de C1 deja ver el brasero;
@@ -172,7 +174,3 @@ tools/Godot_v4.7.2-stable_win64.exe --headless --fixed-fps 30 --path . --script 
   - si los 25 s de la tierra en C6 agobian;
   - cómo se ve el adorno nuevo.
 - La salida al Bosque y la entrada desde el Bosque siguen apuntando a la Cueva **antigua** (`a=Cueva:desde_bosque`). Para que el Bosque lleve a esta, cambia esa salida a `a=CuevaResonante:desde_bosque` en `Bosque_01_v01.txt`.
-
-## 9. Lista de recogibles
-
-En `docs/RECOGIBLES_DB.md`: la propuesta de base de datos para la síntesis.

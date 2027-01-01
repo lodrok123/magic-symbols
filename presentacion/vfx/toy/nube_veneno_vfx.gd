@@ -85,6 +85,54 @@ var _gp_ult: Vector3 = Vector3.ZERO
 var _humo: HumoRegla = null
 var _humo_hecho: bool = false
 
+## VARIANTE DEL DRUIDA Y SU SETA (27/12/2026; `NubeVeneno3D.vestir_druida`): las bocanadas son masas de humo modeladas, pocas y bajas en el borde (no tapan a quien está dentro), y el
+## suelo es la mancha modelada de borde en puntas, casi transparente en el centro. La mancha mide el radio real. Las demás nubes no pasan por aquí.
+const Veneno = preload("res://presentacion/vfx/toy/veneno_piezas.gd")
+const N_PUFS_DRUIDA: int = 14
+var druida: bool = false
+var _pufs: MultiMeshInstance3D = null
+var _mancha: MeshInstance3D = null
+var _mat_mancha: ShaderMaterial = null
+
+
+func vestir_druida() -> void:
+	if druida or _mm_boc == null:
+		return
+	druida = true
+	_mm_boc.visible = false
+	_suelo.visible = false
+	if _ondas_mi != null:
+		_ondas_mi.visible = false
+	_mat_mancha = Veneno.material("suelo")
+	_mancha = Veneno.pieza("mancha_nube", _mat_mancha)
+	_mancha.name = "ManchaDruida"
+	_mancha.position.y = 0.055
+	add_child(_mancha)
+	_pufs = Veneno.humo("PufsDruida", N_PUFS_DRUIDA)
+	_pufs.material_override.render_priority = 1
+	for u in [["niebla", 1.0], ["espejo", 1.0]]:
+		(_pufs.material_override as ShaderMaterial).set_shader_parameter(u[0], u[1])
+	add_child(_pufs)
+
+
+## Niebla baja en el borde: carteles anchos, solapados y muy transparentes que nacen, se abren y se deshacen por turnos (se ve el suelo entre medias).
+func _dibujar_druida(nacer: float, desv: float, consumo: float, quema: float) -> void:
+	_mancha.scale = Vector3.ONE * radio_u * maxf(nacer, 0.04)
+	_mat_mancha.set_shader_parameter("alfa", smoothstep(0.0, 0.3, nacer) * desv * (1.0 - consumo * 0.85))
+	_mat_mancha.set_shader_parameter("tiempo", _t)
+	_mat_mancha.set_shader_parameter("quema", quema)
+	var sitios: Array = []
+	for i in N_PUFS_DRUIDA:
+		var a: float = float(i) / float(N_PUFS_DRUIDA) * TAU + _t * 0.10 + 0.3 * sin(float(i) * 7.3)
+		var atras: float = clampf(-sin(a), 0.0, 1.0)              # detrás, algo más altas
+		var u: float = fposmod(_t * 0.34 + float(i) * 0.618, 1.0)
+		# la masa mide ≈ 0,8 × `tam` a cada lado: r + 0,8 · tam se queda en el radio real (el borde dice hasta dónde envenena)
+		var r: float = radio_u * nacer * (0.55 + 0.08 * sin(float(i) * 3.1) + 0.05 * u)
+		var tam: float = radio_u * (0.31 + 0.07 * fposmod(float(i) * 0.618, 1.0) + 0.03 * atras) * (0.6 + 0.4 * nacer)
+		sitios.append({"p": Vector3(cos(a) * r - _vel.x * 0.5, (1.0 - desv) * 0.3 + 0.05 * absf(cos(a)), sin(a) * r - _vel.z * 0.5), "tam": tam,
+			"f": 2.0 + 8.0 * u, "alfa": 0.20 * smoothstep(0.0, 0.3, nacer) * desv * (1.0 - consumo * 0.8) * smoothstep(0.0, 0.25, u) * (1.0 - smoothstep(0.70, 1.0, u)),
+			"tinte": quema * 0.4, "var": [1, 0, 1, Veneno.RASTRERA, 0][i % 5], "semilla": (0.5 if cos(a) > 0.0 else 0.0) + 0.49 * fposmod(float(i) * 0.37, 1.0)})
+	Veneno.pinta_humo(_pufs, sitios)
 
 func montar(p_radio_u: float, p_ondas: bool = false) -> void:
 	radio_u = maxf(p_radio_u, 0.1)
@@ -270,6 +318,8 @@ func avanzar(dt: float, p_mundo: Vector3, edad: float, vida: float, vida_max: fl
 		_mat_ondas.set_shader_parameter("fuerza", 1.0 + 0.6 * (1.0 - clampf(nacer, 0.0, 1.0)) if crecimiento >= 0.0 else 1.0)
 		_mat_ondas.set_shader_parameter("alfa", a_ond)
 		ondas_vivas = mini(N_ONDAS, int(floorf(edad / ONDA_PERIODO)) + 1) if a_ond > 0.02 else 0
+	if druida:
+		_dibujar_druida(nacer, desv, consumo, quema)
 	# --- burbujas y motas ---
 	var gen: float = nacer * desv
 	var burb_vivas: int = 0
@@ -300,7 +350,7 @@ func avanzar(dt: float, p_mundo: Vector3, edad: float, vida: float, vida_max: fl
 			if al_b > 0.02:
 				burb_vivas += 1
 			mb.set_instance_transform(k, Transform3D(Basis.IDENTITY.scaled(Vector3(tam_b, tam_b, tam_b)), Vector3(bx - _vel.x * 0.4, 0.1 + 0.75 * sube, bz - _vel.z * 0.4)))
-			var cb: Color = VERDE_CLARO.lerp(AMARILLO_QUEMA, quema)
+			var cb: Color = (Veneno.LUZ if druida else VERDE_CLARO).lerp(AMARILLO_QUEMA, quema)
 			cb.a = al_b
 			mb.set_instance_color(k, cb.srgb_to_linear())
 		var mo: MultiMesh = _mm_mot.multimesh
@@ -319,7 +369,7 @@ func avanzar(dt: float, p_mundo: Vector3, edad: float, vida: float, vida_max: fl
 			var mx: float = qx * 0.8 * radio_u * nacer * (1.0 - 0.25 * consumo) + 0.08 * sin(_t * 2.0 + float(k))
 			var mz: float = qz * 0.8 * radio_u * nacer * (1.0 - 0.25 * consumo) + 0.08 * cos(_t * 1.7 + float(k))
 			var my: float = 0.1 + u2 * (1.3 if chispa else 1.0)
-			var cm: Color = VERDE_CLARO
+			var cm: Color = Veneno.LUZ if druida else VERDE_CLARO
 			var amota: float = (0.9 if k >= N_MOTAS_VIVAS else 0.5) * sin(PI * u2) * gen
 			var tam_m: float = 0.06
 			if chispa:

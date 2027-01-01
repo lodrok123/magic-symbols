@@ -1,0 +1,66 @@
+{
+ "actualizado": "2026-12-31 14:22:51",
+ "puzles_juego": {
+  "fila": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-31 14:22:51",
+   "origen": "nivel PtHechizos"
+  },
+  "haz_barre": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-31 14:16:12",
+   "origen": "nivel PtHechizos"
+  },
+  "haz_sigue": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-31 14:16:43",
+   "origen": "nivel PtHechizos"
+  },
+  "losa_avanza": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-31 14:14:17",
+   "origen": "nivel PtHechizos"
+  },
+  "suelo_avanza": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-31 14:11:50",
+   "origen": "nivel PtHechizos"
+  },
+  "suelo_gira": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-31 14:12:58",
+   "origen": "nivel PtHechizos"
+  },
+  "suelo_ola": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-31 14:12:31",
+   "origen": "nivel PtHechizos"
+  },
+  "toque": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-31 14:18:46",
+   "origen": "nivel PtHechizos"
+  },
+  "toque_buscar": {
+   "comentario": "Haria que la bola tenga una imantación cuando un enemigo se acerca.",
+   "decision": "cambiar",
+   "fecha": "2026-12-31 14:20:54",
+   "origen": "nivel PtHechizos"
+  },
+  "toque_rebote": {
+   "comentario": "No, haria que rebote no sea una herramienta util al no haber movimiento no rebota.",
+   "decision": "cambiar",
+   "fecha": "2026-12-31 14:22:25",
+   "origen": "nivel PtHechizos"
+  }
+ },
+ "tanda": "Novedades de hechizos (27/12/2026)"
+}

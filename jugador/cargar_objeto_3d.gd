@@ -527,7 +527,7 @@ func _volar(v: Dictionary, delta: float) -> bool:
 	if not is_instance_valid(v["objeto"]):
 		return true                                  # 5/11: el barril pequeño se libera al explotar en el aire (mecha acabada): no se puede ni convertir a Node3D
 	var o: Node3D = v["objeto"] as Node3D
-	if o == null:
+	if o == null or _marca(o, "explotado"):          # 22/12: el pequeño del mapa no se borra al explotar (vuelve a su sitio)
 		return true
 	v["t"] = float(v["t"]) + delta
 	var T: float = maxf(float(v["T"]), 0.05)
@@ -561,8 +561,10 @@ func _volar(v: Dictionary, delta: float) -> bool:
 	return false
 
 
-## ¿Tapa el paso la casilla `c`? Lo sólido (pared, árbol, bloque, otro jarrón) sí; el agua se sobrevuela.
-func _tapa_el_paso(c: Vector2i, _nivel: int, _y: float) -> bool:
+## ¿Tapa el paso la casilla `c`? Lo sólido (pared, árbol, bloque, otro jarrón) sí; el agua se sobrevuela, y un pretil (`Terreno3D.pretiles`) también si se pasa por encima de él.
+func _tapa_el_paso(c: Vector2i, _nivel: int, y: float) -> bool:
+	if Terreno3D.pretiles.has(c) and y > Terreno3D.y_pies(c) + float(Terreno3D.pretiles[c]):
+		return false
 	return not Terreno3D.es_agua(c) and Terreno3D.bloqueada(c)
 
 
@@ -712,7 +714,7 @@ func _process(delta: float) -> void:
 			if _brazos != null and is_instance_valid(_brazos):
 				_brazos.influence = _peso_salida * _desvanece / T_PESO_GOLPE
 		return
-	if estado != Estado.LANZANDO and (objeto == null or not is_instance_valid(objeto)):
+	if estado != Estado.LANZANDO and (objeto == null or not is_instance_valid(objeto) or _marca(objeto, "explotado")):
 		estado = Estado.LIBRE
 		_limpiar()
 		return

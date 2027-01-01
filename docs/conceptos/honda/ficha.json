@@ -1,0 +1,32 @@
+{
+  "tema": "honda",
+  "lamina": "lamina.png",
+  "fondo": "auto",
+  "colores": {
+    "cuerda_luz": [225, 50, 235, 54],
+    "cuerda_sombra": [225, 59, 235, 62],
+    "atado": [126, 42, 131, 52],
+    "cuero_borde": [421, 63, 433, 68],
+    "cuero_fuera": [415, 77, 440, 84],
+    "cuero_dentro": [365, 34, 380, 40],
+    "piedra_bolsa": [415, 35, 440, 50],
+    "nudo": [698, 40, 706, 48],
+    "piedra_1": [785, 50, 805, 60],
+    "piedra_2": [860, 50, 880, 60],
+    "piedra_3": [930, 58, 950, 66]
+  },
+  "vistas": {
+    "honda": {"caja": [12, 0, 738, 96], "tipo": "orto", "azimut": 0, "elevacion": 0, "px_por_unidad": 414,
+              "ancla_px": [426.5, 48], "ancla_3d": [0, 0, 0], "sombra": true, "huecos": true},
+    "lazo": {"caja": [12, 8, 170, 88], "tipo": "orto", "azimut": 0, "elevacion": 0, "px_por_unidad": 414,
+             "ancla_px": [426.5, 48], "ancla_3d": [0, 0, 0], "sombra": true, "huecos": true, "detalle": true},
+    "cuerda": {"caja": [150, 24, 330, 84], "tipo": "orto", "azimut": 0, "elevacion": 0, "px_por_unidad": 414,
+             "ancla_px": [426.5, 48], "ancla_3d": [0, 0, 0], "sombra": true, "detalle": true},
+    "bolsa": {"caja": [315, 0, 540, 96], "tipo": "orto", "azimut": 0, "elevacion": 0, "px_por_unidad": 414,
+              "ancla_px": [426.5, 48], "ancla_3d": [0, 0, 0], "sombra": true, "detalle": true},
+    "nudo": {"caja": [640, 18, 738, 80], "tipo": "orto", "azimut": 0, "elevacion": 0, "px_por_unidad": 414,
+             "ancla_px": [426.5, 48], "ancla_3d": [0, 0, 0], "sombra": true, "detalle": true},
+    "piedras": {"caja": [750, 16, 984, 86], "tipo": "orto", "azimut": 0, "elevacion": 0, "px_por_unidad": 414,
+                "ancla_px": [426.5, 48], "ancla_3d": [0, 0, 0], "sombra": true}
+  }
+}

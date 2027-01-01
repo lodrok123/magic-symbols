@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## ARREGLOS DE BOTÍN (11/11, Juego; docs/REVISION_OBJETOS_SINTESIS.md §4 y §9.1):
 ##   1 · lobernos y canouros tienen tabla propia (pelaje y garra), no el colmillo de goblin; el chamán suelta a veces la gota de veneno
 ##   2 · el cofre pequeño da SIEMPRE oro y SIEMPRE un ingrediente (la poción, a veces)
@@ -8,19 +8,12 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/prueba_botin_zona.gd
 
 const TIRADAS: int = 400
-var _fallos: int = 0
 
 
 func _initialize() -> void:
 	_probar()
 	print("FALLOS: %d" % _fallos)
 	quit(0 if _fallos == 0 else 1)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _que(tabla: String) -> Dictionary:
@@ -32,14 +25,14 @@ func _que(tabla: String) -> Dictionary:
 
 
 func _probar() -> void:
-	# 1 · animales y chamán
+	# 1 · animales y druida (el veneno pasó del chamán al druida el 27/12)
 	var lob: Dictionary = _que("loberno")
 	var can: Dictionary = _que("canouro")
 	_ok("1 el loberno suelta oro siempre y pelaje (nunca colmillo de goblin)", int(lob.get("oro", 0)) == TIRADAS and lob.has("pelaje_loberno") and not lob.has("colmillo_goblin"), str(lob))
 	_ok("1 el canouro suelta oro siempre y garra", int(can.get("oro", 0)) == TIRADAS and can.has("garra_canouro") and not can.has("colmillo_goblin"), str(can))
-	var cha: Dictionary = _que("chaman")
+	var cha: Dictionary = _que("druida")
 	var p_gota: float = float(cha.get("gota_veneno", 0)) / float(TIRADAS)
-	_ok("1 el chamán suelta gota de veneno ≈ 30 %", p_gota > 0.2 and p_gota < 0.4, "%.2f" % p_gota)
+	_ok("1 el druida suelta gota de veneno ≈ 30 %", p_gota > 0.2 and p_gota < 0.4, "%.2f" % p_gota)
 	# 2 · cofre pequeño
 	var sin_ingrediente: int = 0
 	var sin_oro: int = 0

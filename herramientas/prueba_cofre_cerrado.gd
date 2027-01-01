@@ -1,16 +1,8 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## El cofre nace CERRADO (Pipeline, 16/10; Pablo en Bosque 01: «el cofre estaba abierto inicialmente»).
 ##   godot --headless --path . --script res://herramientas/prueba_cofre_cerrado.gd
 ## Causa: el GLB sale con la tapa ABIERTA y solo `Cofre3D.preparar` la deja en el clip «cerrado», pero se llamaba al pulsar E. Ahora `cofre.tscn` trae el
 ## controlador y se prepara solo al entrar en el árbol. Se mide la rotación de la tapa, no se mira a ojo.
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -36,5 +28,4 @@ func _initialize() -> void:
 	await create_timer(1.3).timeout
 	_ok("C2 tras la secuencia está abierto y la tapa a su pose abierta", ctrl.esta_abierto() and tapa.quaternion.angle_to(Quaternion.IDENTITY) < 0.01, str(tapa.quaternion))
 	_ok("C3 abrir() otra vez no hace nada", not ctrl.abrir())
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

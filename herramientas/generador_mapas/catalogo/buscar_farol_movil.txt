@@ -22,7 +22,7 @@
 ;  apagado (el farol) va y viene sin parar de un extremo al otro de la vía (7 casillas, a 2,5 u/s, una pasada cada 5,5 s; pieza `brasero` con `ruta` y `vel`, lo único nuevo del motor). La flecha de
 ;  fuego va a 4 u/s: tarda más de un segundo en cruzar dos casillas y, cuando llega, el farol ya no está donde se apuntó, así que en línea recta pasa de largo. Con ᚨ (buscar) la flecha gira hacia el brasero
 ;  APAGADO más cercano (hasta 6 casillas, cono de 60°) y lo persigue. Al encenderse el farol aparece un cofre en la sala.
-;  ALCANCE: una flecha llega a 2,8 casillas con un glifo y +1 por cada flecha más. Desde la fila a dos casillas de la vía bastan fuego + flecha + buscar (solución E, 3 glifos; medido: se enciende a los 1,2 s
+;  ALCANCE: una flecha llega a 4 casillas con un glifo y +1 por cada flecha más, hasta 8 (desde el 18/12/2026; antes, 2,8: las medidas de abajo son de entonces). Desde la fila a dos casillas de la vía bastan fuego + flecha + buscar (solución E, 3 glifos; medido: se enciende a los 1,2 s
 ;  del golpe). Desde más lejos (el farol en un extremo, o 3 o 4 filas de distancia) hacen falta dos flechas (soluciones A a D, medido: 1,1 a 1,4 s). El comprobador usa `reinicia br` para que el instante del
 ;  tiro sea siempre el mismo (el farol sale de 2:2 hacia la derecha: pasa por 5:2 a los 2,8 s, llega a 8:2 a los 5,5 s y vuelve a pasar por 5:2 a los 8,3 s).
 ;  LIMITACIONES: (1) la vía se puede pisar (el motor no tiene una casilla que no se pise y deje pasar las flechas): quien entra en la fila del farol le dispara a lo largo de la vía y lo alcanza sin buscar

@@ -1,17 +1,9 @@
-extends SceneTree
-## M1 · CIFRAS DEL LIBRO (22/11, docs/PLAN_HECHIZOS_2026-11-22.md §9) sin ventana. Lo escribe la sesión HECHIZOS.
+extends "res://herramientas/base_prueba.gd"
+## M1 · CIFRAS DEL LIBRO (22/11) sin ventana. Lo escribe la sesión HECHIZOS.
 ##   godot --headless --fixed-fps 30 --path E:\magic-symbols --script res://herramientas/prueba_cifras_libro.gd
 ## Comprueba: aperturas y tiempo abierto, páginas reescritas (solo las que cambian de receta), lanzamientos por página y receta, encuentros con
 ## más de una página, trazos reconocidos y no, intentos en combate, el guardado (a_dic / desde_dic, también un archivo sin `libro`), que
 ## `cerrar_nivel` vacía lo del nivel y no el total, y que los scripts enganchados cargan.
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -92,10 +84,9 @@ func _initialize() -> void:
 	for ruta in ["res://presentacion/ui/spellbook.gd", "res://magia/lanzador_3d.gd", "res://presentacion/sensacion_3d.gd"]:
 		var s: Script = load(ruta) as Script
 		_ok("7 carga %s" % ruta, s != null and s.can_instantiate())
-		var src: String = FileAccess.get_file_as_string(ruta)
+		var src: String = ConstantesGuion.fuente(s)   # con las capas heredadas (Lanzador3D)
 		_ok("7 %s llama a Estadisticas (M1)" % ruta.get_file(), src.contains("Estadisticas.libro_abierto") or src.contains("Estadisticas.contar_lanzamiento") or src.contains("Estadisticas.empieza_encuentro"))
 
 	Repertoire.paginas = paginas0
 	Estadisticas.reiniciar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

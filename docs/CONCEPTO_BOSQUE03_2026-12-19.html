@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bosque 03 · la senda del guardabosques (plano esquemático)</title>
+<style>
+  body { margin: 0; background: #f3efe6; color: #2b2620; font: 15px/1.5 Georgia, serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 760px 1fr; gap: 28px; }
+  h1 { grid-column: 1 / -1; margin: 0; font-size: 26px; }
+  .sub { grid-column: 1 / -1; margin: -18px 0 0; color: #6b5f50; }
+  svg { background: #dfe8cf; border: 1px solid #b9b09c; border-radius: 6px; }
+  ol { padding-left: 22px; margin: 0; }
+  li { margin-bottom: 10px; }
+  li b { color: #3d2a17; }
+  .tramo { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8a7b66; margin: 18px 0 6px; }
+  .tramo:first-child { margin-top: 0; }
+  .papel { color: #4b2d1b; font-style: italic; }
+  .nota { margin-top: 18px; padding: 10px 12px; background: #fff9ec; border-left: 3px solid #c9a86a; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Bosque 03 · la senda del guardabosques</h1>
+<p class="sub">Plano esquemático, 60 × 44 casillas, el norte arriba. Propuesta del 19/12/2026. Texto completo: docs/CONCEPTO_BOSQUE03_2026-12-19.md</p>
+
+<svg viewBox="0 0 720 528" width="760" height="557" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif">
+  <!-- bosque denso (fondo) -->
+  <rect width="720" height="528" fill="#c9d8b2"/>
+  <!-- lago al norte -->
+  <path d="M0 0 H720 V70 C640 92 600 78 560 96 C520 112 470 84 430 96 L430 60 C400 50 330 50 300 62 L300 100 C250 88 200 108 150 92 C100 78 50 96 0 84 Z" fill="#8fb8c9"/>
+  <text x="120" y="40" font-size="18" fill="#3f6577" font-style="italic">el lago (muro natural)</text>
+  <!-- arroyo: del lago por el oeste y cruzando el sur -->
+  <path d="M110 88 C125 160 95 220 135 262 C165 300 140 350 150 400 C156 440 150 490 158 528" fill="none" stroke="#8fb8c9" stroke-width="14" stroke-linecap="round"/>
+  <!-- claros (zonas transitables) -->
+  <g fill="#e9e2c8" stroke="#bfb28e" stroke-width="1.5">
+    <ellipse cx="370" cy="150" rx="78" ry="46"/>        <!-- patio cabaña -->
+    <ellipse cx="370" cy="300" rx="66" ry="46"/>        <!-- cruce -->
+    <ellipse cx="150" cy="250" rx="58" ry="40" />
+    <ellipse cx="600" cy="190" rx="66" ry="44"/>        <!-- los que no se ven -->
+    <ellipse cx="590" cy="350" rx="58" ry="40" />
+    <ellipse cx="300" cy="400" rx="62" ry="36"/>        <!-- trampa senda -->
+    <ellipse cx="210" cy="455" rx="50" ry="30"/>        <!-- cobertizo suelo -->
+    <ellipse cx="640" cy="440" rx="50" ry="30"/>        <!-- épico jabalí -->
+    <ellipse cx="470" cy="390" rx="40" ry="26"/>        <!-- jabalí / limos -->
+  </g>
+  <!-- caminos -->
+  <g fill="none" stroke="#b08a5a" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 0">
+    <path d="M10 500 C60 500 110 470 150 462"/>                         <!-- llegada desde Sumicio -->
+    <path d="M150 462 C175 458 190 456 210 455"/>                      <!-- puente → cobertizo -->
+    <path d="M210 455 C240 440 260 420 300 400"/>                      <!-- → trampa -->
+    <path d="M300 400 C330 370 350 340 370 300"/>                      <!-- → cruce -->
+    <path d="M370 300 C300 280 220 270 150 250"/>                      <!-- → muíño -->
+    <path d="M370 300 C450 260 520 220 600 190"/>                      <!-- → los que no se ven -->
+    <path d="M370 300 C430 330 520 340 590 350"/>                      <!-- → foso -->
+    <path d="M370 300 C420 340 450 370 470 390 C540 410 600 425 640 440"/>  <!-- → jabalí → épico -->
+    <path d="M370 300 C372 250 372 220 370 190"/>                      <!-- → cancela -->
+  </g>
+  <!-- senda de la orilla (cerrada hasta el final) -->
+  <path d="M440 130 C500 110 560 112 620 90 C660 76 690 60 705 40" fill="none" stroke="#b08a5a" stroke-width="5" stroke-dasharray="8 7"/>
+  <!-- huellas -->
+  <g fill="#6d5a45">
+    <circle cx="520" cy="112" r="3"/><circle cx="534" cy="106" r="3"/><circle cx="556" cy="110" r="3"/><circle cx="572" cy="102" r="3"/><circle cx="600" cy="98" r="3"/><circle cx="616" cy="90" r="3"/>
+  </g>
+  <!-- niebla de la orilla -->
+  <ellipse cx="370" cy="232" rx="46" ry="22" fill="#e6e9ec" opacity="0.9"/>
+  <!-- cabaña -->
+  <rect x="345" y="92" width="50" height="36" fill="#7a6a58" stroke="#3d2f22" stroke-width="2"/>
+  <path d="M340 94 L370 72 L400 94 Z" fill="#4c5560" stroke="#2c3238" stroke-width="2"/>
+  <!-- cancela -->
+  <line x1="350" y1="192" x2="390" y2="192" stroke="#5a3d22" stroke-width="5"/>
+  <!-- castaño -->
+  <circle cx="275" cy="165" r="20" fill="#6f8f4a" stroke="#4a6230" stroke-width="2"/>
+  <!-- boca de la cueva -->
+  <path d="M690 20 Q706 4 718 22 L718 44 L690 44 Z" fill="#2f2a26"/>
+  <!-- puente de zarcillos -->
+  <rect x="136" y="449" width="28" height="26" fill="#a9a59a" stroke="#5e5a52" stroke-width="2" transform="rotate(-10 150 462)"/>
+
+  <!-- números -->
+  <g font-size="15" font-weight="bold" text-anchor="middle">
+    <g fill="#fff" stroke="#3d2a17" stroke-width="1.5">
+      <circle cx="28" cy="486" r="13"/><circle cx="150" cy="428" r="13"/><circle cx="210" cy="425" r="13"/>
+      <circle cx="300" cy="370" r="13"/><circle cx="600" cy="158" r="13"/>
+      <circle cx="275" cy="135" r="13"/><circle cx="370" cy="58" r="13"/>
+      <circle cx="680" cy="64" r="13"/><circle cx="150" cy="218" r="13"/><circle cx="590" cy="318" r="13"/><circle cx="318" cy="232" r="13"/><circle cx="640" cy="412" r="13"/><circle cx="370" cy="270" r="13"/>
+    </g>
+    <g fill="#3d2a17">
+      <text x="28" y="491">A</text><text x="150" y="433">B</text><text x="210" y="430">C</text>
+      <text x="300" y="375">1</text><text x="600" y="163">3</text>
+      <text x="275" y="140">D</text><text x="370" y="63">F</text>
+      <text x="680" y="69">G</text><text x="640" y="417">E</text><text x="370" y="275">✛</text><text x="150" y="223">2</text><text x="590" y="323">5</text><text x="318" y="237">4</text>
+    </g>
+  </g>
+  <g font-size="12" fill="#3d2a17">
+    <text x="16" y="520">desde Monte Sumicio</text>
+    <text x="436" y="384">jabalí · limos</text><text x="118" y="268">sequeiro</text><text x="560" y="372">cuesta</text>
+    <text x="470" y="140" font-style="italic">huellas y niebla</text>
+    <text x="410" y="214">cancela (llave)</text>
+  </g>
+</svg>
+
+<div>
+  <div class="tramo">Tramo 1 · la entrada</div>
+  <ol type="A" style="list-style-type: upper-alpha">
+    <li><b>Llegada.</b> La senda secundaria baja desde Monte Sumicio (marcas de hacha en los troncos).</li>
+    <li><b>La pontella.</b> Una losa de Leonardo cruza el arroyo (sin puzle).</li>
+    <li><b>Cobertizo del espantajo.</b> Cofre legendario: <b>suelo</b>.</li>
+  </ol>
+  <div class="tramo">Puzles (fuego, sin flecha ni agua)</div>
+  <ol>
+    <li><b>La trampa en la senda.</b> Fuego + suelo en el raíl del espantajo. <span class="papel">Papel 1.</span></li>
+    <li><b>El sequeiro.</b> Fuego + suelo en el hogar y andar a la puerta mientras arde. <span class="papel">Papel 2.</span></li>
+    <li><b>El arcón de las colmenas.</b> Fuego + haz sostenido funde la cera. <span class="papel">Papel 4: la llave.</span></li>
+    <li><b>El paso de la niebla.</b> Fuego + haz de brasero en brasero; la luz aparta la niebla. <span class="papel">Papel 3.</span></li>
+    <li><b>La cuesta de los limos</b> (opcional). Muro de fuego al pie de la cuesta.</li>
+  </ol>
+  <p><b>E · El jabalí y el suelo</b> (épico opcional): fuego en el suelo donde va a embestir.</p>
+  <div class="tramo">Tramo 3 · la orilla y la cabaña</div>
+  <ol type="A" start="4" style="list-style-type: upper-alpha">
+    <li><b>El castaño.</b> Con los cuatro papeles, la llave abre la cancela.</li>
+    <li style="list-style:none;margin-left:-22px"><b>F · La cabaña.</b> Refugio y el <span class="papel">papel 5</span>, con el mapa del lago: manda a la cueva.</li>
+    <li style="list-style:none;margin-left:-22px"><b>G · Boca de la cueva.</b> La senda de la orilla se abre al salir de la cabaña.</li>
+  </ol>
+  <div class="nota">Ningún puzle pide flecha ni agua (el agua se da después del Canouro). Enemigos: jabalíes de madera y limos de agua y de tierra; ni goblins ni canouros. Falta decidir quién manda a Mid a la cueva (Decide Pablo).</div>
+</div>
+</main>
+</body>
+</html>

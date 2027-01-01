@@ -1,5 +1,5 @@
 class_name Pulsador3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## PULSADOR (Fase 13.8 · laboratorio de puzles de agua, 15/10, Juego). El DISPARADOR genérico de un puzle (escenas/puzle.gd, 12.3:
 ## Disparador → Condición → Acción): algo que el jugador activa y que avisa con `pulsado`. Quien lo escucha decide qué pasa.
@@ -46,10 +46,16 @@ var _avisado_ligero: bool = false
 var activo: bool = false                  ## pulsado y aún sin rearmar (o pisado)
 var veces: int = 0                         ## cuántas veces se ha disparado (para las pruebas)
 var _t_rearme: float = 0.0
+## 29/12/2026 · `vaso=sano|rajado` (solo modo agua): el agua que se ve es el reloj de verdad (llena al mojarla, seca justo al rearmarse) y la
+## rajada lo enseña antes de lanzar nada: muesca en el borde, raja por el lado de la cámara, chorretón, charquito (solo dibujo) y una gota.
+## "" = como siempre.
+var vaso: String = ""
 var _t_lectura: float = 0.0
 var _cuerpo: Node3D = null                 ## la losa o el botón (un MeshInstance3D) o, con `modelo`, la escena de la placa
 var _mat: StandardMaterial3D = null
 var _y_sin_peso: float = INF
+var cuerdas_rotas: int = 0                 ## 26/12: las de su conexión que se han quemado: pisada, no tira de nada hasta que vuelven (`estructura_cuerda_3d.gd`)
+var _hundida_sin_cuerda: bool = false      ## …y sigue hundida mientras tenga peso encima
 var _hundimiento_visual: float = 0.0
 var _tween_hundimiento: Tween
 
@@ -110,6 +116,54 @@ const ANCHO_PILA: float = 1.05
 const ANCHO_PEDESTAL: float = 1.1
 
 
+## 25/12/2026 · LA CUNA (Pablo: «lo que se empuja es redondo y encaja en un hueco redondo»): la placa de PESO de una casilla es un hueco donde se mete la bola. En ruinas, `go_placa`
+## (brocal fijo y losa con cuenco); en el resto, `ca_placa` (marco de tablas). `_cuerpo` = el hijo `tabla`, que es lo que se hunde. Solo aspecto. Sin el modelo, la placa de antes.
+const CUNA_RUINAS: Dictionary = {"ruta": "res://arte/gondemunde/go_placa.glb", "escala": 1.0, "alza": 0.0, "tabla": 0.0, "hondo": 0.07, "centro": 0.072, "borde": 0.128}
+const CUNA_BOSQUE: Dictionary = {"ruta": "res://arte/bosque03/ca_placa.glb", "escala": 0.9, "alza": 0.06, "tabla": 0.11, "hondo": 0.07, "centro": -0.1, "borde": 0.19}
+var _cuna: Dictionary = {}                 ## la de arriba que se ha montado ({} = no hay)
+var _hondo_peso: float = HUNDIDO_PESO
+
+
+func _poner_cuna(c: Dictionary) -> bool:
+	if peso_min <= 0 or not bandeja.is_empty() or not ResourceLoader.exists(String(c["ruta"])):
+		return false
+	var escena: PackedScene = load(String(c["ruta"])) as PackedScene
+	var n: Node3D = escena.instantiate() as Node3D if escena != null else null
+	if n == null:
+		return false
+	var tabla: Node3D = n.find_child("tabla", true, false) as Node3D
+	if tabla == null:
+		n.free()
+		return false
+	n.name = "cuna"
+	n.scale = Vector3.ONE * float(c["escala"])
+	n.position.y = float(c["alza"])
+	add_child(n)
+	if c == CUNA_BOSQUE:
+		# Herrajes fijos. Solo se hunde la tabla interior.
+		var herrajes := preload("res://arte/bosque03/herrajes_placa.scn").instantiate()
+		n.add_child(herrajes)
+	tabla.position.y += float(c["tabla"])
+	_cuerpo = tabla
+	_cuna = c
+	_hondo_peso = float(c["hondo"])
+	add_to_group("cuna_bola")
+	return true
+
+
+## Cuánto baja (o sube) su dibujo una bola que está en `g`: dentro del cuenco, lo que marque la tabla (baja con ella); al entrar, pasa por encima del marco. 0 = fuera.
+func apoyo_bola(g: Vector3) -> float:
+	var d: float = Vector2(g.x - global_position.x, g.z - global_position.z).length()
+	if _cuna.is_empty() or d >= 1.5 or absf(g.y - global_position.y) > 0.4:
+		return 0.0
+	var k: float = float(_cuna["escala"])
+	var centro: float = float(_cuna["alza"]) + (_cuerpo.position.y + float(_cuna["centro"])) * k
+	var borde: float = float(_cuna["alza"]) + float(_cuna["borde"]) * k
+	if d >= 1.0:
+		return lerpf(borde, 0.0, (d - 1.0) / 0.5)
+	return lerpf(centro, borde, clampf((d - 0.2) / 0.8, 0.0, 1.0))
+
+
 func _dibujar() -> void:
 	if modo == "agua" and USAR_EMBUDO:
 		_dibujar_embudo()
@@ -167,9 +221,21 @@ func _dibujar() -> void:
 ## `placa_peso`. El hundimiento, el brillo y la vuelta los hace la propia pieza (sus estados); el sonido y los rótulos siguen siendo los de aquí.
 ## `USAR_PIEZA = false` vuelve a los cilindros. Las pruebas sin modelos (`PiezaPuzle3D.usar_modelos = false`) tampoco pasan por aquí.
 const USAR_PIEZA: bool = true
+## 22/12/2026 · BÁSCULA (`bandeja=<casillas>`, con `peso=`): la placa de peso ocupa varias casillas y suma lo que haya en todas. Se dibuja con `bandeja_peso_3d.gd`.
+var bandeja: Array = []
+var balanza: bool = false        ## 25/12: `balanza=si` con `bandeja=` de dos casillas: se dibuja como balanza de dos platos (`balanza_peso_3d.gd`); la cuenta es la misma
+var _bandeja: Node3D = null
+var _peso_visto: int = -1
 var _pieza: PiezaPuzle3D = null
 func _dibujar_pieza() -> bool:
 	if modo == "presencia" and peso_min > 0:
+		if not bandeja.is_empty():
+			_bandeja = (load("res://objetos/balanza_peso_3d.gd" if balanza else "res://objetos/bandeja_peso_3d.gd") as GDScript).new()
+			add_child(_bandeja)
+			_bandeja.call("montar", bandeja, celda, peso_min)
+			return true
+		if _poner_cuna(CUNA_BOSQUE):
+			return true
 		if not ResourceLoader.exists(PLACA_PESO):
 			return false
 		_cuerpo = (load(PLACA_PESO) as PackedScene).instantiate() as Node3D
@@ -246,6 +312,9 @@ func _dibujar_campana() -> bool:
 func _dibujar_ruinas() -> bool:
 	match modo:
 		"presencia":
+			if _poner_cuna(CUNA_RUINAS):
+				_sin_rotulo = true
+				return true
 			var losa: Node3D = activador("losa_peso" if peso_min > 0 else "losa_pisar")
 			if losa != null:
 				add_child(losa)
@@ -369,7 +438,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if modo != "palanca" or not ev.is_action_pressed("interactuar", false):     # E, sin repetición
 		return
 	if _jugadora_cerca(ALCANCE_PALANCA):
-		pulsar()
+		pulsar(true)
 		get_viewport().set_input_as_handled()
 
 
@@ -480,6 +549,7 @@ func _dibujar_embudo() -> void:
 	_embudo_agua.position = Vector3(0.0, 0.252, 0.0)
 	cono.add_child(_embudo_agua)
 	_sin_rotulo = true
+	_poner_raja()
 
 
 func _dibujar_embudo_meshy() -> void:
@@ -500,6 +570,7 @@ func _dibujar_embudo_meshy() -> void:
 	_embudo_modelo.add_child(_embudo_agua)   # en unidades del GLB: la malla sale de sus medidas
 	_poner_nivel_embudo(0.0)
 	_sin_rotulo = true
+	_poner_raja()
 
 
 ## Nivel del embudo de 0 (seco: fondo) a 1 (casi rebosa por la parte baja del borde, la de delante).
@@ -530,6 +601,7 @@ func orientar_cano(d: Vector3, por: Vector3 = Vector3.INF) -> void:
 		off.y = 0.0
 		var lado: Vector3 = off - d * off.dot(d)
 		giro.global_position -= lado
+	_poner_raja()                            # el embudo ha girado: la raja se vuelve a poner mirando a la cámara
 
 
 ## Punto global de la boca del caño (abajo, donde el agua sale al surco). Sin el GLB, el centro.
@@ -542,6 +614,12 @@ func salida_cano() -> Vector3:
 ## El agua entra en el embudo: la boca se llena, salpica y se vacía por el caño (en ~1 s).
 func _llenar_embudo() -> void:
 	if _embudo_agua == null or not is_inside_tree():
+		return
+	if vaso != "":
+		# Con `vaso` no hay animación propia: se llena de golpe y el nivel lo lleva el reloj del rearme (`_process`).
+		_pintar_vaso(1.0)
+		if get_parent() is Node3D:
+			preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent() as Node3D, global_position + Vector3(0.0, 1.15, 0.0), "gota", Color(0.45, 0.7, 1.0), 10, 1.3)
 		return
 	if _embudo_modelo != null:
 		# Se llena de golpe y se vacía por el fondo: lento al principio (arriba la boca es ancha) y rápido al final (Torricelli en un cono).
@@ -559,6 +637,332 @@ func _llenar_embudo() -> void:
 	tw.tween_property(_mat_lamina, "albedo_color:a", 0.0, 0.7)
 	if get_parent() is Node3D:
 		preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent() as Node3D, global_position + Vector3(0.0, 0.95, 0.0), "gota", Color(0.45, 0.7, 1.0), 10, 1.3)
+
+
+## --- VASO SANO O RAJADO (29/12/2026) ---
+const PASOS_VASO: float = 48.0               ## escalones del nivel (la malla del agua solo se rehace al cambiar de escalón)
+const NIVEL_VASO_MIN: float = 0.3            ## mientras está activo se ve agua, aunque quede poco reloj
+const CADA_GOTA: float = 1.3                 ## s entre dos gotas de la rajada
+const CELDA_RAYO: float = 0.08               ## u de la rejilla con la que se busca la piel del embudo
+## La raja vista de frente: (x, u por debajo del borde). Baja quebrada desde la muesca hasta donde el embudo se une al pie.
+const TRAZO_RAJA: Array = [Vector2(0.0, 0.14), Vector2(-0.13, 0.2), Vector2(0.11, 0.26), Vector2(-0.09, 0.33), Vector2(0.07, 0.38), Vector2(-0.01, 0.43)]
+const MUESCA_MEDIA: float = 0.39             ## medio ancho de la muesca en el borde
+const MUESCA_HONDO: float = 0.32
+const LenguaGota = preload("res://objetos/lengua_cerrojo_3d.gd")
+var _fuga: Node3D = null                     ## todo lo de la rajada (mira siempre a +Z: no cuelga del giro del embudo)
+var _chorro_raja: MeshInstance3D = null      ## el agua que se escapa (se ve mientras hay agua)
+var _mallas_enteras: Dictionary = {}         ## MeshInstance3D → su malla sin muesca
+var _rejilla_piel: Dictionary = {}           ## Vector2i → vértices (de tres en tres) del frente
+var _eje: Vector3 = Vector3.ZERO             ## el eje del embudo (`orientar_cano` lo corre de lado): la rejilla y `_fuga` van centradas en él
+var _gota_desde: Vector3 = Vector3.ZERO
+var _t_gota: float = 0.0
+var _mat_gota: StandardMaterial3D = null
+
+
+## El agua que se ve con `vaso`: `resto` = parte del reloj que queda (1 recién mojada, 0 seca).
+func _pintar_vaso(resto: float) -> void:
+	var n: float = 0.0 if resto <= 0.0 else ceilf(lerpf(NIVEL_VASO_MIN, 1.0, minf(resto, 1.0)) * PASOS_VASO) / PASOS_VASO
+	if _chorro_raja != null:
+		_chorro_raja.visible = n > 0.0
+		_chorro_raja.scale.x = 0.6 + 0.4 * n
+	if _embudo_agua == null or is_equal_approx(n, _nivel_embudo):
+		return
+	if _embudo_modelo != null:
+		_poner_nivel_embudo(n)
+		return
+	_nivel_embudo = n
+	_mat_lamina.albedo_color.a = 0.9 if n > 0.0 else 0.0
+
+
+func _local_de(n: Node3D) -> Transform3D:
+	var t: Transform3D = Transform3D.IDENTITY
+	var x: Node = n
+	while x != null and x != self:
+		if x is Node3D:
+			t = (x as Node3D).transform * t
+		x = x.get_parent()
+	return t
+
+
+## Las mallas de piedra y bronce (sin la lámina de agua ni lo de la raja).
+func _mallas_vaso() -> Array:
+	var r: Array = []
+	for h in find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = h as MeshInstance3D
+		if mi.mesh == null or mi == _embudo_agua or (_fuga != null and _fuga.is_ancestor_of(mi)):
+			continue
+		r.append(mi)
+	return r
+
+
+## Reparte en una rejilla (x, y) los triángulos del frente, para buscar la piel con rayos sin recorrer los 14.000 en cada uno.
+func _rejillar() -> void:
+	_rejilla_piel.clear()
+	for mi in _mallas_vaso():
+		var t: Transform3D = _local_de(mi)
+		var caras: PackedVector3Array = (mi as MeshInstance3D).mesh.get_faces()
+		for i in range(0, caras.size() - 2, 3):
+			var a: Vector3 = t * caras[i] - _eje
+			var b: Vector3 = t * caras[i + 1] - _eje
+			var c: Vector3 = t * caras[i + 2] - _eje
+			if maxf(a.z, maxf(b.z, c.z)) < -0.05 or minf(a.x, minf(b.x, c.x)) > 0.45 or maxf(a.x, maxf(b.x, c.x)) < -0.45:
+				continue
+			for gx in range(floori(minf(a.x, minf(b.x, c.x)) / CELDA_RAYO), floori(maxf(a.x, maxf(b.x, c.x)) / CELDA_RAYO) + 1):
+				for gy in range(floori(minf(a.y, minf(b.y, c.y)) / CELDA_RAYO), floori(maxf(a.y, maxf(b.y, c.y)) / CELDA_RAYO) + 1):
+					var k := Vector2i(gx, gy)
+					if not _rejilla_piel.has(k):
+						_rejilla_piel[k] = []
+					(_rejilla_piel[k] as Array).append_array([a, b, c])
+
+
+## Las z (de delante atrás) que corta un rayo que entra desde +Z por (x, y).
+func _cortes(x: float, y: float) -> Array:
+	var zs: Array = []
+	var tri: Array = _rejilla_piel.get(Vector2i(floori(x / CELDA_RAYO), floori(y / CELDA_RAYO)), [])
+	for i in range(0, tri.size(), 3):
+		var p: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, y, 3.0), Vector3(0.0, 0.0, -1.0), tri[i], tri[i + 1], tri[i + 2])
+		if p != null:
+			zs.append((p as Vector3).z)
+	zs.sort()
+	zs.reverse()
+	return zs
+
+
+## El punto de la piel en (x, y), un pelo por delante; si por ahí ya no hay pieza (por encima del borde), baja hasta encontrarla.
+func _piel(x: float, y: float, fuera: float = 0.014) -> Vector3:
+	var yy: float = y
+	for i in range(60):
+		var zs: Array = _cortes(x, yy)
+		if not zs.is_empty():
+			return Vector3(x, yy + fuera * 0.5, float(zs[0]) + fuera)
+		yy -= 0.01
+	return Vector3(x, y, 0.45)
+
+
+func _borde_en(x: float) -> float:
+	var y: float = 1.6
+	while y > 0.3:
+		if not _cortes(x, y).is_empty():
+			return y
+		y -= 0.005
+	return 1.0
+
+
+func _mate(color: Color, rugoso: float = 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = rugoso
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if color.a < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m
+
+
+func _malla_de(tri: PackedVector3Array, mat: Material, nombre: String) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v in tri:
+		st.set_uv(Vector2(v.x, v.y + v.z) * 3.0)
+		st.add_vertex(v)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = nombre
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_fuga.add_child(mi)
+	return mi
+
+
+## Una cinta pegada a la piel por `puntos` (x, y de frente) con un ancho en cada uno.
+func _cinta(puntos: Array, anchos: Array, fuera: float, corre: float = 0.0) -> PackedVector3Array:
+	var filas: Array = []
+	for k in range(puntos.size() - 1):
+		var a: Vector2 = puntos[k]
+		var b: Vector2 = puntos[k + 1]
+		var n: int = maxi(1, ceili(a.distance_to(b) / 0.02))
+		var lado: Vector2 = (b - a).normalized().orthogonal()
+		if lado.x < 0.0:
+			lado = -lado
+		for i in range(n + 1):
+			var f: float = float(i) / float(n)
+			var c: Vector2 = a.lerp(b, f) + lado * corre
+			var w: float = lerpf(float(anchos[k]), float(anchos[k + 1]), f)
+			var fila: Array = []
+			for j in range(5):
+				var q: Vector2 = c + lado * w * (float(j) / 4.0 - 0.5)
+				fila.append(_piel(q.x, q.y, fuera))
+			filas.append(fila)
+	var tri := PackedVector3Array()
+	for i in range(filas.size() - 1):
+		for j in range(4):
+			tri.append_array([filas[i][j], filas[i][j + 1], filas[i + 1][j + 1], filas[i][j], filas[i + 1][j + 1], filas[i + 1][j]])
+	return tri
+
+
+## Una mancha redondeada e irregular en el suelo.
+static func _mancha(centro: Vector3, ancho: float, fondo: float, fase: float) -> PackedVector3Array:
+	var tri := PackedVector3Array()
+	var borde: Array = []
+	for i in range(32):
+		var a: float = TAU * float(i) / 32.0
+		var r: float = 1.0 + 0.14 * sin(3.0 * a + fase) + 0.09 * sin(5.0 * a + 2.0 * fase)
+		borde.append(centro + Vector3(cos(a) * ancho * r, 0.0, sin(a) * fondo * r))
+	for i in range(32):
+		tri.append_array([centro, borde[i], borde[(i + 1) % 32]])
+	return tri
+
+
+## Quita de las mallas el trozo en V del borde (por delante): recorta los triángulos por la línea, sin mover ni estirar ninguno.
+func _cortar_muesca(vertice_y: float) -> void:
+	var m: float = MUESCA_HONDO / MUESCA_MEDIA
+	for h in _mallas_vaso():
+		var mi: MeshInstance3D = h
+		var t: Transform3D = _local_de(mi)
+		var entera: Mesh = mi.mesh
+		var nueva := ArrayMesh.new()
+		var tocada: bool = false
+		for s in range(entera.get_surface_count()):
+			var arr: Array = entera.surface_get_arrays(s)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for tr in range(0, idx.size() - 2, 3):
+				var poli: Array = []
+				var media := Vector3.ZERO
+				for e in range(3):
+					var i: int = idx[tr + e]
+					var p: Vector3 = t * vs[i] - _eje
+					media += p / 3.0
+					poli.append([vs[i], ns[i], uvs[i] if uvs.size() == vs.size() else Vector2.ZERO, p.y - vertice_y - m * p.x, p.y - vertice_y + m * p.x])
+				var trozos: Array = [poli]
+				if media.z > 0.12 and media.y > vertice_y - 0.1:
+					# fuera de la V = lo que está bajo un lado, más lo que estando sobre ese está bajo el otro
+					trozos = [_medio(poli, 3, false), _medio(_medio(poli, 3, true), 4, false)]
+					if (trozos[1] as Array).size() != 0 or (trozos[0] as Array).size() != 3:
+						tocada = true
+				for q in trozos:
+					for e in range(1, (q as Array).size() - 1):
+						for v in [q[0], q[e], q[e + 1]]:
+							st.set_normal(v[1])
+							st.set_uv(v[2])
+							st.add_vertex(v[0])
+			st.generate_tangents()
+			st.commit(nueva)
+			nueva.surface_set_material(s, entera.surface_get_material(s))
+		if tocada:
+			_mallas_enteras[mi] = entera
+			mi.mesh = nueva
+
+
+## Sutherland–Hodgman por el valor `k` de cada vértice [pos, normal, uv, lado_a, lado_b]: lo que queda por encima (o por debajo) de 0.
+static func _medio(poli: Array, k: int, encima: bool) -> Array:
+	var res: Array = []
+	for i in range(poli.size()):
+		var a: Array = poli[i]
+		var b: Array = poli[(i + 1) % poli.size()]
+		var a_in: bool = (float(a[k]) > 0.0) == encima
+		var b_in: bool = (float(b[k]) > 0.0) == encima
+		if a_in:
+			res.append(a)
+		if a_in != b_in:
+			var f: float = float(a[k]) / (float(a[k]) - float(b[k]))
+			res.append([(a[0] as Vector3).lerp(b[0], f), (a[1] as Vector3).lerp(b[1], f).normalized(), (a[2] as Vector2).lerp(b[2], f),
+					lerpf(a[3], b[3], f), lerpf(a[4], b[4], f)])
+	return res
+
+
+## Monta (o rehace) la fuga de una pila rajada, siempre por el lado de +Z, que es desde donde mira la cámara.
+func _poner_raja() -> void:
+	if vaso != "rajado" or modo != "agua":
+		return
+	for mi in _mallas_enteras:
+		(mi as MeshInstance3D).mesh = _mallas_enteras[mi]
+	_mallas_enteras.clear()
+	if _fuga != null:
+		remove_child(_fuga)
+		_fuga.queue_free()
+		_fuga = null
+	_eje = Vector3.ZERO
+	if _embudo_modelo != null:
+		_eje = _local_de(_embudo_modelo) * AcueductoMeshy.v3(AcueductoMeshy.m("embudo")["boca_centro"])
+		_eje.y = 0.0
+	_rejillar()
+	_fuga = Node3D.new()
+	_fuga.name = "Fuga"
+	_fuga.position = _eje
+	add_child(_fuga)
+	var borde: float = _borde_en(0.0)
+	var negro: StandardMaterial3D = _mate(Color(0.025, 0.018, 0.014))
+	negro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var rotura: StandardMaterial3D = _mate(Color(0.94, 0.72, 0.38), 0.52)            # el canto recién partido: bronce sin pátina
+	# La muesca: el canto con su grosor (de la cara de fuera a la de dentro) y un reborde negro por fuera.
+	var vertice := Vector2(0.0, borde - MUESCA_HONDO)
+	var lados: Array = [Vector2(-MUESCA_MEDIA, _borde_en(-MUESCA_MEDIA)), Vector2(MUESCA_MEDIA, _borde_en(MUESCA_MEDIA))]
+	var canto := PackedVector3Array()
+	for lado in lados:
+		var antes: Array = []
+		for i in range(9):
+			var q: Vector2 = vertice.lerp(lado, float(i) / 8.0)
+			var fuera: Vector3 = _piel(q.x, q.y, 0.0)
+			var dentro: Vector3 = fuera - Vector3(0.0, 0.0, 0.06)
+			for z in _cortes(fuera.x, fuera.y):
+				if float(z) < fuera.z - 0.008 and float(z) > fuera.z - 0.16:
+					dentro.z = float(z)
+					break
+			if not antes.is_empty():
+				canto.append_array([antes[0], antes[1], dentro, antes[0], dentro, fuera])
+			antes = [fuera, dentro]
+	_malla_de(canto, rotura, "Canto")
+	var orilla := PackedVector3Array()
+	for lado in lados:
+		var fin: Vector2 = vertice.lerp(lado, 0.93)
+		orilla.append_array(_cinta([vertice + Vector2(0.0, -0.02), fin + Vector2(0.0, -0.025)], [0.115, 0.078], 0.018))
+	_malla_de(orilla, negro, "Muesca")
+	# La raja: trazo quebrado y grueso, con dos grietas cortas que salen de él.
+	var trazo: Array = TRAZO_RAJA.map(func(q: Vector2) -> Vector2: return Vector2(q.x, borde - q.y - (MUESCA_HONDO - 0.14)))
+	var anchos: Array = [0.16, 0.105, 0.095, 0.085, 0.065, 0.035]
+	var raja := _cinta(trazo, anchos, 0.024)
+	raja.append_array(_cinta([trazo[1], (trazo[1] as Vector2) + Vector2(-0.09, -0.04)], [0.055, 0.012], 0.024))
+	raja.append_array(_cinta([trazo[3], (trazo[3] as Vector2) + Vector2(0.1, -0.045)], [0.05, 0.01], 0.024))
+	_malla_de(raja, negro, "Raja")
+	# Una sola arista de bronce expuesto separa la fisura de la pátina en sombra.
+	_malla_de(_cinta(trazo, [0.044, 0.04, 0.035, 0.03, 0.02, 0.01], 0.029, 0.055), rotura, "Arista")
+	# El chorretón húmedo bajo la raja, hasta el suelo.
+	var pie: Vector2 = trazo[trazo.size() - 1]
+	var chorreton: Array = [pie + Vector2(0.0, 0.08), Vector2(pie.x - 0.02, pie.y - 0.14), Vector2(pie.x + 0.015, 0.2), Vector2(pie.x, 0.03)]
+	_malla_de(_cinta(chorreton, [0.14, 0.22, 0.24, 0.34], 0.012), _mate(Color(0.035, 0.035, 0.03, 0.7), 0.1), "Chorreton")
+	# El charquito: SOLO dibujo (ni estado del suelo ni agua de la simulación).
+	var frente: float = _piel(pie.x, 0.12, 0.0).z
+	var centro := Vector3(pie.x + 0.04, 0.022, frente + 0.2)
+	_malla_de(_mancha(centro, 0.56, 0.38, 0.0), _mate(Color(0.035, 0.035, 0.03, 0.55), 0.25), "Humedad")      # la piedra mojada alrededor
+	_malla_de(_mancha(centro + Vector3(0.02, 0.008, 0.02), 0.52, 0.34, 2.1), _mate(Color(0.16, 0.34, 0.41, 0.84), 0.05), "Charco")      # agua quieta: con luz de la escena (la aprobada no la recibe y brillaba en la penumbra)
+	# El agua que se escapa por la raja: un arco del embudo al charco.
+	var sale: Vector3 = _piel((trazo[3] as Vector2).x, (trazo[3] as Vector2).y, 0.0)
+	var chorro := PackedVector3Array()
+	var anterior: Array = []
+	for i in range(11):
+		var f: float = float(i) / 10.0
+		var c := Vector3(0.02 * sin(f * 9.0), lerpf(sale.y, 0.03, f * f), lerpf(sale.z, centro.z + 0.24, f))
+		var r: float = lerpf(0.05, 0.022, f) * (1.0 + 0.16 * sin(f * 21.0))      # irregular: un chorro, no una barra
+		var aro: Array = []
+		for j in range(7):
+			var g: float = TAU * float(j) / 6.0
+			aro.append(c + Vector3(cos(g) * r, sin(g) * r * 0.5, sin(g) * r * 0.85))
+		if not anterior.is_empty():
+			for j in range(6):
+				chorro.append_array([anterior[j], anterior[j + 1], aro[j + 1], anterior[j], aro[j + 1], aro[j]])
+		anterior = aro
+	_chorro_raja = _malla_de(chorro, AcueductoMeshy.material_agua(true), "Chorro")
+	_chorro_raja.position.x = sale.x
+	_chorro_raja.visible = _nivel_embudo > 0.0
+	_gota_desde = _piel(pie.x, pie.y, 0.04)
+	_mat_gota = _mate(Color(0.5, 0.72, 0.92, 0.9), 0.15)
+	_rejilla_piel.clear()
+	_cortar_muesca(vertice.y)
 
 
 ## Escala `n` (uniforme) para que su huella mayor mida `ancho` y apoya su base en y = 0. Devuelve la altura resultante.
@@ -618,10 +1022,6 @@ func bebe_materia(elemento: String) -> bool:
 	return _embudo_agua != null and elemento == "agua"
 
 
-func carried_element() -> RuneData:
-	return null
-
-
 func nivel_altura() -> int:
 	return 0 if modo == "presencia" else 1
 
@@ -631,8 +1031,11 @@ func punto_activacion() -> Vector3:
 
 
 ## Para las pruebas y los botones de la interfaz: dispararlo sin hechizo.
-func pulsar() -> void:
+func pulsar(de_jugadora: bool = false) -> void:
 	if not activo:
+		if modo == "palanca":      # MS-858: antes de disparar, para que en el registro salga por delante de lo que provoca
+			PlayLog.event("palanca_usada", {"celda": [celda.x, celda.y], "id": "" if str(name).begins_with("@") else str(name),
+				"tipo": "pulsador", "estado": "activada", "jugadora": de_jugadora})
 		_disparar(modo)
 
 
@@ -654,7 +1057,7 @@ func _disparar(como: String) -> void:
 		if is_inf(_y_sin_peso): _y_sin_peso = _cuerpo.position.y
 		# 3/12 (Pablo: «deja un clic visible cuando pones peso y una animación de meterse para dentro»): la placa de PESO se hundía entre 1,4 y 5 cm en
 		# 0,09 s, que desde la cámara no se ve. Ahora baja `HUNDIDO_PESO` (10 cm, según el peso), se pasa un poco y se asienta (el «clac»).
-		var hondo: float = 0.12 if modo != "presencia" else (HUNDIDO_PESO if peso_min > 0 else HUNDIDO_PLACA)
+		var hondo: float = 0.12 if modo != "presencia" else (_hondo_peso if peso_min > 0 else HUNDIDO_PLACA)
 		_hundimiento_visual = hondo * (clampf(float(peso_en_casilla())/float(peso_min),0.5,1.25) if peso_min>0 else 1.0)
 		if _tween_hundimiento != null and _tween_hundimiento.is_valid(): _tween_hundimiento.kill()
 		_tween_hundimiento = create_tween()
@@ -748,8 +1151,8 @@ func _rotulo(texto: String, color: Color) -> void:
 	tr.tween_callback(rot.queue_free)
 
 
-func _rearmar() -> void:
-	activo = false
+## La placa o el botón vuelve arriba (solo lo que se ve).
+func _subir() -> void:
 	if _pieza != null:
 		_pieza.poner_estado("arriba")
 	elif _embudo_agua != null:
@@ -761,6 +1164,15 @@ func _rearmar() -> void:
 		_tween_hundimiento.tween_property(_cuerpo,"position:y",_y_sin_peso,0.14)
 		if _mat != null:
 			_mat.emission_enabled = false
+
+
+func _rearmar() -> void:
+	activo = false
+	if vaso != "":
+		_pintar_vaso(0.0)
+	_hundida_sin_cuerda = cuerdas_rotas > 0 and _alguien_encima()
+	if not _hundida_sin_cuerda:
+		_subir()
 	# 6/12/2026: `soltado` sale también al rearmarse una pila (`modo=agua rearme=N`) o un botón de magia: «la reja que se seca» cierra cuando la pila deja de estar mojada. Antes solo lo emitía la placa de presencia.
 	soltado.emit()
 
@@ -771,15 +1183,26 @@ func _process(delta: float) -> void:
 		if _t_lectura <= 0.0:
 			_t_lectura = CADA
 			var pisada: bool = _alguien_encima()
-			if pisada and not activo:
+			if _hundida_sin_cuerda and not pisada:
+				_hundida_sin_cuerda = false
+				_subir()
+			var tira: bool = pisada and cuerdas_rotas <= 0
+			if tira and not activo:
+				_hundida_sin_cuerda = false
 				_disparar("presencia")
-			elif not pisada and activo:
+			elif not tira and activo:
 				_rearmar()
 			if peso_min > 0:
 				# algo encima que pesa menos de lo que pide: se avisa UNA vez («POCO PESO») y se vuelve a avisar si luego se quita y se pone otra cosa
 				var p: int = peso_en_casilla()
 				var ligero: bool = p > 0 and p < peso_min
-				if ligero and not _avisado_ligero:
+				if _bandeja != null:
+					if p != _peso_visto:
+						_bandeja.call("poner_peso", p)
+						if _peso_visto >= 0 and p > _peso_visto and p < peso_min:      # 24/12: al cargar con peso ya puesto, callada
+							Sfx.play(self, "placa_hunde", 0.7)
+						_peso_visto = p
+				elif ligero and not _avisado_ligero:
 					_rotulo("POCO PESO (%d de %d)" % [p, peso_min], Color(1.0, 0.85, 0.6))
 				_avisado_ligero = ligero
 		return
@@ -795,12 +1218,19 @@ func _process(delta: float) -> void:
 					_disparar("agua")
 				else:
 					_t_rearme = rearme           # mientras le entra agua sigue lleno: el reloj de vaciado no corre
-				if _embudo_agua != null and _nivel_embudo < 0.3:
+				if _embudo_agua != null and vaso == "" and _nivel_embudo < 0.3:
 					_llenar_embudo()             # sigue entrando: la boca vuelve a llenarse (y a vaciarse por el caño)
 	if activo and rearme > 0.0:
 		_t_rearme -= delta
 		if _t_rearme <= 0.0:
 			_rearmar()
+		elif vaso != "":
+			_pintar_vaso(_t_rearme / rearme)
+	if _fuga != null:
+		_t_gota -= delta
+		if _t_gota <= 0.0:
+			_t_gota = CADA_GOTA
+			LenguaGota.gota(_fuga, _gota_desde, 0.03, _mat_gota, 0.045)
 
 
 ## --- EL EMBUDO SE LLENA CON CUALQUIER AGUA (16/12/2026, fase 0 de docs/PRINCIPIOS_PUZLES_2026-12-16.md, R1 y R2) ---
@@ -840,20 +1270,20 @@ func _agua_que_entra() -> bool:
 
 ## 5/11/2026 · PLACA DE PESO (`peso_min` > 0, docs/ROCAS_EMPUJABLES_2026-11-05.md): lo que hay en su casilla del grupo `peso` suma su `peso_valor` (roca pequeña 1, mediana 2, bloque de piedra 3;
 ## cualquier otro «peso», p. ej. el bloque de tierra del hechizo, vale 1). Se pisa con `peso_min` o más. La jugadora y `cuerpos` NO cuentan: la placa pide carga, no presencia.
+## 22/12: la cuenta es la común (`nucleo/peso_3d.gd`): también pesan un barril (1) y un enemigo (1).
+const Peso = preload("res://nucleo/peso_3d.gd")
 func peso_en_casilla() -> int:
+	if bandeja.is_empty() or not is_inside_tree():
+		return Peso.en_casilla(get_tree(), celda) if is_inside_tree() else 0
 	var total: int = 0
-	if not is_inside_tree():
-		return 0
-	var tierra_contada: bool = false
-	for n in get_tree().get_nodes_in_group("peso"):
-		if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
-			total += int(n.get("peso_valor")) if n.get("peso_valor") != null else 1
-			tierra_contada = tierra_contada or String(n.name).begins_with("PlataformaTierra") or String(n.name).begins_with("BloqueTierra")
-	# 6/12/2026 (Pablo: «toda tierra que esté en esa casilla hará de peso»): la tierra que no es un nodo «peso» en ESTA casilla también pesa 1: la capa de
-	# tierra + suelo a los pies, el muro de tierra (línea) y la casilla de en medio de un tramo de suelo (su nodo está en el centro del tramo, no aquí).
-	if not tierra_contada and _tierra_de_hechizo():
-		total += 1
+	for c in bandeja:
+		total += Peso.en_casilla(get_tree(), c)
 	return total
+
+
+## ¿Pisa esta placa la casilla `c`? (la suya, o cualquiera de su bandeja).
+func cubre(c: Vector2i) -> bool:
+	return c == celda or bandeja.has(c)
 
 
 ## ¿Hay tierra de un hechizo en la casilla de la placa? Lo sabe el lanzador (`Lanzador3D.hay_tierra_en`).
@@ -886,6 +1316,10 @@ func _alguien_encima() -> bool:
 		for n in get_tree().get_nodes_in_group("peso"):
 			if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
 				return true
+	if not solo_pisada and is_inside_tree() and Peso.Choques.PESO_COMUN and Peso.barriles_en(get_tree(), celda) > 0:
+		return true                       # 22/12: un barril encima también la pisa
+	if not solo_pisada and is_inside_tree() and Peso.Quimica.vale(Peso.REGLA_PESO_CAJAS) and Peso.rompibles_en(get_tree(), celda) > 0:
+		return true                       # 22/12 (regla `peso_cajas`): una caja o un jarrón lleno también; si no, la placa sin peso era la única que no los sentía
 	if not solo_pisada and _tierra_de_hechizo():
 		return true                       # 6/12: cualquier tierra en la casilla la pisa (ver `peso_en_casilla`)
 	for grupo in ["spellcaster", "player"]:

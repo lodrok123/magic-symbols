@@ -1,14 +1,6 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## DatosTest2 (L2.1, 13/10): las cinco constantes que lee la maqueta del Test 2, sin cargar el nivel 2D. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_datos_test2.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _init() -> void:
@@ -34,8 +26,7 @@ func _init() -> void:
 	for e in DatosTest2.SUELO_T2:
 		suelo_ok = suelo_ok and (e as Array).size() == 4 and ["oro", "pocion"].has(e[0]) and int(e[1]) < 40 and int(e[2]) < 40
 	_ok("3 SUELO_T2: 11 objetos [tipo, x, y, cantidad]", suelo_ok)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _en_mapa(celdas: Array) -> bool:

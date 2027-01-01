@@ -15,6 +15,8 @@ var nivel := 1
 var estado: Label
 var contacto: SpinBox
 var listo := false
+var reliquia_activa := true
+const Reliquia = preload("res://laboratorios/reliquia_pulso.gd")
 
 func _ready() -> void:
 	var entorno := WorldEnvironment.new()
@@ -71,7 +73,7 @@ func _ui() -> void:
 	v.add_child(titulo)
 	var fila := HBoxContainer.new()
 	v.add_child(fila)
-	for c: String in ["comun", "epico", "legendario"]:
+	for c: String in ["comun", "raro", "epico", "legendario"]:
 		var b := Button.new()
 		b.text = c.capitalize()
 		b.pressed.connect(func() -> void: calidad = c; _reponer())
@@ -80,6 +82,11 @@ func _ui() -> void:
 	abrir.text = "Abrir / repetir [Espacio]"
 	abrir.pressed.connect(abrir_prueba)
 	v.add_child(abrir)
+	var opcion := CheckButton.new()
+	opcion.text = "Reliquia y transcripción de Pulso"
+	opcion.button_pressed = reliquia_activa
+	opcion.toggled.connect(func(b: bool) -> void: reliquia_activa = b)
+	v.add_child(opcion)
 	var m := CheckButton.new()
 	m.text = "Mixamo completo (8,93 s) para comparar"
 	m.toggled.connect(func(b: bool) -> void: mixamo = b)
@@ -152,7 +159,7 @@ func abrir_prueba() -> void:
 	if is_instance_valid(secuencia) and secuencia.activa:
 		return
 	_reponer()
-	if calidad == "comun":
+	if calidad == "comun" or calidad == "raro":      # sin ceremonia: la apertura corta de Cofre3D
 		ctrl.abrir()
 		return
 	secuencia = SecuenciaCofreLegendario3D.new()
@@ -166,6 +173,8 @@ func abrir_prueba() -> void:
 	add_child(secuencia)
 	secuencia.nivel_libro = nivel
 	secuencia.iniciar(cofre, ctrl, self, "raido" if calidad == "legendario" else "")
+	if reliquia_activa and calidad == "legendario":
+		Reliquia.montar(secuencia)
 
 func _process(_delta: float) -> void:
 	if estado == null:

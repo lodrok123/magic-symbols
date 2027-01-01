@@ -1,18 +1,11 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RF07 del plan de reactividad (docs/PLAN_REACTIVIDAD_2026-12-14.md): el molino separa «gira» de «trabaja» y se ve en el piñón del embrague.
 ## Controles del plan: rotación sin potencia, fuerza con potencia y rueda girando sin trabajar.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_rf07_molino_embrague.gd
 
 const AGUA := preload("res://nucleo/water_rune.tres")
 
-var _fallos: int = 0
 var _senales: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _molino(z: int, con_hechizo: bool) -> Molino3D:
@@ -78,5 +71,4 @@ func _initialize() -> void:
 	_ok("C con el piñón separado y quieto", is_equal_approx(_angulo(b.pinon()), ang_c) and absf(b.pinon().position.x) > Molino3D.X_PINON + 0.1 and not b.rueda().basis.is_equal_approx(rueda_c),
 		"x %.2f" % b.pinon().position.x)
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

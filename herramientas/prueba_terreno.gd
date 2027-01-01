@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Terreno3D (M1, 13/10): el suelo del mundo sin nodos ni hechizos, con una maqueta falsa y sin ventana. Mide lo que el
 ## resto del juego le pregunta: casilla ↔ punto, altura de los pies (con y sin hielo), si se puede pisar, si se ven dos puntos.
 ## Lo escribe el Juego.
@@ -14,14 +14,6 @@ class MundoFalso extends Node3D:
 	var _mapa: PackedStringArray = []
 	func _letra(c: Vector2i) -> String:
 		return String(_mapa[c.y][c.x])
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Una maqueta de 6×6. Terreno3D se configura a través de Lanzador3D.configurar (así se hace en el juego).
@@ -46,8 +38,7 @@ func _initialize() -> void:
 	_vista(m)
 	_estado(m)
 	_datos_propios(m)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _casillas(m: MundoFalso) -> void:

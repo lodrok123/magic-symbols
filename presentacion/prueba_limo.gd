@@ -1,9 +1,9 @@
 extends Node3D
 ## Escena de muestra del LIMO ELEMENTAL (E1, prototipo visual, 27/10). Ábrela con F6.
 ## Fila de siete limos (neutro, fuego, agua, rayo, hielo congelado, uno pequeño y uno GRANDE de fuego) y, delante, el «limo de pruebas» sobre el que
-## actúan las teclas. Cámara con la misma inclinación (60°) y proyección ortogonal que `PruebaTest2`.
+## actúan las teclas. Cámara con la misma inclinación (45°) y proyección ortogonal que `PruebaTest2`.
 
-const INCLINACION: float = 60.0
+const INCLINACION: float = 45.0
 const TAM_CAMARA: float = 6.0
 const SEPARACION: float = 1.7
 const CASILLA: float = 2.3
@@ -37,7 +37,7 @@ func _ready() -> void:
 	principal.position = Vector3(0.0, 0.0, 1.6)
 	limos.append(principal)
 	# Segunda fila (limo de tinta viva, 8/12): la silueta de los elementos que no salen en la primera fila. Índices 8 en adelante.
-	for ex in [["tierra", -4.0], ["hielo", -2.6], ["rayo", -1.2], ["viento", 0.2]]:
+	for ex in [["tierra", -4.0], ["hielo", -2.6], ["rayo", -1.2], ["viento", 0.2], ["sonido", 1.65], ["naturaleza", 3.15]]:
 		var lx := LimoVisual3D.new()
 		add_child(lx)
 		lx.position = Vector3(ex[1], 0.0, -3.4)
@@ -110,7 +110,7 @@ func _camara() -> void:
 	camara.current = true
 
 
-## Mismo cálculo que `PruebaTest2._colocar_camara`: `incl` es la inclinación (60° = la del juego; 90° = cenital).
+## Mismo cálculo que `PruebaTest2._colocar_camara`: `incl` es la inclinación (45° = la del juego; 90° = cenital).
 func enfocar(foco: Vector3, tam: float, incl: float) -> void:
 	camara.size = tam
 	var e: float = deg_to_rad(90.0 - incl)
@@ -122,7 +122,7 @@ func _interfaz() -> void:
 	var capa := CanvasLayer.new()
 	add_child(capa)
 	_rotulo = Label.new()
-	_rotulo.text = "LIMO (prueba visual)   limo de pruebas = el de delante\n1 fuego · 2 agua · 3 rayo · 4 hielo · 5 tierra · 0 neutro · repite el mismo: crece\nEspacio saltar · G golpe · D dividir (grande→2 normales, normal→2 pequeños) · C congelar / descongelar"
+	_rotulo.text = "LESMAS (prueba visual)   Controlas la lesma de delante\n1 fuego · 2 agua · 3 rayo · 4 hielo · 5 tierra · 6 viento · 7 sonido · 8 naturaleza · 0 neutro · repite el mismo: crece\nEspacio saltar · G golpe · D dividir (grande→2 normales, normal→2 pequeñas) · C congelar / descongelar"
 	_rotulo.position = Vector2(16.0, 12.0)
 	_rotulo.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
 	_rotulo.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -140,6 +140,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		KEY_3: principal.cargar("rayo")
 		KEY_4: principal.cargar("hielo")
 		KEY_5: principal.cargar("tierra")
+		KEY_6: principal.cargar("viento")
+		KEY_7: principal.cargar("sonido")
+		KEY_8: principal.cargar("naturaleza")
 		KEY_0: principal.cargar("")
 		KEY_SPACE:
 			principal.saltar(Vector3.RIGHT if principal.position.x < 3.0 else Vector3.LEFT)

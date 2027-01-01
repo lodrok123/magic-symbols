@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dkqdhnota4h2t"
+path="res://.godot/imported/solido.glsl-213f04ce67cc11043e3c3d74d76931c2.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/solido.glsl"
+dest_files=["res://.godot/imported/solido.glsl-213f04ce67cc11043e3c3d74d76931c2.res"]
+
+[params]
+

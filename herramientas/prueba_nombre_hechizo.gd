@@ -1,16 +1,8 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## H16 · NOMBRE DE CADA HECHIZO (22/11, PLAN_HECHIZOS junto a B5) sin ventana. Lo escribe la sesión HECHIZOS.
 ##   godot --headless --fixed-fps 30 --path E:\magic-symbols --script res://herramientas/prueba_nombre_hechizo.gd
 ## Comprueba: el nombre automático de varias recetas (forma + elemento + rasgo, concordado); renombrar, recortar y vaciar; guardar y cargar el nombre propio (Grimorio y
 ## `Repertoire.a_dic/desde_dic`, con una partida vieja sin la clave); y el tamaño del rótulo del HUD (grande al cambiar de página, luego pequeño).
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _h(elem: String, glifos: Dictionary, orden: Array = []) -> Hechizo:
@@ -51,7 +43,7 @@ func _initialize() -> void:
 		["fuego", {"flecha": 2, "rebote": 1}, [], "Flecha de fuego larga que rebota"],
 		["fuego", {"flecha": 1, "buscar": 1, "rebote": 1}, [], "Flecha de fuego que busca"],
 		["fuego", {"flecha": 1, "linea_x": 1}, [], "Flecha de fuego ancha"],
-		["fuego", {"linea_x": 2}, [], "Chorro de fuego largo"],
+		["fuego", {"linea_x": 2}, [], "Chorro de fuego"],        # 27/12/2026: el haz mide siempre 4 casillas (DECISIONES_VIGENTES, 18/12): más ᛁ no lo alargan
 		["agua", {"linea_x": 1, "rebote": 1}, [], "Chorro de agua que rebota"],
 		["fuego", {"linea_z": 1}, [], "Muro de fuego"],
 		["fuego", {"suelo": 1, "linea_x": 1}, [], "Trampa de fuego en línea"],
@@ -111,5 +103,4 @@ func _initialize() -> void:
 	_ok("4 se reduce poco a poco, no de golpe", medio < Hud.TAM_NOMBRE_GRANDE and medio > Hud.TAM_NOMBRE, str(medio))
 
 	Repertoire.paginas = paginas0
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

@@ -1,5 +1,7 @@
 # Prueba 3 de VFX en Godot: cinco efectos de fuego «toy» (1/11/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque `herramientas/prueba_vfx_toy.gd` comprueba que estas notas existen.
+
 Rama `claude/prueba3-godot-toy` (worktree `E:\tmp\wt_prueba3_godot`), sin push. Diseño: `docs/PRUEBA3_VFX_TOY_2026-11-01.md`. Referencia: `docs/capturas/comparativa_vfx/referencia_toy/` (`eow_hierba.jpg` es el juez de la llama, `la_pilar.jpg` el pilar, `la_antorchas.jpg` la bola).
 
 ## Nota propia frente a la referencia (1–5) y lo que falta

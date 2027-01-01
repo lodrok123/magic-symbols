@@ -59,7 +59,7 @@ static func vestir(br: Reactivo3D, modelo: String, mundo: Object = null, celda: 
 		var hacia := Vector3(float((lado[0] as Vector2i).x), 0.0, float((lado[0] as Vector2i).y))
 		var gruesos: bool = mundo != null and bool(mundo.get("ruinas_muros_gruesos"))
 		var hacia_muro: float = S - (PARED_SALIENTE if gruesos else PARED_SALIENTE_FINO)
-		if mundo != null and String(mundo.get("estilo")) == "cueva":
+		if mundo != null and str(mundo.get("estilo")) == "cueva":        # str(): un mundo sin `estilo` da null y String(null) revienta
 			hacia_muro = PARED_CUEVA        # 7/12: en la cueva la roca llena la casilla de muro entera: la antorcha va en su cara, no dentro
 		br.position += hacia * hacia_muro
 		visual.position = Vector3(0.0, PARED_ALTO, 0.0)
@@ -69,17 +69,15 @@ static func vestir(br: Reactivo3D, modelo: String, mundo: Object = null, celda: 
 	if br.is_lit:
 		_al_cambiar_llama(true, br)
 	br.mult_emision = EMISION_AL_ARDER
-	br.cambiar_visual(visual, m[2])
 	br.set_meta("modelo_pack", modelo)
+	br.cambiar_visual(visual, m[2])
 	if modelo == "pared":
 		# La casilla queda libre: fuera el cuerpo sólido que la maqueta le puso al brasero de pie (con él, ni se pasaba ni salía una flecha
 		# lanzada desde esa casilla) y fuera la marca de casilla bloqueada. Se repite un poco después por si el cuerpo aún no estaba montado.
 		_liberar_casilla(mundo, br, celda)
 		if br.is_inside_tree():
 			for espera in [0.3, 1.5]:
-				br.get_tree().create_timer(float(espera)).timeout.connect(func() -> void:
-					if is_instance_valid(br):
-						_liberar_casilla(mundo, br, celda))
+				br.create_tween().tween_callback(_liberar_casilla.bind(mundo, br, celda)).set_delay(float(espera))      # del brasero: si se va antes, no salta
 	return true
 
 
@@ -96,9 +94,11 @@ static func _al_cambiar_llama(encendida: bool, br: Reactivo3D) -> void:
 	estrechar_llama(br.get("_llama") as Node3D)
 	# el pilar se construye (y se reconstruye) un poco después de encenderse: se repasa
 	for espera in [0.05, 0.3, 1.0]:
-		br.get_tree().create_timer(float(espera)).timeout.connect(func() -> void:
-			if is_instance_valid(br):
-				estrechar_llama(br.get("_llama") as Node3D))
+		br.create_tween().tween_callback(_estrechar_la_de.bind(br)).set_delay(float(espera))      # del brasero: si se va antes, no salta
+
+
+static func _estrechar_la_de(br: Reactivo3D) -> void:
+	estrechar_llama(br.get("_llama") as Node3D)
 
 
 ## Quita de una llama (FuegoToy) las capas que no caben en el cesto. Devuelve cuántas ha quitado.

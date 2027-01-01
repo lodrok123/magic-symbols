@@ -1,5 +1,7 @@
 # Hechizos que se sienten poderosos: cast points + reacción de enemigos (17/10/2026, Juego)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 Sustituye la versión de esta mañana. Pablo (20:11): «que los hechizos se sientan poderosos incluso los básicos»,
 por dos cauces: **mejor cast point** (desde dónde sale el hechizo, con VFX de anticipación) para tres posiciones con
 al menos dos variaciones cada una, y **enemigos que reaccionen al menos el doble**.

@@ -113,6 +113,7 @@ func _hoja(p: Vector2) -> void:
 	n_hojas += 1
 
 func _plantas(campo: Image) -> void:
+	var con_focos: bool = bosque.has_method("foco_en") and not bosque.focos().is_empty()
 	var paso: int = campo.get_width()/bosque._lado
 	for y in bosque._lado:
 		for x in bosque._lado:
@@ -121,8 +122,6 @@ func _plantas(campo: Image) -> void:
 				continue
 			var local := Vector2(azar.randf_range(0.26,0.74),azar.randf_range(0.26,0.74))
 			var p := Vector2(c)+local
-			if bosque.hierba_en_focos() and not _en_foco(c,p):
-				continue
 			var datos := campo.get_pixelv(Vector2i(p*paso))
 			if datos.g > 0.16 or bytes_suelo[(int(p.y*RES)*tam+int(p.x*RES))*3] > 30:     # 0,12 en bytes (30,6)
 				continue
@@ -138,13 +137,17 @@ func _plantas(campo: Image) -> void:
 				escala = 0.52
 			elif datos.r < 0.45 or azar.randf() > 0.24:
 				continue
-			if not grupos.has(id):
+			# 1/1/2027: en focos. Se pregunta DESPUÉS de las tiradas de arriba y las de abajo se gastan igual: lo demás queda donde estaba.
+			var brota: bool = not con_focos or _en_foco(c,p)
+			if brota and not grupos.has(id):
 				grupos[id] = []
 			for i in 2:
 				var q: Vector2 = p*bosque.S + Vector2.from_angle(i*2.4)*i*0.24
 				var s := escala*azar.randf_range(0.73,1.12)
 				var pos := Vector3(q.x,bosque.ALTO-0.012,q.y)
-				grupos[id].append(Transform3D(Basis(Vector3.UP,azar.randf()*TAU).scaled(Vector3.ONE*s),pos))
+				var base := Basis(Vector3.UP,azar.randf()*TAU).scaled(Vector3.ONE*s)
+				if brota:
+					grupos[id].append(Transform3D(base,pos))
 	_juncos()
 	for id in grupos:
 		var lista: Array = grupos[id]
@@ -176,13 +179,13 @@ func _plantas(campo: Image) -> void:
 				add_child(nodo)
 				n_lotes += 1
 
-## 31/12 (Pablo: «la hierba por pequeños focos»): con la línea `; focos_hierba` en el .txt, las plantas del claro solo salen
-## en los focos; bajo los árboles, en corros sueltos en vez de una por casilla. Sin la línea no se llama.
+## Con la línea `; focos_hierba`, las plantas del claro solo salen en los focos; bajo los árboles, en corros sueltos en vez de una por casilla.
+const FOCO_CLARO := 0.35
 const CORRO_ARBOLES := 0.62          ## ruido a partir del cual hay corro de plantas bajo los árboles (más alto = menos)
 func _en_foco(c: Vector2i,p: Vector2) -> bool:
 	if bosque._letra(c) == "#":
 		return bosque._vruido(p/3.6,83) >= CORRO_ARBOLES
-	return bosque._mata_hierba(p.x*bosque.S,p.y*bosque.S) >= 0.35
+	return bosque.foco_en(p) >= FOCO_CLARO
 
 func _juncos() -> void:
 	var costa: MeshInstance3D = bosque._orilla_natural

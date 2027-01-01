@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## D2 de docs/PLAN_EOW.md (21/10, Juego): CAMINOS DE ENEMIGO SOBRE CASILLAS (Caminos3D). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_caminos.gd
 ## Lo que comprueba:
@@ -24,13 +24,6 @@ const CASILLAS_RUTAS_FIJAS: int = 795
 
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -45,8 +38,7 @@ func _initialize() -> void:
 	_rutas_fijas()
 	_montar(L40)
 	_coste()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Terreno vacío de `lado` x `lado` con borde de piedra. Se reinicia todo (alturas, hielo, caminos) y se cuelga un Mundo3D nuevo (= otro nivel).

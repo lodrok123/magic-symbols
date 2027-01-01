@@ -1,5 +1,7 @@
 # Revisión del sistema de objetos y síntesis (10/11)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 Revisión de los objetos, el botín, las recetas y las mejoras tal como están hoy en `nucleo/datos/`, cruzada con lo que hay colocado de verdad en los mapas. Termina con propuestas y con las decisiones que hacen falta de Pablo. Escrito por Juego; nada de esto está implementado todavía.
 
 Niveles mirados: Bosque_02 (el de «Nueva partida»), Bosque_01_v01, CuevaResonante, GrutaBatida, GrutaPermanencia, SalaEmpuje, SalaLimo y SalaGolem.

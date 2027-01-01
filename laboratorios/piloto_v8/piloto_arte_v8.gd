@@ -1,5 +1,5 @@
 extends "res://laboratorios/piloto_v7/piloto_arte_v7.gd"
-## PILOTO DE ARTE V8 (5/12/2026). Plan: docs/PLAN_PILOTO_ARTE_V8_2026-12-05.md. Objetivo de Pablo: «un mundo que apetezca explorar y descubrir».
+## PILOTO DE ARTE V8 (5/12/2026). Objetivo de Pablo: «un mundo que apetezca explorar y descubrir».
 ## La V7 se queda como está. Aquí cambia el MAPA (PilotoArteV8, 40 × 40, escrito por herramientas/piloto_v8/plano_v8.py a partir del plano
 ## aprobado): seis salas separadas por masa de bosque que tapa la vista, hitos que se ven de lejos, rincones fuera del camino y nueve puzles
 ## aceptados del catálogo del generador repartidos por el escenario.

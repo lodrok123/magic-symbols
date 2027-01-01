@@ -8,6 +8,7 @@ var _fallos: int = 0
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	_correr()
 
 

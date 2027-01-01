@@ -56,13 +56,14 @@ limo	nada	30	0	0	-	-
 chaman	oro	1	15	15	siempre	si
 chaman	pluma_chaman	50	1	1	-	-
 chaman	nada	50	0	0	-	-
-chaman	antidoto	0.5	1	1	6/11 (chamán v2): tirada propia del 50 %	si
-chaman	gota_veneno	0.3	1	1	11/11: tirada propia del 30 %: lo que queda de sus flechas de veneno	si
+druida	oro	1	15	15	siempre	si
+druida	antidoto	0.5	1	1	27/12: el veneno pasa del chamán al druida; tirada propia del 50 %	si
+druida	gota_veneno	0.3	1	1	27/12: tirada propia del 30 %: lo que queda de sus flechas de veneno	si
 golem	oro	1	40	40	siempre	si
 golem	polvo_golem	100	1	2	-	-
 elemental	oro	1	150	150	jefe: siempre	si
 elemental	savia_elemental	100	1	1	jefe: siempre	-
-elemental	engarce_glifo	1	1	1	11/11: jefe = hito principal (tabla de mejoras de Pablo)	si
+elemental	engarce_glifo	1	1	1	28/12: el tercer hueco es la recompensa por derrotarlo (Pablo); su cofre no lo da	si
 mouro	oro	1	12	12	siempre; `oro` de la instancia (MouroEspectro3D.ORO_MOURO) lo sustituye	si
 mouro	esquirla_cristal	30	1	1	-	-
 mouro	nada	70	0	0	-	-
@@ -84,6 +85,11 @@ cofre_pequeno	carbon	15	1	2	-	-
 loberno	oro	1	6	6	11/11: siempre	si
 loberno	pelaje_loberno	60	1	1	-	-
 loberno	nada	40	0	0	-	-
+vibora	oro	1	6	6	27/12: siempre	si
+vibora	gota_veneno	0.3	1	1	27/12: tirada propia del 30 %, como el chamán	si
 canouro	oro	1	8	8	11/11: siempre	si
 canouro	garra_canouro	55	1	1	-	-
 canouro	nada	45	0	0	-	-
+verraco	carne_jabali	1	1	1	Carne garantizada	si
+verraco	carne_jabali	35	1	1	Segunda ración	-
+verraco	nada	65	0	0	-	-

@@ -1,5 +1,5 @@
-extends SceneTree
-## PRUEBA SIN VENTANA del enganche del fuego y el agua oficiales al juego (A1, 2/11/2026; docs/ENGANCHE_VFX_TOY_2026-11-02.md):
+extends "res://herramientas/base_prueba.gd"
+## PRUEBA SIN VENTANA del enganche del fuego y el agua oficiales al juego (A1, 2/11/2026):
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_vfx_en_juego.gd
 ## Con `magic_symbols/vfx_procedural` = true, seis hechizos (bola quieta, proyectil, muro, pilar, barrera, haz) de fuego y de agua producen UN `FuegoToy` / `AguaToy` con la figura
 ## correcta y medidas ≈ semiejes × casilla; la carga empieza al conjurar y se suelta al lanzar; el impacto (con la normal de la lógica) y la expiración lo matan; presupuesto ≤ 1 luz
@@ -34,7 +34,6 @@ const SEIS: Array = [
 	["haz", {"linea_x": 2}, 4, false],
 ]
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
@@ -46,12 +45,6 @@ var _runas: Dictionary = {}
 var _terminados: Array = []                  ## lo que emitió HechizoVivo.terminado: [causa, pos, normal, material]
 var _max_luces: Dictionary = {"fuego": 0, "agua": 0, "hielo": 0, "rayo": 0, "magma": 0, "viento": 0, "tierra": 0}
 var _max_part: Dictionary = {"fuego": 0, "agua": 0, "hielo": 0, "rayo": 0, "magma": 0, "viento": 0, "tierra": 0}
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -68,8 +61,7 @@ func _initialize() -> void:
 	await _toys_nuevos()
 	await _tierra_unica()
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, false)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:
@@ -248,6 +240,8 @@ func _un_hechizo(el: String, nombre: String, glifos: Dictionary, figura: int, vi
 		_ve.proyectiles() == 0 and _ve.volumenes() == 0 and _ve.haces() == 0)
 	# medidas: semiejes en metros = los del Hechizo × casilla (el vuelo, × ESCALA_PROYECTIL); el haz, el largo que calculó la lógica
 	var s: Vector3 = (h.semiejes_vuelo if viaja else h.semiejes) * CASILLA
+	if el in ["agua", "fuego"] and glifos == {"flecha": 1}:
+		s *= 0.75
 	var sx: float = float(t.get("semieje_x"))
 	var sy: float = float(t.get("semieje_y"))
 	var sz: float = float(t.get("semieje_z"))
@@ -397,6 +391,8 @@ func _carga_en_la_mano() -> void:
 		var t: Node3D = toys[0] as Node3D
 		_ok("3 %s: en la mano (%s)" % [el, str(t.global_position)], t.global_position.distance_to(_l.call("_pos_cast_point") as Vector3) < 0.01)  # sigue al cast point de la mano
 		await create_timer(0.35).timeout
+		if el in ["agua", "fuego"]:
+			_ok(el + ": radio visual en la mano", _cerca(float(t.get("semieje_x")), 0.75 * h.semiejes_vuelo.x * CASILLA, 0.001))
 		var prog: float = float(t.call("progreso_carga"))
 		_ok("3 %s: la carga avanza (progreso %.2f) y ConjuroVfx3D no dibuja su forma encima (formas %d)" % [el, prog, _cj._vivos.size()], prog > 0.1 and _cj._vivos.is_empty())
 		_l.conjuro_fase.emit("disparo", el, mano)
@@ -414,6 +410,7 @@ func _carga_en_la_mano() -> void:
 		var tm: Node3D = _toys()[0] as Node3D
 		_l.conjuro_fase.emit("disparo", el, mano)
 		_lanzar(hm)
+		_l.lanzado.emit(el, "", 1)      # como `_disparar`, que acaba siempre así: es lo que apaga la carga de la mano (31/12, MS-1143)
 		await create_timer(0.8).timeout
 		var vivos: Array = _toys().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
 		if hm.es_plataforma_tierra() or hm.es_piedra_tierra():

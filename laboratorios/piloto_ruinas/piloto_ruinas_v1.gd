@@ -1,4 +1,4 @@
-extends "res://laboratorios/lab_camara_perspectiva_3d.gd"
+extends "res://presentacion/camara_perspectiva_3d.gd"
 ## PILOTO DE ARTE DE LAS RUINAS, V1 (6/12/2026). Lo mismo que se hizo con el bosque (pilotos V3 a V9) y con la cueva (V1 y V2), en las ruinas.
 ##
 ## BASE: la cárcel sumicia de prueba (escenas/PruebaCarcelSumicia.tscn, nivel CarcelSumicia) tal como está: muros gruesos del pack Stylescape,

@@ -1,19 +1,11 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PANTALLA DE TIENDA (11/11, `presentacion/ui/tienda_ui.gd`): se abre sola con `Tiendas.abrir`, pausa el mundo, se maneja con teclado y ratón y compra
 ## con `Tiendas.comprar`.
 ##   godot --headless --path . --script res://herramientas/prueba_tienda_ui.gd
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	call_deferred("_probar")
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _tecla(ui: TiendaUI, k: Key) -> void:

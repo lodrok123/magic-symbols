@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## TIENDAS (11/11, Juego; `nucleo/tiendas.gd`, `nucleo/datos/tiendas.tsv`):
 ##   1 · la tabla: cada fila vende un objeto que existe, a precio > 0, con una condición que se entiende
 ##   2 · la oferta: solo lo desbloqueado y con existencias, en el orden de la tabla
@@ -8,19 +8,11 @@ extends SceneTree
 ##   6 · abrir avisa a la pantalla
 ##   godot --headless --path . --script res://herramientas/prueba_tiendas.gd
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	_probar()
 	print("FALLOS: %d" % _fallos)
 	quit(0 if _fallos == 0 else 1)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _probar() -> void:

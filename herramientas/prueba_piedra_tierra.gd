@@ -45,6 +45,9 @@ func _quitar_piedra() -> void:
 
 
 func _escenario() -> void:
+	# Aquí se mira la regla ANTIGUA (el tramo de tierra quieto, en el apartado 7): sin el suelo que avanza, de serie desde el 31/12/2026. Se restaura al acabar.
+	var avanza_antes: bool = GlifoSuelo.SUELO_AVANZA
+	GlifoSuelo.SUELO_AVANZA = false
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar("res://escenas/PruebaPtNuevos1.tscn")
@@ -272,3 +275,4 @@ func _escenario() -> void:
 	_ok("8.1 la previsión pinta solo la casilla donde flotará la piedra", pintadas == [C_JUGADORA + Vector2i(1, 0)], str(pintadas))
 	lanzador._cancelar_modo()
 	_ok("8.2 sin lanzar no hay piedra ni escalón", lanzador.piedra_tierra() == null and Terreno3D.plataformas_tierra.is_empty())
+	GlifoSuelo.SUELO_AVANZA = avanza_antes

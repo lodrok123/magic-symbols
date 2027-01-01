@@ -127,7 +127,7 @@ static func puede(tienda: String, objeto: String, n: int = 1, e: Estado = null) 
 ## Se vende a cualquier tienda por la mitad de lo que cuesta en la tienda más barata que lo tenga; lo que ninguna vende, por su calidad (PRECIO_CALIDAD).
 ## No se vende lo de la categoría «clave» de la bolsa (llaves, ropa, glifos, mejoras): son de la historia o del vestuario.
 signal vendido(tienda: String, objeto: String, n: int, precio: int)
-const PRECIO_CALIDAD: Dictionary = {"comun": 2, "epico": 15, "legendario": 40}
+const PRECIO_CALIDAD: Dictionary = {"comun": 2, "raro": 6, "epico": 15, "legendario": 40}
 
 
 static func se_vende(objeto: String) -> bool:

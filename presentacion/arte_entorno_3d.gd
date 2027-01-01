@@ -215,7 +215,7 @@ static func _sin_sombra(n: Node) -> void:
 # --- Vapor ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
 func _poner_vapor(c: Vector2i) -> void:
-	if _vapor.has(c):
+	if _vapor.has(c) or CalidadPresentacion.sin_vapor:
 		return                                            # un solo emisor por casilla
 	var gp: GPUParticles3D = vapor_emisor(self, _centro(c) + Vector3(0.0, 0.15, 0.0), 1.2, true, 0.55)
 	_vapor[c] = gp

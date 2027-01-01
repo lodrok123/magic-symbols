@@ -1,5 +1,5 @@
 class_name VientoToy
-extends EfectoToy
+extends "res://presentacion/vfx/toy/efecto_toy_figuras.gd"
 
 ## VIENTO «TOY» (6/11/2026; docs/PLAN_VFX_ELEMENTOS.md §2.6, docs/HUMO_TOON_2026-11-06.md). Clase HERMANA de FuegoToy, AguaToy, HieloToy y RayoToy: misma API, mismas cinco figuras (BOLA, MURO,
 ## PILAR, BARRERA, HAZ), mismos ejes (semieje_x / y / z en m), misma escala (`describir` / `desde_hechizo` son los de FuegoToy) y los mismos diez mandos de EfectoToy (valen `velocidad`, `chispas` =
@@ -21,17 +21,12 @@ extends EfectoToy
 ##   finalizar(motivo, pos, normal)      atajo para HechizoVivo._terminar(causa)
 
 enum Figura { BOLA, MURO, PILAR, BARRERA, HAZ }
-enum EstadoCarga { NINGUNA, CARGANDO, SOLTANDO, APAGANDO, CANCELANDO }
 
 const HumoToy = preload("res://presentacion/vfx/toy/humo_toy.gd")
 const CorrientesViento = preload("res://presentacion/vfx/toy/viento_corrientes.gd")
 static var prueba_corrientes: bool = OS.get_cmdline_user_args().has("viento-concepto") or bool(
 	ProjectSettings.get_setting("magic_symbols/vfx_viento_revisado", true))
 
-const REF_BOLA: Vector3 = Vector3(0.4, 0.4, 0.4)
-const REF_MURO: Vector3 = Vector3(3.45, 1.5, 0.3)
-const REF_PILAR: Vector3 = Vector3(0.5, 4.0, 0.5)
-const REF_BARRERA: Vector3 = Vector3(1.5, 1.5, 1.5)
 const REF_HAZ: Vector3 = Vector3(1.5, 0.5, 0.15)
 
 ## Paleta del viento: la del elemento en vfx_3d.gd (0,75·0,97·0,85), aclarada para el tono claro y apagada para la sombra y el tono viejo.
@@ -47,10 +42,7 @@ const ESCALA_RAFAGA: float = 1.3
 ## la altura con la que se monta el PILAR revisado (hélices, hilos, contorno y hojas suben juntos); el disco de suelo y el radio no cambian y nada lógico lee esta altura.
 const ESCALA_ALTO_PILAR: float = 1.5
 
-const T_SOLTAR: float = 0.14
 const T_APAGAR: float = 0.45
-const T_CANCELAR: float = 0.2
-const RESPIRO_HZ: float = 1.4
 const T_NACER: float = 0.35
 const T_MORIR: float = 0.5
 const T_MORIR_PILAR: float = 0.8                      ## la columna de viento se deshace más despacio (16/11): las vetas adelgazan y se apagan a la vez mientras siguen subiendo, y en 0,5 s no se llegaba a ver
@@ -65,13 +57,7 @@ const HOJAS_FIG: int = 12
 
 @export_group("Figura y ejes (m)")
 @export var figura: Figura = Figura.BOLA: set = _set_figura
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_x: float = 0.4: set = _set_x
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_y: float = 0.4: set = _set_y
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_z: float = 0.4: set = _set_z
-@export var viaja: bool = false: set = _set_viaja
 @export_group("Carga del hechizo")
-@export_range(0.03, 0.6, 0.01) var carga_tam_inicial: float = 0.12
-@export_range(0.3, 3.0, 0.05) var carga_curva: float = 0.8
 @export_range(0, 36, 1) var carga_chispas: int = 28                                 ## hojas y jirones que convergen (tasa)
 @export_range(0.0, 3.0, 0.05) var carga_destello: float = 1.0                       ## sin uso (el viento no destella); existe para que los mandos del lab valgan para todos
 @export_range(0.0, 0.2, 0.005) var carga_respiro: float = 0.05
@@ -84,24 +70,12 @@ const HOJAS_FIG: int = 12
 @export var pies: Vector3 = Vector3(0, -0.7, 0.5)
 @export var altura_suelo: float = 0.7
 
-var _construido: bool = false
-var _pendiente: bool = false
-var _figura_anim: int = -1
-var _silencio: bool = false
-var _est: int = EstadoCarga.NINGUNA
-var _c_t: float = 0.0
-var _c_dur: float = 1.0
-var _c_r: float = 0.4
-var _c_prog: float = 0.0
-var _c_escala: float = 1.0
-var _c_desde: float = 1.0
 var _c_nodo: Node3D = null
 var _c_humo: Node3D = null
 var _c_hojas: Node3D = null
 var _c_cintas: Array = []
 var _c_corrientes: CorrientesViento = null
 var _c_acc: float = 0.0
-var _pop: bool = false
 var _humo: Node3D = null                ## reserva de jirones de la figura (local al Cuerpo)
 var _estela: Node3D = null              ## BOLA en vuelo: jirones que se quedan en el mundo (top_level)
 var _hojas: Node3D = null
@@ -262,71 +236,8 @@ func _set_figura(v: Figura) -> void:
 	_pedir()
 
 
-func _set_x(v: float) -> void:
-	semieje_x = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_y(v: float) -> void:
-	semieje_y = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_z(v: float) -> void:
-	semieje_z = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_viaja(v: bool) -> void:
-	viaja = v
-	_pedir()
-
-
-func definir(fig: int, x: float, y: float, z: float, vuela: bool = false) -> void:
-	_silencio = true
+func _poner_figura(fig: int) -> void:
 	figura = fig as Figura
-	semieje_x = maxf(x, 0.05)
-	semieje_y = maxf(y, 0.05)
-	semieje_z = maxf(z, 0.05)
-	viaja = vuela
-	_silencio = false
-	if _construido:
-		reconstruir()
-
-
-func _pedir() -> void:
-	if _silencio:
-		return
-	if _construido and is_inside_tree() and not _pendiente:
-		_pendiente = true
-		call_deferred("reconstruir")
-
-
-func reconstruir() -> void:
-	_pendiente = false
-	if not is_inside_tree() or not _construido:
-		return
-	_listo = false
-	_construir()
-	proyectil = viaja
-	_recoger()
-	_set_proyectil(viaja)
-
-
-func semiejes() -> Vector3:
-	return Vector3(semieje_x, semieje_y, semieje_z)
-
-
-func esta_cargando() -> bool:
-	return _est == EstadoCarga.CARGANDO
-
-
-func progreso_carga() -> float:
-	return _c_prog
-
-
-func escala_carga() -> float:
-	return _c_escala
 
 
 # ------------------------------------------------------------------ carga, suelta e impacto ------------------------------------------------------------------
@@ -429,11 +340,6 @@ func _quitar_visual_carga(direccion: Vector3 = Vector3.ZERO) -> void:
 			get_tree().create_timer(0.8).timeout.connect(n.queue_free)
 		else:
 			n.queue_free()
-
-
-func _escala_de_carga(p: float) -> float:
-	var g: float = smoothstep(0.0, 1.0, pow(clampf(p, 0.0, 1.0), carga_curva))
-	return lerpf(carga_tam_inicial, 1.0, g)
 
 
 ## La columna de viento (PILAR) no se encoge al morir: la base la escalaba con `aparicion` (altura 1 → 0,15) y la columna se hundía en el suelo. Al nacer crece desde el suelo; al morir
@@ -569,10 +475,6 @@ func _emitir_carga(delta: float, p: float) -> void:
 		mi.scale = Vector3.ONE * _c_r * 1.1 * sc
 
 
-func _radio_impacto(escala: float) -> float:
-	return escala if escala > 0.0 else maxf(semieje_x, semieje_z)
-
-
 func _crear_impacto(variante: ImpactoVientoToy.Variante, normal: Vector3, escala: float, pos: Vector3) -> Node3D:
 	var padre: Node = get_parent()
 	if padre == null:
@@ -646,38 +548,9 @@ func terminar_sin_choque() -> void:
 	_est = EstadoCarga.APAGANDO
 
 
-func finalizar(motivo: String, pos: Vector3 = Vector3.INF, normal: Vector3 = Vector3.UP) -> void:
-	var p: Vector3 = global_position if pos == Vector3.INF else pos
-	match motivo:
-		"golpe", "muro", "suelo":
-			impactar_en(p, normal)
-		"retorno":
-			cancelar_carga()
-		_:
-			terminar_sin_choque()
-
-
-func impactar() -> void:
-	var n: Vector3 = global_transform.basis.z.normalized() if proyectil else Vector3.UP
-	if global_position.y < 0.3:
-		n = Vector3.UP
-	impactar_en(global_position, n)
-
-
 func morir() -> void:
 	_soltar_estela()
 	super.morir()
-
-
-func preparar(volumen: Dictionary, dir: Vector3, _elemento: String = "viento") -> void:
-	semieje_x = maxf(float(volumen.get("x", 0.5)) * casilla, 0.05)
-	semieje_y = maxf(float(volumen.get("y", 0.5)) * casilla, 0.05)
-	semieje_z = maxf(float(volumen.get("z", 0.5)) * casilla, 0.05)
-	var plano: Vector3 = Vector3(dir.x, 0.0, dir.z)
-	if plano.length() > 0.01 and is_inside_tree():
-		look_at(global_position + plano, Vector3.UP)
-	if _construido:
-		reconstruir()
 
 
 func desde_hechizo(h: Hechizo) -> void:

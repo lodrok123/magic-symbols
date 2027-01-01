@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 4/11 · MODO MARCHA del laboratorio gato (laboratorios/LabGato3D.tscn, tecla N). Sin ventana, a 30 fps fijos:
 ##   1) carga el laboratorio, entra en modo marcha con cada animal (canouro, loberno) y el lince sigue como antes (sin animal de marcha);
 ##   2) persigue a una presa quieta: el animal se desplaza, la capa corre (`llamadas` > 0) y salen los estados de conducta (lobo: acecho/pausa/embestida;
@@ -8,14 +8,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_lab_gato_marcha.gd
 
 const DT: float = 1.0 / 30.0
-var _fallos: int = 0
 var _lab: Node3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -132,8 +125,7 @@ func _correr() -> void:
 	MarchaCuadrupedo3D.MARCHA_ANIMAL = true
 
 	print("")
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 var _max_z: float = 0.0       ## desvío máximo del animal respecto a la línea recta hacia la presa (la presa está en z = 0): el zigzag no es un estado de `_est`, se ve en la trayectoria

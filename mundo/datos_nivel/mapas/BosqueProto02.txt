@@ -4,101 +4,103 @@
 ##########,,###############........############,,..,,######.#################.####.####.########
 #########...##############..........#############,.~..###.......#############.....R......#######
 ########........#########..#########.#############,,~..#........############,.....R......#######
-########.........########..#########.#########,,v,,~..#..........############.....R......#######
-#######..#######.#####ggg..###ccc###..,######,..~~~~v#...........############.....R......#######
-#######..#######....ggggg..###ccc###.######,,,~.,,,v##............#############...R...#..#######
-#######.............gggg,..###ccc###.###,,,.~~~,#####.............##############.....##..#######
-#######............######..##...c.##.##v.~~.,,,#######...........##############.........########
-######....T........######..##...c.##.###,~~,##########...........##############........#########
-#######...........########...........###,.~,##########...........##############gggv#v,##########
-########..........#############...#######,..,,,,######...........##############gggv#,###########
-########..........#############,,,########,~.~~.,,,,###..........############,gggv##############
-#########.......###########################,,,,~.~~.v##....####...###########,ggg,##############
-##########......###############################,,,~~,##gg######gggg,#########ggg################
-###########,ggggg###############################,~~,##ggg#######gggg,########ggg################
-###########,ggggg###############################,~~,##ggg#######vggg,#######ggg#################
-###########ggg,ggg#############################,,~~,#ggg##########ggg######,ggg#################
-##########,ggg#gggg###########################..~~......##########gggg####,ggg##################
-##########ggg###ggg##########################..~.......############...........##################
-######..##ggg###,ggg,#######################..######################..........##################
-###...v...gg####,gggg,#######################.######################..........##################
-##....v..ggg#####,ggg,#######################.##.....#############,............#################
-##.....vgggg######,ggg######################..##.....#############,...........##################
-#......vgggv######,ggg######################..##..z..##.ggggggg,,,,...........##################
-#......ggg.v.#######ggg#####################..##.....##.ggggggggggg...........##################
-#ggSgggggggggggggg##gggg####################..##.....##.,vv,,gggggg...........##################
-#ggggggggggggggggggg....##..################...........###,,#####v,............#################
-##vv.vggg...####gggg...........##############......~~.############,............g################
-##v...ggg...######gg...........###############......~..############.###........gg,.####,,#######
-##v...vgg..##########..#######..###############.....~..#################...###.ggg.....vvv######
-#,v....ggg###########..#.....#..###############gg~.~~,#########################gggg.vv.vv#######
-#######ggg###########..#.....#...###########,,gRR~,,,##########################.ggg.vvvvv#######
-########gg###########..#.....#...#########,,~~RRg,#############################vvgggvv....######
-########ggg##########..#.....#...########,.~~,gg###############################vvgggg.....######
-########ggg#########...###.###...g######,..,,ggg###############################...ggGg....######
-#########ggg########...###.###...ggg###,.~,#gggg###############################....ggg....######
-#########gggg########.........##.ggg####,~~,ggg################,,,#############.....gg...,######
-##########gggg,,#######.......####ggg##,.~,ggg#################.....###########,v...gg...,######
-###########ggg,,#######......#####gggg##,~~ggg################.......##########vv...gg..,#######
-###########vggg,#######,ggg,#######gggg,#,~Rg###################...#############v,..gg.#########
-############ggg,#######ggg,#########ggg,,,gRR##################.....##.#############ggg#########
-#############.....#####ggg##########...........############..#..ccc..#.#############ggg#########
-#############..........gg###########........~~.v,,,#########.#..ccc..#..#############gg#########
-#############..........gg#########............~.~~~,,,,#####.#.......#..#############gg#########
-############...........g##########...........#.,,,~.~~~,##g..#.......#.##############gggv#######
-#############..........##########,....#...#...####,,~~ggggg............############,.gggv..#####
-#############cccccccccc###########.............####RRgggggg............############...ggv..#####
-###########cccccccccccc############...T........ggggRRggg######.......#.###########....ggg...####
-##########,............############............ggRRRg,,#####..........############..xxxxxxx..###
-##########,............############...#...#....,,~.,########....##.....###########.vxotgg.x...##
-#############..........############............gR~,#########ggg,###ggg############.vx.ggg.x...##
-#############.........##############...........ggR.,#######ggg######gg############.vygATg.x..v##
-##############........##############........###gRRg########ggg######ggg###########.gxVgg.Wx..v##
+########.........########..#########.#########,,v,,~..#...#####..############.....R......#######
+#######..#######.#####.....###ccc###..,######,..~~~~v#....##.##..############.....Rg.....#######
+#######..#######.....ggg...###ccc###.######,,,~.,,,v##....##.##...#############..gR...#..#######
+#######.................,..###ccc###.###,,,.~~~,#####.....##g##...##############.gg..##..#######
+#######............######..##...c.##.##v.~~.,,,#######....##g##..###.............gg.....########
+######....T........######..##...c.##.###,~~,##########....#.g.#..##..........g.g.g.....#########
+#######...........########...........###,.~,##########......g....##....gggggggggggv#v,##########
+########..........#############...#######,..,,,,######......g....##....gggggg.ggggv#,###########
+########..........#############,,,########,~.~~.,,,,###.....g....##..........,gggv##############
+#########.......###########################,,,,~.~~.v##.....g.....##.........,ggg,##############
+##########......###############################,,,~~,##..######....,#########ggg################
+###########,.....###############################,~~,##...#######..g.,########ggg################
+###########,gggg.###############################,~~,##gg.#######v.g.,#######ggg#################
+###########.g.,gg.#############################,,~~,#...##########gg.######,ggg#################
+##########,gg.#.gg.###########################..~~......##########..g.####,ggg##################
+##########.g.###.g.##########################..~.......############........ggg##################
+#######.##gg.###,gg.,#######################..######################.......ggg##################
+###.T.....g.####,.gg.,#######################.##.##....#############.......gg.##################
+##........g.#####,.g.,#######################.##.##....###########,...T...Tgg..#################
+##.....v.gg.######,gg.######################..#...#....###########,........gg.##################
+#......v.g.v######,.g.######################..#...####.#.ggggg.,,,,.....T..gg.##################
+#......ggg.v.#######g..#####################..#........#.....ggggg..........g.##################
+#ggSgggggggggggggg##gg..####################..#........#,vv,,..............gg.##################
+#.ggggggggggggggggggggg.##..################...........###,,#####v,........ggg.#################
+##vv.v.g....####ggggggggggggg..##############......~~.############,..........ggg################
+##v....g....######.g.gggggggggg###############......~..############.###.......ggg,.####,,#######
+##v...vg..........###..#######g.###############.....~..#################...###gggg.....vvv######
+#,v....gg..........##..#.....#gg###############..~.~~,######.........##########gggg.vv.vv#######
+#######.g..........##..#.....#gg.###########,,.RR~,,,#######.........##########.ggg.vvvvA#######
+########g..........##..#.....#.gg#########,,~~RR.,##########..ggg......########vvgggvv....######
+########gg.........##..#.....#.gg########,.~~,g.###########............########vvgggg.....######
+########.g.........#...###.###..gg######,..,,.g.###########............########...gg.g....######
+#########gg.......##...###.###..gggg###,.~,#.gg.###########............########....ggg....######
+#########.gg.########.........##.ggg####,~~,gg.############....,,,.....########....ggg...,######
+##########.gg.,,#######.......####ggg##,.~,.g.#################.....###########,v...gg...,######
+###########.g.,,#######......#####gggg##,~~.g.################.......##########vv...gg..,#######
+###########vg..,#######,.g.,#######gggg,#,~Rg###################...#############v,..gg.#########
+############............g.,#########gggggggRR##################.....##.#############ggg#########
+#############......W.W.gg.##########...g.ggg...############..#..ccc..#.#############ggg#########
+#############..........g.###########......gg~~.v,,,#########.#..ccc..#..#############gg#########
+#############..gg......g.#########........ggg.~.~~~,,,,#####.#.......#..#############gg#########
+############...gg...W...##########..........g#.,,,~.~~~,##gg.#.......#.##############gggv#######
+#############..........##########,....#...#ggg####,,~~gggggg...........############,.gggv..#####
+#############~~~RR~~~~~###########...........gg####RRggggggg...........############.ggggv..#####
+###########~~~~~RR~~~~~############...T......ggggggRRggg######.ggg.g.#.###########.ggggg....####
+##########,............############...........gggRRRg,,#####..ggggggg.############ggxxxxxxx..###
+##########,............############...#...#....,,~gg########.ggg##.gg..###########gvxot...x...##
+#############..........############.............R~g#########ggg,###ggg############gvx.ggg.x...##
+#############.........##############............gRg,#######ggg######gg############gvygATg.x..v##
+##############........##############........###.RRg########ggg######ggg###########ggxVgg.Wx..v##
 #################.....#############.....###.##..Rggg#######gg#######ggg##########gggxxxxxxxv####
-###################ggg,############ggg#########v.RRgg#####ggg#######,gg#########gggggvvv..v#####
-###################ggg############ggg###########,~Rggg####ggg#####.........####gggg,..vvvvv#####
-###################vgg###########,ggg##########,.~,gggg###gg,#####...........ggggg##,,....######
-###################,ggg##########,gg###########,.~,#ggg##ggg,##############..gggg###############
-###################,ggg###########gg############,.~,,ggg#ggg,##############..gg#################
-#####################gg###########gg#############,.~~Rgg,gg#######T......##..g##################
-#####################gg###########gg##############v,,~Rgggg#######.......##..###################
-####################,gg###########gg################,~Rgggg#######.......##..###################
-####################,gg###########.....#############,,~Rggg#######.......##.####################
-##################,,ggg###########......###########,.~~gggg#######.......##.####################
-#################v,,ggg###########.......##########,,~~,ggg#####............####################
-################......##################.#########,~~#############........######################
-###############.......##################..########,,~#.........###....##########################
-##############################.####T####...ggg##v,,,,#.........#.gggg###########################
-############.####.####.#######.####.####...gggggggggg#ccccccccc#.ggg############################
-############.####.####.#######.##.....##...gggggggggg#.........#.gg#############################
-############.####.####.#######.##.....##...######,,,g#~~~~~~~~~#.g##############################
-############.##.....##.#######.##.....##...#######,,,#~~~~R~~~~#.###############################
-############.##.....##.##ggggg............###########.....R......###############################
-###########..##.....##.ggggggg..........###########,,............###############################
-############...........gggg####........#########,,,...#.......#..###############################
-#############..........#############,,#########,..~~,.#..........###############################
-###############.......#######################,,,~.vv######.......###############################
+###################.g.,############.g.#########v.RRgg#####ggg#######,gg#########gggg.vvv..v#####
+###################.g.############.g.###########,~Rggg####ggg#####....ggggg####gggg,..vvvvv#####
+###################vg.###########,gg.##########,.~,gggg###gg,#####.....ggggggggggg##,,....######
+###################,gg.##########,g.###########,.~,#ggg##ggg,##############gggggg###############
+###################,.g.###########g.############,.~,,ggg#ggg,####........#...gg####.############
+#####################g.###########g.#############,.~~Rggggg######........#....#####.############
+#####################g.###########g.##############v,,~Rgggg#########.#...#...#.............#####
+####################,g.###########..################,~Rgggg######....#.T.#...#.............#####
+####################,g.###########.....#############,,~R...######....#####..##.............#####
+##################,,.g.###########......###########,.~~....######.....~~..#....gg..........#####
+#################v,,...###########.......##########,,~~,...#####......#####....gg..........#####
+################......##################.#########,~~###########............##.............#####
+###############.......#############.####..########,,~#.........###....##########################
+###################################.##........##v,,,,#.........#.....###########################
+################################..#.#.......gggggggg.#.........#..g.############################
+###############################.....................g#.........#...#############################
+################.##############............######,,,.#~R~~~~~~~#..##############################
+############~~##.#....########.............#######,,,#~R~~R~~~~#.###############################
+###########~~~gggggggg.##.ggg.............###########.....R......###############################
+###########~~~...z......ggg...............#########,,............###############################
+############~~.gg......g...####..........#######,,,...#.......#..###############################
+##############.......###############,,#########,..~~,.#..........###############################
+#################..##########################,,,~.vv######.......###############################
 ##################,vv#####################,,,..~~v##############################################
 ##################,#####################,,..~~,,v###############################################
 #######################################,.~~v,,##################################################
 ################################################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-12. Nivel «BosqueProto02», 96 × 84, algoritmo «bosque», semilla 3.
+;  ADOPTADO a mano. Origen: herramientas/generador_mapas. 2026-12-12. Nivel «BosqueProto02», 96 × 84, algoritmo «bosque», semilla 3.
 ;  17 salas, 0 puertas, 6 enemigos, 3 cofres, 9 jarrones. Escena: escenas/PruebaBosqueProto02.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
 ; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R vado de piedras · ~ río
 ; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":84,"ancho":96,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":40,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":60,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":1,"charcas":0,"claros":15,"cofres_variados":true,"decorado":true,"densidad_salas":1.0,"enemigos":0.8,"estilo":"bosque","forma":"rectangulo","fuentes_reactivas":1.0,"hierba_alta":15,"jarrones":3.0,"jarrones_zona":true,"kit":"proto_bosques","lado_max":8,"lado_min":4,"lados_salida":"o,n","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosqueProto02","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recolectables":3.0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"rotulos_limpios":true,"runas":"","sala_jefe":"jefe_elemental","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"Bosque01Prototipo01:llegada_b2=desde_proto01,MonteSumicio:desde_fraga=desde_proto02","semilla":3,"silueta":60,"simetria":true,"sinuosidad":60,"solo_aceptados":false,"suavizados":2,"tamano_claro":6,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Bosque 02 (proto)","titulos_claros":""}
-; puzles 1>lugar_porton_leno 2>lugar_muino_ribera 3>rocas_dos_placas 4>roca_tras_seto 5>campamento 6>cofre_balsa 7>lugar_apostadero_biosbardo 8>puente_aliviadero 9>riega_pulsador 10>lugar_foxo_lobo 11>dos_riegos 12>gotera_brasero 13>vagoneta_curva 14>jefe_elemental 15>peso_y_brasero 16>buscar_farol_movil
+; puzles 1>lugar_porton_leno 2>lugar_muino_ribera 3>rocas_dos_placas 4>b2_peso_lejos 5>campamento 6>cofre_balsa 7>lugar_apostadero_biosbardo 8>puente_aliviadero 9>riega_pulsador 10>lugar_foxo_lobo 11>dos_riegos 12>gotera_brasero 13>vagoneta_curva 14>jefe_elemental 15>peso_y_brasero 16>buscar_farol_movil
 ; anadidos cofre|comun|oro:20+flor_luna:2|72,25
 ; apariciones a0<pz9
 ;
-; zona 1,1..94,82 bosque mezcla=0.8 rotulo=Bosque_02_(proto) botin=bosque
+; zona 1,1..94,82 bosque mezcla=0.8 rotulo=Camino_de_Monte_Sumicio botin=bosque
 ;
 ; pieza inicio entrada 3 28
 ; pieza a_salida_1 salida 1 28 a=Bosque01Prototipo01:llegada_b2
 ; pieza desde_proto01 entrada 3 28
+; 20/12 (DECISIONES_VIGENTES §2: Bosque 02 = buscar): cofre legendario del glifo, en el claro de la entrada y antes de su puzle (buscar_farol_movil)
+; pieza b2_cofre_buscar cofre 5 26 modelo=legendario glifo=buscar abierto=bosqueproto02.buscar.cofre
 ; zona 78,3..86,9 bosque mezcla=0.5 nombre=lugar_porton_leno rotulo=El_portón_de_leño botin=bosque
 ; pieza cat1_leno_0 decorado 78 4 modelo=empalizada_sumicio dz=-0.5 solido=si
 ; pieza cat1_leno_1 decorado 79 4 modelo=empalizada_sumicio dz=-0.5 solido=si
@@ -123,17 +125,8 @@
 ; pieza cat1_helecho_c decorado 80 8 modelo=lost_fern_a dx=0.2 escala=1.8
 ; pieza cat1_flor_a decorado 84 8 modelo=lost_violetflowercluster escala=4
 ; pieza cat1_flor_b decorado 78 6 modelo=lost_violetflowercluster dx=0.3 escala=4
-; pieza cat1_porton puerta 82 3 modelo=llave llave=global.biosbardo.nota abierto=bosqueproto02.cat1.lugar.porton
+; pieza cat1_porton puerta 82 3 modelo=llave llave=fraga.muralla.permiso abierto=bosqueproto02.cat1.lugar.porton
 ; zona 54,69..62,77 bosque mezcla=0.5 nombre=lugar_muino_ribera rotulo=El_muíño_de_la_ribera botin=bosque
-; pieza cat2_puente puente 55 74 celdas=55,74+55,73
-; puzle cat2_tiende cuando=cat2_molino.girando hace=cat2_puente.tender
-; pieza cat2_manantial manantial 61 71 caudal=1.5 rampa=no
-; pieza cat2_canal cuenca 60 71 celdas=59,71..61,71 nivel=0.85
-; pieza cat2_molino molino 60 71 umbral=0.3 hechizo=no vertical=no
-; pieza cat2_compuerta compuerta 58 71 abre_con=agua modelo=esclusa
-; pieza cat2_tramo cuenca 55 71 celdas=55,71..57,71
-; pieza cat2_desague cuenca 54 71 fijo=0.02
-; pieza cat2_rebose cuenca 62 71 fijo=0.85
 ; pieza cat2_casa decorado 61 70 modelo=prov_watermill_house escala=0.42 dz=-0.15 dx=0.2
 ; pieza cat2_pena_a decorado 54 72 modelo=roca_est_musgo_0 dx=0.1
 ; pieza cat2_pena_b decorado 62 75 modelo=roca_est_musgo_2 giro=40
@@ -144,8 +137,8 @@
 ; pieza cat2_helecho_c decorado 59 75 modelo=lost_fern_a dz=-0.3 escala=1.8
 ; pieza cat2_flor_a decorado 57 72 modelo=lost_violetflowercluster dx=0.3 escala=4
 ; pieza cat2_flor_b decorado 54 70 modelo=lost_violetflowercluster escala=4
-; pieza cat2_cofre cofre 60 72 abierto=bosqueproto02.cat2.lugar.cofre da=oro:45+pocion:1
-; zona 38,48..42,52 bosque mezcla=0.5 nombre=lugar_apostadero_biosbardo rotulo=El_apostadero_del_biosbardo botin=bosque
+; pieza cat2_cofre cofre 60 72 modelo=raro abierto=bosqueproto02.cat2.lugar.cofre da=panal:1+baya:1
+; zona 38,48..42,52 bosque mezcla=0.5 nombre=lugar_apostadero_biosbardo rotulo=El_apostadero botin=bosque
 ; pieza cat3_pena_a decorado 40 48 modelo=roca_est_musgo_0 escala=1.3 dz=0.1
 ; pieza cat3_pena_b decorado 41 48 modelo=roca_est_musgo_4 dx=0.3 dz=0.2
 ; pieza cat3_tabla decorado 38 49 modelo=cartel escala=3.6 giro=25 dx=0.2 dz=0.3
@@ -157,7 +150,7 @@
 ; pieza cat3_helecho_c decorado 42 49 modelo=lost_fern_a dx=0.2 escala=1.8
 ; pieza cat3_farol brasero 38 50
 ; puzle cat3_luz cuando=cat3_farol.encendido hace=flag.poner(lugarapostadero.lugar.luz)
-; pieza cat3_nota cofre 40 50 aparece_si=flag.lugarapostadero.lugar.luz abierto=lugarapostadero.lugar.nota da=oro:15
+; pieza cat3_nota cofre 40 50 aparece_si=flag.lugarapostadero.lugar.luz abierto=lugarapostadero.lugar.nota da=pluma:2
 ; puzle cat3_leida cuando=cat3_nota.abierto hace=flag.poner(global.biosbardo.nota)
 ; zona 61,42..69,50 bosque mezcla=0.5 nombre=lugar_foxo_lobo rotulo=El_foxo_del_lobo botin=bosque
 ; pieza cat4_foso cuenca 64 44 celdas=64,44..66,45
@@ -179,17 +172,34 @@
 ; pieza cat4_lb2 loberno 68 48
 ; pieza cat4_lb3 loberno 65 47
 ; pieza cat4_vg vigia 63 46 de=61,44..69,50 flag=bosqueproto02.cat4.lugar.limpio sale=no
-; pieza cat4_cofre cofre 65 43 modelo=epico abre_si=flag.bosqueproto02.cat4.lugar.limpio abierto=bosqueproto02.cat4.lugar.cofre da=oro:60+tonico_tinta:1
-; pieza cat5_pb pulsador 17 71 modo=presencia peso=2
-; pieza cat5_pa pulsador 17 72 modo=presencia peso=1
-; pieza cat5_rm roca_empujable 16 75 tam=mediana
-; pieza cat5_rp roca_empujable 18 75 tam=pequena
-; pieza cat5_cofre cofre 19 76 aparece_si=cat5_pa.activo+cat5_pb.activo abierto=bosqueproto02.cat5.cofre da=oro:40+pocion:1
-; pieza cat6_roca roca_empujable 49 26 tam=pequena
-; pieza cat6_seto seto 50 26
-; pieza cat6_placa pulsador 51 26 modo=presencia peso=1
-; puzle cat6_marca cuando=cat6_placa.pulsado hace=flag.poner(bosqueproto02.cat6.hecho)
-; pieza cat6_cofre cofre 51 24 aparece_si=flag.bosqueproto02.cat6.hecho abierto=bosqueproto02.cat6.cofre da=oro:35+pocion:1
+; pieza cat4_cofre cofre 65 43 modelo=epico abre_si=flag.bosqueproto02.cat4.lugar.limpio abierto=bosqueproto02.cat4.lugar.cofre da=atuendo_lobo:1
+; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera rocas_dos_placas (cat5), puente_aliviadero (cat8: ahora arroyo con vado de piedras en 16-17,49-50) y peso_y_brasero (cat13). Los cofres de cat5 y cat13 quedan al alcance
+; 22/12 (Pablo: «Sí, los dos»): La cornisa, en el claro que dejó libre puente_aliviadero. Combate en alto: a los de arriba les duele caer por el borde; la roca y el barril ayudan
+; desnivel 15 43 22 45
+; rampa 15 46 16 47 n
+; pieza cat8_barril barril 16 44
+; pieza cat8_roca roca_empujable 20 45 tam=mediana
+; pieza cat8_vigia vigia 22 48 de=13,42..24,48 flag=bosqueproto02.cat8.limpio
+; pieza cat8_cofre cofre 18 43 aparece_si=flag.bosqueproto02.cat8.limpio abierto=bosqueproto02.cat8.cofre da=oro:40+colmillo_goblin:2+pocion:1
+; 22/12: La poza. El muro esta al lado del camino del barril y al final hay agua: pararlo con la roca, acertar con la mecha o hacerlo pasar junto a la zarza ardiendo
+; pieza cat5_barril barril 20 75
+; pieza cat5_zarza seto 17 76
+; pieza cat5_muro muro 16 74 golpes=6
+; pieza cat5_roca roca_empujable 15 77 tam=pequena
+; muros_ruina 15 72 17 74 cierra
+; pieza cat5_cofre cofre 16 73 modelo=raro abierto=bosqueproto02.cat5.cofre da=alga_cueva:2+panal:1
+; 31/12 (MS-1116, Pablo: «Ok aceptado»): El peso tras la ventana (b2_peso_lejos, origen 46,22) en el sitio de La roca tras el seto. La roca va a la placa, o Flecha + Rebote de fuego por la ventana
+; pieza cat6_mv decorado 54 26 modelo=ss_wall_dmg_02 bajo=si
+; pieza cat6_cp colgante 52 23 tipo=contrapeso lado=n
+; pieza cat6_rj puerta 48 24 modelo=reja
+; pieza cat6_placa pulsador 47 25 modo=presencia peso=1
+; pieza cat6_roca roca_empujable 50 27 tam=pequena
+; puzle cat6_suelta cuando=cat6_placa.pulsado hace=cat6_cp.soltar
+; puzle cat6_abre cuando=cat6_cp.tira hace=cat6_rj.abrir
+; puzle cat6_marca cuando=cat6_cp.tira hace=flag.poner(bosqueproto02.cat6.hecho)
+; puzle cat6_calza cuando=flag.bosqueproto02.cat6.hecho hace=cat6_cp.soltar
+; muros_ruina 46 22 55 26
+; pieza cat6_cofre cofre 48 23 abierto=bosqueproto02.cat6.cofre da=oro:20+raiz:2
 ; pieza cat7_foso cuenca 30 7 celdas=30,7..32,9 nivel=0.35 estable=si
 ; pieza cat7_manantial manantial 30 7 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza cat7_riego pulsador 29 11 modo=agua rearme=2
@@ -197,47 +207,47 @@
 ; pieza cat7_tapon compuerta 32 10 abre_con=fuego vertical=no
 ; pieza cat7_desague cuenca 32 11 fijo=0.02
 ; pieza cat7_balsa balsa 32 7 ruta=31,7+30,7+30,8+30,9 cofre=cat7_cofre calado=0.5 vel=1.5
-; pieza cat7_cofre cofre 32 7 abierto=bosqueproto02.cat7.cofre da=oro:40
-; pieza cat8_cauce cuenca 13 49 celdas=13,49..22,50 nivel=0.4
-; pieza cat8_tapon compuerta 12 50 abre_con=fuego tarda=8
-; pieza cat8_desague cuenca 11 50 fijo=0.02
-; pieza cat8_puente puente 16 49 celdas=16,49..16,50
-; pieza cat8_cuerda cuerda 16 51 sostiene=cat8_puente
-; pieza cat9_placa pulsador 72 26 modo=agua
-; pieza cat10_riego_a pulsador 58 9 modo=agua rearme=0.35
-; pieza cat10_riego_b pulsador 60 9 modo=agua rearme=0.35
-; puzle cat10_a_luego_b cuando=cat10_riego_a.pulsado si=cat10_riego_b.activo hace=flag.poner(bosqueproto02.cat10.riegos)
-; puzle cat10_b_luego_a cuando=cat10_riego_b.pulsado si=cat10_riego_a.activo hace=flag.poner(bosqueproto02.cat10.riegos)
-; pieza cat10_cofre cofre 59 10 aparece_si=flag.bosqueproto02.cat10.riegos abierto=bosqueproto02.cat10.cofre da=oro:30+pocion:1
-; pieza cat11_gotera trampa_dragon 10 8 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no
+; pieza cat7_cofre cofre 32 7 modelo=raro abierto=bosqueproto02.cat7.cofre da=flor_chispa:1+flor_rocio:1
+; pieza cat9_luces contador 72 24 de=70,24+74,24+72,26 modelo=totem
+; pieza cat10_cofre cofre 60 7 abierto=bosqueproto02.cat10.cofre da=oro:20+carbon:2
+; pieza cat10_muro muro 60 8 golpes=2
+; 22/12 (Pablo: «Monta puzzles integrando la fisica»): La corredoira de la polvora. El barril ya no nace pegado al muro: hay que mandarlo rodando
+; pieza cat10_barril barril 60 13
+; muros_ruina 59 6 61 9 cierra
+; pieza cat11_gotera trampa_dragon 10 8 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no cerca=12
 ; pieza cat11_brasero brasero 10 11
 ; pieza cat11_cuerda cuerda 13 9
-; pieza cat11_cofre cofre 14 11 abre_si=cat11_brasero.encendido abierto=bosqueproto02.cat11.cofre da=oro:35+pocion:1
+; pieza cat11_cofre cofre 14 11 modelo=raro abre_si=cat11_brasero.encendido abierto=bosqueproto02.cat11.cofre da=pigmento_carmesi:1
 ; puzle cat11_corta cuando=cat11_cuerda.rota hace=cat11_gotera.apagar
+; muros_ruina 23 32 29 37
 ; pieza cat12_vag vagoneta 27 35 rieles=24,33..27,33+27,34..27,35
 ; pieza cat12_placa pulsador 24 33 modo=presencia peso=3
-; pieza cat12_cofre cofre 25 35 aparece_si=cat12_placa.activo abierto=bosqueproto02.cat12.cofre da=oro:40
-; pieza cat13_br brasero 35 70
-; pieza cat13_verja puerta 35 71 modelo=reja
-; pieza cat13_roca roca_empujable 34 73 tam=pequena
+; pieza cat12_cofre cofre 25 35 aparece_si=flag.bosqueproto02.noria.libre abierto=bosqueproto02.cat12.cofre da=oro:30+mineral_veta:1
+; 22/12: El claro de los tocones. La reja solo aguanta abierta con peso en la placa; el barril rueda y se para donde choca
+; pieza cat13_barril barril 33 73
+; pieza cat13_roca roca_empujable 38 71 tam=pequena
 ; pieza cat13_placa pulsador 37 73 modo=presencia peso=1
+; pieza cat13_tocon_n decorado 37 72 modelo=tocon solido=si
+; pieza cat13_tocon_o decorado 33 77 modelo=tocon solido=si
+; pieza cat13_tocon_e decorado 38 76 modelo=tocon solido=si
+; pieza cat13_verja puerta 35 71 modelo=reja cuerda=directa
+; muros_ruina 34 68 36 71 cierra
 ; puzle cat13_abre cuando=cat13_placa.pulsado hace=cat13_verja.abrir
 ; puzle cat13_cierra cuando=cat13_placa.soltado hace=cat13_verja.cerrar
-; puzle cat13_marca cuando=cat13_br.encendido hace=flag.poner(bosqueproto02.cat13.hecho)
-; pieza cat13_cofre cofre 37 74 aparece_si=flag.bosqueproto02.cat13.hecho abierto=bosqueproto02.cat13.cofre da=oro:40+pocion:1
-; pieza cat14_br brasero 66 62 ruta=67,62+68,62+69,62+70,62+71,62+72,62 vel=2.5
+; pieza cat13_cofre cofre 35 69 modelo=raro abierto=bosqueproto02.cat13.cofre da=bomba_resina:1+bomba_humo:1
+; pieza cat14_br brasero 71 64 ruta=72,64 vel=2.5
 ; puzle cat14_marca cuando=cat14_br.encendido hace=flag.poner(bosqueproto02.cat14.hecho)
-; pieza cat14_cofre cofre 71 66 aparece_si=flag.bosqueproto02.cat14.hecho abierto=bosqueproto02.cat14.cofre da=oro:40+pocion:1
+; pieza cat14_cofre cofre 72 66 modelo=epico aparece_si=flag.bosqueproto02.cat14.hecho abierto=bosqueproto02.cat14.cofre da=fragmento_tintero:1
 ; pieza a_salida_2 salida 82 2 a=MonteSumicio:desde_fraga
 ; pieza desde_proto02 entrada 82 5
 ; pieza camp1_vigia vigia 85 52 de=84,51..90,56 flag=bosqueproto02.campamento_1.limpio
-; pieza camp1_cofre cofre 87 53 modelo=epico aparece_si=flag.bosqueproto02.campamento_1.limpio abierto=bosqueproto02.campamento_1.cofre da=nucleo_eco:1
-; zona 84,51..90,56 fuego mezcla=1 id=campamento_1 titulo=El_campamento_goblin botin=campamento
-; pieza jefe1_cofre cofre 84 36 modelo=legendario aparece_si=flag.bosqueproto02.jefe1.limpio abierto=bosqueproto02.jefe1.cofre da=oro:150+pocion_grande:2+fragmento_savia:1
+; pieza camp1_cofre cofre 87 53 modelo=epico aparece_si=flag.bosqueproto02.campamento_1.limpio abierto=bosqueproto02.campamento_1.cofre da=nucleo_eco:1+oro:60
+; zona 84,51..90,56 fuego mezcla=1 id=campamento_1 titulo=El_campamento_rateiro botin=campamento
+; pieza jefe1_cofre cofre 84 36 modelo=epico aparece_si=flag.bosqueproto02.jefe1.limpio+flag.fraga.caza.acorazado abierto=bosqueproto02.jefe1.cofre da=fragmento_savia:1+oro:80
 ; pieza jefe1_vigia vigia 79 31 de=79,31..89,43 flag=bosqueproto02.jefe1.limpio
-; pieza jarron_1 jarron 9 23 botin=zona
-; pieza jarron_2 jarron 12 27 botin=zona
-; pieza jarron_3 jarron 1 26 botin=zona
+; pieza jarron_1 jarron 7 22 botin=patata
+; pieza jarron_2 jarron 12 27 botin=zanahoria
+; pieza jarron_3 jarron 1 26 botin=patata
 ; pieza jarron_4 jarron 86 10 botin=zona
 ; pieza jarron_5 jarron 79 10 botin=zona
 ; pieza jarron_6 jarron 78 1 botin=zona
@@ -245,23 +255,132 @@
 ; pieza jarron_8 jarron 89 35 botin=zona
 ; pieza jarron_9 jarron 85 32 botin=zona
 ; pieza cofre_m1 cofre 72 25 abierto=bosqueproto02.cofre_m1.abierto da=oro:20+flor_luna:2 aparece_si=flag.bosqueproto02.cofre_m1.pz9
-; puzle apa_cofre_m1_pz9 cuando=cat9_placa.pulsado hace=flag.poner(bosqueproto02.cofre_m1.pz9)
-; pieza rec_zona_0 zona_recolectables 9 31 bioma=bosque min=4 max=8 rebrota=90 sitios=9,31+3,23+7,22+5,23+2,32+6,33+11,31+4,32+7,26+7,24+10,27
+; puzle apa_cofre_m1_pz9 cuando=cat9_luces.todos hace=flag.poner(bosqueproto02.cofre_m1.pz9)
 ; pieza fte_1 arbol 4 33 modelo=pino
 ; zona 1,22..12,34 bosque mezcla=0.5 nombre=claro_0 rotulo=La_entrada botin=bosque
 ; zona 77,1..88,11 bosque mezcla=0.5 nombre=claro_1 rotulo=El_paso_a_Monte_Sumicio botin=bosque
 ; zona 53,68..64,79 bosque mezcla=0.5 nombre=pz_lugar_muino_ribera rotulo=El_muíño_de_la_ribera botin=bosque
-; zona 11,68..22,79 bosque mezcla=0.5 nombre=pz_rocas_dos_placas botin=bosque
-; zona 44,20..55,32 bosque mezcla=0.5 nombre=pz_roca_tras_seto botin=bosque
-; zona 82,48..93,59 bosque mezcla=0.5 nombre=campamento_5 rotulo=El_campamento_goblin botin=campamento
+; zona 11,68..22,79 bosque mezcla=0.5 nombre=pz_poza botin=bosque
+; zona 44,20..55,32 bosque mezcla=0.5 nombre=pz_b2_peso_lejos rotulo=El_peso_tras_la_ventana botin=bosque
+; zona 82,48..93,59 bosque mezcla=0.5 nombre=campamento_5 rotulo=El_campamento_rateiro botin=campamento
 ; zona 25,2..37,13 bosque mezcla=0.5 nombre=pz_cofre_balsa botin=bosque
-; zona 34,44..46,56 bosque mezcla=0.5 nombre=pz_lugar_apostadero_biosbardo rotulo=El_apostadero_del_biosbardo botin=bosque
-; zona 11,44..22,56 bosque mezcla=0.5 nombre=pz_puente_aliviadero botin=bosque
-; zona 67,21..78,32 bosque mezcla=0.5 nombre=pz_riega_pulsador botin=bosque
+; zona 34,44..46,56 bosque mezcla=0.5 nombre=pz_lugar_apostadero_biosbardo rotulo=El_apostadero botin=bosque
+; zona 11,44..22,56 bosque mezcla=0.5 nombre=pz_cornisa botin=bosque
+; zona 67,21..78,32 bosque mezcla=0.5 nombre=pz_tres_braseros botin=bosque
 ; zona 59,40..71,52 bosque mezcla=0.5 nombre=pz_lugar_foxo_lobo rotulo=El_foxo_del_lobo botin=bosque
-; zona 53,3..65,15 bosque mezcla=0.5 nombre=pz_dos_riegos botin=bosque
+; zona 53,3..65,15 bosque mezcla=0.5 nombre=pz_corredoira botin=bosque
 ; zona 6,4..19,16 bosque mezcla=0.5 nombre=pz_gotera_brasero botin=bosque
 ; zona 20,29..32,41 bosque mezcla=0.5 nombre=pz_vagoneta_curva botin=bosque
-; zona 79,31..89,43 bosque mezcla=0.5 nombre=claro_14 rotulo=La_guarida_del_jefe botin=bosque
-; zona 30,65..42,77 bosque mezcla=0.5 nombre=pz_peso_y_brasero botin=bosque
-; zona 64,58..76,69 bosque mezcla=0.5 nombre=pz_buscar_farol_movil botin=bosque
+; zona 79,31..89,43 bosque mezcla=0.5 nombre=claro_14 rotulo=La_caza_del_vakamulo botin=bosque
+; zona 30,65..42,77 bosque mezcla=0.5 nombre=pz_tocones botin=bosque
+; zona 64,58..76,69 bosque mezcla=0.5 nombre=pz_buscar_farol_movil rotulo=La_esclusa_del_castañar botin=bosque
+; pieza fr_caza jabali_madera 15 35 mira=o
+; pieza fr_caza_este jabali_madera 84 37 mira=s
+; zona 10,32..18,38 bosque mezcla=0.5 nombre=fr_caza rotulo=O_vakamulo
+; zona 67,10..77,15 bosque mezcla=0.5 nombre=fr_valla rotulo=O_posto_abandonado
+; zona 78,60..90,68 bosque mezcla=0.5 nombre=pz_cu_caida rotulo=Desde_arriba botin=bosque
+; zona 59,32..70,39 bosque mezcla=0.5 nombre=pz_cu_contrapeso rotulo=El_contrapeso botin=bosque
+; pieza fr_muro68 decorado 68 11 modelo=empalizada_sumicio solido=si
+; pieza fr_muro69 decorado 69 11 modelo=empalizada_sumicio solido=si
+; pieza fr_muro70 decorado 70 11 modelo=empalizada_sumicio solido=si
+; pieza desde_puesto entrada 71 14 mira=s
+; pieza fr_muro72 decorado 72 11 modelo=empalizada_sumicio solido=si
+; pieza fr_muro73 decorado 73 11 modelo=empalizada_sumicio solido=si
+; pieza fr_muro74 decorado 74 11 modelo=empalizada_sumicio solido=si
+; pieza fr_muro75 decorado 75 11 modelo=empalizada_sumicio solido=si
+; 22/12/2026 (hilo de la demo, hito 6: la vuelta a la muralla): un guerrero goblin en el claro entre la valla del puesto y los guardias, a >=6 casillas de ambos y con el claro ancho para rodearlo: su golpe avisa y se puede parar, el primer uso de la guardia. Solo sale con el Brazalete (fraga_cailiag.gd lo retira si no lo hay).
+; pieza fr_vuelta_goblin goblin 77 13
+; pieza fr_olla decorado 57 72 modelo=campamento_cazo
+; puzle fr_armadura cuando=fr_caza_este.derrotado hace=flag.poner(fraga.caza.acorazado)
+; 22/12/2026 (Pablo: física en el juego, no solo en laboratorios): barriles en los combates. F los hace rodar; con un toque de fuego antes, explotan al chocar. No abren nada.
+; pieza fis_barril_j1 barril 81 38
+; pieza fis_barril_j2 barril 87 38
+; 22/12 (Pablo: «mete el resto de salas»): Desde arriba (cu_caida)
+; muros_ruina 82 60 84 62 cierra
+; desnivel 78 63 82 65
+; rampa 79 66 80 67 n
+; pieza cat20_cofre cofre 83 61 abierto=bosqueproto02.cat20.cofre da=oro:25+esporas:2+pocion:1
+; pieza cat20_mu muro 83 62 golpes=6
+; pieza cat20_ba barril 80 63
+; 22/12 (Pablo: «mete el resto de salas»): El contrapeso (cu_contrapeso)
+; desnivel 60 33 64 34
+; desnivel 60 35 61 35
+; rampa 62 35 64 35 o
+; desnivel 65 33 68 33 2
+; desnivel 66 34 68 34 2
+; pieza cat21_el ascensor 65 34 plato=65,35 pide=1 niveles=2 vel=0.6
+; pieza cat21_cofre cofre 68 33 abierto=bosqueproto02.cat21.cofre da=oro:25+resina:2
+; pieza cat21_ro roca_empujable 67 35 tam=pequena
+; pieza cat21_ja jarron 68 38 botin=nada
+; pieza cat21_jb jarron 61 38 botin=nada
+; El paso de ronda. El vano permite apuntar al farol sin entrar en la nave.
+; pieza fr_farol brasero 4 23 ruta=5,23 vel=2.5
+; pieza fr_murete_a decorado 4 24 modelo=ss_wall_dmg_02 bajo=si
+; pieza fr_murete_b decorado 6 24 modelo=ss_wall_dmg_02 bajo=si
+; pieza fr_celosia puerta 7 23 modelo=reja abierto=bosqueproto02.farol.paso
+; puzle fr_farol_marca cuando=fr_farol.encendido hace=flag.poner(bosqueproto02.farol.paso)
+; puzle fr_farol_abre cuando=flag.bosqueproto02.farol.paso hace=fr_celosia.abrir
+; La esclusa, mismo trazado que PtEsclusaFraga desplazado 52,55.
+; pieza e_mv decorado 68 63 modelo=ss_wall_windows_01 bajo=si
+; muros_ruina 64 60 73 65
+; pieza e_roca roca_empujable 66 66 tam=mediana
+; pieza e_pl pulsador 67 66 modo=presencia peso=2
+; pieza e_puente puente 70 66 celdas=70,66+71,66 tendido_si=flag.bosqueproto02.cat14.hecho
+; puzle e_peso cuando=e_pl.pulsado hace=flag.poner(bosqueproto02.cat14.hecho)
+; puzle e_abre cuando=flag.bosqueproto02.cat14.hecho hace=e_puente.tender
+; La noria muda. El carro libera el mismo freno que la veta lateral.
+; pieza n_veta veta 22 35 celdas=22,35+22,34+22,33
+; pieza n_freno receptor 22 32 elemento=fuego flag=bosqueproto02.noria.libre
+; puzle n_freno_carro cuando=cat12_placa.pulsado hace=n_freno.activar
+; 1/1/2027 (Pablo: «distribuir la hierba por secciones»): LA HIERBA EN FOCOS (x,y,radio en casillas; presentacion/acabado_bosque/bosque01_hierba.gd). Bordes de claro, pies de ruina, orillas y cada mancha de `v` y `,`.
+; focos_hierba 45.5,1.5,1.1 59.5,2.5,1.1 48.5,6.5,1.1 52.5,7.5,1.1 39.5,10.5,1.1 82.5,13.5,1.1 84.5,12.5,1.1 52.5,15.5,1.1
+; focos_hierba 64.5,18.5,1.1 7.5,26.5,1.1 11.5,26.5,1.1 57.5,28.5,1.1 65.5,29.5,1.1 2.5,31.5,1.1 5.5,30.5,1.1 6.5,32.5,1.1
+; focos_hierba 85.5,34.5,1.1 88.5,32.5,1.1 80.5,35.5,1.1 80.5,41.5,1.1 11.5,42.5,1.1 47.5,45.5,1.1 88.5,48.5,1.1 83.5,53.5,1.1
+; focos_hierba 93.5,54.5,1.1 86.5,58.5,1.1 90.5,57.5,1.1 47.5,57.5,1.1 19.5,59.5,1.1 50.5,63.5,1.1 17.5,67.5,1.1 48.5,70.5,1.1
+; focos_hierba 50.5,79.5,1.1 20.5,80.5,1.1 43.5,82.5,1.1 49.5,1.5,0.8 50.5,5.5,0.8 46.5,2.5,0.8 10.5,3.5,0.8 76.5,5.5,0.8
+; focos_hierba 44.5,8.5,0.8 38.5,7.5,0.8 47.5,13.5,0.8 49.5,8.5,0.8 24.5,9.5,0.8 48.5,17.5,0.8 41.5,13.5,0.8 84.5,13.5,0.8
+; focos_hierba 32.5,14.5,0.8 77.5,15.5,0.8 81.5,15.5,0.8 51.5,17.5,0.8 68.5,17.5,0.8 11.5,17.5,0.8 14.5,19.5,0.8 74.5,20.5,0.8
+; focos_hierba 10.5,20.5,0.8 16.5,23.5,0.8 21.5,23.5,0.8 66.5,25.5,0.8 56.5,28.5,0.8 59.5,28.5,0.8 66.5,29.5,0.8 81.5,31.5,0.8
+; focos_hierba 88.5,31.5,0.8 1.5,33.5,0.8 50.5,34.5,0.8 40.5,41.5,0.8 44.5,34.5,0.8 44.5,37.5,0.8 64.5,39.5,0.8 89.5,40.5,0.8
+; focos_hierba 15.5,41.5,0.8 79.5,40.5,0.8 23.5,42.5,0.8 26.5,43.5,0.8 81.5,42.5,0.8 49.5,45.5,0.8 55.5,47.5,0.8 48.5,47.5,0.8
+; focos_hierba 33.5,48.5,0.8 83.5,48.5,0.8 10.5,52.5,0.8 54.5,51.5,0.8 47.5,52.5,0.8 63.5,53.5,0.8 51.5,54.5,0.8 22.5,57.5,0.8
+; focos_hierba 68.5,57.5,0.8 47.5,59.5,0.8 84.5,59.5,0.8 33.5,60.5,0.8 51.5,61.5,0.8 60.5,60.5,0.8 19.5,60.5,0.8 50.5,69.5,0.8
+; focos_hierba 52.5,64.5,0.8 19.5,66.5,0.8 55.5,67.5,0.8 50.5,73.5,0.8 46.5,79.5,0.8 40.5,81.5,0.8 52.5,76.5,0.8 36.5,78.5,0.8
+; focos_hierba 52.5,78.5,0.8 18.5,80.5,0.8 46.5,81.5,0.8 75.5,67.5,1.1 37.5,67.5,1.1 69.5,69.5,1.1 45.5,27.5,1 18.5,48.5,0.9
+; focos_hierba 63.5,11.5,1.1 82.5,68.5,1.3 32.5,72.5,1 63.5,77.5,0.9 30.5,38.5,1.1 57.5,11.5,1 62.5,70.5,1.1 30.5,2.5,1.3
+; focos_hierba 70.5,46.5,0.9 88.5,6.5,1.1 73.5,32.5,1.1 70.5,10.5,1.2 7.5,12.5,1.1 90.5,67.5,0.9 17.5,13.5,1 15.5,32.5,1.2
+; focos_hierba 42.5,71.5,1.1 41.5,55.5,1.3 70.5,38.5,1 16.5,7.5,1.3 45.5,21.5,1.2 51.5,28.5,1 13.5,48.5,1.2 63.5,5.5,1
+; focos_hierba 55.5,20.5,1 75.5,62.5,0.9 59.5,37.5,0.9 21.5,52.5,1.2 36.5,55.5,1 20.5,37.5,1.3 57.5,78.5,0.9 56.5,72.5,1.3
+; focos_hierba 2.5,24.5,1.2 15.5,55.5,1.1 12.5,10.5,0.9 87.5,63.5,1.1 7.5,7.5,1.1 31.5,77.5,0.9 75.5,10.5,0.9 41.5,76.5,1.3
+; focos_hierba 37.5,45.5,1.1 57.5,6.5,1 65.5,73.5,1.1 26.5,5.5,1 34.5,4.5,1 47.5,31.5,0.9 61.5,49.5,0.9 70.5,22.5,0.9
+; focos_hierba 79.5,8.5,1.1 13.5,37.5,1.2
+; 1/1/2027 (Pablo: «guiado sutil por el camino principal»): en los tres cruces dudosos, algo que ya existe al borde del camino bueno.
+; pieza senda_0 decorado 20 31 modelo=tocon
+; pieza senda_1 decorado 23 29 modelo=lost_violetflowercluster escala=4
+; pieza senda_2 decorado 21 32 modelo=lost_violetflowercluster escala=4
+; pieza senda_3 decorado 60 47 modelo=tocon
+; pieza senda_4 decorado 60 48 modelo=lost_violetflowercluster escala=4
+; pieza senda_6 decorado 76 30 modelo=roca_est_musgo_0 escala=0.7
+; pieza senda_7 decorado 77 28 modelo=lost_violetflowercluster escala=4
+; pieza senda_8 decorado 78 29 modelo=lost_violetflowercluster escala=4
+; 1/1/2027 (Pablo: «que el jugador tenga que buscarlos»): una zona de recolectables por claro, lejos de enemigos y de piezas de puzle; se sortea en cada carga (mundo/recolectables_azar.gd).
+; pieza rec_zona_lugar_muino_ribera zona_recolectables 54 69 bioma=bosque min=2 max=4 rebrota=90 sitios=54,69+62,69+62,72+55,77+58,71+62,76+58,76+55,72+56,69+54,75
+; pieza rec_zona_claro_0 zona_recolectables 1 33 bioma=bosque min=2 max=4 rebrota=90 sitios=1,33+5,33+12,22+2,24+11,25+11,30+10,33+8,26+8,30+7,34
+; pieza rec_zona_claro_1 zona_recolectables 84 1 bioma=bosque min=2 max=4 rebrota=90 sitios=84,1+80,1+77,7+88,9+77,3+87,3+88,6+83,11+77,5+86,6
+; pieza rec_zona_pz_poza zona_recolectables 15 69 bioma=bosque min=2 max=4 rebrota=90 sitios=15,69+18,69+22,77+21,69+17,79+18,74+20,78+22,75
+; pieza rec_zona_pz_b2_peso_lejos zona_recolectables 49 21 bioma=bosque min=2 max=4 rebrota=90 sitios=49,21+52,21+44,22+54,32+54,29+44,29+55,20+45,25+47,31+50,29
+; pieza rec_zona_campamento_5 zona_recolectables 84 59 bioma=bosque min=2 max=2 rebrota=90 sitios=84,59+83,48+90,48+91,50
+; pieza rec_zona_pz_cofre_balsa zona_recolectables 36 12 bioma=bosque min=2 max=4 rebrota=90 sitios=36,12+27,12+34,4+30,4+37,7+27,4+31,13+26,7+32,4+34,12
+; pieza rec_zona_pz_lugar_apostadero_biosbardo zona_recolectables 39 56 bioma=bosque min=2 max=4 rebrota=90 sitios=39,56+43,56+35,53+46,56+34,49+41,47+35,56+38,47+34,46+46,44
+; pieza rec_zona_pz_cornisa zona_recolectables 11 52 bioma=bosque min=2 max=4 rebrota=90 sitios=11,52+12,47+14,55+17,56+22,53+13,44+18,52+21,56+15,51+13,53
+; pieza rec_zona_pz_tres_braseros zona_recolectables 72 32 bioma=bosque min=2 max=4 rebrota=90 sitios=72,32+67,31+67,21+78,24+75,31+67,24+70,29+70,21+70,26+67,27
+; pieza rec_zona_pz_lugar_foxo_lobo zona_recolectables 62 41 bioma=bosque min=1 max=1 rebrota=90 sitios=62,41+68,41+65,41
+; pieza rec_zona_pz_corredoira zona_recolectables 53 9 bioma=bosque min=2 max=4 rebrota=90 sitios=53,9+59,15+59,5+54,13+54,5+65,9+62,5+62,15+57,10+64,12
+; pieza rec_zona_pz_gotera_brasero zona_recolectables 10 6 bioma=bosque min=2 max=4 rebrota=90 sitios=10,6+14,6+17,14+8,14+18,11+6,11+7,7+19,8+11,16+15,9
+; pieza rec_zona_pz_vagoneta_curva zona_recolectables 21 39 bioma=bosque min=2 max=4 rebrota=90 sitios=21,39+28,41+30,38+26,38+20,37+22,37+23,39+28,39+26,40
+; pieza rec_zona_claro_14 zona_recolectables 81 42 bioma=bosque min=2 max=2 rebrota=90 sitios=81,42+89,40+79,39+82,31+79,37
+; pieza rec_zona_pz_tocones zona_recolectables 40 77 bioma=bosque min=2 max=4 rebrota=90 sitios=40,77+31,77+34,77+34,67+37,67+42,74+40,67+31,72+37,77+42,70
+; pieza rec_zona_pz_buscar_farol_movil zona_recolectables 72 68 bioma=bosque min=2 max=4 rebrota=90 sitios=72,68+75,68+69,69+66,59+74,65+65,68+74,61+68,59+76,64+76,66
+; pieza rec_zona_fr_valla zona_recolectables 68 10 bioma=bosque min=2 max=2 rebrota=90 sitios=68,10+67,14+71,10+67,12
+; pieza rec_zona_pz_cu_caida zona_recolectables 90 68 bioma=bosque min=2 max=4 rebrota=90 sitios=90,68+85,68+79,68+82,68+90,63+87,63+83,65+87,68+90,66+85,63
+; pieza rec_zona_pz_cu_contrapeso zona_recolectables 59 39 bioma=bosque min=2 max=4 rebrota=90 sitios=59,39+70,38+59,36+70,35+65,37+62,36+63,39+66,39

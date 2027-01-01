@@ -2,10 +2,15 @@ class_name CeremoniaCofre3D
 extends Node
 ## Director único de tapa, personaje, libro y recompensa. El laboratorio usa modo_prueba.
 signal glifo_escrito
+var gema := -1
+var _vuelo_gema
+var _vuelo_terminado := false
 signal recompensa_lista
 signal terminada
 
+const TintaViva = preload("res://presentacion/ui/tinta_viva.gd")
 const FLAG_VISTA := "global.cofre.legendario_visto"
+const FLAG_HUECO_NUEVO := "global.grimorio.hueco_nuevo"      ## 26/12: hay un hueco de glifo sin estrenar: el libro lo hace latir la primera vez que se abre (`LibroRojo`)
 const T_FIN := 5.35
 const T_TRAVELLING := 0.85
 const ORBITA_GRADOS := 55.0
@@ -64,10 +69,26 @@ const ESTALLIDO_ALCANCE := 8.0
 ## FASE 2 (6.º encargo): una sola pausa, al FINAL. Sale la runa → travelling → se abre el libro → la runa vuela a la página → se ESCRIBE trazo a trazo → PAUSA (lámina con nombre y descripción + Continuar)
 ## → libro al cinto y vuelta al juego. A false: pausa tras el travelling e inscripción de golpe, como antes. Independiente de ANTICIPACION_B2. Solo legendario con glifo.
 static var PAUSA_AL_FINAL := true
+## 22/12/2026 (Pablo: «sí a reforzar la identidad»): LA RUNA NUEVA LA DIBUJA ELLA. Con el libro abierto la cámara se acerca a la página, la runa sale punteada y se repasa con el ratón (pulsado). No se puede
+## fallar: solo avanza lo que va cerca de los puntos, se puede soltar y seguir, y cada trazo vale empezado por cualquiera de sus dos puntas. Queda con SU letra, también en la página donde se equipa.
+## Con la tecla de interactuar (o sin tocar el ratón en T_OCIOSA) se escribe sola, como antes. A false: siempre sola.
+static var DIBUJA_LA_JUGADORA := true
+const GRUPO_DIBUJO := "dibujando_runa"           ## mientras dibuja: el modo de cámara A suelta el ratón
+const TOLERANCIA := 0.20                         ## (caja de 1×1) lo que se puede alejar la pluma de los puntos
+const VENTANA_AVANCE := 0.30                     ## cuánto recorrido puede adelantarse de una vez (cortar una esquina vale; saltarse un trazo, no)
+const ENDEREZA := 0.35                           ## lo que se acerca su tinta a la guía: su pulso se ve, el temblor no
+const T_ACERCA := 0.55                           ## s que tarda la cámara en llegar a la página
+const PAGINA_EN_PANTALLA := 0.46                 ## parte del alto de la pantalla que ocupa la caja de la runa
+const T_OCIOSA := 20.0
+## El sello (31/12, agua de Monte Sumicio): es más pequeño que un glifo (va en el círculo del sello de la página), así que la cámara se acerca más y la tolerancia baja.
+const ESCALA_SELLO := 0.55                        ## lo que ocupa su trazo dentro de la caja de un glifo
+const TOLERANCIA_SELLO := 0.65                    ## factor de las tolerancias de la pluma
+const PAGINA_EN_PANTALLA_SELLO := 0.72
 const T_LIBRO_ABRE := 0.30 * RITMO               ## s que tarda el libro en abrirse tras el travelling (el vuelo empieza al acabar)
 const T_VUELO_RUNA := 0.40 * RITMO               ## s de vuelo de la runa hasta la página (libro + vuelo = 0,7 s tras el travelling)
 const T_ESCRITURA := 1.1 * RITMO                 ## s que tarda en escribirse la runa, trazo a trazo
 const T_DESTELLO := 0.25 * RITMO                 ## s del destello al cerrar el último trazo, antes de la pausa (la tinta se funde con el glifo pintado)
+const T_DIBUJA_HUECO := 0.8 * RITMO              ## 26/12: s que tarda en dibujarse en la página el hueco nuevo (cofre con engarce), antes de que el engarce vuele a él
 const T_REGRESO := 1.0 * RITMO                   ## s desde «continuar» hasta devolver el control (el libro se cierra y va al cinto, la cámara vuelve)
 ## Ajustes del 7/12 (tarjeta «Cofre legendario: ajustes pendientes de la ceremonia»)
 const RECENTRA_COFRE := 0.75             ## 7/12: el encuadre de la anticipación se centra en este punto entre Mid (0) y el cofre (1); antes seguía a Mid y el cofre quedaba en el cuarto de arriba
@@ -82,6 +103,11 @@ var cofre: Node3D
 var ctrl: Cofre3D
 var mundo: Object
 var glifo := ""
+## 26/12 (Pablo: «el tercer hueco de glifo es la recompensa del elemental»): > 0 = el cofre da un engarce que abre el hueco `hueco` de cada página. La ceremonia es la del
+## glifo, con otro final: el grimorio se abre por el círculo del conjuro con los huecos que ya hay, el nuevo se dibuja a trazo y el engarce vuela hasta encajar en él.
+var hueco: int = 0
+var tras_hueco: String = ""                        ## lo demás que traía el cofre, para anunciarlo al cerrarse la ceremonia («Fragmento de savia (+1)…»)
+var tras_hueco_icono: String = ""
 var calidad := "legendario"
 var nivel_libro: int = 0
 var objeto_presentado: String = "oro"
@@ -170,9 +196,25 @@ var _resplandor: OmniLight3D = null
 var _polvo_ciclo := -1
 var _brillo: BrilloTapa3D = null                    ## la tira de luz de la tapa que lleva la anticipación (la de reposo del cofre se esconde y la apaga CofrePuzle)
 var _mid_final := Vector3.ZERO                      ## dónde acaba Mid (tras el empujón con la anticipación; si no, `_acercar_a`): lo usan la órbita, el libro y la restauración
+var sello := ""                                     ## id del elemento que da el cofre ("agua"): se escribe como un glifo, pero en el círculo del sello y con su tinta
+var _tol := 1.0
+var _tinta_sello := LibroCeremonia3D.ESCRITURA_TINTA
 var _guia: Array = []                                ## trazos del glifo en el orden en que se dibuja (vacío = sin datos: se funde como antes)
 var escritura := 0.0                                ## 0..1 lo escrito de la runa (las pruebas)
 var _pausa_fin := false
+var dibujo := ""                                    ## "" · "dibujando" · "suyo" (la acabó ella) · "sola" (se escribe sola)
+var dibujo_en_prueba := false                       ## las pruebas lo encienden: con `modo_prueba` o sin ventana se escribe sola
+var _trazo_i := 0                                   ## por qué trazo de `_guia` va
+var _trazo_s := 0.0                                 ## y cuánto lleva recorrido de él
+var _mios: Array = []                               ## [PackedVector2Array] lo dibujado por ella, un trazo por cada uno de la guía
+var _pluma_abajo := false
+var _pluma_q := Vector2.ZERO
+var _pluma_px := 0.0                                ## recorrido desde el último fotograma (para el sonido)
+var _pluma_sonido: AudioStreamPlayer = null
+var _t_dibujo := 0.0
+var _t_sin_pluma := 0.0
+var _acerca := 0.0                                  ## 0..1 la cámara sobre la página
+var _aviso_dibujo: CanvasLayer = null
 var _recentrado := Vector3.ZERO                     ## 7/12: desplazamiento (en el plano de la cámara) que lleva el centro del encuadre al cofre durante la anticipación
 var _luces: Array = []                              ## 7/12: [luz, energía base, última escrita] de las luces cercanas que se atenúan en la penumbra
 var _empuje_dir := Vector3.BACK
@@ -191,16 +233,31 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 	glifo = p_glifo
 	_color = Objetos.CALIDADES.get(calidad, Objetos.CALIDADES["comun"])["color"]
 	_tex = Sigils.GLYPHS.get(glifo) as Texture2D
-	if glifo.is_empty():
+	if hueco > 0:
+		_tex = HuecoGrimorio.engarce()
+	elif not sello.is_empty():
+		_color = LaminaGlifo.color_de(sello)
+		_tinta_sello = _color.darkened(0.45)
+		_tex = load("res://art/ui/glyphs/%s.png" % sello) as Texture2D
+		_tol = TOLERANCIA_SELLO
+	elif glifo.is_empty():
 		_tex = Objetos.icono(objeto_presentado)
 	activa = true
 	saltable = modo_prueba or Flags.i().tiene(FLAG_VISTA)
 	_buscar()
-	_pausa_fin = PAUSA_AL_FINAL and not glifo.is_empty()
-	if _pausa_fin:
+	_pausa_fin = (PAUSA_AL_FINAL and not (glifo.is_empty() and sello.is_empty())) or hueco > 0
+	if hueco > 0:
+		_guia = HuecoGrimorio.guia(hueco)
+	elif _pausa_fin and not sello.is_empty():
+		for linea: PackedVector2Array in TrazosRectos.guia_polilineas(TrazosRectos.texto_guia(sello, true)):
+			var chica := PackedVector2Array()
+			for p: Vector2 in linea:
+				chica.append(Vector2(0.5, 0.5) + (p - Vector2(0.5, 0.5)) * ESCALA_SELLO)
+			_guia.append(chica)
+	elif _pausa_fin:
 		var texto: String = TrazosRectos.texto_guia(glifo, false)
-		_guia = TrazosRectos.guia_polilineas(texto) if texto != "" else []
-	_anticipa = ANTICIPACION_B2 and not glifo.is_empty() and not usar_mixamo and not efectos_reducidos and ctrl != null and _cam != null
+		_guia = TrazosRectos.guia_polilineas(texto).duplicate() if texto != "" else []
+	_anticipa = ANTICIPACION_B2 and _con_libro() and not usar_mixamo and not efectos_reducidos and ctrl != null and _cam != null
 	if _anticipa:
 		process_priority = 1000          # se procesa DESPUÉS de la jugadora: su _vertical (gravedad/suelo) no se come el arco del empujón
 		_preparar_anticipacion()
@@ -249,7 +306,7 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 		else:
 			# con la anticipación el contacto de la mano del clip (Pj3D.instante_clip) cae en T_ESTALLIDO, no en T_ONDA
 			var vel: float = clampf(Pj3D.instante_clip(ROL_ANIMACION) / T_ESTALLIDO, 0.5, 2.0) if _anticipa else velocidad_abrir()
-			_pj.jugar(ROL_ANIMACION, true, vel if not glifo.is_empty() else 1.85)
+			_pj.jugar(ROL_ANIMACION, true, vel if _con_libro() else 1.85)
 	_crear_visuales()
 	_preparar_travelling()
 	fase = "anticipacion"
@@ -276,6 +333,8 @@ func _buscar() -> void:
 		_tam0 = _cam.size
 		_h0 = _cam.h_offset
 		_v0 = _cam.v_offset
+	if not sello.is_empty() and _cam != null and _cam.environment != null:
+		_env = _cam.environment                       # un interior (la torre) lleva su ambiente en la cámara: es ese el que se oscurece
 	if _env != null:
 		_amb0 = _env.ambient_light_energy
 	if _sol != null:
@@ -342,7 +401,7 @@ func _crear_visuales() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = (Color(0.95, 0.65, 0.10) if _tex == null else Color.WHITE) if glifo.is_empty() else _color
+	mat.albedo_color = (Color(0.95, 0.65, 0.10) if _tex == null else Color.WHITE) if glifo.is_empty() and sello.is_empty() else _color          # (el engarce trae sus colores: blanco)
 	if _tex == null and glifo.is_empty() and objeto_presentado != "oro":
 		mat.albedo_color = Objetos.DATOS.get(objeto_presentado, {}).get("color", _color)
 	mat.albedo_texture = _tex
@@ -362,11 +421,11 @@ func _crear_visuales() -> void:
 	_nombre.font_size = 32
 	_nombre.pixel_size = 0.006
 	_nombre.modulate = _color
-	_nombre.text = Sigils.nombre_visible(glifo) if not glifo.is_empty() else Objetos.nombre(objeto_presentado)
+	_nombre.text = Sigils.nombre_visible(glifo) if not glifo.is_empty() else ("Sello del " + sello if not sello.is_empty() else Objetos.nombre(objeto_presentado))
 	_visuales.add_child(_nombre)
 	_nombre.global_position = _alto + Vector3.UP * 0.55
 	_nombre.visible = false
-	if not glifo.is_empty():
+	if _con_libro():
 		_libro = GrimorioArticulado3D.new()                # 9/12: el grimorio del cinto, que se abre (antes, el libro de cajas)
 		_visuales.add_child(_libro)
 		_libro.preparar(nivel_libro if nivel_libro > 0 else Equipo3D.nivel_grimorio)
@@ -379,6 +438,11 @@ func _crear_visuales() -> void:
 			_libro.global_basis = _cam.global_basis * Basis(Vector3.RIGHT, PI * 0.33)
 		_libro_pos = _libro.global_position
 		_libro.visible = false
+
+## ¿Sale el grimorio? El glifo se escribe en él; el engarce encaja en él.
+func _con_libro() -> bool:
+	return not glifo.is_empty() or not sello.is_empty() or hueco > 0
+
 
 ## Duración del travelling: con la anticipación B2 (flujo del cofre legendario) lleva RITMO; el resto de ceremonias, la de siempre.
 func _trav() -> float:
@@ -396,6 +460,9 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(cofre):
 		cancelar()
 		return
+	if is_instance_valid(_vuelo_gema) and not _vuelo_terminado:
+		_vuelo_terminado = _vuelo_gema.avanzar(delta)
+		return
 	var tiempo_anterior: float = t
 	t += delta
 	if is_instance_valid(_jugador):
@@ -409,7 +476,7 @@ func _process(delta: float) -> void:
 	_mirar_cofre()
 	if _anticipa:
 		_actualizar_anticipacion()
-	var legendario: bool = not glifo.is_empty()
+	var legendario: bool = _con_libro()
 	var fin: float = T_FIN if legendario else 2.2
 	var tapa: float = 0.8 if legendario else 0.35
 	var sale: float = 1.75 if legendario else 1.3
@@ -424,7 +491,7 @@ func _process(delta: float) -> void:
 	var abre_libro: float = _t_continuar if _continuado else INF
 	var vuelo: float = 3.05 + retraso + _trav() - 0.65
 	var inscribe: float = 3.8 + retraso + _trav() - 0.65
-	var confirma: float = 4.5 + retraso + _trav() - 0.65 if legendario else 1.9
+	var confirma: float = 4.5 + retraso + _trav() - 0.65 if legendario else (sale+0.4 if gema>=0 else 1.9)
 	fin = maxf(fin, confirma + 0.65 if legendario else fin)
 	if _continuado:
 		fin = maxf(fin, _t_continuar + 0.65)
@@ -435,9 +502,24 @@ func _process(delta: float) -> void:
 		vuelo = abre_libro + T_LIBRO_ABRE
 		inscribe = vuelo + T_VUELO_RUNA
 		escribe_fin = inscribe + T_ESCRITURA
+		if hueco > 0:                                   # primero se dibuja el hueco; después vuela el engarce y encaja
+			vuelo += T_DIBUJA_HUECO
+			inscribe = vuelo + T_VUELO_RUNA
+			escribe_fin = inscribe
 		confirma = escribe_fin
 		presentacion_en = escribe_fin + T_DESTELLO
 		fin = (_t_continuar if _continuado else presentacion_en) + T_REGRESO
+		if dibujo == "" and t >= inscribe and _puede_dibujar():
+			_empezar_dibujo()
+		if dibujo == "dibujando":
+			t = inscribe                                 # el reloj de la ceremonia espera; `escritura` la lleva ella
+			_paso_dibujo(delta)
+			if dibujo == "suyo":
+				t = escribe_fin
+			elif dibujo == "sola":
+				t = inscribe + escritura * T_ESCRITURA       # sigue por donde iba
+		elif dibujo != "":
+			_acerca = 1.0 - smoothstep(escribe_fin, presentacion_en, t)
 	if not _continuado and t >= presentacion_en:
 		t = maxf(tiempo_anterior, presentacion_en)
 	_actualizar_travelling(sale, fin)
@@ -454,6 +536,16 @@ func _process(delta: float) -> void:
 			if _anticipa:
 				_sostener_tapa_estallido()           # la tapa sale de APERTURA_GRADOS, no de cerrada
 		fase = "apertura"
+	if gema>=0 and not efectos_reducidos and is_instance_valid(_pj) and is_instance_valid(_cam) and _evento("gema",sale):
+		_vuelo_gema = preload("res://objetos/vuelo_gema_3d.gd").new()
+		_visuales.add_child(_vuelo_gema)
+		if _vuelo_gema.iniciar(_pj,_cam,_origen,gema):
+			fase = "engarce"
+			_pj.animacion_actual = ""
+			_pj.jugar("idle")
+			return
+		_vuelo_gema.queue_free()
+		_vuelo_gema = null
 	if _evento("sale", sale):
 		_runa.visible = true
 		_abanico.visible = not efectos_reducidos
@@ -464,7 +556,7 @@ func _process(delta: float) -> void:
 			_pj.jugar("idle")
 	if _libro != null:
 		_libro.visible = (_continuado or _pausa_fin) and t >= abre_libro
-		var abre: float = smoothstep(abre_libro, vuelo, t) if (_continuado or _pausa_fin) else 0.0
+		var abre: float = smoothstep(abre_libro, vuelo if hueco == 0 else abre_libro + T_LIBRO_ABRE, t) if (_continuado or _pausa_fin) else 0.0
 		var cierra: float = 1.0 - smoothstep(fin - 0.4, fin, t) if _continuado else 1.0
 		_libro.poner_apertura(abre * cierra)
 		var recogida: float = smoothstep(fin - 0.4, fin, t) if _continuado else 0.0
@@ -473,38 +565,58 @@ func _process(delta: float) -> void:
 		_libro.scale = Vector3.ONE * lerpf(ESCALA_LIBRO, 0.25, recogida)          # 7/12: ESCALA_LIBRO (antes 1,0), para que la runa escrita se lea
 		if _evento("libro", abre_libro):
 			Sfx.play(cofre, "libro_abre")
+		if hueco > 0:
+			_dibujar_hueco(abre_libro + T_LIBRO_ABRE, escribe_fin)
+		elif not sello.is_empty():
+			_libro.lamina("circulo_sello", HuecoGrimorio.circulo_sello(), Vector2(0.5, 0.5), 1.0, 1.0)
 		if _evento("vuelo", vuelo):
 			fase = "vuelo"
 		if t >= vuelo:
 			var k: float = smoothstep(vuelo, inscribe, t)
-			var destino: Vector3 = _libro.pagina.global_position
+			var destino: Vector3 = _libro.pagina.global_position if hueco == 0 else _libro.punto(HuecoGrimorio.centro(hueco))
 			_runa.global_position = _alto.lerp(destino, k) + Vector3.UP * sin(k * PI) * 0.3
 			var q0: Quaternion = _cam.global_basis.get_rotation_quaternion() if _cam != null else Quaternion.IDENTITY
 			var q1: Quaternion = (_libro.pagina.global_basis * Basis(Vector3.RIGHT, -PI / 2)).get_rotation_quaternion()
-			_runa.global_basis = Basis(q0.slerp(q1, k)).scaled(Vector3.ONE * lerpf(1.0, 0.45 * ESCALA_LIBRO * LibroCeremonia3D.ESCRITURA_LADO / 0.26, k))      # 7/12: llega del tamaño de la runa escrita (libro y caja mayores)
+			_runa.global_basis = Basis(q0.slerp(q1, k)).scaled(Vector3.ONE * lerpf(1.0, _escala_final(), k))      # 7/12: llega del tamaño de la runa escrita (libro y caja mayores)
 			for i in _estela.size():
 				var h: float = k - (i + 1) * 0.035
 				_estela[i].visible = h > 0 and t < inscribe and not efectos_reducidos
 				_estela[i].global_position = _alto.lerp(destino, maxf(h, 0)) + Vector3.UP * sin(maxf(h, 0) * PI) * 0.3
 				_estela[i].scale = Vector3.ONE * (1.0 - i / 12.0)
-			if t >= inscribe:
+			if t >= inscribe and hueco > 0:
+				fase = "regreso" if _continuado else "inscripcion"
+				_runa.visible = false                      # ya está en la página (`_dibujar_hueco`)
+			elif t >= inscribe:
 				fase = "regreso" if (_pausa_fin and _continuado) else "inscripcion"
 				var tinta_v: float = smoothstep(inscribe, inscribe + 0.18, t)
-				if _pausa_fin:
+				if _pausa_fin and not (dibujo in ["dibujando", "suyo"]):
 					escritura = clampf((t - inscribe) / T_ESCRITURA, 0.0, 1.0)
-				if _pausa_fin and not _guia.is_empty():
+				if dibujo in ["dibujando", "suyo"]:
+					# la tinta es la suya y se queda: no se funde con el glifo de imprenta
+					if dibujo == "dibujando":
+						fase = "dibujo"
+					tinta_v = 0.0
+					_runa.visible = false
+					_escribir_en_pagina(_mios, 1.0, false)
+					_libro.puntear(_guia, 1.0 if dibujo == "dibujando" else 1.0 - smoothstep(escribe_fin, escribe_fin + T_DESTELLO, t))
+					if dibujo == "dibujando":
+						_libro.marcar(_punto_guia(_trazo_i, _trazo_s), _color, 1.15 + 0.35 * sin(_t_dibujo * 6.0))
+					elif not efectos_reducidos:
+						_libro.destello(clampf((t - escribe_fin) / T_DESTELLO, 0.0, 1.0), _color)
+				elif _pausa_fin and not _guia.is_empty():
 					# escritura trazo a trazo: la tinta sigue el orden del trazo; al acabar se funde con el glifo pintado durante el destello
 					tinta_v = smoothstep(escribe_fin, escribe_fin + T_DESTELLO, t)
 					_runa.visible = false
-					_libro.escribir(_guia, escritura, _color, not efectos_reducidos)
-					if tinta_v >= 1.0:
+					_escribir_en_pagina(_guia, escritura, not efectos_reducidos)
+					if tinta_v >= 1.0 and sello.is_empty():           # el sello no tiene runa pintada en la que fundirse: se queda la tinta
 						_libro.borrar_escritura()
 					if not efectos_reducidos:
 						_libro.destello(clampf((t - escribe_fin) / T_DESTELLO, 0.0, 1.0) if t >= escribe_fin else 0.0, _color)
 				else:
 					_runa.visible = tinta_v < 1.0
 					(_runa.material_override as StandardMaterial3D).albedo_color.a = 1.0 - tinta_v
-				_libro.inscribir(_tex, tinta_v)
+				if sello.is_empty():
+					_libro.inscribir(_tex, tinta_v)
 				_nombre.global_position = _libro.global_position + Vector3.UP * 0.65
 		if _evento("inscribir", inscribe):
 			Sfx.play(cofre, "pulso_resonante")
@@ -846,6 +958,41 @@ func _estallido() -> void:
 	VfxCalidad3D.apagar(col)
 
 
+## 26/12: lo que se ve en la página con `hueco`: el círculo con los huecos de antes, el trazo del nuevo (de `desde` a T_DIBUJA_HUECO después) y, al encajar el engarce
+## (`encaja`), su destello.
+func _dibujar_hueco(desde: float, encaja: float) -> void:
+	_libro.lamina("circulo", HuecoGrimorio.circulo(hueco - 1), Vector2(0.5, 0.5), 1.0, 1.0)
+	if t < desde:
+		return
+	if _evento("traza_hueco", desde):
+		fase = "escritura"
+		Sfx.play(cofre, "pulso_resonante")
+	escritura = clampf((t - desde) / T_DIBUJA_HUECO, 0.0, 1.0)
+	if t < encaja:
+		_libro.escribir(_guia, escritura, _color, not efectos_reducidos, LibroCeremonia3D.ESCRITURA_GROSOR * 0.4)
+		return
+	_libro.borrar_escritura()
+	_libro.lamina("engarce", HuecoGrimorio.engarce(), HuecoGrimorio.centro(hueco), HuecoGrimorio.R_HUECO * 2.0, 1.0)
+	if not efectos_reducidos:
+		# un halo redondo sobre el hueco (el `destello` de las runas es un cuadro del tamaño de la página: aquí se saldría del libro)
+		_libro.lamina("halo", HuecoGrimorio.halo(), HuecoGrimorio.centro(hueco), HuecoGrimorio.R_HALO * 2.0, 1.0 - clampf((t - encaja) / T_DESTELLO, 0.0, 1.0))
+
+
+## Con qué escala llega a la página lo que ha salido del cofre: la de la runa escrita (7/12) o la del hueco en el que encaja el engarce.
+func _escala_final() -> float:
+	if hueco > 0:
+		return HuecoGrimorio.R_HUECO * 2.0 * LibroCeremonia3D.ESCRITURA_LADO * ESCALA_LIBRO / 0.70          # 0,70 = lo que mide `_runa`
+	return 0.45 * ESCALA_LIBRO * LibroCeremonia3D.ESCRITURA_LADO / 0.26
+
+
+## La tinta de la página: la de siempre para los glifos; el sello, con su color y algo más fina (es más pequeño).
+func _escribir_en_pagina(trazos: Array, progreso: float, con_punta: bool) -> void:
+	if sello.is_empty():
+		_libro.escribir(trazos, progreso, _color, con_punta)
+	else:
+		_libro.escribir(trazos, progreso, _color, con_punta, LibroCeremonia3D.ESCRITURA_GROSOR * 0.75, _tinta_sello)
+
+
 func _confirmar() -> void:
 	if _confirmada:
 		return
@@ -856,9 +1003,20 @@ func _confirmar() -> void:
 		Flags.i().poner(Puzle3D.FLAG_GLIFO_GANADO + glifo)
 		if glifo_nuevo:
 			pagina_equipada = _equipar()
+			_guardar_letra()
+	elif not modo_prueba and not sello.is_empty() and _lanz != null and _lanz.has_method("equipar_sello_nuevo"):
+		# El elemento ya lo ha dado quien abre el cofre (antes del espectáculo): aquí solo se deja escrito en una página libre.
+		pagina_equipada = int(_lanz.call("equipar_sello_nuevo", sello))
+		_guardar_letra()
 	if not glifo.is_empty():
 		glifo_escrito.emit()
 	recompensa_lista.emit()
+	_limpiar_gema()
+
+func _limpiar_gema() -> void:
+	if is_instance_valid(_vuelo_gema):
+		_vuelo_gema.limpiar()
+		_vuelo_gema = null
 
 func saltar() -> bool:
 	if esperando_input:
@@ -890,6 +1048,15 @@ func _finalizar() -> void:
 		if is_instance_valid(_lanz):
 			AvisoObjeto.mostrar_texto(_lanz, "Runa inscrita: " + Sigils.nombre_visible(glifo), calidad, "glifo:" + glifo)
 		_mostrar_pista()
+	elif not modo_prueba and not sello.is_empty():
+		Flags.i().poner(FLAG_VISTA)
+		if is_instance_valid(_lanz):
+			AvisoObjeto.mostrar_texto(_lanz, "Sello del " + sello + " inscrito" + (" (página %d)" % (pagina_equipada + 1) if pagina_equipada >= 0 else ""), calidad, "")
+	elif not modo_prueba and hueco > 0:
+		Flags.i().poner(FLAG_VISTA)
+		Flags.i().poner(FLAG_HUECO_NUEVO)
+		if is_instance_valid(_lanz):
+			AvisoObjeto.mostrar_texto(_lanz, tras_hueco if tras_hueco != "" else HuecoGrimorio.nombre(hueco), calidad, tras_hueco_icono)
 	terminada.emit()
 	if not modo_prueba:
 		get_tree().create_timer(2.6).timeout.connect(queue_free)
@@ -898,6 +1065,7 @@ func _restaurar() -> void:
 	if _restaurado:
 		return
 	_restaurado = true
+	_cerrar_dibujo()
 	if is_instance_valid(_cam_juego):
 		_cam_juego.make_current()
 		_cam = _cam_juego
@@ -936,6 +1104,8 @@ func cancelar() -> void:
 		_finalizar()
 
 func _exit_tree() -> void:
+	_limpiar_gema()
+	_cerrar_dibujo()
 	if activa:
 		# 7/12: al cerrar el juego con la ceremonia en marcha, la entrega (recompensa_lista → CofrePuzle._al_abrirse) creaba las motas de apertura con un add_child
 		# sobre un padre que está quitando hijos («Parent node is busy…»). Se entrega igual (botín y flags), pero sin motas.
@@ -952,12 +1122,20 @@ func _exit_tree() -> void:
 func _input(ev: InputEvent) -> void:
 	if not activa:
 		return
+	if dibujo == "dibujando" and ev is InputEventMouse:
+		_raton_dibujo(ev)
+		get_viewport().set_input_as_handled()
+		return
 	var nueva: bool = false
 	if ev is InputEventKey:
 		nueva = ev.pressed and not ev.echo and (ev.keycode in [KEY_E, KEY_ENTER, KEY_SPACE] or ev.is_action_pressed("interactuar") or ev.is_action_pressed("ui_accept"))
 	elif ev is InputEventJoypadButton:
 		nueva = ev.pressed and (ev.button_index == JOY_BUTTON_A or ev.is_action_pressed("ui_accept") or ev.is_action_pressed("interactuar"))
-	if esperando_input and nueva and _pulsar_continuar():
+	if dibujo == "dibujando" and nueva:
+		dibujo = "sola"
+		_cerrar_dibujo()
+		get_viewport().set_input_as_handled()
+	elif esperando_input and nueva and _pulsar_continuar():
 		get_viewport().set_input_as_handled()
 	elif not esperando_input and saltable and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE:
 		if saltar():
@@ -978,8 +1156,8 @@ func continuar() -> bool:
 func _esperar_confirmacion() -> void:
 	esperando_input = true
 	fase = "presentacion"
-	if not glifo.is_empty():
-		_lamina = LaminaGlifo.mostrar(self, glifo, true, false)      # la ficha de la runa (23/11): trae su propio nombre, así que se oculta el rótulo 3D
+	if _con_libro():
+		_lamina = LaminaGlifo.mostrar_hueco(self, hueco) if hueco > 0 else LaminaGlifo.mostrar(self, glifo if sello.is_empty() else sello, true, false)      # la ficha de la runa (23/11): trae su propio nombre, así que se oculta el rótulo 3D
 		var zona_libro: Rect2 = _rect_libro_pantalla()
 		if zona_libro.has_area():
 			_lamina.dejar_libre(zona_libro)                         # 7/12: la lámina centrada tapaba el libro con la runa recién escrita: se aparta y no lo oscurece
@@ -1021,6 +1199,8 @@ func _preparar_travelling() -> void:
 	cine.far = _cam.far
 	cine.keep_aspect = _cam.keep_aspect
 	cine.cull_mask = _cam.cull_mask
+	if not sello.is_empty():
+		cine.environment = _cam.environment
 	_visuales.add_child(cine)
 	cine.global_transform = _cam_inicio
 	cine.h_offset = _h0
@@ -1060,8 +1240,199 @@ func _actualizar_travelling(sale: float, fin: float) -> void:
 	_cam.size = lerpf(tam, _tam0, regreso)
 	_cam.h_offset = lerpf(_h0, 0.0, k * (1.0 - regreso))
 	_cam.v_offset = lerpf(_v0, 0.0, k * (1.0 - regreso))
+	if _acerca > 0.0 and _libro != null and is_instance_valid(_libro.pagina):
+		# Solo se traslada (el libro toma su giro de la cámara): la página al centro, a la distancia que da PAGINA_EN_PANTALLA.
+		var alto: float = LibroCeremonia3D.ESCRITURA_LADO * ESCALA_LIBRO / (PAGINA_EN_PANTALLA if sello.is_empty() else PAGINA_EN_PANTALLA_SELLO)
+		var dist: float = alto * 0.5 / tan(deg_to_rad(_cam.fov * 0.5)) if _cam.projection == Camera3D.PROJECTION_PERSPECTIVE else 2.0
+		var sobre: Vector3 = _libro.pagina.global_position + _cam.global_basis.z.normalized() * dist
+		_cam.global_position = _cam.global_position.lerp(sobre, _acerca)
+		_cam.size = lerpf(_cam.size, alto, _acerca)
 	if _libro != null and not _continuado:
 		_libro.global_basis = _cam.global_basis * Basis(Vector3.RIGHT, PI * 0.33)
+
+## ---- La runa la dibuja ella (22/12/2026) ----
+
+func _puede_dibujar() -> bool:
+	return DIBUJA_LA_JUGADORA and not _guia.is_empty() and _libro != null and is_instance_valid(_cam) and not saltada \
+		and (dibujo_en_prueba or (not modo_prueba and DisplayServer.get_name() != "headless"))
+
+
+func _empezar_dibujo() -> void:
+	dibujo = "dibujando"
+	fase = "dibujo"
+	add_to_group(GRUPO_DIBUJO)
+	_mios.clear()
+	for i in range(_guia.size()):
+		_guia[i] = (_guia[i] as PackedVector2Array).duplicate()          # se les puede dar la vuelta: que no sean las de la caché de guías
+		_mios.append(PackedVector2Array())
+	_aviso_dibujo = CanvasLayer.new()
+	_aviso_dibujo.layer = 80
+	add_child(_aviso_dibujo)
+	var l := Label.new()
+	l.text = "Mantén pulsado el ratón y sigue los puntos\n%s: que se escriba sola" % Controles.texto_teclas("interactuar")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", TemaInterfaz.fuente())
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_outline_color", Color(0.13, 0.09, 0.06, 0.9))
+	l.add_theme_constant_override("outline_size", 6)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aviso_dibujo.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)          # arriba: abajo están las páginas del HUD
+	l.offset_left = -420
+	l.offset_right = 420
+	l.offset_top = 98
+	l.offset_bottom = 166
+
+
+func _cerrar_dibujo() -> void:
+	if is_in_group(GRUPO_DIBUJO):
+		remove_from_group(GRUPO_DIBUJO)
+	_pluma_abajo = false
+	TintaViva.parar_pluma(_pluma_sonido)
+	_pluma_sonido = null
+	if is_instance_valid(_aviso_dibujo):
+		_aviso_dibujo.queue_free()
+	_aviso_dibujo = null
+	if dibujo != "suyo" and _libro != null and is_instance_valid(_libro):
+		_libro.puntear(_guia, 0.0)
+
+
+func _paso_dibujo(delta: float) -> void:
+	_t_dibujo += delta
+	_acerca = smoothstep(0.0, 1.0, minf(_t_dibujo / T_ACERCA, 1.0)) if not efectos_reducidos else 1.0
+	_pluma_sonido = TintaViva.sonar_pluma(self, _pluma_sonido, _pluma_px / maxf(delta, 0.001), delta)
+	_pluma_px = 0.0
+	_t_sin_pluma = 0.0 if _pluma_abajo else _t_sin_pluma + delta
+	if _trazo_i >= _guia.size():
+		dibujo = "suyo"
+		escritura = 1.0
+		_cerrar_dibujo()
+	elif _t_sin_pluma > T_OCIOSA:
+		dibujo = "sola"
+		_cerrar_dibujo()
+
+
+func _raton_dibujo(ev: InputEventMouse) -> void:
+	var q: Variant = _libro.punto_de_rayo(_cam.project_ray_origin(ev.position), _cam.project_ray_normal(ev.position))
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_pluma_abajo = (ev as InputEventMouseButton).pressed
+		if _pluma_abajo and q != null:
+			_pluma_q = q
+			_repasar(q)
+	elif ev is InputEventMouseMotion and _pluma_abajo and q != null:
+		_pluma_px += (ev as InputEventMouseMotion).relative.length()
+		var n: int = maxi(1, ceili(_pluma_q.distance_to(q) / 0.03))          # un ratón rápido salta: se recorre lo de en medio
+		for i in range(1, n + 1):
+			_repasar(_pluma_q.lerp(q, float(i) / n))
+		_pluma_q = q
+
+
+## La pluma pasa por `p` (caja de 1×1): avanza por la guía si va cerca de lo que toca.
+func _repasar(p: Vector2) -> void:
+	if _trazo_i >= _guia.size():
+		return
+	var mio: PackedVector2Array = _mios[_trazo_i]
+	if mio.is_empty():
+		_elegir_trazo(p)
+	var linea: PackedVector2Array = _guia[_trazo_i]
+	var largo: float = LibroCeremonia3D.longitud_guia([linea])
+	if _trazo_s < 0.15 * _tol and linea[0].distance_to(linea[linea.size() - 1]) < 0.15 * _tol and _cerca_desde(p, linea, true) < _cerca_desde(p, linea, false) - 0.04 * _tol:
+		linea.reverse()                                  # una runa cerrada (las dos puntas juntas) y ha tirado para el otro lado
+		_guia[_trazo_i] = linea
+		_trazo_s = 0.0
+	var mejor: float = -1.0
+	var d_mejor: float = TOLERANCIA * _tol
+	var s: float = _trazo_s
+	while s <= minf(_trazo_s + (VENTANA_AVANCE if not mio.is_empty() else 0.06) * _tol, largo) + 0.0001:
+		var d: float = p.distance_to(_punto_guia(_trazo_i, s))
+		if d < d_mejor:
+			d_mejor = d
+			mejor = s
+		s += 0.02
+	if mejor < 0.0:
+		return
+	_trazo_s = maxf(_trazo_s, mejor)
+	var puesto: Vector2 = p.lerp(_punto_guia(_trazo_i, mejor), ENDEREZA)
+	if not mio.is_empty():
+		puesto = mio[mio.size() - 1].lerp(puesto, 0.6)          # suaviza el temblor del ratón
+	if mio.is_empty() or mio[mio.size() - 1].distance_to(puesto) > 0.016:
+		mio.append(puesto)
+		_mios[_trazo_i] = mio
+	if _trazo_s >= largo - 0.05 * _tol:
+		_trazo_i += 1
+		_trazo_s = 0.0
+		Sfx.play(cofre, "trazo")
+	var hecho: float = _trazo_s
+	for i in range(_trazo_i):
+		hecho += LibroCeremonia3D.longitud_guia([_guia[i]])
+	escritura = clampf(hecho / maxf(LibroCeremonia3D.longitud_guia(_guia), 0.001), 0.0, 1.0)
+
+
+## Empieza un trazo: el que quede con una punta más cerca de la pluma, en cualquier orden y por cualquiera de las dos.
+func _elegir_trazo(p: Vector2) -> void:
+	var mejor: float = INF
+	var cual: int = _trazo_i
+	var vuelta: bool = false
+	for j in range(_trazo_i, _guia.size()):
+		var l: PackedVector2Array = _guia[j]
+		for fin_l in [false, true]:
+			var d: float = p.distance_to(l[l.size() - 1] if fin_l else l[0]) + (0.0 if j == _trazo_i and not fin_l else 0.02)          # a igualdad, el que toca y por donde toca
+			if d < mejor:
+				mejor = d
+				cual = j
+				vuelta = fin_l
+	if mejor > TOLERANCIA * _tol:
+		return
+	var elegida: PackedVector2Array = _guia[cual]
+	_guia[cual] = _guia[_trazo_i]
+	if vuelta:
+		elegida.reverse()
+	_guia[_trazo_i] = elegida
+	_trazo_s = 0.0
+
+
+## Lo cerca que pasa de `p` el primer tramo de la línea (o el último, `del_final`).
+func _cerca_desde(p: Vector2, linea: PackedVector2Array, del_final: bool) -> float:
+	var l: PackedVector2Array = linea.duplicate()
+	if del_final:
+		l.reverse()
+	var menor: float = INF
+	var s: float = 0.0
+	for j in range(1, l.size()):
+		menor = minf(menor, p.distance_to(Geometry2D.get_closest_point_to_segment(p, l[j - 1], l[j])))
+		s += l[j].distance_to(l[j - 1])
+		if s > VENTANA_AVANCE * _tol:
+			break
+	return menor
+
+
+func _punto_guia(i: int, s: float) -> Vector2:
+	if i >= _guia.size():
+		return Vector2(0.5, 0.5)
+	var linea: PackedVector2Array = _guia[i]
+	for j in range(1, linea.size()):
+		var largo: float = linea[j].distance_to(linea[j - 1])
+		if s <= largo:
+			return linea[j - 1].lerp(linea[j], s / maxf(largo, 0.0001))
+		s -= largo
+	return linea[linea.size() - 1]
+
+
+## Lo que ha dibujado es la letra de esa runa en la página donde se ha equipado (`equipar_glifo_nuevo` la deja seleccionada).
+func _guardar_letra() -> void:
+	if dibujo != "suyo" or pagina_equipada < 0 or not (_lanz is Grimorio):
+		return
+	var g := _lanz as Grimorio
+	var suyos: Array = TintaViva.a_numeros(TintaViva.normalizar(_mios.filter(func(t2: PackedVector2Array) -> bool: return t2.size() >= 2)))
+	if not sello.is_empty():
+		if g.page == pagina_equipada:
+			g.poner_letra("sello", sello, suyos)
+		return
+	for comp in (g.pages[pagina_equipada]["components"] as Array):
+		for s in (comp["sigils"] as Array):
+			if Sigils.repertorio_de(String(s)) == Sigils.repertorio_de(glifo) and g.page == pagina_equipada:
+				g.poner_letra(Grimorio.clave_letra(comp["direction"]), String(s), suyos)
+
 
 ## Espiral en coordenadas polares: el centro es el personaje, no la cámara.
 func _pose_orbita(k: float) -> Transform3D:
@@ -1142,8 +1513,7 @@ func _mostrar_pista() -> void:
 		var celda: Variant = reto_en if reto_en is Vector2i else null
 		pista = PistaGlifo.crear(_lanz, glifo, pagina_equipada, reto, celda)
 	else:
-		var lz: Node = _lanz
-		var tecla: String = Controles.texto_teclas("libro")
-		get_tree().create_timer(2.4).timeout.connect(func():
-			if is_instance_valid(lz) and lz.has_method("avisar"):
-				lz.call("avisar", "Escríbelo en el libro (%s)" % tecla, Color(1.0, 0.9, 0.6)))
+		if _lanz.has_method("avisar"):
+			# Del lanzador, no de la ceremonia (que ya se está yendo); si el nivel se cierra antes, no salta. Corre también en pausa, como el temporizador de antes.
+			_lanz.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS) \
+					.tween_callback(_lanz.call.bind("avisar", "Escríbelo en el libro (%s)" % Controles.texto_teclas("libro"), Color(1.0, 0.9, 0.6))).set_delay(2.4)

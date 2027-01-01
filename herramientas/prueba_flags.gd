@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## C1 de PLAN_EOW (21/10, Juego): flags con nombre. `Flags` (poner, leer, señal, guardar y cargar) y su uso en `Puzle3D`
 ## (acción flag.poner/quitar, señal cuando=flag.<nombre>, condición si=flag.<nombre>), con un puzle de dos piezas enlazadas SOLO
 ## por una flag. Sin ventana, con el mundo falso de prueba_puzle.gd.
@@ -28,14 +28,6 @@ class MundoFalso extends Node3D:
 
 const RUTA: String = "user://prueba_flags.json"
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
@@ -43,8 +35,7 @@ func _initialize() -> void:
 	_version2()
 	_gramatica()
 	await _puzle_enlazado()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _api() -> void:

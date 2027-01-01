@@ -1,15 +1,7 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Manantial FINITO (15/10, Juego): `AguaSim3D.limitar_fuente` apaga un manantial al echar su volumen, con rampa o sin ella, y
 ## `apagar_fuente` corta rampa y caudal. Es lo que hace que una tinaja tenga fondo (Surtidor3D.VOL_TINAJA, ReaccionesAgua3D.abrir_cauce).
 ##   godot --headless --path . --script res://herramientas/prueba_fuente_finita.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _sim() -> AguaSim3D:
@@ -61,5 +53,4 @@ func _initialize() -> void:
 	_correr(e, 3.0)
 	# (`fuente` es un PackedFloat32Array: 9 × float32(1/9) no suma exactamente 1,0; por eso la tolerancia.)
 	_ok("4 sin limitar_fuente sigue echando", absf(e.caudal_en(c) - 1.0) < 1.0e-4 and e.volumen_restante(c) == INF, "caudal %.6f" % e.caudal_en(c))
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

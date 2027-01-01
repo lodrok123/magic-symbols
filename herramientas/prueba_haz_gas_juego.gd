@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## PRUEBA (y capturas) DEL HAZ DE GAS TOON EN EL JUEGO (9/11/2026; presentacion/vfx/toy/haz_gas_juego.gd + laboratorios/haz_gas/). NECESITA VENTANA para lo de GPU:
+## PRUEBA (y capturas) DEL HAZ DE GAS TOON EN EL JUEGO (9/11/2026; presentacion/vfx/toy/haz_gas_juego.gd + presentacion/vfx/haz_gas/). NECESITA VENTANA para lo de GPU:
 ##   godot --path . --resolution 1280x720 --script res://herramientas/prueba_haz_gas_juego.gd -- [carpeta] [casos separados por comas]
 ##   godot --headless --path . --script res://herramientas/prueba_haz_gas_juego.gd        → sin RenderingDevice: AVISO y comprueba el FALLBACK (el FuegoToy de siempre)
 ## Casos (Bosque 01 y el lab de puzles de fuego): aire, aire_diagonal, muro, muro_diagonal, esquina, roca, bloque, goblin, goblins_fila, barrera, cornisa, largo (ᛁ×6), dragon.
@@ -33,6 +33,7 @@ func _escenario() -> void:
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, true)
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE_ELEMENTOS, VfxToyJuego.ELEMENTOS_DEFECTO)
 	ProjectSettings.set_setting(HazGasJuego.AJUSTE, true)
+	ProjectSettings.set_setting(HazGasJuego.AJUSTE_REACCION, false)      # 26/12: esta prueba mide el choque ENTERO (reacción 1); la acotada va en prueba_haz_gas_reaccion.gd
 	FuegoToy.haz_ideas = true
 	if RenderingServer.get_rendering_device() == null:
 		_aviso("sin RenderingDevice (--headless): se salta lo de GPU; se comprueba el fallback. Con ventana: godot --path . --resolution 1280x720 --script res://herramientas/prueba_haz_gas_juego.gd")
@@ -139,14 +140,17 @@ func _caso(caso: String, c: Vector2i) -> void:
 	# Como en prueba_haz_gas_viento_rayo: se sujeta el chorro hasta que la SIMULACIÓN ha dado los pasos de T_MEDIDA y luego se suelta como siempre.
 	var e_gas: Dictionary = v.gas._gases.back()
 	var fin_real: int = int(e_gas["fin_haz"])
-	e_gas["fin_haz"] = Time.get_ticks_msec() + 600000
+	# 26/12/2026: los haces «simulados» (contacto del bosque: roca, bloque, tronco; o un cuerpo) llevan el reloj de la ESCENA (HazGasJuego._ms_bosque), no el
+	# real. Sujetarlos con el reloj real los dejaba vivos para siempre: llenaban MAX_INSTANCIAS y los casos siguientes salían sin gas (5 fallos falsos).
+	var simulado: bool = bool(e_gas.get("simulado", false))
+	e_gas["fin_haz"] = (int(v.gas._ms_bosque) if simulado else Time.get_ticks_msec()) + 600000
 	e_gas["fin_todo"] = int(e_gas["fin_haz"]) + 2500
 	g.chorro(true)
 	var tope: int = 0
 	while g.frame < int((T_MEDIDA - 0.3) * 60.0) + 2 and tope < 900:
 		await avanzar(1)
 		tope += 1
-	var ahora_ms: int = Time.get_ticks_msec()
+	var ahora_ms: int = int(v.gas._ms_bosque) if simulado else Time.get_ticks_msec()
 	e_gas["fin_haz"] = maxi(fin_real, ahora_ms + int((Hechizo.HAZ_DURA_S - T_MEDIDA) * 1000.0))
 	e_gas["fin_todo"] = int(e_gas["fin_haz"]) + int(HazGasJuego.APAGADO_S * 1000.0)
 	await RenderingServer.frame_post_draw

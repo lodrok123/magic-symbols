@@ -1,5 +1,5 @@
 class_name PesoColgante3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## 7/12/2026 · PESOS COLGANDO (decisión de Pablo, DIARIO: «pon pesos colgando, busca referencias de puzles con pesos y cuerdas»). Referencias:
 ## Uncharted 4 (cubo que se llena de agua), Tomb Raider (contrapesos), Zelda TotK santuario Rotsumamu (balancines), Amnesia (trampilla con polea).
 ## 8/12/2026 · FÍSICA DE LOS CONJUNTOS MECÁNICOS (revisión de Pablo del banco LabConjuntosMecanicos): la pieza ya no inventa el recorrido. Se mueve con el
@@ -18,8 +18,9 @@ extends Area3D
 ##                 el pestillo; quemar la cuerda de retención con fuego también la suelta. Cae, tira y la reja sube.
 ##   · balanza     dos platillos colgados de la misma cuerda (`en=x,y` es el otro). La cuerda no lleva ningún ramal más que sus dos platillos; el torno de la
 ##                 reja va en el eje de la polea de aquí, así que el platillo de aquí ha de pesar `pide` (1) más que el otro para bajar y subir la reja.
-## El fuego quema la cuerda (decisión de Pablo): en el contrapeso es la de retención (el peso cae y abre); en la cesta, el cubo y la balanza solo
-## arde con `arde=si`: rota, la carga cae al suelo y la reja cae tras ella (ya no se puede abrir).
+## El fuego quema la cuerda (decisión de Pablo): en el contrapeso es la de retención (el peso cae y abre). En la cesta, el cubo y la balanza (26/12: arden todas; lo
+## que las guarda es estar donde no se llega) hay que darle a la SOGA, que va por encima de la carga (`soga_arde_3d.gd`): la carga cae al suelo y la reja tras ella,
+## y a los 6 s la soga vuelve a izarla. `arde=no`, no arde. `arde=si` (sin usar en ningún mapa) prende también al darle a la carga o a su poste.
 ## Señales `tira` (ya ha bajado del todo y la reja está arriba), `suelta` (deja de tirar), `rota`; condiciones `tirando`, `floja`, `rota`.
 
 signal tira
@@ -34,10 +35,22 @@ signal rota
 ##     las rocas hayan vuelto a su sitio o el agua se haya ido. El acceso ganado no se pierde; el premio no se repite.
 signal primera_vez
 
+const SOGA = preload("res://objetos/soga_arde_3d.gd")
 const Sistema = preload("res://objetos/mecanismos/sistema_poleas.gd")
 const Geo = preload("res://objetos/mecanismos/geometria_mecanismos.gd")
 const Assets = preload("res://objetos/mecanismos/assets_conjuntos.gd")
 
+## 25/12/2026 (Pablo: eran «bloques grises en un palo»): el contrapeso es un SILLAR ATADO (el `peso` de `ca_grua`, sin su tramo largo de cuerda) que cuelga entre los dos postes
+## de una grúa de madera (`cb_contrapeso`, sin su peso ni el travesaño de abajo), con un poste de amarre para la retención. Solo dibujo; sin los modelos, la piedra y la horca de antes.
+const RUTA_SILLAR: String = "res://arte/bosque03/ca_grua.glb"
+const RUTA_GRUA: String = "res://arte/bosque03/cb_contrapeso.glb"
+const ESCALA_GRUA: float = 0.95            ## el travesaño queda justo encima de la polea (2,75)
+const ESCALA_SILLAR: float = 1.05
+const SILLAR_CENTRO: float = -2.05         ## u del modelo, desde el nodo `peso`: el centro del sillar
+const SILLAR_NUDO: float = -1.45           ## …y lo alto de su atadura: ahí se corta y ahí se ata la cuerda que se dibuja
+static var _recortes: Dictionary = {}      ## las dos mallas recortadas, comunes
+var _con_grua: bool = false
+var _nudo: float = 0.31                    ## u del centro de la piedra a donde se ata la cuerda
 const Y_POLEA: float = 2.75                ## u: altura del eje de la polea/tambor de lo alto del poste
 const SUBE_REJA: float = 1.5               ## u que sube la reja (PuertaPuzle.colgada) = lo que corre la cuerda de la reja
 const ALTO_HOJA: float = 2.1               ## u: alto de la hoja de la reja (la cuerda se ata a su borde de arriba)
@@ -55,8 +68,9 @@ const REMATE_CAJON: float = 0.12
 const TOPE_HOJA: float = 2.14              ## u: lo más alto de la hoja de la reja modelada en reposo (marco: 2,40)
 const T_LLENA: float = 1.8                 ## s que tarda el cubo en llenarse
 const T_ARDE: float = 1.0
+const T_IZA: float = 0.7                   ## s que tarda la soga nueva en subir la carga a su sitio
 const COLOR_CUERDA: Color = Color(0.62, 0.47, 0.28)
-const COLOR_ARDE: Color = Color(1.0, 0.5, 0.15)
+const COLOR_ARDE: Color = Color(0.95, 0.27, 0.07)      ## rojo anaranjado: con (1; 0,5; 0,15) y más brillo se veía amarilla
 ## Masas relativas (como las del banco: no son kilos). `pide` está en las mismas unidades que `peso_valor` de una roca (1, 2, 3).
 const G_JUEGO: float = 20.0                ## m/s² de la simulación: con la gravedad real la cesta tardaba >2 s en bajar; la relación entre masas es la física
 const MASA_PIEDRA: float = 3.4             ## el contrapeso
@@ -71,6 +85,9 @@ var otra: Vector2i = Vector2i(-9999, -9999)       ## el otro platillo (balanza)
 var pide: float = 2.0
 var agua_peso: float = 3.0
 var gotea: float = 0.0
+## 22/12/2026 (Gondemunde, el lagar): `fuga=<s>` en un cubo = duelas abiertas: lleno del todo se vaciaría en `s` segundos, y pierde agua SIEMPRE que no esté tirando (no solo tras llenarse,
+## como `gotea`). Cuenta a qué ritmo llega el agua, no con qué forma: un chorro, varios golpes seguidos, o uno solo si algo más ya pesa en la plataforma. 0 = no pierde (lo de siempre).
+var fuga: float = 0.0
 var arde: bool = false
 var lado: Vector3 = Vector3(1, 0, 0)        ## hacia dónde está el poste desde el centro de la casilla
 
@@ -85,6 +102,18 @@ var carga: float = 0.0                     ## lo que pesa lo que lleva ahora (pr
 var carga_otra: float = 0.0
 var flag_estado: String = ""             ## R9: bandera donde se guarda ("" = no se guarda)
 var dosis: int = 0                       ## R9: hechizos de agua para llenar el cubo (0 = el agua no lo llena, como siempre)
+## 18/12/2026 (Pablo: «con agua, llenar de agua un sitio»; lámina «El cubo del contrapeso»): `chorro=<s>` en un cubo = segundos de HAZ DE AGUA SOSTENIDO que lo llenan
+## (`llenar_chorro`, lo llama `Lanzador3D` en cada paso del sostén). 0 = el haz no lo llena. Un golpe suelto (flecha, haz sin sostener) no lo llena: sostener = llenar.
+var chorro: float = 0.0
+## 18/12/2026 · LA BALANZA JUSTA (lámina «La balanza justa», aceptada): en una `balanza`, `chorro=<s>` pone una TINAJA en el platillo de aquí que el haz de agua sostenido llena
+## (llena pesa `agua`); `pesa=<n>` es una pesa de piedra FIJA en el otro platillo (no se empuja: así no se puede vaciar la balanza a mano); `justa=<margen>` cambia la regla de la reja:
+## ya no cuelga de la cuerda, la abre la señal `equilibrada` (los dos platillos pesan lo mismo ± `justa`) y la cierra `desequilibrada`. Si te pasas, el fuego evapora agua (`EVAPORA`).
+var justa: float = 0.0
+var pesa: float = 0.0
+var equilibrada: bool = false
+signal equilibrio(si: bool)
+const EVAPORA: float = 0.3                ## fracción de tinaja que quita un golpe de fuego
+var _pesa_vis: Node3D = null
 var hecho: bool = false                  ## R9: ya tiró alguna vez en esta partida (calzado)
 var alto: bool = false                   ## 15/12 (Pablo: «no debería funcionar porque no está en alto»): `alto=si` en una cesta: cuelga a H_ALTO y baja SUBE_REJA hasta el suelo, 1:1 con la reja (sin torno). Arriba no le entran rocas empujadas; abajo sí.
 var piedras: int = 0                     ## cesta `alto=si`: piedras que le ha echado la tierra (1 de peso cada una, hasta MAX_PIEDRAS); el agua la vacía. Como la balsa con `carga=si`.
@@ -104,6 +133,9 @@ var primeras: int = 0                    ## veces que ESTE nodo ha emitido `prim
 var _reja_v: float = 0.0                   ## velocidad de caída de la reja cuando se rompe la cuerda
 var _reja_dibujada: float = -1.0
 var _arde_t: float = -1.0
+var _soga: Area3D = null                   ## 26/12: la zona de golpe de la cuerda (cesta, cubo y balanza)
+var _soga_arde: bool = true
+var _izando: bool = false                  ## la soga ha vuelto y está subiendo la carga
 var _t_agua: float = 0.0                   ## > 0: llenándose; < 0: vaciándose
 var _objetivos: Array = []                 ## PuertaPuzle que levanta
 var _fuentes: Array = []                   ## Node3D que lo sueltan o lo llenan
@@ -137,7 +169,9 @@ func preparar(p_celda: Vector2i, p: Dictionary) -> void:
 	pide = float(p.get("pide", 1.0 if tipo == "balanza" else 2.0))
 	agua_peso = float(p.get("agua", 3.0))
 	gotea = float(p.get("gotea", 0.0))
+	fuga = maxf(float(p.get("fuga", 0.0)), 0.0) if tipo == "cubo" else 0.0
 	arde = bool(p.get("arde", tipo == "contrapeso"))
+	_soga_arde = tipo != "contrapeso" and bool(p.get("arde", true))
 	alto = bool(p.get("alto", false)) and tipo == "cesta"
 	var en: Array = p.get("en", [])
 	if not en.is_empty():
@@ -147,39 +181,25 @@ func preparar(p_celda: Vector2i, p: Dictionary) -> void:
 		lado = dirs.get(String(p["lado"]), lado)
 	flag_estado = String(p.get("flag", ""))
 	dosis = int(p.get("dosis", 0))
+	chorro = float(p.get("chorro", 0.0)) if (tipo == "cubo" or tipo == "balanza") else 0.0
+	justa = float(p.get("justa", 0.0)) if tipo == "balanza" else 0.0
+	pesa = float(p.get("pesa", 0.0)) if tipo == "balanza" else 0.0
 	_restaurar()
 	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
 
 
 func _ready() -> void:
 	add_to_group(Reactivo3D.GRUPO_ARDE)
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(1.0, 2.6, 1.0)
-	forma.shape = caja
-	forma.position = lado * 0.75 + Vector3(0.0, 1.3, 0.0)
-	add_child(forma)
+	add_to_group("plato_peso")         # 20/12: la piedra de la tierra sola se queda en sus platillos (`plato_en`)
+	_hacerse_blanco()
+	_poner_caja_de_golpe(Vector3(1.0, 2.6, 1.0), lado * 0.75 + Vector3(0.0, 1.3, 0.0))
 	if alto:
 		add_to_group("reactivo3d")        # como la zona de carga de la balsa: la tierra y el agua lanzadas le llegan
 		# la cesta alta se golpea en su columna (donde se apunta), no solo en el poste
-		var forma_cesta := CollisionShape3D.new()
-		var caja_cesta := BoxShape3D.new()
-		caja_cesta.size = Vector3(0.9, 2.2, 0.9)
-		forma_cesta.shape = caja_cesta
-		forma_cesta.position = Vector3(0.0, 1.1, 0.0)
-		add_child(forma_cesta)
-	if tipo == "cubo" and dosis > 0:
+		_poner_caja_de_golpe(Vector3(0.9, 2.2, 0.9), Vector3(0.0, 1.1, 0.0))
+	if (tipo == "cubo" and dosis > 0) or chorro > 0.0:
 		# R9: el cubo que se llena con hechizos se golpea en el CUBO (donde se apunta), no solo en el poste, que queda detrás.
-		var forma_cubo := CollisionShape3D.new()
-		var caja_cubo := BoxShape3D.new()
-		caja_cubo.size = Vector3(0.9, 1.2, 0.9)
-		forma_cubo.shape = caja_cubo
-		forma_cubo.position = Vector3(0.0, 0.6, 0.0)
-		add_child(forma_cubo)
+		_poner_caja_de_golpe(Vector3(0.9, 1.2, 0.9), Vector3(0.0, 0.6, 0.0))
 	_mat_cuerda = StandardMaterial3D.new()
 	_mat_cuerda.albedo_color = COLOR_CUERDA
 	_mat_cuerda.roughness = 0.95
@@ -190,9 +210,17 @@ func _ready() -> void:
 	_cuerdas.name = "Cuerdas"
 	_cuerdas.material_override = _mat_cuerda
 	add_child(_cuerdas)
+	if _soga_arde:
+		_soga = SOGA.new()
+		add_child(_soga)
+		_soga.connect("prendida", _ver_llama)
+		_soga.connect("apagada", _apagar)
+		_soga.connect("quemada", _romper)
+		_soga.connect("vuelve", func() -> void: _izando = true)
 	match tipo:
 		"contrapeso":
-			_piedra = _caja_m(Vector3(0.62, 0.62, 0.62), _mat_piedra, self)
+			_con_grua = ResourceLoader.exists(RUTA_SILLAR) and ResourceLoader.exists(RUTA_GRUA)
+			_piedra = _montar_sillar() if _con_grua else _caja_m(Vector3(0.62, 0.62, 0.62), _mat_piedra, self)
 			_piedra.name = "Contrapeso"
 			_pestillo = _caja_m(Vector3(0.08, 0.3, 0.08), _mat_hierro, self)
 			_pestillo.name = "Pestillo"
@@ -205,6 +233,17 @@ func _ready() -> void:
 		_plataforma_b = _montar_plataforma()
 		_plataforma_b.name = "PlatilloB"
 		_plataforma_b.position = o
+		if pesa > 0.0:
+			_pesa_vis = _caja_m(Vector3(0.7, 0.5, 0.7), _mat_piedra, _plataforma_b)       # la pesa fija, labrada en piedra
+			_pesa_vis.name = "Pesa"
+			_pesa_vis.position = Vector3(0.0, 0.3, 0.0)
+	if tipo == "balanza" and chorro > 0.0 and _plataforma != null:
+		var tinaja: Node3D = _montar_cubo()         # la misma pieza que el cubo (duelas, aros y el agua aprobada), más pequeña, sobre el platillo
+		remove_child(tinaja)
+		_plataforma.add_child(tinaja)
+		tinaja.name = "Tinaja"
+		tinaja.scale = Vector3.ONE * 0.75
+		tinaja.position = Vector3(0.0, 0.05, 0.0)
 	sistema.gravedad = G_JUEGO
 	sistema.recorrido = SUBE_REJA if tipo == "contrapeso" or alto else CARRERA_CARGA
 	sistema.relacion_c = RELACION_TORNO
@@ -224,7 +263,7 @@ func enlazar(pz: Object) -> void:
 			if obj == null or not is_instance_valid(obj.get("nodo")):
 				continue
 			var nodo: Node = obj.get("nodo")
-			if mio and String(obj.get("tipo")) == "puerta" and not _objetivos.has(nodo):
+			if mio and justa <= 0.0 and String(obj.get("tipo")) == "puerta" and not _objetivos.has(nodo):      # la balanza justa no cuelga la reja: la abren sus señales
 				_objetivos.append(nodo)
 				nodo.set("colgada", true)
 			if String(ad.get("id", "")) == String(name) and ["soltar", "llenar"].has(String(ad.get("accion", ""))):
@@ -299,6 +338,19 @@ func verter(fraccion: float = -1.0) -> float:
 	return cabe
 
 
+## 18/12/2026 · El haz de agua SOSTENIDO llena el cubo: cada paso del sostén vierte `segundos / chorro` de cubo (lleno en `chorro` s). Lo llama `Lanzador3D._llenar_con_haz`.
+func llenar_chorro(segundos: float, elemento: String) -> void:
+	if chorro <= 0.0 or rota_ya or _arde_t >= 0.0 or elemento != "agua":
+		return
+	if tipo == "balanza":
+		var cabe: float = clampf(segundos / chorro, 0.0, 1.0 - nivel_agua)
+		nivel_agua += cabe
+		agua_recibida += cabe
+		return
+	if tipo == "cubo":
+		verter(segundos / chorro)
+
+
 ## R9: la salida de recuperación. Vacía el cubo y devuelve el agua que tenía (fracción de cubo).
 func vaciar() -> float:
 	if tipo != "cubo":
@@ -345,6 +397,8 @@ func quemar() -> void:
 var is_lit: bool = false
 
 func can_burn() -> bool:
+	if _soga != null:
+		return arde and bool(_soga.call("can_burn"))
 	return arde and _arde_t < 0.0 and not rota_ya and not (tipo == "contrapeso" and suelto)
 
 
@@ -355,12 +409,19 @@ func ignite(_desde: Vector3 = Vector3.INF) -> void:
 func arder() -> void:
 	if not can_burn():
 		return
+	if _soga != null:
+		_soga.call("ignite")
+		return
 	_arde_t = 0.0
 	is_lit = true
-	_mat_cuerda.albedo_color = COLOR_ARDE
+	_ver_llama()
+
+
+func _ver_llama() -> void:
+	_mat_cuerda.albedo_color = COLOR_ARDE.darkened(0.75)
 	_mat_cuerda.emission_enabled = true
 	_mat_cuerda.emission = COLOR_ARDE
-	_mat_cuerda.emission_energy_multiplier = 1.5
+	_mat_cuerda.emission_energy_multiplier = 1.0
 	_luz = OmniLight3D.new()
 	_luz.light_color = Color(1.0, 0.6, 0.3)
 	_luz.light_energy = 1.0
@@ -373,6 +434,13 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if tipo == "balanza" and chorro > 0.0 and not arde and Materia.calienta(m):
+		if nivel_agua > 0.0:
+			var quita: float = minf(nivel_agua, EVAPORA)       # 18/12: si te pasas, el fuego evapora agua de la tinaja
+			nivel_agua -= quita
+			agua_goteada += quita
+			Sfx.play(self, "agua")
+		return
 	if alto and not rota_ya and _arde_t < 0.0:
 		if Materia.golpea(m):
 			if piedras < MAX_PIEDRAS:
@@ -397,6 +465,8 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return false
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if tipo == "balanza" and chorro > 0.0 and not arde and Materia.calienta(m):
+		return nivel_agua > 0.0
 	if alto and not rota_ya and _arde_t < 0.0:
 		if Materia.golpea(m):
 			return piedras < MAX_PIEDRAS
@@ -434,14 +504,6 @@ func _poner_piedras() -> void:
 		_piedras_vis.append(v)
 
 
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
-
-
 func punto_activacion() -> Vector3:
 	return to_global(lado * 0.6 + Vector3(0.0, 1.2, 0.0))
 
@@ -458,6 +520,8 @@ func _apagar() -> void:
 
 func _romper() -> void:
 	_apagar()
+	if rota_ya:
+		return
 	if tipo == "contrapeso":
 		suelto = true                        # se quema la retención: el peso cae y tira
 		if _pestillo != null:
@@ -466,9 +530,24 @@ func _romper() -> void:
 	rota_ya = true                           # se quema la cuerda de la que cuelga: cae al suelo y la reja baja
 	_mat_cuerda.albedo_color = Color(0.2, 0.17, 0.15)
 	rota.emit()
+	if equilibrada:
+		equilibrada = false
+		equilibrio.emit(false)
 	if tirando:
 		tirando = false
 		suelta.emit()
+
+
+## 20/12/2026 (tierra_identidad, láminas 5 y 6, F4): el platillo de `c` (o null). La piedra de la tierra sola que cae en él se queda y pesa 1
+## (`PiedraTierra._posar_en_plato`), colgada de este nodo para bajar con él. Solo la cesta y la balanza tienen platillo donde posarla.
+func plato_en(c: Vector2i) -> Node3D:
+	if tipo != "cesta" and tipo != "balanza":
+		return null
+	if c == celda:
+		return _plataforma
+	if tipo == "balanza" and c == otra:
+		return _plataforma_b
+	return null
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------
@@ -477,23 +556,9 @@ func _romper() -> void:
 
 ## Lo que pesa lo que hay en una casilla: lo del grupo `peso` (`peso_valor`; roca pequeña 1, mediana 2, bloque 3) y la tierra de un hechizo
 ## (1), como la placa de peso (Pulsador3D.peso_en_casilla).
+const Peso = preload("res://nucleo/peso_3d.gd")
 func peso_en(c: Vector2i) -> float:
-	if not is_inside_tree():
-		return 0.0
-	var total: float = 0.0
-	var tierra: bool = false
-	for n in get_tree().get_nodes_in_group("peso"):
-		if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == c:
-			total += float(n.get("peso_valor")) if n.get("peso_valor") != null else 1.0
-			tierra = tierra or String(n.name).begins_with("PlataformaTierra") or String(n.name).begins_with("BloqueTierra")
-	if not tierra:
-		for grupo in ["spellcaster", "player"]:
-			var lanz: Node = get_tree().get_first_node_in_group(grupo)
-			if lanz != null and lanz.has_method("hay_tierra_en"):
-				if bool(lanz.call("hay_tierra_en", c)):
-					total += 1.0
-				break
-	return total
+	return float(Peso.en_casilla(get_tree(), c)) if is_inside_tree() else 0.0      # 22/12: la cuenta común
 
 
 ## Pone las masas del sistema según lo que cuelga ahora de cada cuerda (la reja se reduce a una masa equivalente en la carga).
@@ -506,12 +571,12 @@ func _poner_masas() -> void:
 			sistema.relacion = 1.0
 			sistema.retenido = not suelto
 		"balanza":
-			carga = peso_en(celda)
-			carga_otra = peso_en(otra)
+			carga = peso_en(celda) + (nivel_agua * agua_peso if chorro > 0.0 else 0.0)
+			carga_otra = peso_en(otra) + pesa
 			sistema.masa_a = MASA_PLATAFORMA + carga
 			sistema.masa_b = MASA_PLATAFORMA + carga_otra
 			sistema.relacion = 1.0
-			sistema.masa_c = maxf(pide - MARGEN_PESO, 0.0) / RELACION_TORNO     # el torno de la reja va en el eje de la polea de aquí
+			sistema.masa_c = 0.0 if justa > 0.0 else maxf(pide - MARGEN_PESO, 0.0) / RELACION_TORNO     # el torno de la reja va en el eje de la polea de aquí (la balanza justa no lleva reja en la cuerda)
 		_:
 			carga = float(piedras) + peso_en(celda) + (nivel_agua * agua_peso if tipo == "cubo" else 0.0) + lastre + (ayuda_peso if ayudando else 0.0)      # R9: el calce de un mecanismo ya hecho
 			sistema.masa_a = MASA_PLATAFORMA + carga
@@ -555,11 +620,23 @@ func _process(delta: float) -> void:
 			nivel_agua = maxf(0.0, nivel_agua - delta * ritmo)
 			if nivel_agua <= 0.0:
 				_t_agua = 0.0
+		if fuga > 0.0 and not tirando and nivel_agua > 0.0:
+			var pierde: float = minf(nivel_agua, delta / fuga)
+			nivel_agua -= pierde
+			agua_goteada += pierde
 	# física del conjunto
 	var antes: float = bajada
 	var v_antes: float = sistema.velocidad
 	_poner_masas()
-	sistema.avanzar(delta)
+	if _izando:
+		sistema.velocidad = 0.0
+		sistema.posicion = move_toward(sistema.posicion, 0.0, sistema.recorrido * delta / T_IZA)
+		if sistema.posicion <= 0.0:
+			_izando = false
+			rota_ya = false
+			_mat_cuerda.albedo_color = COLOR_CUERDA
+	else:
+		sistema.avanzar(delta)
 	bajada = sistema.posicion / maxf(sistema.recorrido, 0.001)
 	if bajada >= 0.999 and antes < 0.999 and absf(v_antes) > 0.2 and not rota_ya:
 		Sfx.play(self, "placa_hunde")
@@ -570,6 +647,11 @@ func _process(delta: float) -> void:
 		_reja_v = 0.0
 		reja_sube = _subida_reja()
 	# señales
+	if justa > 0.0 and not rota_ya:
+		var eq: bool = absf(carga - carga_otra) <= justa
+		if eq != equilibrada:
+			equilibrada = eq
+			equilibrio.emit(eq)
 	if not rota_ya:
 		if not tirando and bajada >= 0.98:
 			tirando = true
@@ -598,7 +680,7 @@ func _process(delta: float) -> void:
 	_llevar_encima(celda, _altura_a())
 	if tipo == "balanza":
 		_llevar_encima(otra, _altura_b())
-	if absf(bajada - antes) > 0.0001 or not _montado or tipo == "cubo" or _arde_t >= 0.0 or rota_ya or absf(reja_sube - _reja_dibujada) > 0.0001:
+	if absf(bajada - antes) > 0.0001 or not _montado or tipo == "cubo" or chorro > 0.0 or _arde_t >= 0.0 or rota_ya or absf(reja_sube - _reja_dibujada) > 0.0001:
 		_dibujar()
 		_montado = true
 
@@ -706,7 +788,10 @@ func _armar_mecanica() -> void:
 			_d = o_b.normalized()
 	_c_a = _d * R_POLEA + Vector3(0.0, Y_POLEA, 0.0)
 	var y_brazo: float = Y_POLEA + (R_TORNO + 0.2 if con_torno else 0.42)
-	_horca(Vector3.ZERO, y_brazo, _c_a)
+	if tipo == "contrapeso" and _con_grua:
+		_montar_grua()
+	else:
+		_horca(Vector3.ZERO, y_brazo, _c_a)
 	_polea_meshy(_c_a, _d, true, "carga")
 	if con_torno:
 		_torno(_c_a, _d, y_brazo)
@@ -728,7 +813,74 @@ func _armar_mecanica() -> void:
 		# el cajón de piedra que esconde la hoja por encima del dintel (solo con el marco modelado)
 		var reja_nodo: Node3D = o as Node3D
 		if reja_nodo.find_child("marco", true, false) != null and reja_nodo.get_node_or_null("CajonRastrillo") == null:
-			Geo.cajon_rastrillo(reja_nodo, Vector3.ZERO, Geo.ALTO_MARCO_REJA, TOPE_HOJA + SUBE_REJA)
+			_igualar_al_muro(Geo.cajon_rastrillo(reja_nodo, Vector3.ZERO, Geo.ALTO_MARCO_REJA, TOPE_HOJA + SUBE_REJA))
+
+
+## 25/12: el cajón de la reja salía de sillería casi blanca sobre un muro oscuro: los mismos sillares, apagados al tono del muro.
+func _igualar_al_muro(cajon: Node3D) -> void:
+	var m := Geo.comun("piedra").duplicate() as StandardMaterial3D
+	m.albedo_color = Color(0.46, 0.45, 0.41)
+	m.uv1_scale = Vector3.ONE * 1.7          # ladrillo menudo, como el del muro
+	for mi: MeshInstance3D in cajon.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = m
+
+
+## La malla de `nombre` (o la primera) de un modelo, sin los triángulos que `fuera` descarta.
+func _recorte(ruta: String, nombre: String, fuera: Callable) -> Mesh:
+	var clave: String = ruta + "#" + nombre
+	if _recortes.has(clave):
+		return _recortes[clave]
+	var n: Node = (load(ruta) as PackedScene).instantiate()
+	var lista: Array = n.find_children(nombre if nombre != "" else "*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D and nombre == "":
+		lista.push_front(n)
+	var res: ArrayMesh = null
+	if not lista.is_empty():
+		var origen: Mesh = (lista[0] as MeshInstance3D).mesh
+		res = ArrayMesh.new()
+		for k in origen.get_surface_count():
+			var a: Array = origen.surface_get_arrays(k)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			var nuevos := PackedInt32Array()
+			for i in range(0, ind.size(), 3):
+				if not fuera.call(v[ind[i]], v[ind[i + 1]], v[ind[i + 2]]):
+					nuevos.append_array(PackedInt32Array([ind[i], ind[i + 1], ind[i + 2]]))
+			a[Mesh.ARRAY_INDEX] = nuevos
+			res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			res.surface_set_material(k, origen.surface_get_material(k))
+	n.free()
+	_recortes[clave] = res
+	return res
+
+
+## El sillar con su atadura, con el origen en su centro (el `_piedra` de siempre).
+func _montar_sillar() -> Node3D:
+	var p := Node3D.new()
+	add_child(p)
+	var m := MeshInstance3D.new()
+	m.mesh = _recorte(RUTA_SILLAR, "peso", func(a: Vector3, b: Vector3, c: Vector3) -> bool: return (a.y + b.y + c.y) / 3.0 > SILLAR_NUDO)
+	m.scale = Vector3.ONE * ESCALA_SILLAR
+	m.position.y = -SILLAR_CENTRO * ESCALA_SILLAR
+	p.add_child(m)
+	_nudo = (SILLAR_NUDO - SILLAR_CENTRO) * ESCALA_SILLAR
+	return p
+
+
+## La grúa (dos postes y travesaño, de cara a la cámara; girada si la cuerda sale de lado, para que pase entre ellos) y el poste de amarre donde estaba el de la horca.
+func _montar_grua() -> void:
+	var g := MeshInstance3D.new()
+	g.name = "Grua"
+	g.mesh = _recorte(RUTA_GRUA, "", func(a: Vector3, b: Vector3, c: Vector3) -> bool: return maxf(a.y, maxf(b.y, c.y)) < 0.75 and maxf(absf(a.x), maxf(absf(b.x), absf(c.x))) < 0.56)
+	g.scale = Vector3.ONE * ESCALA_GRUA
+	g.rotation.y = deg_to_rad(35.0) if absf(_dp.x) > absf(_dp.z) else 0.0
+	_mecanica.add_child(g)
+	var alto: float = 1.6 if not _fuentes.is_empty() else 0.65
+	var base: Vector3 = lado * (Terreno3D.casilla * 0.42)
+	var poste := _caja_m(Vector3(0.14, alto, 0.14), _mat_madera, _mecanica)
+	poste.position = base + Vector3(0.0, alto * 0.5, 0.0)
+	var pie := _caja_m(Vector3(0.3, 0.12, 0.3), _mat_piedra, _mecanica)
+	pie.position = base + Vector3(0.0, 0.06, 0.0)
 
 
 ## Poste de madera junto a la casilla con un brazo que llega hasta encima del eje y una tornapunta.
@@ -930,6 +1082,8 @@ func _angulo_tangente(c1: Vector3, c2: Vector3, d: Vector3) -> float:
 ## Rehace las cuerdas, la posición de la carga y el giro de las ruedas.
 func _dibujar() -> void:
 	var lineas: Array = []                   # cada una: Array de Vector3 locales
+	var sogas: Array = []                    # 26/12: las que arden (no los tirantes de la plataforma)
+	var hay_soga: bool = not rota_ya or _izando
 	var tope_polea: Vector3 = Vector3(0.0, Y_POLEA, 0.0)       # donde la cuerda de la carga sale de la polea, por su lado lejano a la reja
 	var h: float = _altura_a()
 	var gancho: Vector3
@@ -939,7 +1093,7 @@ func _dibujar() -> void:
 		"contrapeso":
 			var y_piedra: float = Y_CONTRAPESO_ARRIBA - sistema.posicion
 			_piedra.position = Vector3(0.0, y_piedra, 0.0)
-			gancho = Vector3(0.0, y_piedra + 0.31, 0.0)
+			gancho = Vector3(0.0, y_piedra + _nudo, 0.0)
 			lineas.append([tope_polea, gancho])
 			# retención: de debajo de la piedra al pestillo del pie del poste
 			var pie: Vector3 = lado * (Terreno3D.casilla * 0.42 - 0.14) + Vector3(0.0, 0.45, 0.0)
@@ -953,8 +1107,9 @@ func _dibujar() -> void:
 		"cubo":
 			_plataforma.position = Vector3(0.0, h, 0.0)
 			gancho = Vector3(0.0, h + 0.75, 0.0)
-			if not rota_ya:
+			if hay_soga:
 				lineas.append([tope_polea, gancho])
+				sogas.append([tope_polea, gancho])
 			if _agua != null:
 				_agua.visible = nivel_agua > 0.01
 				_agua.scale = Vector3(1.0, maxf(nivel_agua * 0.62, 0.001), 1.0)
@@ -966,8 +1121,13 @@ func _dibujar() -> void:
 			gancho = Vector3(0.0, h + 1.0, 0.0)
 			for e in [Vector3(-ancho, 0.04, -ancho), Vector3(ancho, 0.04, -ancho), Vector3(ancho, 0.04, ancho), Vector3(-ancho, 0.04, ancho)]:
 				lineas.append([Vector3(0.0, h, 0.0) + e, gancho])
-			if not rota_ya:
+			if hay_soga:
 				lineas.append([tope_polea, gancho + Vector3(0.0, 0.09, 0.0)])
+				sogas.append([tope_polea, gancho])
+			if tipo == "balanza" and _agua != null:          # 18/12: la tinaja de la balanza justa
+				_agua.visible = nivel_agua > 0.01
+				_agua.scale = Vector3(1.0, maxf(nivel_agua * 0.62, 0.001), 1.0)
+				_agua.position = Vector3(0.0, 0.06 + nivel_agua * 0.31, 0.0)
 			if tipo == "balanza" and _plataforma_b != null:
 				var hb: float = _altura_b()
 				var ob: Vector3 = _plataforma_b.position
@@ -976,14 +1136,16 @@ func _dibujar() -> void:
 				var gb: Vector3 = ob + Vector3(0.0, 1.0, 0.0)
 				for e in [Vector3(-ancho, 0.04, -ancho), Vector3(ancho, 0.04, -ancho), Vector3(ancho, 0.04, ancho), Vector3(-ancho, 0.04, ancho)]:
 					lineas.append([ob + e, gb])
-				if not rota_ya:
+				if hay_soga:
 					# la MISMA cuerda: sube de B por su lado lejano, rodea la polea de B, cruza por arriba y rodea la de aquí hasta bajar a A
 					lineas.append([Vector3(ob.x, Y_POLEA, ob.z), gb + Vector3(0.0, 0.09, 0.0)])
 					lineas.append_array(_arco(_c_b, _d, 0.0, PI * 0.5))
 					lineas.append([_c_b + Vector3.UP * R_POLEA, _c_a + Vector3.UP * R_POLEA])
+					sogas.append([Vector3(ob.x, Y_POLEA, ob.z), gb])
+					sogas.append([_c_b + Vector3.UP * R_POLEA, _c_a + Vector3.UP * R_POLEA])
 					lineas.append_array(_arco(_c_a, _d, PI * 0.5, PI))
 	# la cuerda de la reja: del tambor (o de la polea de la piedra) a la polea de la pared, y de ahí a la hoja
-	if not rota_ya:
+	if hay_soga:
 		for pw in _paredes:
 			var o: Node3D = pw["obj"]
 			if not is_instance_valid(o):
@@ -1002,8 +1164,10 @@ func _dibujar() -> void:
 				var fi2: float = _angulo_tangente(cima, w, _dp)
 				var p2: Vector3 = w + (_dp * cos(fi2) + Vector3.UP * sin(fi2)) * R_POLEA
 				lineas.append([cima, p2])
+				sogas.append([cima, p2])
 				lineas.append_array(_arco(w, _dp, fi2, 0.0))
 			lineas.append([w + _dp * R_POLEA, hoja])
+			sogas.append([w + _dp * R_POLEA, hoja])
 	# a quien lo suelta (una placa): una cuerda por el aire del pestillo a un poste junto a la placa
 	if tipo == "contrapeso":
 		for f in _fuentes:
@@ -1026,6 +1190,8 @@ func _dibujar() -> void:
 			continue
 		var corrida: float = reja_sube if String(g["de"]) == "reja" else sistema.posicion
 		nodo.rotation.z = float(g["signo"]) * corrida / float(g["radio"])
+	if _soga != null:
+		_soga.call("poner", sogas if hay_soga else [])
 
 
 var _postes_fuente: Dictionary = {}

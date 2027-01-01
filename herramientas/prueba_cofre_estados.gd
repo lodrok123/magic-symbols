@@ -1,15 +1,7 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Estados del cofre oculto → aparece → cerrado → abierto (Pipeline, 21/10; PLAN_EOW C3).
 ##   godot --headless --path . --script res://herramientas/prueba_cofre_estados.gd
 ## Se mide el estado, la visibilidad y las señales; no se mira a ojo.
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -66,5 +58,4 @@ func _initialize() -> void:
 	c.ocultar()
 	await create_timer(Cofre3D.T_APARECE + 0.2).timeout
 	_ok("C1 ocultar() durante la aparición cancela el final (sigue oculto, sin señal)", c.esta_oculto() and not pieza.visible and apar[0] == 1, "señales=%d" % apar[0])
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

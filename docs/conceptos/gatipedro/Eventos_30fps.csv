@@ -1,0 +1,55 @@
+﻿Secuencia;Pose;Inicio;Fin;Evento
+Marcha con cinco apoyos;01 Extiende;;;Baja el cuello y adelanta la lengua
+Marcha con cinco apoyos;02 Planta;;;Aplana la punta y lee el material
+Marcha con cinco apoyos;03 Carga;;;Apoya el peso y levanta las dos patas delanteras
+Marcha con cinco apoyos;04 Avanza;;;Adelanta las patas sin deslizar la lengua
+Marcha con cinco apoyos;05 Recoge;;;Aterriza, arquea el lomo y recoge las traseras
+Marcha con cinco apoyos;06 Retrae;;;Retrae la lengua y reinicia el paso
+Dormido de pie;01 Párpados pesados;1;15;Reduce la percepción visual
+Dormido de pie;02 Cabeceo;16;30;Frena y cabecea
+Dormido de pie;03 Extensión;31;45;Busca el suelo con la lengua
+Dormido de pie;04 Apoyo;46;60;Apoya la cabeza, relaja la cola
+Dormido de pie;05 Inspiración;61;75;Eleva el pecho
+Dormido de pie;06 Espiración;76;90;Comprime la lengua y vuelve a inspirar
+El sabor de la sal;01 Olfateo;1;8;Olfatea la superficie
+El sabor de la sal;02 Lametón;9;12;Prueba el material
+El sabor de la sal;03 Sobresalto;13;18;Cancela la acción en curso
+El sabor de la sal;04 Giro a la izquierda;19;28;Sacude la cabeza con las patas firmes
+El sabor de la sal;05 Giro a la derecha;29;38;Invierte el giro, la lengua sigue por inercia
+El sabor de la sal;06 Mueca;39;48;Recuerda el lugar y busca un rodeo
+Ronroneo satisfecho;01 Se relame;1;12;Cierra la alimentación
+Ronroneo satisfecho;02 Se sienta;13;24;Reduce la movilidad
+Ronroneo satisfecho;03 Acomoda la cola;25;36;Rodea las patas con la cola
+Ronroneo satisfecho;04 Inspira;37;48;Eleva barbilla y pecho
+Ronroneo satisfecho;05 Ronronea;49;60;Vibra la garganta y suena el ronroneo
+Ronroneo satisfecho;06 Espira;61;72;Relaja los hombros y repite
+Susto ante el fuego;01 Paseo;1;4;Localiza la fuente
+Susto ante el fuego;02 Chispa;5;8;Registra el miedo una vez
+Susto ante el fuego;03 Compresión;9;12;Flexiona las patas y recoge la lengua
+Susto ante el fuego;04 Salto vertical;13;23;Impulso y arco vertical con colisión
+Susto ante el fuego;05 Aterrizaje;24;29;Absorbe el impacto y revisa salidas
+Susto ante el fuego;06 Huida;30;36;Corre o evalúa si puede apagar la llama
+Goteo soporífero;01 Fija la mirada;1;15;Fija el objetivo
+Goteo soporífero;02 Inclina la cabeza;16;30;Inclina la cabeza
+Goteo soporífero;03 Forma la gota;31;40;Forma agua en el extremo del cuerno
+Goteo soporífero;04 Goteo;41;48;Desprende la gota y consume agua
+Goteo soporífero;05 Impacto;49;54;Aplica un único pulso al tocar el suelo
+Goteo soporífero;06 Resonancia;55;60;Expande ondas y neblina sin repetir el efecto
+Lengüetazo;01 Apunta;1;4;Selecciona el objetivo
+Lengüetazo;02 Se agazapa;5;7;Agacha el cuerpo y fija la dirección
+Lengüetazo;03 Proyección;8;10;Extiende la lengua
+Lengüetazo;04 Impacto;11;12;Habilita el contacto una sola vez y corta el hechizo
+Lengüetazo;05 Retroceso;13;16;Desactiva la colisión y retrae
+Lengüetazo;06 Recuperación;17;18;Recupera el equilibrio
+Estornudo acuático;01 Cosquilleo;1;8;Arruga el hocico
+Estornudo acuático;02 Inspiración;9;18;Echa la cabeza atrás
+Estornudo acuático;03 Sacudida;19;23;Sacude y apunta
+Estornudo acuático;04 Estornudo;24;32;Emite agua desde el cuerno
+Estornudo acuático;05 Extinción;33;38;Resuelve la extinción y el goteo residual
+Estornudo acuático;06 Alivio;39;45;Se sacude y evalúa el entorno
+Falsa pesadilla;01 Alerta;1;8;Localiza dos salidas
+Falsa pesadilla;02 Cierra los ojos;9;16;Cierra los ojos y se agacha
+Falsa pesadilla;03 Eriza el pelo;17;24;Arquea el lomo y eriza el pelo
+Falsa pesadilla;04 Desdoblamiento;25;34;Asoma la silueta ilusoria
+Falsa pesadilla;05 Separación;35;42;Crea la copia, descuenta la reserva y asigna destinos
+Falsa pesadilla;06 Fuga opuesta;43;54;Huyen en direcciones distintas

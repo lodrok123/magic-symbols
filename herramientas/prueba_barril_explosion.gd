@@ -298,6 +298,52 @@ func _pequeno(lejos_j: Vector2i) -> void:
 	_ok("15 al final no queda nada vivo del VFX ni casillas bloqueadas de barriles", int(f2["explosion"]) == 0 and int(f2["aviso"]) == 0 and not Terreno3D.bloqueada(_claro) and not Terreno3D.bloqueada(_claro + Vector2i(1, 0)), str(f2))
 	colocar_jugador(lejos_j)
 	await avanzar_s(0.5)
+	await _vuelve_pequeno(c, oeste, pc, lejos_j)
+
+
+## 22/12/2026: el pequeño puesto por el mapa (`vuelve`) reaparece en su casilla tras explotar, explote donde explote; el creado suelto se borra (casos 10 a 15).
+func _vuelve_pequeno(c: CargarObjeto3D, oeste: Vector2i, pc: Vector2i, lejos_j: Vector2i) -> void:
+	var j: Jugador3D = jugador as Jugador3D
+	var espera: float = float(load("res://objetos/rodar_3d.gd").get("T_VUELVE_EXPLOTADO"))
+	await _preparar_j(oeste)
+	var b: Barril3D = _peq(pc)
+	b.vuelve = true
+	await avanzar(3)
+	for caso in ["en su sitio", "en brazos", "lanzado"]:
+		var rec: Dictionary = _vigilar(b)
+		if caso == "en su sitio":
+			colocar_jugador(oeste + Vector2i(0, 3))
+			b.encender()
+		else:
+			await _preparar_j(oeste)
+			_ok("16 %s: el que ha vuelto se puede coger" % caso, await _coger_peq(b))
+			b.encender()
+			if caso == "lanzado":
+				j.mirar_hacia(Vector3.RIGHT)
+				c.lanzar()
+		await _espera_rec(rec)
+		await avanzar(3)
+		_ok("16 %s: explota una vez, no se ve, no se coge y las manos quedan libres" % caso, int(rec["n"]) == 1 and is_instance_valid(b) and b.explotado and not b._cuerpo.visible and not c._es_cogible(b)
+			and (caso == "lanzado" or c.estado == CargarObjeto3D.Estado.LIBRE) and not Terreno3D.bloqueada(pc))
+		colocar_jugador(oeste + Vector2i(0, 3))
+		await avanzar_s(espera - 2.0)
+		_ok("16 %s: a los %.0f s todavía no ha vuelto" % [caso, espera - 2.0], b.explotado)
+		await avanzar_s(3.5)
+		_ok("16 %s: vuelve entero y apagado a su casilla del mapa" % caso, not b.explotado and not b.encendido and not b.en_brazos and b.celda == pc and b._cuerpo.visible and b.rotation == Vector3.ZERO
+			and b.collision_layer != 0 and Terreno3D.bloqueada(pc) and b.global_position.distance_to(Terreno3D.centro_de(pc, Terreno3D.y_pies(pc))) < 0.05, "%s %s" % [str(b.celda), str(b.global_position)])
+	# dejado a mano en otra casilla, sin explotar: se queda ahí aunque la jugadora se vaya (puede estar pisando una placa)
+	await _preparar_j(oeste)
+	await _coger_peq(b)
+	j.mirar_hacia(Vector3.RIGHT)
+	c.lanzar()
+	await avanzar_s(1.5)
+	var alli: Vector2i = b.celda
+	colocar_jugador(lejos_j)
+	await avanzar_s(11.0)
+	_ok("16 dejado a mano en otra casilla se queda allí", alli != pc and b.celda == alli and not b.explotado, str(b.celda))
+	Terreno3D.liberar_celda(b.celda)
+	b.queue_free()
+	await avanzar(3)
 
 
 ## El MODELO de Meshy: se carga, mide lo que debe (Ø ≤ 1,0 × 0,95 el grande; ×0,58 el pequeño), mira a +Z (la cámara del juego mira al norte) y la caja de colisión es la de siempre.

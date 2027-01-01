@@ -1,5 +1,5 @@
 class_name TornoMarchas3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## 16/12/2026 · Torno de dos marchas (concepto `torno_marchas` de la tanda `fisica_totk`, aceptado por Pablo el 15/12). Piezas de Meshy de la hoja
 ## «Rustic Gearworks» (arte/meshy/fisica: palanca, engranaje grande de 12 dientes y piñón de 6) sobre el torno de siempre (activadores/piezas/torno.glb).
 ##
@@ -86,12 +86,7 @@ func _ready() -> void:
 	monitoring = false
 	collision_mask = 0
 	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(1.4, 1.3, 2.0)
-	forma.shape = caja
-	forma.position = Vector3(0.0, 0.65, 0.2)
-	add_child(forma)
+	_poner_caja_de_golpe(Vector3(1.4, 1.3, 2.0), Vector3(0.0, 0.65, 0.2))
 	_mat_cuerda = StandardMaterial3D.new()
 	_mat_cuerda.albedo_color = COLOR_CUERDA
 	_mat_cuerda.roughness = 0.95
@@ -256,12 +251,14 @@ func enlazar_molino(molino: Node3D) -> void:
 	_molino = molino
 
 
-func cambiar_marcha() -> void:
+func cambiar_marcha(de_jugadora: bool = false) -> void:
 	if _t > 0.0:
 		return
 	_t = T_ENFRIAR
 	lenta = not lenta
 	cambios += 1
+	PlayLog.event("palanca_usada", {"celda": [celda.x, celda.y], "id": "" if str(name).begins_with("@") else str(name),
+		"tipo": "torno", "estado": "lenta" if lenta else "rapida", "jugadora": de_jugadora})
 	_colocar_pinon()
 	_colocar_mango()
 	Sfx.play(self, "boton_clic")
@@ -317,10 +314,6 @@ func on_spell_hit(runa: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: H
 		poner_cuna(false)
 
 
-func carried_element() -> RuneData:
-	return null
-
-
 func nivel_altura() -> int:
 	return 0
 
@@ -331,7 +324,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if not ev.is_action_pressed("interactuar", false):
 		return
 	if _cerca_palanca():
-		cambiar_marcha()
+		cambiar_marcha(true)
 		get_viewport().set_input_as_handled()
 
 

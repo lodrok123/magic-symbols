@@ -70,6 +70,8 @@ func _initialize() -> void:
 	libro.process_mode = Node.PROCESS_MODE_ALWAYS
 	root.add_child(libro)
 	await process_frame
+	# 27/12/2026: `Lanzador3D.new()` pone el libro de serie («avanzado») y pisa el de arriba; esta prueba mide la cola de trazos del libro «bosque» (dibuja en el centro del círculo)
+	Repertoire.libro = "bosque"
 	await _preparar()
 
 	await _s1_s3()
@@ -79,6 +81,7 @@ func _initialize() -> void:
 	await _s7_instantaneo()
 	await _s8_cerrar()
 
+	print("AVISO la cola de trazos al pasar página NO se comprueba con el libro avanzado, que es el del juego (27/12/2026: aquí solo el libro «bosque»)")
 	print("COMPROBACIONES: %d" % _comprobaciones)
 	print("FALLOS: %d" % _fallos)
 	Sensacion3D.ACTIVA = true

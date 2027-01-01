@@ -1,19 +1,19 @@
 ; catalogo dos_riegos
 ; titulo Dos riegos a la vez
 ; tipo premio
-; necesita agua+haz
+; necesita agua+muro
 ; 11/12: papel propuesto, revisar
 ; papel ensena haz
 ; validacion ajustes
 ; nota_playtest Cambiar el asset no se entiende que haya que hacer un haz de agua ahi
 ; pide agua y línea
 ; resuelto cofre.aparecido
-; prueba solucion A: golpe agua riego_a con linea_x+linea_x desde 1:1 | espera cofre cerrado | max 4 | abre cofre
+; prueba solucion A: golpe agua 3:1 con linea_z+linea_z+linea_z desde 3:0 | espera cofre cerrado | max 4 | abre cofre
 ; prueba nada: nunca cofre cerrado | durante 5
 ; prueba nada_sueltas: golpe agua riego_a desde 1:1 | reposo 1 | golpe agua riego_b desde 3:1 | nunca cofre cerrado | durante 3
 ;  Q11 del laboratorio de agua («dos riegos a la vez», propuesta 4 del catálogo de 18/11). Dos pulsadores de AGUA en la misma fila, a dos casillas, con un rearme cortísimo (0,35 s). El cofre aparece
 ;  cuando se pulsa uno y el otro sigue activo: hay que mojar los dos casi a la vez. Dos flechas sueltas no llegan: la primera para en el primer pulsador y la segunda tarda más de 0,35 s.
-;  UNA LÍNEA de agua (dos glifos ᛁ: un haz de cuatro casillas que golpea todo su recorrido en el mismo fotograma) lanzada desde un lado, en la fila, los moja a los dos. Enseña la línea.
+;  UN MURO ancho de agua por delante moja los dos a la vez. 29/12/2026: con el haz de 2 casillas ya no los alcanza uno solo desde un lado (enseñaba la línea). No está en la ruta.
 .......
 .......
 .......

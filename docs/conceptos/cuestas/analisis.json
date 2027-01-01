@@ -1,0 +1,66 @@
+{
+ "fecha": "2026-12-22",
+ "autor": "Claude",
+ "titulo": "Pesos, rampas y caídas",
+ "juego": true,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Fuego, flecha, golpe F y empujar. Los siete están montados en PtCuestas (tecla J: fotos del juego; tools\\probar_puzles_cuestas.cmd para jugarlos). Plano visto desde arriba, en casillas, con el norte arriba.",
+ "puzles": {
+  "cu_calzo": {
+   "existe": "Montado en PtCuestas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas, 0 fallos). Sin jugar todavía. Solo pide lo que ya hay en el bosque: fuego y flecha.",
+   "falta": "Jugarlo.",
+   "riesgo": "Es corto: sirve de primera sala, para presentar la cuesta.",
+   "mejora": "Ninguna antes de jugarlo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cu_vallecito": {
+   "existe": "Montado en PtCuestas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas, 0 fallos). Sin jugar todavía. Solo pide lo que ya hay en el bosque: fuego y flecha. Con el toque se puede tardar 0,7 s en golpear.",
+   "falta": "Jugarlo.",
+   "riesgo": "Se parece a la corredoira de la pólvora del Bosque 02. Aquí lo nuevo es la carrerilla.",
+   "mejora": "Si se repite demasiado, dejar solo uno de los dos en la ruta.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cu_caida": {
+   "existe": "Montado en PtCuestas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas, 0 fallos). Sin jugar todavía. Solo pide lo que ya hay en el bosque: fuego y flecha. Encendido con el toque explota siempre al caer, se tarde 0,1 o 0,8 s en golpear.",
+   "falta": "Jugarlo.",
+   "riesgo": "Que explote al caer hay que descubrirlo; si falla, el barril vuelve a su sitio.",
+   "mejora": "Ninguna antes de jugarlo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cu_no_sube": {
+   "existe": "Montado en PtCuestas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas, 0 fallos). Sin jugar todavía. Solo pide lo que ya hay en el bosque: fuego y flecha. La báscula enciende una piedra por cada peso: se ve cuánto falta.",
+   "falta": "Jugarlo.",
+   "riesgo": "Empujar la roca cuesta arriba es lento: unos 3 s por casilla.",
+   "mejora": "Si se hace pesado, acercar la roca pequeña a la rampa.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cu_contrapeso": {
+   "existe": "Montado en PtCuestas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas, 0 fallos). Sin jugar todavía. Solo pide lo que ya hay en el bosque: fuego y flecha. Corriendo se llega con la plataforma a menos de un nivel de altura.",
+   "falta": "Jugarlo.",
+   "riesgo": "Es el más largo: subir la roca cuesta unos 18 s. La A pide correr; andando no se llega.",
+   "mejora": "Si la A resulta justa, hacer la plataforma aún más lenta.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cu_hondonada": {
+   "existe": "Montado en PtCuestas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas, 0 fallos). Sin jugar todavía. Solo pide lo que ya hay en el bosque: fuego y flecha.",
+   "falta": "Jugarlo.",
+   "riesgo": "Si el barril se manda el último sin hueco, hay que recolocar una roca. No se bloquea: todo se puede volver a empujar.",
+   "mejora": "Ninguna antes de jugarlo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cu_cornisa": {
+   "existe": "Montado en PtCuestas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas, 0 fallos). Sin jugar todavía. Caer un nivel quita 10 de vida y aturde 0,9 s; la roca grande aplasta por 14.",
+   "falta": "Jugarlo.",
+   "riesgo": "Que los goblins la empujen a ella: un nivel no le hace daño; dos, 8 de vida, y nunca la mata.",
+   "mejora": "Ajustar las cifras después de jugarlo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  }
+ }
+}

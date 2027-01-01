@@ -85,18 +85,43 @@ const VELOCIDAD_VIAJE_DEFECTO: float = 8.0
 ## sólidas y en barreras. Alcance: `HAZ_ALCANCE_BASE` m con una ᛁ y +`HAZ_ALCANCE_POR_GLIFO` por cada ᛁ sucesiva (X o Z da igual), tope `HAZ_ALCANCE_MAX`. Con barrera es un muro y con flecha un
 ## proyectil largo: no hay haz. El ancho lo pone el dibujo (`HAZ_ANCHO`); el recorrido es de una casilla de ancho.
 ## 1/12/2026 (Pablo: «que el máximo de línea sea 6 m y esté dividido por 3»): el tope de 6 m se reparte en tres ᛁ iguales: 2 · 4 · 6 m. Antes 3 m + 1 m por ᛁ (3 · 4 · 5 · 6).
-## Una 4.ª ᛁ ya no alarga (pendiente: quizá una curva que reparta el tope entre los 6 glifos de la página).
-const HAZ_ALCANCE_BASE: float = 2.0           ## CASILLAS con una sola ᛁ (10/12: el código siempre los usó como casillas, `HechizoVivo._materializar_haz` los multiplica por `Terreno3D.casilla`; los comentarios decían «m»)
-const HAZ_ALCANCE_POR_GLIFO: float = 2.0      ## casillas más por cada ᛁ sucesiva
-const HAZ_ALCANCE_MAX: float = 6.0            ## casillas (≤ LIM_DISTANCIA): tres ᛁ = «haz de 6 casillas»
-## 10/12/2026 · HAZ SOSTENIDO (Pablo: «para darle más identidad a haz y diferenciarlo de flecha, con haz podrás sostener el hechizo para extenderlo»). Por qué usar haz y no flecha: la flecha
-## sale y se va; el haz, si vuelves a pulsar y MANTIENES la tecla de su página mientras se ve, sigue saliendo y se ALARGA (más lejos que ninguna ᛁ, a costa de tinta por segundo y de
-## quedarte quieta). Solo en el lanzamiento rápido (el mismo ámbito que la sobrecarga). Las reglas de `Lanzador3D._avanzar_haz_sostenido`; aquí los números (static var: las pruebas y el laboratorio los afinan).
-static var HAZ_SOSTENIDO_CRECE: float = 4.0         ## casillas/s que se alarga el haz mientras se sostiene
-static var HAZ_SOSTENIDO_MAX: float = 10.0          ## casillas: el largo pedido nunca pasa de aquí, vengan las ᛁ que vengan (las ᛁ solo fijan el largo de salida)
+## Una 4.ª ᛁ ya no alarga (pendiente: quizá una curva que reparta el tope entre los 6 glifos de la página). 18/12: con el tope en 4, ya no alarga la 3.ª.
+## 18/12/2026 (Pablo: «haz no debería sumar distancia»; «4 casillas, más ᛁ = más calor»): el haz mide SIEMPRE 4 casillas. Las ᛁ de más no lo alargan: multiplican el calor
+## del haz sostenido (`HAZ_CALOR_POR_GLIFO`, `Lanzador3D._calentar_tocados`). Para volver a 2 · 4: BASE 2 y POR_GLIFO 2.
+const HAZ_ALCANCE_BASE: float = 4.0           ## CASILLAS con una sola ᛁ (10/12: el código siempre los usó como casillas, `HechizoVivo._materializar_haz` los multiplica por `Terreno3D.casilla`; los comentarios decían «m»)
+const HAZ_ALCANCE_POR_GLIFO: float = 0.0      ## casillas más por cada ᛁ sucesiva (0 desde el 18/12/2026)
+## Calor del haz sostenido: cada ᛁ después de la 1.ª suma este factor (1 ᛁ = ×1, 2 ᛁ = ×2, 3 ᛁ = ×3): la cera se funde antes.
+static var HAZ_CALOR_POR_GLIFO: float = 1.0
+## 18/12/2026 (Pablo: «con agua, llenar de agua un sitio»): u³ por segundo que echa el haz de agua sostenido en lo más hondo de su recorrido (`Lanzador3D._llenar_con_haz`).
+## Una casilla mide 2,3 × 2,3 u: subir 0,15 u un foso de 3 × 3 son ≈ 7 u³ → ≈ 1,8 s de haz de una ᛁ.
+static var HAZ_AGUA_U3_S: float = 4.0
+## 18/12/2026 (Pablo: «la flecha golpea, el haz calienta»; «Sí, que caliente»): el haz es CORTO, 2 o 4 casillas (una ᛁ o dos; una 3.ª ya no alarga). Antes el tope era 6.
+const HAZ_ALCANCE_MAX: float = 4.0            ## casillas (≤ LIM_DISTANCIA): dos ᛁ = «haz de 4 casillas»
+## 10/12/2026 · HAZ SOSTENIDO: si vuelves a pulsar y MANTIENES la tecla de su página mientras se ve, el haz sigue saliendo (a costa de tinta por segundo y de quedarte quieta).
+## Solo en el lanzamiento rápido (el mismo ámbito que la sobrecarga). Las reglas de `Lanzador3D._avanzar_haz_sostenido`; aquí los números (static var: las pruebas y el laboratorio los afinan).
+## Sostener conserva el alcance inicial. Cada trazado renueva los receptores de calor.
+## calentar(segundos, elemento) recibe solo tiempo pagado en contacto, escalado por los glifos de línea.
+static var HAZ_SOSTENIDO_CRECE: float = 0.0         ## casillas/s que se alarga el haz mientras se sostiene (0 = no se alarga)
+static var HAZ_SOSTENIDO_MAX: float = 4.0           ## casillas: el largo pedido nunca pasa de aquí, vengan las ᛁ que vengan (las ᛁ solo fijan el largo de salida)
 static var HAZ_SOSTENIDO_TINTA_S: float = 0.5       ## fracción del coste de la página (sin sobrecarga) que se cobra por segundo sostenido
 static var HAZ_SOSTENIDO_MAX_S: float = 3.0         ## s de sostén como máximo; luego se corta
 static var HAZ_SOSTENIDO_PASO_S: float = 0.25       ## s entre un dibujo del haz y el siguiente (el VFX no se actualiza en sitio: cada paso lo vuelve a emitir con el largo nuevo)
+## 27/12/2026 (Pablo: la flecha es la solución a distancia, el haz es de corto alcance con daño sostenido y el muro la defensa; «reduciría el haz a la mitad de lo que está ahora, al igual que sus
+## incrementos»). 29/12/2026 (Pablo: «2 casillas»): ENCENDIDO DE SERIE; apagado, el haz de 4 casillas de antes. SOLO acorta el haz de la jugadora (`haz_de_jugadora`): la trampa dragón, el aliento del jefe y demás haces ajenos, como siempre.
+static var HAZ_CORTO: bool = true                    ## el interruptor
+static var HAZ_CORTO_FACTOR: float = 0.5             ## multiplica la base, el incremento por ᛁ y el tope del alcance (y `HAZ_SOSTENIDO_MAX`)
+static var HAZ_DANO_SOSTENIDO_S: float = 12.0        ## puntos por segundo que reciben los enemigos dentro del haz mientras se sostiene, con una ᛁ
+static var HAZ_CORTO_FACTOR_EFECTO: float = 0.5      ## multiplica el INCREMENTO de efecto de cada ᛁ de más (`HAZ_CALOR_POR_GLIFO`) en todo lo que el haz acumula al sostenerlo (daño, calor, agua): ×1 · ×1,5 · ×2 (`mult_efecto_haz`)
+## 28/12/2026 (playtest: de 48 chorros solo 2 se sostuvieron, porque se mantiene la tecla desde el principio esperando que el chorro siga; y lo que se veía no calentaba la tapadera). Con él,
+## mantener la tecla de la página sostiene el chorro y lo que se ve calienta (ver `Lanzador3D._tecla_sujeta`).
+## 30/12/2026 (Pablo: «Sí siempre. Pero consume más tinta»): ENCENDIDO DE SERIE. Con él, el chorro no se sobrecarga (la tecla mantenida lo lanza a los `HAZ_MANTENIDO_SALE_S` s).
+static var HAZ_MANTENIDO: bool = true                ## el interruptor
+static var HAZ_MANTENIDO_SALE_S: float = 0.35        ## s REALES con la tecla mantenida: el chorro sale solo
+static var HAZ_CALIENTA_S: float = 0.6               ## s de calor que da el chorro recién lanzado sin sostenerlo
+## 30/12/2026 · EL CHORRO GIRA: el chorro sostenido gira despacio hacia el ratón, como una manguera pesada (`Lanzador3D._girar_haz`). ENCENDIDO DE SERIE desde el 31/12/2026 (Pablo, tras jugarlo: «También el haz que gira, repasando antes los puzles que saldrían barriendo»). Las púas de tierra no giran.
+static var HAZ_GIRA: bool = true                      ## el interruptor
+static var HAZ_GIRO_GRADOS_S: float = 90.0            ## grados por segundo como mucho
+static var HAZ_GIRO_TRAZO_GRADOS: float = 8.0         ## entre dos pasos, cada vez que gira esto se hace un trazo de barrido: golpea a lo que estrena sin dar pulsos, llenar, empujar ni dibujar
 const HAZ_ANCHO: float = 0.35                 ## m de grosor del dibujo (el golpe cubre la casilla entera)
 const HAZ_DURA_S: float = 0.9                 ## s que se ve el haz (+ `permanencia`)
 ## 6/11/2026 · decisión de Pablo («sí, haz de púas»): elementos SÓLIDOS que SÍ hacen haz con ᛁ. El 29/10 los sólidos quedaron fuera (una ᛁ de tierra o de hielo era un bloque ancho o largo,
@@ -387,9 +412,29 @@ var alcance_haz: float:
 			return 0.0
 		if haz_alcance_fijo > 0.0:
 			return haz_alcance_fijo                     # 10/12: el haz sostenido pide su largo de este paso (ver `HAZ_SOSTENIDO_*`); sin él, el de las ᛁ
-		return clampf(HAZ_ALCANCE_BASE + HAZ_ALCANCE_POR_GLIFO * float(maxi(glifos_linea() - 1, 0)), 0.0, minf(HAZ_ALCANCE_MAX, LIM_DISTANCIA))
+		var k: float = factor_haz()                     # 27/12: 1.0 salvo el haz de la jugadora con `HAZ_CORTO`
+		return clampf((HAZ_ALCANCE_BASE + HAZ_ALCANCE_POR_GLIFO * float(maxi(glifos_linea() - 1, 0))) * k, 0.0, minf(HAZ_ALCANCE_MAX * k, LIM_DISTANCIA))
 ## 10/12 · HAZ SOSTENIDO: largo (casillas) que se le pide al haz en este paso; ≤ 0 = el de las ᛁ. Solo lo pone `Lanzador3D` en una COPIA del hechizo (`copiar()` lo lleva).
 var haz_alcance_fijo: float = -1.0
+## 27/12/2026: este hechizo lo lanza la jugadora desde su mano. Se pide expresamente (`Lanzador3D.receta_de_ficha` y `hechizo_de`; los hijos lo heredan): lo que construye una trampa, un jefe o un objeto
+## no lo lleva y por eso `HAZ_CORTO` no lo toca. `copiar()` lo lleva.
+var haz_de_jugadora: bool = false
+
+
+## 27/12/2026: ¿le toca a este haz la regla del haz corto?
+func es_haz_corto() -> bool:
+	return HAZ_CORTO and haz_de_jugadora
+
+
+## 27/12/2026: el factor de alcance de este haz (1.0 si no es de la jugadora o el interruptor está apagado).
+func factor_haz() -> float:
+	return HAZ_CORTO_FACTOR if es_haz_corto() else 1.0
+
+
+## 27/12/2026: por cuánto multiplican las ᛁ de más lo que el haz acumula al sostenerlo (daño, calor y agua). Sin `HAZ_CORTO`, o en un haz ajeno, ×1 · ×2 · ×3; con el haz corto, ×1 · ×1,5 · ×2.
+func mult_efecto_haz() -> float:
+	var k: float = HAZ_CORTO_FACTOR_EFECTO if es_haz_corto() else 1.0
+	return 1.0 + HAZ_CALOR_POR_GLIFO * k * float(maxi(glifos_linea() - 1, 0))
 var forma: String = "x_mano"           ## nombre derivado: x_mano | alto | abajo (un haz siempre sale con la mano al frente)
 var cast_point: String = ""            ## id de la variación de CastPoints para esa forma
 var niveles: int = 1
@@ -409,6 +454,11 @@ const TOQUE_ELEMENTOS: PackedStringArray = ["fuego", "agua"]
 ## 7/12/2026 (Pablo: «son ahora demasiado grandes»): 0,5 (una casilla de diámetro, 2,3 u) dibujaba una columna de fuego y una esfera de agua enormes. Ahora 0,15: algo más que la
 ## esfera base de cualquier hechizo (`Sigils.RADIO_BASE_V2` 0,10). Lo que hace NO cambia: nace centrado en la casilla de delante y se rasteriza en esa casilla igual.
 const TOQUE_SEMIEJE_CAS: float = 0.15      ## semieje del toque en casillas (lo que se ve); actúa en toda la casilla de delante
+## 31/12/2026: toque con Buscar, la bola imantada (`magia/toque_iman.gd`). Alcance entre centros de casilla desde la bola (dos casillas y las diagonales (2,1); no la (2,2)), lo que espera a que
+## alguien se acerque (la Permanencia lo alarga) y a qué velocidad va a por él.
+const TOQUE_ALCANCE_CAS: float = 2.25
+static var TOQUE_ESPERA_S: float = 3.0
+static var TOQUE_IMAN_CAS_S: float = 5.0          ## casillas por segundo
 var toque: bool = false                    ## ¿es un toque básico? Lo marca `como_toque`; se copia con `copiar`
 
 
@@ -417,17 +467,45 @@ static func es_toque_de(elemento: String, n_glifos: int) -> bool:
 	return n_glifos <= 0 and TOQUE_ELEMENTOS.has(elemento)
 
 
+## 27/12/2026 (MS-1020) · EL TOQUE CON APOYO: fuego o agua cuyos glifos son TODOS de apoyo (no le dan forma) sigue siendo un toque en la casilla de delante, y los glifos lo modifican (antes, con uno solo,
+## salía en la casilla de la jugadora: peor que no poner nada). 31/12/2026, Pablo: aceptado y encendido en la ruta. El interruptor se queda para comparar.
+static var TOQUE_CON_APOYO: bool = true
+const GLIFOS_DE_APOYO_TOQUE: PackedStringArray = ["retardo", "permanencia", "raido", "rebote", "buscar"]
+
+
+## 27/12/2026 (MS-1020): ¿un hechizo de este elemento con estos contadores (`Hechizo.glifos`) es un toque con apoyo? Sin glifos NO: eso ya es `es_toque_de`.
+static func es_toque_con_apoyo(elemento_: String, contadores: Dictionary) -> bool:
+	if not TOQUE_CON_APOYO or not TOQUE_ELEMENTOS.has(elemento_):
+		return false
+	var hay: bool = false
+	for g in contadores:
+		if int(contadores[g]) <= 0:
+			continue
+		if not GLIFOS_DE_APOYO_TOQUE.has(String(g)):
+			return false
+		hay = true
+	return hay
+
+
 ## Convierte este hechizo (el de un sello sin glifos) en un toque básico: marca `toque`, lo agranda a `TOQUE_SEMIEJE_CAS` y fija su tinta en `Dano.TINTA_TOQUE`. Devuelve self.
 ## `_derivar` recalcula forma y tamaño relativo con los semiejes nuevos y vuelve a poner la tinta de nivel 0, por eso la tinta se fija DESPUÉS (y `con` ya la conserva).
+## 27/12/2026 (MS-1020): CON glifos de apoyo la tinta es la que ya calculó la receta (el glifo se paga) y el tamaño es el del toque multiplicado por lo que la Carga agrandó la receta. Sin glifos, lo de siempre.
 func como_toque() -> Hechizo:
+	var con_apoyo: bool = not glifos.is_empty() and es_toque_con_apoyo(elemento, glifos)
+	var tinta_receta: float = coste_tinta
 	toque = true
-	semieje_x = TOQUE_SEMIEJE_CAS
-	semieje_y = TOQUE_SEMIEJE_CAS
-	semieje_z = TOQUE_SEMIEJE_CAS
+	if con_apoyo:
+		semieje_x = TOQUE_SEMIEJE_CAS * (semieje_x / Sigils.RADIO_BASE_V2)
+		semieje_y = TOQUE_SEMIEJE_CAS * (semieje_y / Sigils.RADIO_BASE_V2)
+		semieje_z = TOQUE_SEMIEJE_CAS * (semieje_z / Sigils.RADIO_BASE_V2)
+	else:
+		semieje_x = TOQUE_SEMIEJE_CAS
+		semieje_y = TOQUE_SEMIEJE_CAS
+		semieje_z = TOQUE_SEMIEJE_CAS
 	for e in ["x", "y", "z"]:
 		origen["semiejes." + e] = "toque"
 	_derivar()
-	coste_tinta = Dano.TINTA_TOQUE
+	coste_tinta = tinta_receta if con_apoyo else Dano.TINTA_TOQUE
 	return self
 
 ## De dónde viene el valor de cada campo (HC5): "defecto" · "elemento" · "glifo:<nombre>" · "calidad". Los componentes de semiejes llevan «semiejes.x».
@@ -444,7 +522,7 @@ static var MURO_POR_GEOMETRIA: bool = true
 ## 17/12/2026 (Pablo: «rebote suma una flecha»): cada ᛞ suma +1 casilla de vuelo a lo que viaja (flecha + rebote = tramos de 3; + rebote + rebote = 4). Con
 ## `HechizoVivo.REBOTE_RENUEVA_ALCANCE` cada tramo vuela eso entero. Tope: el de la flecha (Sigils, «flecha» → distancia_max tope 6).
 static var REBOTE_SUMA_FLECHA: bool = true
-const TOPE_VUELO_FLECHA: float = 6.0
+const TOPE_VUELO_FLECHA: float = 8.0      ## 18/12/2026: sube con el tope de la flecha (antes 6)
 ## 8/12/2026 (Pablo: «línea vertical + flecha = el muro nace delante y avanza»): con `true` (de serie) ᛁ vertical + ᛇ es el MISMO muro de `muro_geo` pero que recorre su ruta (`volumen_viaja`, el código de ᛜ + ᛇ), y la ruta de
 ## un muro que viaja se traza desde su cuerpo (no desde la mano). Con `false`, lo de antes: ᛁ vertical + ᛇ era un proyectil largo y sin muro. Para comparar contra lo de antes sin tocar código, se apaga con el argumento `--sin-muro-viaja`.
 static var MURO_VIAJA_CON_FLECHA: bool = not OS.get_cmdline_user_args().has("--sin-muro-viaja")

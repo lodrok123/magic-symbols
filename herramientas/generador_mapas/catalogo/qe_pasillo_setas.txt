@@ -1,0 +1,30 @@
+; catalogo qe_pasillo_setas
+; titulo El pasillo de las setas, con una sola chispa
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto cofre.abierto
+; espejo no
+; solo_mano si
+; bioma cueva
+; dificultad 1
+; fuente setas_veneno
+; diseno Dos setas en un pasillo. Si se espera a que las dos nubes se toquen, una sola chispa quema las dos. (química del entorno, 22/12/2026)
+; alternativa A: Quemar cada nube con su flecha.
+; alternativa B: Esperar a que se toquen y quemar las dos con una.
+; prueba mapa ancho=64 alto=54 sala_min=5 sala_max=9 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego sa con flecha desde 3:6 | reposo 1 | golpe fuego sb con flecha desde 3:4 | reposo 1.5 | cruza 3:7 a 3:1 sin_dano | abre cofre
+; prueba solucion B: reposo 3 | golpe fuego sa con flecha desde 3:6 | espera sb ardiendo | max 2 | reposo 1 | cruza 3:7 a 3:1 sin_dano | abre cofre
+; prueba nada: cruza 3:7 a 3:1 con_dano
+###.###
+###.###
+###.###
+###.###
+###.###
+###.###
+###.###
+.......
+; pieza sb respiradero 3 2 cada=10 vida=8 radio=1.2 crece=4 desfase=8 quema=0.6 arde=6
+; pieza sa respiradero 3 4 cada=10 vida=8 radio=1.2 crece=4 desfase=8 quema=0.6 arde=6
+; pieza cofre cofre 3 0 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1

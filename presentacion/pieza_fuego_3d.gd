@@ -16,7 +16,8 @@ extends Node3D
 ## ESTADOS (lo que el Juego llama; todo es visual, no cambia colisiones ni lógica):
 ##   caldera_cuerpo   poner_calor(f)        0 fría · 0,5 caliente · 1 al rojo (hierro que se pone rojo oscuro, brillo y una luz)
 ##   caldera_medidor  poner_calor(f)        sube el índice; el tubo se llena del color del calor
-##   goblin_escudo    poner_estado(e)       "entero" | "ardiendo" | "quemado" (los dos GLB/mallas están siempre; se muestra el que toca)
+##   goblin_tapadera  poner_calor(f)        al rojo desde el centro (27/12: `TapaderaViva3D` pone sus materiales, el trapo y la vibración al parar un golpe)
+##   goblin_escudo    poner_estado(e)      "entero" | "ardiendo" | "quemado" (los dos GLB/mallas están siempre; se muestra el que toca)
 ##   contador_placa   poner_cuenta(n, de)   enciende `n` de los `de` huecos (por defecto 4)
 ##   fogata_lenos     poner_lenos(n)        muestra de 0 a 3 leños
 ##   antorcha_*       poner_llama(si)       llama y luz de la antorcha (el Juego puede poner la suya; esto es la del Pipeline)
@@ -26,6 +27,7 @@ extends Node3D
 signal terminado
 
 const RUTA: String = "res://arte/meshy/fuego/"
+const SoltarMateriales = preload("res://presentacion/soltar_materiales.gd")
 ## Qué lámina trae cada pieza (el nodo de la lámina se llama como el id).
 const HOJA: Dictionary = {
 	"caldera_hogar": "fuego_medieval", "caldera_cuerpo": "fuego_medieval", "goblin_escudo_quemado": "fuego_medieval", "goblin_escudo_entero": "fuego_medieval",
@@ -35,6 +37,9 @@ const HOJA: Dictionary = {
 	"fogata_lenos": "fuego_rustic", "cuerda_tensa": "fuego_rustic", "cuerda_cabo": "fuego_rustic", "leno": "fuego_rustic",
 }
 const T_CAER: float = 0.5
+## 27/12/2026 · El modelo de la tapadera (lámina «La tapadera del sumiciu», hecho en Blender): ya viene a escala y con el origen en el centro del disco, así que NO se ajusta por
+## la caja (el trapo sobresale y movería el disco). Sin él, las primitivas.
+const RUTA_TAPADERA: String = "res://arte/meshy/piezas/goblin_tapadera.glb"
 
 ## Medida de cada pieza (X, Y, Z) en unidades de juego y por dónde se escala el modelo ("alto" o "ancho"). Son las de los prompts.
 const MEDIDA: Dictionary = {
@@ -47,6 +52,7 @@ const MEDIDA: Dictionary = {
 	"antorcha_pared": [Vector3(0.3, 0.5, 0.9), "largo"], "antorcha_pie": [Vector3(0.45, 1.6, 0.45), "alto"],
 	"baldosa_falsa": [Vector3(2.0, 0.2, 2.0), "ancho"],
 	"goblin_escudo_entero": [Vector3(0.55, 0.55, 0.1), "ancho"], "goblin_escudo_quemado": [Vector3(0.55, 0.55, 0.1), "ancho"],
+	"goblin_tapadera": [Vector3(0.55, 0.55, 0.1), "ancho"],     # 27/12: el escudo de metal (provisional, ver `_p_tapadera`)
 }
 
 const C_MADERA: Color = Color(0.62, 0.45, 0.25)
@@ -77,9 +83,16 @@ var con_modelo: bool = false                  ## true si esta pieza salió del G
 var calor: float = 0.0
 var estado: String = ""
 var _mat_calor: Array[StandardMaterial3D] = []
+var viva: TapaderaViva3D = null              ## 27/12: materiales, trapo y vibración de la tapadera (null en las demás piezas)
 var _luz: OmniLight3D = null
 var _llama: Node3D = null
 var _tw: Tween = null
+
+
+## 27/12: los materiales de la tapadera son copias de cada malla; hay que soltarlos antes de borrarla (si no, «material is null», como con los braseros).
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_PREDELETE and viva != null:
+		SoltarMateriales.de(self)
 
 
 ## Nombres de pieza que sabe dibujar.
@@ -135,6 +148,8 @@ static func malla_modelo(p_id: String) -> Mesh:
 static func _escena_suelta(p_id: String) -> PackedScene:
 	if not _escenas.has(p_id):
 		var ruta: String = "%s%s.glb" % [RUTA, p_id]
+		if p_id == "goblin_tapadera":
+			ruta = RUTA_TAPADERA
 		_escenas[p_id] = load(ruta) as PackedScene if ResourceLoader.exists(ruta) else null
 	return _escenas[p_id]
 
@@ -157,6 +172,10 @@ func _montar_modelo() -> bool:
 	var m: Node3D = _escena_suelta(id).instantiate() as Node3D
 	if m == null:
 		return false
+	if id == "goblin_tapadera":
+		m.name = "modelo"
+		add_child(m)
+		return true
 	var caja: AABB = _caja_de(m, Transform3D.IDENTITY)
 	if caja.size.length() < 0.0001:
 		m.queue_free()
@@ -218,7 +237,7 @@ func _malla(nombre: String, mesh: Mesh, mat: Material, pos: Vector3 = Vector3.ZE
 	mi.material_override = mat
 	mi.position = pos
 	mi.rotation_degrees = rot
-	(padre if padre != null else self).add_child(mi)
+	(padre if padre != null else self).add_child(mi, true)      # 27/12: los repetidos conservan el nombre (int_remache…)
 	return mi
 
 
@@ -276,6 +295,7 @@ func _montar_primitivas() -> void:
 		"baldosa_falsa": _p_baldosa_falsa()
 		"goblin_escudo_entero": _p_escudo(false)
 		"goblin_escudo_quemado": _p_escudo(true)
+		"goblin_tapadera": _p_tapadera()
 
 
 ## Cuerda: el poste de horca con un brazo hacia +X y una anilla de hierro de la que cuelga la cuerda (a x = 0,28, como en `Cuerda3D`).
@@ -440,6 +460,133 @@ func _p_baldosa_falsa() -> void:
 	_caja("fisura", Vector3(0.8, 0.012, 0.04), grieta, Vector3(0.45, 0.2, -0.55), Vector3(0.0, 20.0, 0.0))
 
 
+## PROVISIONAL (27/12/2026): la tapadera de olla que un goblin lleva de escudo, por primitivas, hasta que exista el modelo de la lámina «La tapadera del sumiciu». De cara a +Z y con el
+## origen en el centro del disco, como el escudo de madera: disco abombado de cobre rojizo, reborde más oscuro y asa de latón en el centro.
+func _p_tapadera() -> void:
+	var cobre: StandardMaterial3D = _mat(Color(0.72, 0.36, 0.22), 0.35)
+	cobre.metallic = 0.55
+	var borde: StandardMaterial3D = _mat(Color(0.46, 0.22, 0.14), 0.4)
+	borde.metallic = 0.55
+	var laton: StandardMaterial3D = _mat(C_LATON, 0.3)
+	laton.metallic = 0.7
+	# 27/12/2026: media esfera por fuera y la misma por dentro (oscura): la tapadera es HUECA y el brazo cabe.
+	var dentro: StandardMaterial3D = _mat(Color(0.24, 0.13, 0.10), 0.75)
+	dentro.metallic = 0.35
+	for cara in [["metal_tapa", cobre, -0.01], ["int_metal", dentro, -0.014]]:
+		var media: MeshInstance3D = _esf(String(cara[0]), 0.26, cara[1] as Material, Vector3(0.0, 0.0, float(cara[2])), Vector3(1.0, 0.17, 1.0))
+		(media.mesh as SphereMesh).is_hemisphere = true
+		(media.mesh as SphereMesh).height = 0.26
+		media.rotation_degrees = Vector3(90.0, 0.0, 0.0)          # la esfera crece hacia +Y: girada, hacia la cara (+Z)
+	_p_agarre_tapadera(laton)
+	_toro("metal_tapa_reborde", 0.245, 0.285, borde, Vector3(0.0, 0.0, -0.02), Vector3(90.0, 0.0, 0.0))
+	_toro("metal_tapa_cerco", 0.135, 0.15, borde, Vector3(0.0, 0.0, 0.028), Vector3(90.0, 0.0, 0.0))
+	for x in [-0.055, 0.055]:
+		_cil("metal_asa_pie", 0.018, 0.022, 0.05, laton, Vector3(x, 0.0, 0.05), Vector3(90.0, 0.0, 0.0), 8)
+	_cil("metal_asa", 0.022, 0.022, 0.16, laton, Vector3(0.0, 0.0, 0.08), Vector3(0.0, 0.0, 90.0), 8)
+	# 27/12: la chapa de hierro remendada abajo a la derecha, los cuatro remaches y el trapo anudado (panel 02 de la lámina).
+	var hierro: StandardMaterial3D = _mat(Color(0.36, 0.35, 0.36), 0.45)
+	hierro.metallic = 0.6
+	for i in 5:
+		var a: float = deg_to_rad(-72.0 + 14.0 * i)
+		_caja("metal_hierro%d" % i, Vector3(0.066, 0.062, 0.012), hierro, Vector3(cos(a) * 0.232, sin(a) * 0.232, 0.004), Vector3(0.0, 0.0, rad_to_deg(a)))
+	for i in 3:
+		var a: float = deg_to_rad(-70.0 + 24.0 * i)
+		_esf("metal_hierro_clavo%d" % i, 0.012, hierro, Vector3(cos(a) * 0.228, sin(a) * 0.228, 0.014))
+	for i in 4:
+		var a: float = deg_to_rad(45.0 + 90.0 * i)
+		_esf("metal_hierro_remache%d" % i, 0.013, hierro, Vector3(cos(a) * 0.19, sin(a) * 0.19, 0.022))
+	_p_trapo()
+
+
+## 27/12/2026 · El trapo rojo de la lámina, de reserva: el nudo en el reborde (arriba a la izquierda) y dos tiras rotas. Color de vértice rojo = cuánto se mueve (0 en el nudo, 1 en las puntas),
+## como el del modelo. Cara a +Z, así que no cambia la caja del disco.
+func _p_trapo() -> void:
+	var rojo: StandardMaterial3D = _mat(Color(0.66, 0.07, 0.05), 1.0)
+	var nudo := Vector3(-0.158, 0.215, 0.028)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for tira in [[Vector2(-0.075, -0.215), 0.044, 0.0], [Vector2(-0.125, -0.150), 0.036, 0.012]]:
+		var fin: Vector2 = tira[0]
+		var ancho: float = tira[1]
+		var lado: Vector2 = Vector2(-fin.y, fin.x).normalized()
+		const PASOS: int = 8
+		var filas: Array = []
+		for i in PASOS + 1:
+			var k: float = float(i) / PASOS
+			var c := Vector3(fin.x * k, fin.y * k, float(tira[2]) + 0.012 * sin(k * PI * 2.0))
+			var medio: float = ancho * (0.45 + 0.55 * sin(PI * minf(k * 0.8 + 0.1, 1.0)))
+			var muesca: float = 0.024 if i == PASOS else 0.0        # la punta, rota en dos picos
+			filas.append([c + Vector3(lado.x, lado.y, 0.0) * medio, c + Vector3(-fin.x, -fin.y, 0.0).normalized() * muesca, c - Vector3(lado.x, lado.y, 0.0) * medio * (1.0 - 0.15 * (i % 2)), k])
+		for i in PASOS:
+			for j in 2:
+				var q: Array = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]
+				for v in q:
+					var f: Array = filas[v[0]]
+					st.set_color(Color(float(f[3]), 0.0, 0.0))
+					st.set_normal(Vector3.BACK)
+					st.add_vertex(nudo + (f[v[1]] as Vector3))
+	_malla("int_trapo", st.commit(), rojo)
+	var bola := SurfaceTool.new()
+	var esfera := SphereMesh.new()
+	esfera.radius = 0.036
+	esfera.height = 0.062
+	esfera.radial_segments = 10
+	esfera.rings = 6
+	var arr: Array = esfera.get_mesh_arrays()
+	bola.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	for i in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
+		bola.set_color(Color(0.0, 0.0, 0.0))
+		bola.set_normal(ns[i])
+		bola.add_vertex(nudo + vs[i] * Vector3(1.0, 0.85, 0.8))
+	_malla("int_trapo_nudo", bola.commit(), rojo)
+
+
+## 27/12/2026 · EL AGARRE INTERIOR (lámina, panel 03): arpillera, correa de cuero con hebilla por donde pasa el ANTEBRAZO (eje X del escudo, hacia +X) y mango de madera vertical con
+## vendas y dos herrajes para el PUÑO (−X). Las medidas salen de donde caen el brazo y el puño (`AgarreEscudo3D`): eje del brazo en z = −0,073 (0,045 u ÷ 0,62), puño en x = −0,12.
+## Todo se llama `int_…`: no cuenta para la caja de choque ni para apoyarla en el suelo. Lo que no es metal lleva la meta `sin_calor`.
+func _p_agarre_tapadera(laton: StandardMaterial3D) -> void:
+	const EJE_Z: float = -0.073
+	const MANGO_X: float = -0.12
+	const CORREA_X: float = 0.065
+	var cuero: StandardMaterial3D = _mat(Color(0.27, 0.15, 0.08), 0.85)
+	var cuero2: StandardMaterial3D = _mat(Color(0.18, 0.10, 0.06), 0.85)
+	var saco: StandardMaterial3D = _mat(Color(0.62, 0.48, 0.28), 1.0)
+	var madera: StandardMaterial3D = _mat(Color(0.66, 0.46, 0.24), 0.8)
+	var hierro: StandardMaterial3D = _mat(Color(0.34, 0.33, 0.34), 0.45)
+	hierro.metallic = 0.6
+	var secos: Array[MeshInstance3D] = []
+	secos.append(_caja("int_arpillera", Vector3(0.14, 0.20, 0.012), saco, Vector3(CORREA_X, 0.0, -0.014)))
+	for i in 7:
+		secos.append(_caja("int_fleco%d" % i, Vector3(0.012, 0.035, 0.008), saco, Vector3(CORREA_X - 0.06 + 0.02 * i, -0.108, -0.014)))
+		secos.append(_caja("int_fleco_a%d" % i, Vector3(0.012, 0.035, 0.008), saco, Vector3(CORREA_X - 0.06 + 0.02 * i, 0.108, -0.014)))
+	# La correa abraza el antebrazo: un aro de eje X.
+	var aro: MeshInstance3D = _toro("int_correa", 0.048, 0.064, cuero, Vector3(CORREA_X, 0.0, EJE_Z), Vector3(0.0, 0.0, 90.0))
+	aro.scale = Vector3(1.0, 4.6, 1.0)
+	secos.append(aro)
+	secos.append(_caja("int_tira", Vector3(0.032, 0.17, 0.012), cuero2, Vector3(CORREA_X, -0.012, EJE_Z - 0.064)))
+	secos.append(_caja("int_punta", Vector3(0.028, 0.045, 0.01), cuero2, Vector3(CORREA_X + 0.004, -0.105, EJE_Z - 0.06), Vector3(0.0, 0.0, 12.0)))
+	for y in [-0.095, 0.095]:
+		secos.append(_caja("int_anclaje", Vector3(0.052, 0.03, 0.05), cuero, Vector3(CORREA_X, y, -0.035)))
+		_esf("int_remache_c", 0.011, hierro, Vector3(CORREA_X, y, -0.062))
+	# Hebilla de latón: marco y clavillo.
+	for d in [[Vector3(0.07, 0.012, 0.012), Vector3(0.0, 0.033, 0.0)], [Vector3(0.07, 0.012, 0.012), Vector3(0.0, -0.033, 0.0)],
+			[Vector3(0.012, 0.078, 0.012), Vector3(0.033, 0.0, 0.0)], [Vector3(0.012, 0.078, 0.012), Vector3(-0.033, 0.0, 0.0)], [Vector3(0.008, 0.07, 0.008), Vector3(0.0, 0.0, -0.006)]]:
+		_caja("int_hebilla", d[0], laton, Vector3(CORREA_X, 0.012, EJE_Z - 0.074) + (d[1] as Vector3))
+	# El mango.
+	secos.append(_cil("int_mango", 0.019, 0.021, 0.23, madera, Vector3(MANGO_X, 0.0, EJE_Z), Vector3.ZERO, 8))
+	for i in 5:
+		secos.append(_toro("int_venda%d" % i, 0.014, 0.027, cuero if i % 2 == 0 else cuero2, Vector3(MANGO_X, -0.046 + 0.023 * i, EJE_Z), Vector3(0.0, 0.0, 9.0 if i % 2 == 0 else -9.0)))
+	for y in [-0.092, 0.092]:
+		_caja("int_herraje", Vector3(0.10, 0.026, 0.012), hierro, Vector3(MANGO_X, y, EJE_Z - 0.022))
+		_caja("int_herraje_pie", Vector3(0.022, 0.022, 0.07), hierro, Vector3(MANGO_X, y, -0.055))
+		for x in [-0.038, 0.038]:
+			_esf("int_remache_m", 0.009, hierro, Vector3(MANGO_X + x, y, EJE_Z - 0.03))
+	for m in secos:
+		m.set_meta("sin_calor", true)
+
+
 ## Escudo redondo del goblin, de cara a +Z (disco = cilindro con el eje en Z). `quemado` = tablas negras, sin pintura y con un mordisco.
 func _p_escudo(quemado: bool) -> void:
 	var tablas: StandardMaterial3D = _mat(C_CARBON if quemado else C_MADERA)
@@ -481,6 +628,12 @@ func _preparar_estados() -> void:
 			poner_calor(0.0)
 		"goblin_escudo_entero":
 			poner_estado("entero")
+		"goblin_tapadera":
+			viva = TapaderaViva3D.new()
+			viva.name = "viva"
+			add_child(viva)
+			viva.montar(self)
+			poner_calor(0.0)          # el brillo leve en frío, desde que nace (se caliente o no)
 		"fogata_lenos":
 			poner_lenos(3)
 		"contador_placa":
@@ -518,7 +671,9 @@ func _emision_con_textura(mats: Array[StandardMaterial3D]) -> void:
 ## Caldera: 0 fría · 0,5 caliente · 1 al rojo. El hierro se ve cada vez más rojo oscuro y emite luz; el medidor sube. Sin lógica: la decide `Caldera3D`.
 func poner_calor(f: float) -> void:
 	calor = clampf(f, 0.0, 1.0)
-	if id == "caldera_cuerpo":
+	if id == "goblin_tapadera":
+		_calor_tapadera()
+	elif id == "caldera_cuerpo":
 		var rojo: Color = C_HIERRO.lerp(C_ROJO_CALOR, clampf(calor * 1.1, 0.0, 1.0))
 		for m in _mat_calor:
 			m.emission_enabled = calor > 0.02
@@ -539,6 +694,26 @@ func poner_calor(f: float) -> void:
 			rel.position.y = 0.22 + calor * h * 0.5      # mide `h`: escalado, queda centrado a mitad de su alto
 			(rel.material_override as StandardMaterial3D).albedo_color = Color(0.5, 0.75, 1.0).lerp(C_ROJO_CALOR, calor)
 			(rel.material_override as StandardMaterial3D).emission = (rel.material_override as StandardMaterial3D).albedo_color
+
+
+## 27/12/2026 · La tapadera al fuego. El color lo pone `TapaderaViva3D` (shader del metal); aquí solo la luz corta que ya tenía, del mismo rojo anaranjado.
+func _calor_tapadera() -> void:
+	if viva != null:
+		viva.poner_calor(calor)
+	if calor <= 0.3:
+		if _luz != null:
+			_luz.queue_free()
+			_luz = null
+		return
+	if _luz == null:
+		_luz = OmniLight3D.new()
+		_luz.name = "luz_calor"
+		_luz.omni_range = 1.1
+		_luz.shadow_enabled = false
+		_luz.position = Vector3(0.0, 0.0, 0.3)
+		add_child(_luz)
+	_luz.light_color = Color(0.95, 0.12, 0.02).lerp(Color(1.0, 0.36, 0.05), smoothstep(0.6, 1.0, calor))
+	_luz.light_energy = smoothstep(0.3, 1.0, calor) * 0.5
 
 
 func _luz_calor() -> void:
@@ -663,7 +838,70 @@ func caer() -> void:
 static func mojado(nodo: Node, si: bool) -> void:
 	if nodo == null:
 		return
-	poner_capa(nodo, capa_mojada() if si else null)
+	var goteo := nodo.get_node_or_null("GoteoMadera")
+	if not si:
+		poner_capa(nodo, null)
+		if goteo != null:
+			nodo.remove_child(goteo)
+			goteo.queue_free()
+		return
+	if goteo != null:
+		return # El segundo golpe de agua solo renueva el reloj de la pieza.
+	var capa := ShaderMaterial.new()
+	capa.shader = preload("res://presentacion/vfx/shaders/mojado.gdshader")
+	poner_capa(nodo, capa)
+	if nodo is Node3D and nodo.is_inside_tree():
+		capa.set_shader_parameter("entrada", 0.0)
+		nodo.create_tween().tween_property(capa, "shader_parameter/entrada", 1.0, 0.45)
+		_goteo_madera(nodo as Node3D)
+
+
+## Una tanda de gotas por pieza. Las posiciones se eligen en la malla al mojarse.
+static func _goteo_madera(visual: Node3D) -> void:
+	var mallas := visual.find_children("*", "MeshInstance3D", true, false)
+	if visual is MeshInstance3D:
+		mallas.append(visual)
+	var puntos: Array[Vector3] = []
+	var alturas: Array[float] = []
+	var inv := visual.global_transform.affine_inverse()
+	for hijo in mallas:
+		var m := hijo as MeshInstance3D
+		if m.mesh == null or not m.visible or m.mesh.get_surface_count() == 0:
+			continue
+		var vertices: PackedVector3Array = m.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var tf := inv * m.global_transform
+		for i in mini(48, vertices.size()):
+			var idx := int(fposmod(0.618034 * i, 1.0) * vertices.size())
+			var pos := tf * vertices[idx]
+			var altura := (visual.global_basis * pos).y
+			if altura < 0.22:
+				continue
+			puntos.append(pos)
+			alturas.append(altura)
+			if puntos.size() == 16:
+				break
+		if puntos.size() == 16:
+			break
+	if puntos.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = puntos.size()
+	for i in puntos.size():
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, puntos[i]))
+		mm.set_instance_custom_data(i, Color(alturas[i],0,0))
+	var gotas := MultiMeshInstance3D.new()
+	gotas.name = "GoteoMadera"
+	gotas.multimesh = mm
+	gotas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gotas.extra_cull_margin = 3.0
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://presentacion/vfx/shaders/goteo.gdshader")
+	mat.render_priority = 3
+	gotas.material_override = mat
+	visual.add_child(gotas)
 
 
 const ALFA_MOJADO: float = 0.38
@@ -684,4 +922,5 @@ static func poner_capa(nodo: Node, capa: Material) -> void:
 	if nodo is MeshInstance3D:
 		lista.append(nodo)
 	for n in lista:
-		(n as GeometryInstance3D).material_overlay = capa
+		if not (n as Node).has_meta("sin_capa"):
+			(n as GeometryInstance3D).material_overlay = capa

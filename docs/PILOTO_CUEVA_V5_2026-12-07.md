@@ -1,5 +1,7 @@
 # Piloto de arte de la cueva V5 (7/12/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Pablo (chat, 7/12), tras la V4: «prueba lo siguiente», con seis mejoras por orden de prioridad (recorrido en el suelo, masas mayores, un hito por sala, musgo y raíces, oclusiones y apoyos, lógica del atrezo de la mina).
 
 - Escena: `laboratorios/piloto_cueva/PilotoCuevaV5.tscn` (guion `piloto_cueva_v5.gd`, hereda de la V4). Mismo mapa (`CuevaTerrafinaLuzV3`).

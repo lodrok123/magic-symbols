@@ -63,7 +63,7 @@ func poner_efecto(si:bool) -> void:
 	_aplicar_c(false)
 	modo=1 if si else 0
 
-## 3/12/2026 (Pablo: «Sí, monta el C»; docs/REVISION_AGUA_JUGABLE_2026-12-03.md). MODO: 0 = A (agua oficial), 1 = B (este ensayo),
+## 3/12/2026 (Pablo: «Sí, monta el C»). MODO: 0 = A (agua oficial), 1 = B (este ensayo),
 ## 2 = C (agua oficial + presentacion/elementos/agua_acabado_c.gdshaderinc: micro-normales de B para chispas con sol virtual, sin el
 ## especular ancho de A, agua somera visible y lecho teñido). C usa el shader oficial: solo se encienden sus uniformes c_*.
 ## C_ESPEC (0) y C_DESTELLOS (0,35) son ahora los de AguaRender3D (el acabado C pasó al agua oficial el 3/12); aquí se usan los mismos.

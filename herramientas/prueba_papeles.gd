@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba (21/10, Juego; A1 de docs/PLAN_EOW.md): los PAPELES de Reactivo3D. Sin escena ni ventana: `--headless --fixed-fps 30`.
 ## Qué mide:
 ##   1. La tabla PAPELES_POR_TIPO: cada tipo tiene los papeles que le tocan y todos son del vocabulario; lo que tiene números
@@ -14,15 +14,8 @@ extends SceneTree
 ## `escenario_puzles_fuego*`, `escenario_puzles_agua`, `escenario_telarana`… (ver diario 236).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_papeles.gd
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _x: float = 0.0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -33,8 +26,7 @@ func _initialize() -> void:
 	_de_serie()
 	_variantes()
 	_propiedades()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Un Reactivo3D como lo coloca la maqueta (`preparar` y luego al árbol), sin visual. `retoques`: lo que lleva `papeles`.
@@ -110,16 +102,19 @@ func _tabla() -> void:
 func _de_serie() -> void:
 	var seto: Reactivo3D = _nuevo("seto")
 	_ok("2 el seto está en el grupo de lo que arde", seto.is_in_group(Reactivo3D.GRUPO_ARDE) and seto.can_burn())
-	_ok("2 el seto reacciona a calor, a rayo y al viento no (sano)", seto.spell_reacts(_runa(["calor"])) and seto.spell_reacts(_runa(["rayo"])) and not seto.spell_reacts(_runa(["viento"])))
+	# 21/12 (R2, «la tabla manda»): el rayo ya no prende lo vegetal; el viento lo mece y sigue de largo.
+	_ok("2 el seto reacciona a calor, y al rayo y al viento no (sano)", seto.spell_reacts(_runa(["calor"])) and not seto.spell_reacts(_runa(["rayo"])) and not seto.spell_reacts(_runa(["viento"])))
 	seto.on_spell_hit(_runa(["fuego", "calor"]))
 	_ok("2 el calor prende el seto", _arde(seto) and seto.is_lit)
 	_ok("2 ardiendo: el agua y el viento sí reaccionan, el calor ya no", seto.spell_reacts(_runa(["agua"])) and seto.spell_reacts(_runa(["viento"])) and not seto.spell_reacts(_runa(["calor"])))
 	seto.on_spell_hit(_runa(["agua"]))
 	_ok("2 el agua lo apaga: vuelve a estar sano", seto.estado == Reactivo3D.EstadoObj.SANO and not seto.is_lit)
-	_ok("2 sano y sin `mojable`, el agua no le hace nada (ni lo moja)", not seto.esta_mojado() and not seto.spell_reacts(_runa(["agua"])))
+	_ok("2 apagarlo no lo deja mojado; el agua sobre el seto sano sí (21/12, R2)", not seto.esta_mojado() and seto.spell_reacts(_runa(["agua"])))
+	seto.on_spell_hit(_runa(["agua"]))
+	_ok("2 …y mojado no prende", seto.esta_mojado() and not seto.can_burn())
 	var rayo: Reactivo3D = _nuevo("tronco")
 	rayo.on_spell_hit(_runa(["rayo"]))
-	_ok("2 el rayo prende un tronco", _arde(rayo))
+	_ok("2 el rayo chamusca un tronco, no lo prende (21/12, R2)", not _arde(rayo))
 
 	var fogata: Reactivo3D = _nuevo("fogata")
 	_ok("2 la fogata NO está en el grupo de lo que arde (no se consume ni contagia)", not fogata.is_in_group(Reactivo3D.GRUPO_ARDE) and not fogata.can_burn())

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Pruebas de AguaSim3D (Fase 11) sin ventana. Lo escribe el Juego.
 ## Ejecutar desde la carpeta del proyecto:
 ##   godot --headless --path . --script res://herramientas/prueba_agua_sim.gd
@@ -6,7 +6,6 @@ extends SceneTree
 ## gemelo en Python antes de escribir el GDScript (12/10): si algo sale distinto aquí, el fallo está en la traducción.
 
 const S: float = 2.3
-var _fallos: int = 0
 
 
 func _init() -> void:
@@ -25,14 +24,7 @@ func _init() -> void:
 	_compuerta_sin_orientacion()
 	_limite_de_caudal()
 	_rendimiento()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
+	_cerrar_prueba()
 
 
 func _correr(a: AguaSim3D, segundos: float) -> void:

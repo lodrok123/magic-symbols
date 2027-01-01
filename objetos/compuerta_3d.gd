@@ -1,5 +1,5 @@
 class_name Compuerta3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## COMPUERTA (Fase 13.8 · laboratorio de puzles de agua, 15/10, Juego). Una PARED que se abre y se cierra en una casilla de cauce
 ## (`c`): cerrada, la casilla es sólida para el agua (AguaSim3D.solidificar_casilla); abierta, es una casilla más del cauce
@@ -46,6 +46,8 @@ var tarda: float = 0.0                     ## 26/11: s que debe tardar en pasar 
 var estrecha: bool = true                  ## abierta, deja pasar el agua solo por el trocito central (AguaSim3D.abrir_solo): el trasvase es
                                            ## 3 veces más lento que con la casilla entera (15/10, Pablo: «el llenado tiene que ser más progresivo»)
 var _losa: MeshInstance3D = null
+var _tw_losa: Tween = null                 ## 26/12 (Fase 6): lo que se está moviendo; abrir y cerrar seguido dejaba dos animaciones tirando de la misma losa
+var _tw_hielo: Tween = null
 var _y_cerrada: float = 0.0
 ## 26/11 (Pablo: «una pared que bloquea una masa de agua; al explotar un barril la pared se destruye y deja pasar el agua»): `modelo = "muro"`
 ## dibuja el muro de sillares del muro agrietado (MuroAgrietado3D.MODELO_MURO) en vez de la losa o el pedrusco; al abrirse se hace añicos
@@ -87,12 +89,7 @@ func _ready() -> void:
 	collision_layer = Lanzador3D.CAPA_REACTIVO if por_hechizo else 0
 	if abre_con == "explosion" or cierra_con == "explosion":
 		add_to_group("explosionable")
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(Terreno3D.casilla * 0.9, ALTO, Terreno3D.casilla * 0.9)
-	forma.shape = caja
-	forma.position = Vector3(0.0, ALTO * 0.5, 0.0)
-	add_child(forma)
+	_poner_caja_de_golpe(Vector3(Terreno3D.casilla * 0.9, ALTO, Terreno3D.casilla * 0.9), Vector3(0.0, ALTO * 0.5, 0.0))
 	_dibujar()
 	_aplicar(false)
 	set_process(false)                          # solo procesa mientras suena el agua del muro roto (`_romper_muro`)
@@ -219,6 +216,7 @@ func _estado_pieza(animar: bool) -> void:
 	else:
 		_pieza.poner_estado("derritiendose", true)
 		var tw: Tween = create_tween()
+		_tw_hielo = tw
 		tw.tween_interval(PiezaPuzle3D.T_DERRETIR)
 		tw.tween_callback(func() -> void:
 			if abierta and is_instance_valid(_pieza):
@@ -302,14 +300,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if not abierta:
 		return abre_con != "" and Materia.cumple(m, ETIQUETA.get(abre_con, "?"))
 	return cierra_con != "" and Materia.cumple(m, ETIQUETA.get(cierra_con, "?"))
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:
@@ -404,6 +394,9 @@ func _lados_paso() -> Array:
 
 ## Lleva el estado al mundo (simulación + cauces abiertos) y a la losa.
 func _aplicar(animar: bool) -> void:
+	for t: Tween in [_tw_losa, _tw_hielo]:
+		if t != null and t.is_valid():
+			t.kill()
 	var sim: AguaSim3D = Terreno3D.agua_sim
 	if abierta:
 		Terreno3D.cauces_abiertos[celda] = true
@@ -435,6 +428,7 @@ func _aplicar(animar: bool) -> void:
 	var y_obj: float = _y_cerrada - (ALTO + Terreno3D.LECHO_AGUA) * 0.92 if abierta else _y_cerrada
 	if animar and is_inside_tree():
 		var tw: Tween = create_tween()
+		_tw_losa = tw
 		tw.tween_property(_losa, "position:y", y_obj, T_MOVER).set_trans(Tween.TRANS_SINE)
 		tw.tween_callback(func() -> void:
 			if hoja_de_piedra():

@@ -280,6 +280,8 @@ func _caso_chaman() -> void:
 	for n in get_nodes_in_group("combate3d"):
 		if n is Combate3D and not (n is Chaman3D):
 			(n as Combate3D).quieto = true                # los guerreros de la sala no molestan
+	var apoyo_antes: bool = Chaman3D.CHAMAN_APOYO
+	Chaman3D.CHAMAN_APOYO = false		# 27/12: el chamán de serie ya no tira flechas; aquí se prueba su línea de mira
 	ch.quieto = false
 	ch.objetivo = null
 	ch.c_estado = "vigila"
@@ -297,6 +299,7 @@ func _caso_chaman() -> void:
 	var ln: AvisoAtaque3D = _linea_de(ch)
 	_ok("B1 al levantar el bastón sale la línea de mira, teñida del verde del veneno", ln != null and ln.color_linea.is_equal_approx(Chaman3D.COLOR_FLECHA_VENENO) and ln.forma == "linea")
 	if ln == null:
+		Chaman3D.CHAMAN_APOYO = apoyo_antes
 		return
 	_ok("B2 dura hasta que suelta (INSTANTE_LANZAR / ritmo = %.2f s) y no cuenta para la esquiva" % ln.t_impacto, absf(ln.t_impacto - AnimacionesChaman.INSTANTE_LANZAR / ch.ritmo()) < 0.02 and not ln.is_in_group(AvisoAtaque3D.GRUPO))
 	var n: int = 0
@@ -330,6 +333,7 @@ func _caso_chaman() -> void:
 	ch._terminar_lanzar()
 	await avanzar_s(0.3)
 	_ok("B9 si se interrumpe el lanzamiento la línea desaparece", hubo and not is_instance_valid(ln2), "hubo %s · estado %s · flechas %d" % [str(hubo), ch.c_estado, ch.flechas])
+	Chaman3D.CHAMAN_APOYO = apoyo_antes
 
 
 func _mover_jugadora_c(j: Jugador3D, d: Vector3) -> void:

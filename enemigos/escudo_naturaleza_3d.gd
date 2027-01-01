@@ -4,7 +4,7 @@ extends Node3D
 ## ESCUDO DE NATURALEZA (28/10; Pablo: la onda verde del chamán lo pone a los aliados que alcanza): una burbuja verde de hojas sobre un `Combate3D` que absorbe VIDA daño y se acaba.
 ## Distinto del `Escudo3D` del goblin guerrero (el disco de madera del brazo, solo de frente): este cubre por todos lados. El FUEGO lo quema de un golpe (se consume entero, también el
 ## daño de ese golpe) y el agua no le hace nada. Lo consulta `Combate3D.receive_damage` (`escudo_natural`): `absorber(cantidad, elemento)` devuelve el daño que sí pasa.
-## Se pone con `EscudoNaturaleza3D.poner(combate)`: si ya llevaba uno lo rellena. Señal `roto(causa)` («golpes» | «fuego») al acabarse.
+## Se pone con `EscudoNaturaleza3D.poner(combate)`: si ya llevaba uno lo rellena. Con `cantidad` menor (la hoja de guardia del chamán, 31/12) nunca recorta el que hay. Señal `roto(causa)` («golpes» | «fuego») al acabarse.
 
 signal roto(causa: String)
 
@@ -14,24 +14,35 @@ const COLOR_ROTO: Color = Color(0.9, 0.5, 0.2)
 const T_ROTURA: float = 0.45                    ## s mínimos que dura el escudo roto en pantalla (5/11: ahora espera a que su vfx acabe de deshojarse, con tope T_ROTURA_MAX)
 const T_ROTURA_MAX: float = 2.6
 
+static var ESCUDO_BURBUJA: bool = true          ## 27/12/2026: se ve como burbuja con hojas (`EscudoBurbujaVfx`); false = la barrera de antes. La regla no cambia.
+
 var combate: Combate3D = null
 var vida: float = VIDA
 var vida_max: float = VIDA
 var estado: String = "activo"                   ## activo · roto · quemado
 var absorbidos: float = 0.0                     ## daño total absorbido (pruebas)
-var barrera: NaturalezaBarreraToy = null        ## el aspecto (hierba, hojas, cúpula): ver NaturalezaBarreraToy
+var barrera: Node3D = null                      ## el aspecto: EscudoBurbujaVfx o NaturalezaBarreraToy (misma API: montar, poner_vida, golpe, romper, terminada)
 var _t: float = 0.0
 var _t_rotura: float = 0.0
 
 
-## Pone (o rellena) el escudo de `c`. Devuelve el escudo.
-static func poner(c: Combate3D) -> EscudoNaturaleza3D:
+## Pone (o rellena) el escudo de `c`, que absorbe `cantidad`. Uno mayor no se sustituye ni se recorta. Devuelve el escudo.
+static func poner(c: Combate3D, cantidad: float = VIDA) -> EscudoNaturaleza3D:
 	if c == null or c.muerto:
 		return null
 	if c.escudo_natural != null and is_instance_valid(c.escudo_natural) and c.escudo_natural.estado == "activo":
-		c.escudo_natural.vida = c.escudo_natural.vida_max
-		return c.escudo_natural
+		var puesto: EscudoNaturaleza3D = c.escudo_natural
+		if cantidad >= puesto.vida_max:
+			puesto.vida_max = cantidad
+			puesto.vida = cantidad
+			if puesto.barrera != null:
+				puesto.barrera.poner_vida(1.0)
+		else:
+			puesto.vida = maxf(puesto.vida, cantidad)
+		return puesto
 	var e := EscudoNaturaleza3D.new()
+	e.vida = cantidad
+	e.vida_max = cantidad
 	e.name = "EscudoNaturaleza"
 	e.combate = c
 	c.add_child(e)
@@ -46,7 +57,7 @@ func activo() -> bool:
 
 func _construir() -> void:
 	# 5/11: ya no es una burbuja lisa: anillo de hierba a los pies, hojas que giran y una cúpula tenue (NaturalezaBarreraToy). La lógica (absorber, vida, roto) es la de siempre.
-	barrera = NaturalezaBarreraToy.new()
+	barrera = EscudoBurbujaVfx.new() if ESCUDO_BURBUJA else NaturalezaBarreraToy.new()
 	barrera.name = "Barrera"
 	add_child(barrera)
 	barrera.montar(combate.altura)

@@ -1,7 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## LA JUGADORA NUEVA EN EL JUEGO (3/12, Pablo: «intégrala como la nueva jugadora base»): carga el bosque de verdad y comprueba que la jugadora es
-## `jugadora_intermedia`, que lleva su conjunto fijo y el atuendo de viaje, que el Vestuario la reconoce, que un atuendo hecho para el cuerpo anterior no se
-## le pone ni le quita lo que lleva, y que una partida guardada con la jugadora anterior la deja vestida. Además, fotos de la pantalla del juego y un recorte
+## `jugadora_intermedia`, que lleva su conjunto fijo y el atuendo de viaje, que el Vestuario la reconoce, que el atuendo del loberno (loberno_int, 20/12) se le pone,
+## que una prenda del cuerpo anterior no, y que una partida guardada con la jugadora anterior la deja vestida. Además, fotos de la pantalla del juego y un recorte
 ## ampliado quieta, andando y lanzando. NECESITA VENTANA:
 ##   tools/Godot_v4.7.2-stable_win64.exe --path . --resolution 1280x720 --script res://herramientas/prueba_jugadora_intermedia.gd
 ## Fotos en res://docs/capturas/jugadora_intermedia_juego/.
@@ -13,6 +13,9 @@ const RECORTE: Vector2i = Vector2i(200, 240)
 
 func _foto(nombre: String) -> void:
 	var img: Image = root.get_viewport().get_texture().get_image()
+	if img == null:                                       # 27/12/2026: sin ventana no hay imagen; las comprobaciones siguen
+		_aviso("sin ventana no hay foto «%s»" % nombre)
+		return
 	img.save_png(DIR.path_join("%s.png" % nombre))
 	var pj: Node3D = jugador.get("pj") as Node3D
 	var cam: Camera3D = root.get_viewport().get_camera_3d()
@@ -43,14 +46,16 @@ func _escenario() -> void:
 	if pj == null:
 		return
 	var puestas: Array = pj.ropa_puesta()
-	_ok("2 lleva el atuendo de viaje (túnica de campana y capelina) y el conjunto no cuenta como ropa puesta",
-		puestas.size() == 2 and puestas.has("tunica_campana_int") and puestas.has("capelina_campana_int"), str(puestas))
+	_ok("2 lleva el atuendo de aventurera y el conjunto no cuenta como ropa puesta",
+		puestas == ["aventurera_int"], str(puestas))
 	_ok("3 el conjunto (camisa, pantalón y botas) va puesto debajo", Ropa3D.puesta(pj.get("_modelo") as Node3D, "conjunto_int") != null)
 	pj.quitar_ropa("conjunto_int")
 	_ok("4 el conjunto es fijo: quitar_ropa no lo quita", Ropa3D.puesta(pj.get("_modelo") as Node3D, "conjunto_int") != null)
-	_ok("5 el Vestuario la reconoce con el atuendo de viaje", Atuendos.puesto(pj) == "atuendo_verde", Atuendos.puesto(pj))
-	_ok("6 un atuendo que aún no existe para su cuerpo (el del loberno) no se le pone…", not Atuendos.poner(pj, "atuendo_lobo"))
-	_ok("6 …y no le quita lo que lleva", pj.ropa_puesta().size() == 2, str(pj.ropa_puesta()))
+	_ok("5 el Vestuario la reconoce como aventurera", Atuendos.puesto(pj) == "atuendo_aventurera", Atuendos.puesto(pj))
+	# 27/12/2026: el atuendo del loberno ya existe para su cuerpo (`loberno_int`, 20/12, 2ae01be9a).
+	_ok("6 el atuendo del loberno se le pone desde el Vestuario…", Atuendos.poner(pj, "atuendo_lobo"))
+	_ok("6 …con la prenda de su cuerpo", pj.ropa_puesta() == ["loberno_int"], str(pj.ropa_puesta()))
+	_ok("6 …y vuelve a la aventurera", Atuendos.poner(pj, "atuendo_aventurera") and pj.ropa_puesta() == ["aventurera_int"], str(pj.ropa_puesta()))
 	_ok("7 una prenda del cuerpo anterior no se le puede poner suelta", not pj.poner_ropa("tunica"))
 	# Lo que haría Partida al leer una partida guardada con la jugadora anterior: quitar lo puesto, intentar poner lo guardado y, si no queda nada, la de serie.
 	for id in pj.ropa_puesta().duplicate():
@@ -59,12 +64,13 @@ func _escenario() -> void:
 		pj.poner_ropa(String(id))
 	if pj.ropa_puesta().is_empty():
 		pj.vestir_por_defecto()
-	_ok("8 con la ropa de una partida antigua (capa, tunica) acaba con su atuendo de serie", pj.ropa_puesta().size() == 2, str(pj.ropa_puesta()))
+	_ok("8 con la ropa de una partida antigua (capa, tunica) acaba con su atuendo de serie", pj.ropa_puesta() == ["aventurera_int"], str(pj.ropa_puesta()))
 	# 3/12: la skin roja nueva (chaleco con zurrón y capa con esclavina) es el uniforme de Monte Sumicio de este cuerpo.
 	_ok("8b el uniforme de Sumicio de su cuerpo se le pone desde el Vestuario", Atuendos.poner(pj, "atuendo_sumicio") and Atuendos.puesto(pj) == "atuendo_sumicio", str(pj.ropa_puesta()))
 	await avanzar_s(0.5)
 	_foto("juego_sumicio")
 	_ok("8c y vuelve al atuendo de viaje", Atuendos.poner(pj, "atuendo_verde") and Atuendos.puesto(pj) == "atuendo_verde", str(pj.ropa_puesta()))
+	_ok("8d recupera la aventurera", Atuendos.poner(pj, "atuendo_aventurera") and pj.ropa_puesta() == ["aventurera_int"])
 	_ok("9 mide 1,0 u de alto en el juego", absf(pj.alto_modelo() * pj.scale.y - 1.0) < 0.02, "%.3f" % (pj.alto_modelo() * pj.scale.y))
 	_ok("10 tiene los clips de andar, correr, voltereta y conjuro", pj.clip_de("walk") != "" and pj.clip_de("run") != "" and pj.clip_de("roll") != "" and pj.clip_de("cast") != "",
 		"%s %s %s %s" % [pj.clip_de("walk"), pj.clip_de("run"), pj.clip_de("roll"), pj.clip_de("cast")])

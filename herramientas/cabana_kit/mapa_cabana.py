@@ -49,7 +49,7 @@ g[11][22] = 'g'
 g[11][23] = g[11][24] = 'b'         # pontella modular con agua debajo
 g[11][25] = g[11][26] = 'g'
 g[20][12] = 'S'
-g[9][16] = 'm'                      # la guardabosques, al borde del patio (sobre hierba: la letra m no lleva losa)
+# 19/12: sin guardabosques en persona. Leonardo desapareció y su historia se cuenta con sus hojas (la última, junto a la trampilla).
 for y in range(H):
     g[y][0] = g[y][W - 1] = '#'
 g[0] = ['#'] * W; g[H - 1] = ['#'] * W
@@ -63,6 +63,8 @@ dec('cab_casa', 'cabana_guardabosques', CX, CY)
 dec('cab_lenera', 'lenera_pizarra', 14, 8, dx=0.2, dz=0.55)
 dec('cab_castano', 'castano_trasmocho', 19, 7)
 dec('cab_cancela', 'cancela_madera', 17, 10)
+# la torre de vigilancia del puesto (19/12): mismos módulos que la casa (herramientas/cabana_kit/torre_godot.py), al oeste, junto a la senda
+dec('cab_torre', 'torre_guardabosques', 8, 7)
 # el cierre de piedra del patio (este y sur), con el hueco de la cancela y el de la senda
 for i, (x, y, giro) in enumerate([(17, 7, 90), (17, 8, 90), (17, 9, 90), (17, 11, 90), (14, 11, 0), (15, 11, 0), (16, 11, 0), (9, 11, 0), (10, 11, 0), (11, 11, 0)]):
     dec('cab_muro%d' % i, 'prov_rock_wall_02' if i % 2 else 'prov_rock_wall_01', x, y, giro=giro)
@@ -78,7 +80,7 @@ dec('cab_cartel', 'cartel', 14, 13)
 dec('cab_pila', 'cuenco_piedra', 15, 10, dx=0.25, dz=0.2)       # pila de piedra en el rincón del patio
 dec('cab_carro', 'carro_fardos', 18, 9, dz=-0.2)                # el carro, fuera de la cancela
 dec('cab_tocon_hueco', 'tocon_hueco', 7, 13)
-dec('cab_bayas', 'arbusto_bayas', 8, 7, dx=0.2)
+dec('cab_bayas', 'arbusto_bayas', 5, 7, dx=0.2)
 dec('cab_arbusto', 'arbusto_flores', 18, 13)
 dec('cab_sauce', 'sauce', 21, 14)                               # un sauce en la orilla, al sur de la pontella
 dec('cab_abedul0', 'abedul_amarillo', 5, 13)
@@ -90,6 +92,20 @@ for _p in P[-9:]:
 # Helechos, bolos con musgo, lajas y charcos: los pone laboratorios/piloto_gen/lugar_cabana.gd con las piezas del piloto.
 
 filas = ['#' * W] * OY + [''.join(f) for f in g] + ['#' * W] * ABAJO
+# Las salas de dentro (19/12): casillas g sueltas en el margen sur, rodeadas de masa, detrás de la cámara. Las monta y las enseña
+# escenas/puesto_guardabosques_3d.gd (SALAS); aquí van sus casillas y sus piezas (las hojas y la trampilla).
+SALAS = {'cabana': (2, 24, 4, 3), 'torre': (20, 24, 3, 3)}          # x, y (en el plano final), ancho, fondo
+for _x0, _y0, _w, _h in SALAS.values():
+    for _y in range(_y0, _y0 + _h):
+        filas[_y] = filas[_y][:_x0] + 'g' * _w + filas[_y][_x0 + _w:]
+assert filas[-1] == '#' * W
+P.append('; pieza cab_hoja_torre nota 21 24 titulo=Hoja_de_Leonardo flag=cabanaguardabosques.hoja.torre texto='
+         'Desde_la_vigía_se_ve_todo_el_bosque._/_Tres_noches_seguidas_vi_la_misma_sombra_bajar_de_las_peñas_del_norte_y_meterse_bajo_tierra.'
+         '_/_No_es_un_animal_cualquiera._Es_el_Canouro,_y_su_madriguera_está_más_cerca_de_lo_que_nadie_cree.')
+P.append('; pieza cab_hoja_final nota 4 24 titulo=La_última_hoja_de_Leonardo flag=cabanaguardabosques.hoja.final texto='
+         'En_Sumicio_nadie_me_creyó,_así_que_lo_haré_solo._/_Llevo_meses_cavando_bajo_la_cabaña,_cada_noche_un_poco_más_cerca_de_la_madriguera_de_la_bestia.'
+         '_/_Si_alguien_lee_esto_y_yo_no_he_vuelto,_el_túnel_sigue_abierto._La_trampilla_está_bajo_la_alfombra._Lleva_fuego.')
+P.append('; pieza cab_trampilla salida 5 25 a=PtCanouroJefe:inicio modo=usar marca=no')
 assert all(len(f) == W for f in filas)
 cab = [
     '; ======================================================================================================================',

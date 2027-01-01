@@ -73,7 +73,13 @@ func _escenario() -> void:
 	_ok("3 play_ui respeta AJUSTES", is_equal_approx(float(_ultimo("explosion").get("db", 99.0)), -20.0), str(_ultimo("explosion")))
 	await _pausa()
 	Sfx.play_ui("explosion", -5.0)
-	_ok("3 play_ui con db explícito manda sobre AJUSTES", is_equal_approx(float(_ultimo("explosion").get("db", 99.0)), -5.0))
+	# 27/12/2026: en un sonido `validado` un llamador no sube por encima del nivel aprobado (nucleo/sfx.gd, _reproducir_ui; 4/12, 960a1bd17).
+	_ok("3 play_ui: en un sonido validado el db explícito no pasa del ajuste", is_equal_approx(float(_ultimo("explosion").get("db", 99.0)), -20.0), str(_ultimo("explosion")))
+	Sfx.AJUSTES["explosion_barril"] = -20.0                    # sin `validado`: ahí el db explícito sí manda
+	await _pausa()
+	Sfx.play_ui("explosion_barril", -5.0)
+	_ok("3 play_ui con db explícito manda sobre AJUSTES", not bool(Sfx.CATALOGO["explosion_barril"].get("validado", false)) and is_equal_approx(float(_ultimo("explosion_barril").get("db", 99.0)), -5.0), str(_ultimo("explosion_barril")))
+	Sfx.AJUSTES.erase("explosion_barril")
 
 	Sfx.AJUSTES["fuego_carga_bucle"] = -30.0
 	var bucle: Node = Sfx.bucle(lab, "fuego_carga_bucle")

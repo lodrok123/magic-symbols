@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## Escenario · los puzles de la SEGUNDA TANDA del LABORATORIO DE FUEGO (20/11/2026, Juego): F13 «Dragón que enciende + barrera», F14 «Choque térmico», F15 «Braseros en orden con mural» y F16 «Brasero bajo la gotera»
+## Escenario · los puzles de la SEGUNDA TANDA del LABORATORIO DE FUEGO (20/11/2026, Juego): F13 «Dragón que enciende + muro» (la Barrera está retirada: el muro es ᛁ vertical y nace en la casilla de delante), F14 «Choque térmico», F15 «Braseros en orden con mural» y F16 «Brasero bajo la gotera»
 ## (la fila de salas de abajo: (0,3), (1,3), (2,3) y (3,3)). Carga laboratorios/LabPuzlesFuego3D.tscn y los juega por código con las piezas de verdad. Dos pasadas, como los demás escenarios de laboratorio:
 ##   · `natural`  (por defecto): la vía de la jugadora (hechizos de fuego y de agua).
 ##   · `botones`  (escenario_puzles_fuego_tanda2_botones.gd): el botón `!` y la placa `@`, que separan «falla el hechizo» de «falla el disparador».
@@ -177,27 +177,29 @@ func _f13() -> void:
 	colocar_jugador(Vector2i(2, 27))
 	await avanzar_s(0.5)
 	_ok("F13.18 con el cortafuegos el cofre se abre", bool(cofre.call("sellado_cumplido")) and bool(cofre.call("abrir")))
-	# --- vía 3 · barrera de agua entre la boca y los setos: la barrera dura 2 s (Lanzador/HechizoVivo.VIDA_MIN_SOLIDEZ_V2, sin permanencia), así que se levanta cuando el dragón avisa (5,5 s) y para ESE chorro ---
+	# --- vía 3 · muro de agua entre la boca y los setos (ᛁ vertical; la Barrera está retirada): dura lo que la base de un muro (`Sigils.BARRERA_DURA_BASE_S`, 6 s), así que se levanta cuando el dragón avisa (5,5 s) y para ESE chorro ---
 	q = await _f13_inicio()
 	dragon = q["dragon"]
 	barril = q["barril_grande"]
 	cofre = q["cofre"]
 	_tecla_sala(KEY_KP_1)
 	await avanzar_s(5.2)
-	_ok("F13.30 agua + barrera desde (6,25) (nace en la casilla de la jugadora, justo delante de la boca) sale, cuando el dragón va a avisar", lanzar_a_celda("agua", ["barrera"], Vector2i(6, 26), Vector2i(6, 25)))
+	_ok("F13.30 agua + ᛁ desde (7,25) mirando al oeste (el muro nace en la casilla de delante, justo delante de la boca) sale, cuando el dragón va a avisar", lanzar_a_celda("agua", ["linea_z"], Vector2i(6, 25), Vector2i(7, 25)))
 	await avanzar_s(0.1)
-	colocar_jugador(Vector2i(4, 25))                                     # la barrera no cierra el paso a su propia lanzadora: hay que salirse de su casilla
+	colocar_jugador(Vector2i(4, 25))
 	var muros: int = 0
 	var celdas_muro: Array = []
 	for sd in lanzador._solideces_v2:
 		if is_instance_valid(sd):
 			muros += 1
 			celdas_muro.append_array(sd.celdas.keys())
-	_ok("F13.31 la barrera está viva en %s (solideces: %d)" % [str(celdas_muro), muros], muros >= 1 and celdas_muro.has(Vector2i(6, 25)))
+	_ok("F13.31 el muro está vivo en %s (solideces: %d)" % [str(celdas_muro), muros], muros >= 1 and celdas_muro.has(Vector2i(6, 25)))
 	var rd: Dictionary = await _f13_vigilar(q, 3.0)
-	_ok("F13.32 el chorro de los 6 s (dragón: %d haces) se para en la barrera: no prende el seto (ardió alguno: %s)" % [dragon.ticks, str((rd["quemados"] as Dictionary).keys())], (rd["quemados"] as Dictionary).is_empty() and dragon.ticks >= 1 and not barril.explotado)
+	_ok("F13.32 el chorro de los 6 s (dragón: %d haces) se para en el muro: no prende el seto (ardió alguno: %s)" % [dragon.ticks, str((rd["quemados"] as Dictionary).keys())], (rd["quemados"] as Dictionary).is_empty() and dragon.ticks >= 1 and not barril.explotado)
 	var re: Dictionary = await _f13_vigilar(q, 9.0)
-	_ok("F13.33 pero es solo UN chorro: la barrera se va a los 2 s y el siguiente (a los 13 s) sí prende el primer seto (a los %.1f s de ahí)" % float(re["t_s1"]), float(re["t_s1"]) > 0.0)
+	# El muro de agua deja mojados los setos de detrás: el chorro de los 13 s solo seca el primero y el de los 20 s ya lo prende.
+	var rf: Dictionary = await _f13_vigilar(q, 5.0)
+	_ok("F13.33 pero el muro no sirve para siempre (dura 6 s): el chorro de los 13 s solo seca el primer seto, que el muro dejó mojado (ardió antes de los 17 s: %s), y el de los 20 s sí lo prende (a los %.1f s de los 17 s)" % [str((re["quemados"] as Dictionary).keys()), float(rf["t_s1"])], (re["quemados"] as Dictionary).is_empty() and float(rf["t_s1"]) > 0.0 and dragon.ticks >= 3)
 
 # ---------------------------------------------------------------------------------------------------------------------
 #  F14 · Choque térmico
@@ -506,13 +508,13 @@ func _f16() -> void:
 	await avanzar_s(1.0)
 	var rf: Dictionary = await _f16_vigilar(q, 22.0)
 	_ok("F16.12 con el agua cortada el brasero sigue encendido y la puerta abierta tras 22 s (la gotera no echó ni un haz más: %d → %d)" % [ticks0, gotera.ticks], _arde(brasero) and _abierta(puerta) and gotera.ticks == ticks0 and float(rf["t_apaga"]) < 0.0)
-	# --- vía 3 · tapar la boca con una barrera de tierra ---
+	# --- vía 3 · tapar la boca con un muro de tierra (ᛁ vertical) ---
 	q = await _f16_inicio()
 	gotera = q["gotera"]
 	brasero = q["brasero"]
 	_tecla_sala(KEY_KP_4)
 	await avanzar_s(0.5)
-	_ok("F16.20 tierra + barrera desde (26,25) (nace en la casilla de la jugadora, justo delante de la boca) sale", lanzar_a_celda("tierra", ["barrera"], Vector2i(26, 26), Vector2i(26, 25)))
+	_ok("F16.20 tierra + ᛁ desde (26,25) (un sólido quieto nace en el punto apuntado: la casilla de la jugadora, justo delante de la boca) sale", lanzar_a_celda("tierra", ["linea_z"], Vector2i(26, 26), Vector2i(26, 25)))
 	await avanzar_s(0.2)
 	colocar_jugador(Vector2i(28, 27))
 	var celdas_muro: Array = []
@@ -521,7 +523,7 @@ func _f16() -> void:
 			celdas_muro.append_array(sd.celdas.keys())
 	lanzar_a_celda("fuego", ["flecha"], Vector2i(26, 27), Vector2i(28, 27))
 	await avanzar_s(1.5)
-	_ok("F16.21 la barrera de tierra está en %s y el brasero arde" % str(celdas_muro), celdas_muro.has(Vector2i(26, 25)) and _arde(brasero))
+	_ok("F16.21 el muro de tierra está en %s y el brasero arde" % str(celdas_muro), celdas_muro.has(Vector2i(26, 25)) and _arde(brasero))
 	var t_barrera: float = reloj.t
 	var vivo_hasta: float = 0.0
 	var apagado_en: float = -1.0
@@ -537,7 +539,7 @@ func _f16() -> void:
 		if apagado_en < 0.0 and not _arde(brasero):
 			apagado_en = reloj.t - t_v
 			break
-	_ok("F16.22 con la boca tapada por tierra el brasero aguanta el chorro siguiente (la barrera dura %.1f s: tapa UN chorro, no para siempre): se apagó a los %.1f s (-1 = no se apagó en 16 s)" % [vivo_hasta, apagado_en], vivo_hasta >= 5.0 and (apagado_en < 0.0 or apagado_en > 7.0))
+	_ok("F16.22 con la boca tapada por tierra el brasero aguanta el chorro siguiente (el muro dura %.1f s: tapa UN chorro, no para siempre): se apagó a los %.1f s (-1 = no se apagó en 16 s)" % [vivo_hasta, apagado_en], vivo_hasta >= 5.0 and (apagado_en < 0.0 or apagado_en > 7.0))
 
 
 func _f16_botones(q: Dictionary) -> void:

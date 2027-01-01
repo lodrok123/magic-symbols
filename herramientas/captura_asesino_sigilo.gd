@@ -8,6 +8,7 @@ const VENTANA: Vector2i = Vector2i(1500, 700)
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	Estado.nuevo()
 	root.size = VENTANA
 	DisplayServer.window_set_size(VENTANA)

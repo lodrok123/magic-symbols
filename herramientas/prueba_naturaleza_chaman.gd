@@ -186,6 +186,7 @@ func _escenario() -> void:
 			cc.escudo_natural.queue_free()
 		cc.escudo_natural = null
 	var g0: Combate3D = _guerreros()[0]
+	EscudoNaturaleza3D.ESCUDO_BURBUJA = false      # 27/12/2026: esta sección mide la barrera (la burbuja, en prueba_enganche_chaman_druida)
 	var e1: EscudoNaturaleza3D = EscudoNaturaleza3D.poner(g0)
 	var br: NaturalezaBarreraToy = e1.barrera
 	_ok("3.1 el escudo monta su barrera (hierba, hojas, cúpula, aro) y sigue siendo `activo`", br != null and br.get_node_or_null("Hierba") != null and br.get_node_or_null("Cupula") != null and br.get_node_or_null("Aro") != null and e1.estado == "activo")

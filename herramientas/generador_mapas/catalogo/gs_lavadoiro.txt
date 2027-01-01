@@ -1,0 +1,36 @@
+; catalogo gs_lavadoiro
+; titulo El lavadoiro
+; tipo premio
+; necesita fuego+flecha | agua+haz
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. Abandono: seco. Agua: repartir o llenar. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Quemar la soga: el agua de la pila llena se reparte y llega a la marca en las dos.
+; alternativa B Dejar la trampilla cerrada y llenar con agua propia la pila vacía.
+; prueba solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | espera rj abierta | max 14 | abre cofre
+; prueba solucion B: golpe agua 6:6 con linea_x desde 3:6 sostener 3.5 | espera rj abierta | max 12 | abre cofre
+; prueba nada: nunca rj abierta | durante 8
+; prueba nada_poca: golpe agua 6:6 con flecha desde 3:6 | nunca rj abierta | durante 8
+#########
+##.######
+##R######
+#....ccc#
+#....ccc#
+#.....c.#
+#....ccc#
+#....ccc#
+####.####
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:15+alga_cueva:2+flor_rocio:1
+; pieza rj puerta 2 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza alta cuenca 5 3 celdas=5,3..7,4 nivel=0.86
+; pieza baja cuenca 5 6 celdas=5,6..7,7
+; pieza tapa compuerta 6 5 vertical=no
+; pieza soga cuerda 5 5
+; pieza na nivel 5 3 objetivo=0.33
+; pieza nb nivel 5 6 objetivo=0.33
+; pieza cierre logica 2 2 modo=y entradas=na.alcanzado+nb.alcanzado
+; puzle suelta cuando=soga.rota hace=tapa.abrir
+; puzle abre cuando=cierre.activado hace=rj.abrir

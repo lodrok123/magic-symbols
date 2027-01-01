@@ -1,6 +1,6 @@
 # Referencia visual de la prueba 2 (fuego toon, estilo B con E)
 
-Capturas de *The Legend of Zelda: Breath of the Wild* (Nintendo), guardadas solo como referencia interna de aspecto para `docs/PRUEBA2_VFX_TOON_2026-11-01.md`. No se redistribuyen ni se usan como textura.
+Capturas de *The Legend of Zelda: Breath of the Wild* (Nintendo), guardadas solo como referencia interna de aspecto para las pruebas de VFX toon. No se redistribuyen ni se usan como textura.
 
 | Archivo | Qué mirar | Origen |
 |---|---|---|

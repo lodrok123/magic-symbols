@@ -1,0 +1,28 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "El peso tras la ventana"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "b2_peso_lejos"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "tesoro"
+    }
+  ]
+}

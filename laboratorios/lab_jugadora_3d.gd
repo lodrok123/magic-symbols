@@ -7,7 +7,7 @@ extends Node3D
 ##  · El MODELO FUENTE al lado (F), con el clip ORIGINAL en su propio esqueleto, para separar lo que viene del retarget de lo que ya traía el clip. La fuente de los clips
 ##    de Meshy (arte/meshy/jugadora_clips.glb) no tiene malla: se ve solo su esqueleto.
 ##  · Velocidad 1 · 0,5 · 0,25 · pausa (V), barra de fotograma, ←/→ paso a paso; cámaras 1 frente · 2 lado · 3 tres cuartos · 4 arriba · 5 «del juego»
-##    (ortográfica inclinada 30°, tamaño 6,0 como PruebaTest2); esqueleto (S).
+##    (ortográfica inclinada 45°, tamaño 6,0 como PruebaTest2); esqueleto (S).
 ##  · ESCALA DE LA CABEZA (0,6–1,1 de 0,05 en 0,05; teclas - y +): el hueso Head, con la capucha pegada (va entera al hueso Head). Muestra las «alturas de cabeza»
 ##    (alto total / alto de la cabeza). Usa el mecanismo que ya existe, ProporcionChibi vía `Pj3D.set_proporcion` (los valores del juego están en `Pj3D.PROPORCIONES`; el lab arranca con el de jugadora_base): no escribe nada.
 ##  · Panel de medidas del clip visto: duración, fotogramas, y los 5 huesos con el mayor salto de giro entre claves consecutivas (nuevo y fuente).
@@ -28,7 +28,7 @@ const SEPARACION_FUENTE: float = 1.0             ## u a la derecha de la jugador
 const VELOCIDADES: Array = [["1", 1.0], ["0,5", 0.5], ["0,25", 0.25]]
 const FPS_PASO: float = 30.0
 const TAM_CAMARA_JUEGO: float = 6.0              ## PruebaTest2.ZOOM_INICIAL (ventana de altura 1, vertical)
-const ELEVACION_JUEGO: float = 30.0              ## 90° − INCLINACION (60°) de PruebaTest2
+const ELEVACION_JUEGO: float = 45.0              ## 90° − INCLINACION (45°) de PruebaTest2
 const CENTRO_JUEGO: float = 0.85                 ## el foco del juego está a 0,85 del alto del personaje (PruebaTest2._centro)
 ## 25/11 (Pablo: «me gustaría que los menús fueran mucho más pequeños»): letra y paneles reducidos. TAM_LETRA es el tamaño de toda la interfaz (antes, el de Godot: 16).
 const TAM_LETRA: int = 10
@@ -127,7 +127,7 @@ var _botones_vel: Array[Button] = []
 var _capa: CanvasLayer = null
 
 
-const MidAcciones = preload("res://laboratorios/mid/acciones.gd")
+const MidAcciones = preload("res://jugador/mid/acciones.gd")
 var _mid_libro: Node3D
 var _mid_ver: bool = true
 var _mid_base_y: float

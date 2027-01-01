@@ -208,15 +208,15 @@ func _fuego() -> RuneData:
 
 func _lobernos() -> void:
 	var lista: Array = reglas.get("_lobernos")
-	if not ResourceLoader.exists("res://arte/modelos/emberheart.glb"):
-		_aviso("11 lobernos", "falta arte/modelos/emberheart.glb en este entorno (el del proyecto sí lo tiene)")
+	if not ResourceLoader.exists("res://arte/modelos/loberno_fraga.glb"):
+		_aviso("11 lobernos", "falta arte/modelos/loberno_fraga.glb en este entorno (el del proyecto sí lo tiene)")
 		return
 	_ok("11.1 salen los cuatro lobernos del nivel (dos del prado y dos del claro del este)", lista.size() == 4, "lobernos %d" % lista.size())
 	var buenos: int = 0
 	for g in lista:
-		if is_instance_valid(g) and (g as Pj3D).id == "loberno" and Pj3D.glb_de("loberno") == "emberheart":
+		if is_instance_valid(g) and (g as Pj3D).id == "loberno" and Pj3D.glb_de("loberno") == "loberno_fraga":
 			buenos += 1
-	_ok("11.2 los lobernos usan el modelo emberheart.glb (Pablo, 17/10) y la regla no los cuenta como goblins del cofre 1 (siguen siendo solo guerrero_01)", buenos == 4 and (reglas.get("_goblins") as Array).size() == 1)
+	_ok("11.2 los lobernos usan el modelo loberno_fraga.glb (27/12) y la regla no los cuenta como goblins del cofre 1 (siguen siendo solo guerrero_01)", buenos == 4 and (reglas.get("_goblins") as Array).size() == 1)
 	var n: int = 0
 	for nodo in maqueta.get_tree().get_nodes_in_group("combate3d"):
 		if (nodo as Combate3D).pj != null and (nodo as Combate3D).pj.id == "loberno":

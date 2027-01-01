@@ -5,7 +5,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   2 POLVO: un goblin empujado levanta polvo al salir y otra vez al caer del vuelo; la jugadora empujada también;
 ##   3 ESQUIVA PERFECTA: rodar en la ventana de un aviso pone el filtro violeta, deja copias y suena el tic; al acabar el tiempo bruja se va todo y el tiempo vuelve a 1;
 ##   4 MUERTE: temblor al caer uno; si era el último de la sala, cámara lenta que vuelve sola a 1 (y no si el tiempo ya era de otro); el oro SALTA y se IMANTA hacia ella;
-##   5 REACCIONES grandes: el rayo sobre mojado («¡Descarga!») y el fuego sobre mojado («¡Vapor!»): rótulo grande, hitstop de todos y su sonido;
+##   5 REACCIONES grandes: el rayo sobre mojado (arco que salta al vecino) y el fuego sobre mojado (chorros de vapor): el efecto y SIN rótulo (20/12, d0e35d1f7), hitstop de todos y su sonido;
 ##   6 con la sensación apagada, nada de esto: sin cámara lenta, el oro aparece en su sitio y no hay reacción grande.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_sensacion_2.gd
 
@@ -330,6 +330,8 @@ func _reaccion(elemento: String, rotulo: String) -> void:
 	var j: Jugador3D = _jugadora(Vector2i(11, 33))
 	var g: Combate3D = _goblin(Vector2i(9, 33))
 	var otro: Combate3D = _goblin(Vector2i(9, 36))
+	# 27/12/2026: el arco de la descarga solo se dibuja si hay a quien saltar (ARCO_ALCANCE 4,5 u): un vecino a una casilla.
+	var vecino: Combate3D = _goblin(Vector2i(9, 34)) if elemento == "rayo" else null
 	await avanzar(3)
 	g.mojado = 5.0
 	var r0: int = int(Sensacion3D.cuenta["reaccion"])
@@ -341,11 +343,13 @@ func _reaccion(elemento: String, rotulo: String) -> void:
 	while t < 1.5 and int(Sensacion3D.cuenta["reaccion"]) == r0:
 		t += await avanzar_s(1.0 / 60.0)
 	_ok("5 %s sobre mojado: reacción grande" % elemento, int(Sensacion3D.cuenta["reaccion"]) >= r0 + 1, "daño %.0f" % (v0 - g.health))
-	var grande: Label3D = null
-	for l in _etiquetas():
-		if not e0.has(l) and (l as Label3D).text == rotulo:
-			grande = l
-	_ok("5 rótulo grande «%s»" % rotulo, grande != null and grande.scale.x > Sensacion3D.ESCALA_ROTULO * 0.9, str(_etiquetas().filter(func(l): return not e0.has(l)).map(func(l): return l.text)))
+	# 27/12/2026: desde el 20/12 (d0e35d1f7, «adopta descarga, vapor y ceguera») el aviso es el efecto, sin rótulo.
+	var nuevos: Array = _etiquetas().filter(func(l): return not e0.has(l)).map(func(l): return l.text)
+	_ok("5 sin rótulo «%s»" % rotulo, not nuevos.has(rotulo), str(nuevos))
+	var efecto: String = "SaltoElemental" if elemento == "rayo" else "VaporCaliente"
+	_ok("5 y aparece su efecto (%s)" % efecto, g.get_node_or_null(efecto) != null, str(g.get_children().map(func(n): return String(n.name))))
+	if vecino != null:
+		_ok("5 el arco hace daño al vecino", vecino.health < vecino.vida_max, "%.0f" % (vecino.vida_max - vecino.health))
 	_ok("5 hitstop del mundo: el OTRO goblin también se congela", otro._hitstop > 0.0, "%.3f" % otro._hitstop)
 	_ok("5 y ella", j._t_hitstop > 0.0)
 	_ok("5 con su sonido", _sono("reaccion_grande"))

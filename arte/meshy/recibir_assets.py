@@ -12,13 +12,19 @@ CÓMO SE USA (necesita numpy, scipy y Pillow: como los demás .py de meshy, se e
   python recibir_assets.py ver   entrada/hoja.glb                    inventario + hoja de contacto numerada + hoja.piezas.json
   python recibir_assets.py lote  entrada/hoja.glb [--tris 6000]      reduce cada pieza con nombre (en hoja.piezas.json) y deja el LOTE
                                   [--escalera 2500,6000,12000,24000]  en aprobacion3d/<hoja>/ con la escalera de calidad
+  python recibir_assets.py ver   entrada/hoja.glb --nombres a,b,c    PROPONE los ids en orden de lectura de la lámina (filas de
+                                  arriba abajo, de izquierda a derecha). Es una propuesta: compruébala mirando hoja_ver.png.
+                                  Si sobran trozos, los pequeños se unen al más cercano; si faltan, ids vacíos y código 2.
+  python recibir_assets.py lote  entrada/hoja.glb --entero           cada pieza con TODOS sus triángulos, sin reducir, y la textura
+                                  reempaquetada con solo sus islas de UV (mismos píxeles, JPEG 95 4:4:4). Un solo nivel.
   python recibir_assets.py instalar <hoja> [--solo id,id]            copia a meshy/piezas/<id>.glb las APROBADAS (o las que tengan
                                   "directo": true en el json) y guarda la vieja en piezas/_anteriores/
 
 `hoja.piezas.json`: {"pieza": {"trozos": [0], "id": "roca_grande", "tris": 6000, "directo": true, "nota": ""}, ...}. `ver` lo
-crea con los trozos detectados y el id vacío (no se procesa lo que no tenga id); se rellena mirando `hoja_ver.png`.
+crea con los trozos detectados y el id vacío (no se procesa lo que no tenga id); se rellena mirando `hoja_ver.png`. Si ya
+existe no se sobrescribe. La variable de entorno MESHY_LOTES cambia la carpeta de los lotes (para pruebas).
 
-QUÉ HACE CON CADA PIEZA (todo con numpy, sin librerías de malla):
+QUÉ HACE CON CADA PIEZA SIN --entero (todo con numpy, sin librerías de malla):
   1. Trozos = partes conectadas de la malla (vértices soldados por posición). Un trozo casi metido en otro (≥ 80 % de su caja dentro)
      se une solo a él (hojas sueltas de un árbol).
   2. Reducción por colapso de aristas con cuádricas (Garland-Heckbert) sobre la malla SOLDADA por posición: así las costuras de UV no
@@ -37,6 +43,7 @@ import heapq
 import io
 import json
 import math
+import os
 import shutil
 import struct
 import sys
@@ -57,7 +64,7 @@ ESCALERA = [2500, 6000, 12000, 24000]
 # Decisión de Pablo: 8000 triángulos por defecto y 12000 para árboles y objetos grandes (por debajo se pierde mucho detalle).
 TRIS_POR_DEFECTO = 8000
 TRIS_GRANDES = 12000   # ponlo a mano en `tris` de la pieza en <hoja>.piezas.json (árboles, arcos, troncos grandes, tótems)
-CARPETA_LOTES = AQUI / "aprobacion3d"          # borradores (con .gdignore): Godot no los importa
+CARPETA_LOTES = Path(os.environ.get("MESHY_LOTES") or AQUI / "aprobacion3d")   # borradores (con .gdignore): Godot no los importa
 PIEZAS = AQUI / "piezas"
 ANGULO_PLIEGUE = 55.0
 
@@ -104,17 +111,25 @@ class Hoja:
         self.base = self._textura(j, b, pbr.get("baseColorTexture"))
         self.normal = self._textura(j, b, mat.get("normalTexture"))
         self.color_factor = pbr.get("baseColorFactor", [1, 1, 1, 1])
+        faltan = []
+        if self.base is None:
+            faltan.append("SIN TEXTURA BASE LEGIBLE: las piezas saldrán en gris")
+        if mat.get("normalTexture") and self.normal is None:
+            faltan.append("el mapa de normales no se puede leer: las piezas saldrán sin él")
+        self.aviso = "; ".join(x for x in [self.aviso, *faltan] if x)
 
     @staticmethod
     def _textura(j, b, ref):
         if not ref:
             return None
         try:
-            bv = j["bufferViews"][j["images"][j["textures"][ref["index"]]["source"]]["bufferView"]]
-        except (KeyError, IndexError):
+            tex = j["textures"][ref["index"]]
+            fuente = tex["source"] if "source" in tex else tex["extensions"]["EXT_texture_webp"]["source"]
+            bv = j["bufferViews"][j["images"][fuente]["bufferView"]]
+            o = bv.get("byteOffset", 0)
+            return Image.open(io.BytesIO(b[o:o + bv["byteLength"]])).convert("RGB")
+        except (KeyError, IndexError, OSError):            # OSError: formato que Pillow no abre (ktx2...)
             return None
-        o = bv.get("byteOffset", 0)
-        return Image.open(io.BytesIO(b[o:o + bv["byteLength"]])).convert("RGB")
 
 
 # ================================================================================================================ trozos
@@ -491,7 +506,8 @@ def normales_y_vertices(P, F, UV, pliegue=ANGULO_PLIEGUE):
 # ================================================================================================================ GLB de salida
 def _jpeg(im: Image.Image, calidad=90) -> bytes:
     b = io.BytesIO()
-    im.save(b, "JPEG", quality=calidad)
+    # desde 95, color sin submuestrear (4:4:4): el error de color y de normales baja casi a la mitad
+    im.save(b, "JPEG", quality=calidad, subsampling=0 if calidad >= 95 else -1)
     return b.getvalue()
 
 
@@ -517,7 +533,136 @@ def recortar_textura(h: Hoja, uv: np.ndarray, margen=3):
     return base, normal, nuevo
 
 
-def escribir_pieza(ruta: Path, ident: str, P, N, UV, F, base, normal, centrar=True):
+# ================================================================================================================ pieza entera
+def pieza_entera(h: Hoja, caras):
+    """(P, N, UV, F) de un grupo de caras con todos sus triángulos: solo se compactan los índices."""
+    usados, F = np.unique(h.F[caras], return_inverse=True)
+    F = F.reshape(-1, 3)
+    P, N, UV = h.P[usados], h.N[usados].copy(), h.UV[usados]
+    largo = np.linalg.norm(N, axis=1)
+    cero = largo < 1e-6
+    if cero.any():   # sin normales en el archivo: suaves, sumando las caras (por área) de los vértices en la misma posición
+        _, w = np.unique(np.round(P * 1e5).astype(np.int64), axis=0, return_inverse=True)
+        w = w.reshape(-1)
+        cr = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+        suma = np.stack([np.bincount(w[F].reshape(-1), np.repeat(cr[:, k], 3), int(w.max()) + 1) for k in range(3)], axis=1)
+        N[cero] = suma[w[cero]]
+        largo = np.linalg.norm(N, axis=1)
+    N[largo < 1e-20] = (0.0, 1.0, 0.0)
+    return P, N / np.maximum(np.linalg.norm(N, axis=1), 1e-30)[:, None], UV, F
+
+
+def _unir_cajas(cajas):
+    """Junta las cajas (x0, y0, x1, y1) cuando la caja común no ocupa más que las dos por separado.
+    Devuelve (cajas unidas, a cuál va cada original)."""
+    area = (cajas[:, 2] - cajas[:, 0]) * (cajas[:, 3] - cajas[:, 1])
+    g = np.zeros_like(cajas)
+    ga = np.zeros(len(cajas), dtype=np.int64)
+    destino = np.zeros(len(cajas), dtype=np.int64)
+    n = 0
+    for i in np.argsort(-area, kind="stable"):
+        if n:
+            lo = np.minimum(g[:n, :2], cajas[i, :2])
+            hi = np.maximum(g[:n, 2:], cajas[i, 2:])
+            comun = (hi - lo).prod(1)
+            sobra = comun - ga[:n] - area[i]
+            k = int(sobra.argmin())
+            if sobra[k] <= 0:
+                g[k], ga[k], destino[i] = np.r_[lo[k], hi[k]], comun[k], k
+                continue
+        g[n], ga[n], destino[i] = cajas[i], area[i], n
+        n += 1
+    return g[:n], destino
+
+
+def _estantes(anchos, altos, ancho):
+    """Coloca por estantes las cajas (ya ordenadas de más alta a más baja). Devuelve (x, y, ancho usado, alto total)."""
+    x = np.zeros(len(anchos), dtype=np.int64)
+    y = np.zeros(len(anchos), dtype=np.int64)
+    usado = np.zeros(len(anchos), dtype=np.int64)
+    base = np.zeros(len(anchos), dtype=np.int64)
+    n, alto = 0, 0
+    for i, (w, h) in enumerate(zip(anchos, altos)):
+        cabe = usado[:n] + w <= ancho
+        if cabe.any():
+            s = int(cabe.argmax())
+        else:
+            s, base[n], alto, n = n, alto, alto + h, n + 1
+        x[i], y[i] = usado[s], base[s]
+        usado[s] += w
+    return x, y, int(usado[:n].max()), int(alto)
+
+
+def empaquetar_textura(base, normal, UV, F, margen=4, tope=8192):
+    """Atlas nuevo con solo las islas de UV de la pieza, copiadas píxel a píxel (sin girar ni escalar).
+    Devuelve (base, normal, uv). Si las UV se salen de [0,1] o no se ahorra un 15 %, devuelve lo que recibe."""
+    igual = (base, normal, UV)
+    if base is None or UV.size == 0 or UV.min() < -0.001 or UV.max() > 1.001:
+        return igual
+    W, H = base.size
+    k = 1                                                # cuántas veces es mayor la base que la normal
+    if normal is not None and normal.size != base.size:
+        nw, nh = normal.size
+        if W % nw == 0 and H % nh == 0 and W // nw == H // nh:
+            k = W // nw
+        else:
+            normal = normal.resize(base.size, Image.LANCZOS)
+    margen = -(-max(margen, 2 * k) // k) * k
+    mult = 4 * k                                         # así la base y la normal salen con lados múltiplos de 4
+
+    # islas = vértices unidos por triángulos (las costuras de UV ya duplican vértices)
+    n = len(UV)
+    g = coo_matrix((np.ones(F.size), (F.reshape(-1), F[:, [1, 2, 0]].reshape(-1))), shape=(n, n))
+    _, isla = connected_components(g, directed=False)
+    orden = np.argsort(isla, kind="stable")
+    ini = np.flatnonzero(np.r_[True, np.diff(isla[orden]) != 0])
+    px = UV[orden] * (W, H)
+    lo = np.floor(np.minimum.reduceat(px, ini)).astype(np.int64) - margen
+    hi = np.ceil(np.maximum.reduceat(px, ini)).astype(np.int64) + margen
+    cajas, destino = _unir_cajas(np.c_[lo // k * k, -(-hi // k) * k])
+
+    anchos, altos = cajas[:, 2] - cajas[:, 0], cajas[:, 3] - cajas[:, 1]
+    por_alto = np.lexsort((-anchos, -altos))
+    lado = math.sqrt(float((anchos * altos).sum()))
+    pruebas = []
+    for f in (0.8, 0.9, 1.0, 1.1, 1.2, 1.35, 1.5, 1.75, 2.0):
+        ancho = min(-(-max(int(lado * f), int(anchos.max())) // mult) * mult, tope)
+        if ancho < anchos.max():
+            continue
+        x, y, aw, ah = _estantes(anchos[por_alto].tolist(), altos[por_alto].tolist(), ancho)
+        aw, ah = -(-aw // mult) * mult, -(-ah // mult) * mult
+        if aw <= tope and ah <= tope:
+            pruebas.append((max(aw, ah) > 2 * min(aw, ah), aw * ah, aw, ah, x, y))
+    if not pruebas:
+        return igual
+    _, area, aw, ah, x, y = min(pruebas, key=lambda p: p[:2])
+    if area > 0.85 * W * H:
+        return igual
+    pos = np.empty((len(cajas), 2), dtype=np.int64)
+    pos[por_alto] = np.c_[x, y]
+
+    vert = np.clip((UV * (W, H)).astype(np.int64), 0, (W - 1, H - 1))       # para el color medio de la pieza
+
+    def copiar(im, k):
+        src = np.asarray(im)
+        relleno = src[vert[:, 1] // k, vert[:, 0] // k].mean(0).round().astype(np.uint8)
+        nuevo = np.empty((ah // k, aw // k, 3), dtype=np.uint8)
+        nuevo[:] = relleno
+        for (x0, y0, x1, y1), (dx, dy) in zip((cajas // k).tolist(), (pos // k).tolist()):
+            ys = np.clip(np.arange(y0, y1), 0, src.shape[0] - 1)          # el margen que se sale repite el borde
+            xs = np.clip(np.arange(x0, x1), 0, src.shape[1] - 1)
+            nuevo[dy:dy + y1 - y0, dx:dx + x1 - x0] = src[ys[:, None], xs]
+        return Image.fromarray(nuevo)
+
+    salto = (pos - cajas[:, :2])[destino]                # desplazamiento entero de cada isla
+    de_vertice = np.empty(n, dtype=np.int64)
+    de_vertice[orden] = np.repeat(np.arange(len(ini)), np.diff(np.r_[ini, n]))
+    uv = (UV * (W, H) + salto[de_vertice]) / (aw, ah)
+    return copiar(base, 1), None if normal is None else copiar(normal, k), uv
+
+
+# ================================================================================================================ escritura
+def escribir_pieza(ruta: Path, ident: str, P, N, UV, F, base, normal, centrar=True, calidad=90, emisiva=None):
     # centrada en el centro de su base, base en y = 0 (con centrar=False se respetan las posiciones de la lámina)
     lo, hi = P.min(0), P.max(0)
     if centrar:
@@ -557,13 +702,18 @@ def escribir_pieza(ruta: Path, ident: str, P, N, UV, F, base, normal, centrar=Tr
     imagenes, texturas = [], []
     pbr = j["materials"][0]["pbrMetallicRoughness"]
     if base is not None:
-        imagenes.append({"bufferView": añadir(_jpeg(base)), "mimeType": "image/jpeg"})
+        imagenes.append({"bufferView": añadir(_jpeg(base, calidad)), "mimeType": "image/jpeg"})
         texturas.append({"source": len(imagenes) - 1})
         pbr["baseColorTexture"] = {"index": len(texturas) - 1}
     if normal is not None:
-        imagenes.append({"bufferView": añadir(_jpeg(normal)), "mimeType": "image/jpeg"})
+        imagenes.append({"bufferView": añadir(_jpeg(normal, calidad)), "mimeType": "image/jpeg"})
         texturas.append({"source": len(imagenes) - 1})
         j["materials"][0]["normalTexture"] = {"index": len(texturas) - 1}
+    if emisiva is not None:                                    # lo que da luz propia (cristales encendidos)
+        imagenes.append({"bufferView": añadir(_jpeg(emisiva, calidad)), "mimeType": "image/jpeg"})
+        texturas.append({"source": len(imagenes) - 1})
+        j["materials"][0]["emissiveTexture"] = {"index": len(texturas) - 1}
+        j["materials"][0]["emissiveFactor"] = [1.0, 1.0, 1.0]
     if imagenes:
         j["images"], j["textures"] = imagenes, texturas
     binario = b"".join(trozos)
@@ -574,6 +724,50 @@ def escribir_pieza(ruta: Path, ident: str, P, N, UV, F, base, normal, centrar=Tr
     ruta.write_bytes(struct.pack("<III", 0x46546C67, 2, total) + struct.pack("<II", len(js), 0x4E4F534A) + js
                      + struct.pack("<II", len(binario), 0x004E4942) + binario)
     return int(len(F))
+
+
+# ================================================================================================================ nombres
+def piezas_en_orden(trozos, cuantas):
+    """Junta trozos hasta que haya `cuantas` piezas y las ordena como se lee la lámina (filas de arriba abajo, de
+    izquierda a derecha). Devuelve una lista de listas de índices de `trozos`; si hay menos trozos, una por trozo."""
+    piezas = [([i], z["lo"], z["hi"], len(z["caras"])) for i, z in enumerate(trozos)]
+    while len(piezas) > max(cuantas, 1):
+        m = min(range(len(piezas)), key=lambda i: piezas[i][3])
+        ids, lo, hi, n = piezas.pop(m)
+
+        def distancia(p):
+            hueco = np.maximum(np.maximum(p[1] - hi, lo - p[2]), 0.0)
+            return float(np.linalg.norm(hueco)), float(np.linalg.norm((p[1] + p[2]) - (lo + hi)))
+
+        k = min(range(len(piezas)), key=lambda i: distancia(piezas[i]))
+        o = piezas[k]
+        piezas[k] = (o[0] + ids, np.minimum(o[1], lo), np.maximum(o[2], hi), o[3] + n)
+    centros = np.array([(p[1] + p[2]) / 2 for p in piezas])
+    tams = np.array([p[2] - p[1] for p in piezas])
+    # Lámina tumbada: arriba = Z menor. De pie: arriba = Y mayor.
+    eje, signo = (1, -1.0) if np.ptp(centros[:, 1]) > np.ptp(centros[:, 2]) else (2, 1.0)
+    alto = signo * centros[:, eje]
+    plano = np.c_[centros[:, 0], alto]                    # x a la derecha, y hacia abajo en la lámina
+    # Meshy suele dejar la rejilla algo girada: el giro es la dirección hacia el vecino más cercano (módulo 90°), si
+    # las piezas coinciden en ella. Sin enderezarla, el final de una fila se mezcla con la siguiente.
+    if len(piezas) > 1:
+        v = plano[None, :, :] - plano[:, None, :]
+        d = np.linalg.norm(v, axis=2)
+        np.fill_diagonal(d, np.inf)
+        v = v[np.arange(len(piezas)), d.argmin(1)]
+        media = np.exp(4j * np.arctan2(v[:, 1], v[:, 0])).mean()
+        giro = float(np.angle(media)) / 4
+        if abs(media) > 0.7 and abs(giro) <= math.radians(30):
+            c, s = math.cos(giro), math.sin(giro)
+            plano = plano @ np.array([[c, -s], [s, c]])
+    salto = 0.5 * float(np.median(tams[:, eje]))
+    orden = np.argsort(plano[:, 1], kind="stable")
+    filas = [[orden[0]]]
+    for a, b in zip(orden[:-1], orden[1:]):
+        if plano[b, 1] - plano[a, 1] > salto:
+            filas.append([])
+        filas[-1].append(b)
+    return [sorted(piezas[i][0]) for fila in filas for i in sorted(fila, key=lambda i: plano[i, 0])]
 
 
 # ================================================================================================================ órdenes
@@ -598,19 +792,41 @@ def cmd_ver(args):
     imgs, rots, datos = [], [], {}
     for i, z in enumerate(trozos):
         tam = z["hi"] - z["lo"]
-        imgs.append(dibujar_pieza(h, z["caras"]))
-        rots.append(f"#{i} {len(z['caras']) // 1000}k  {tam[0]:.2f}x{tam[1]:.2f}x{tam[2]:.2f}")
-        datos[f"p{i}"] = {"trozos": [i], "id": "", "tris": TRIS_POR_DEFECTO, "directo": False, "nota": ""}
         print(f"  #{i}: {len(z['caras']):>8,} tris  caja {tam[0]:.2f} x {tam[1]:.2f} x {tam[2]:.2f}  en ({(z['lo'][0] + z['hi'][0]) / 2:+.2f}, {(z['lo'][2] + z['hi'][2]) / 2:+.2f})")
+    nombres = [x.strip() for x in args.nombres.split(",") if x.strip()]
+    grupos = piezas_en_orden(trozos, len(nombres)) if nombres else [[i] for i in range(len(trozos))]
+    cuadra = len(grupos) == len(nombres)
+    rj = ruta_json(glb)
+    existe = rj.exists()
+    previos = {}
+    if existe and nombres:          # el json manda: el rótulo enseña lo que `lote` va a usar
+        previos = {tuple(sorted(d["trozos"])): d.get("id", "") for d in json.loads(rj.read_text(encoding="utf-8")).values()}
+    for k, g in enumerate(grupos):
+        caras = unir(trozos, g)
+        pts = h.P[h.F[caras].reshape(-1)]
+        tam = pts.max(0) - pts.min(0)
+        ident = nombres[k] if cuadra else ""
+        imgs.append(dibujar_pieza(h, caras))
+        rotulo = f"#{'+'.join(map(str, g))} {len(caras) // 1000}k  {tam[0]:.2f}x{tam[1]:.2f}x{tam[2]:.2f}"
+        if nombres:
+            rotulo = f"{previos.get(tuple(g), '') if existe else ident} {rotulo}"
+        rots.append(rotulo)
+        datos[f"p{k}"] = {"trozos": g, "id": ident, "tris": TRIS_POR_DEFECTO, "directo": False, "nota": ""}
     salida = glb.with_name(glb.stem + "_ver.png")
     hoja_contacto(imgs, rots, salida)
     print(f"  hoja de contacto: {salida}")
-    rj = ruta_json(glb)
-    if rj.exists():
+    if existe:
         print(f"  (ya existe {rj.name}: no se sobrescribe)")
     else:
         rj.write_text(json.dumps(datos, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"  piezas detectadas en {rj.name}: pon el `id` de cada una (las que no lo tengan no se procesan)")
+    if nombres and not cuadra:
+        print(f"  AVISO: hay {len(grupos)} trozos y {len(nombres)} nombres: los ids quedan VACÍOS, ponlos a mano.")
+        return 2
+    if nombres and not existe:
+        print("  PROPUESTA de nombres (orden de lectura). COMPRUÉBALA mirando la hoja de contacto antes de seguir:")
+        for d in datos.values():
+            print(f"    {d['id']}: trozos {d['trozos']}")
     return 0
 
 
@@ -623,6 +839,8 @@ def cmd_lote(args):
         return 1
     piezas = json.loads(rj.read_text(encoding="utf-8"))
     h = Hoja(glb)
+    if h.aviso:
+        print("  AVISO:", h.aviso)
     trozos = trozos_de(h)
     lote = CARPETA_LOTES / nombre_lote(glb)
     lote.mkdir(parents=True, exist_ok=True)
@@ -638,6 +856,19 @@ def cmd_lote(args):
             continue
         t = time.time()
         caras = unir(trozos, d["trozos"])
+        if args.entero:
+            P, N, UV, F = pieza_entera(h, caras)
+            base, normal, uv = empaquetar_textura(h.base, h.normal, UV, F)
+            nombre = f"{ident}.glb"
+            tris = escribir_pieza(lote / nombre, ident, P, N, uv, F, base, normal, calidad=95)
+            kb = (lote / nombre).stat().st_size // 1024
+            print(f"{ident}: {tris:,} tris, textura {f'{base.width}x{base.height}' if base else '-'}, {kb} KB")
+            imgs += [dibujar_pieza(h, caras, lado=300), _dibujar_glb(lote / nombre, lado=300)]
+            rots += [f"{ident} origen", f"{ident} pieza {tris} tris"]
+            estado[ident] = {"estado": estado.get(ident, {}).get("estado", "pendiente"), "directo": bool(d.get("directo", False)),
+                             "objetivo": tris, "niveles": {str(tris): {"archivo": nombre, "tris": tris, "kb": kb}},
+                             "origen": glb.name, "nota": d.get("nota", ""), "seg": round(time.time() - t, 1)}
+            continue
         Pw, Fw, UVc = malla_soldada(h, caras)
         objetivo = int(d.get("tris", TRIS_POR_DEFECTO))
         niveles = sorted({x for x in escalera if x < len(Fw)} | {objetivo})
@@ -667,9 +898,12 @@ def cmd_lote(args):
                          "niveles": info, "origen": glb.name, "nota": d.get("nota", ""), "seg": round(time.time() - t, 1)}
     estado_ruta.write_text(json.dumps(estado, indent=1, ensure_ascii=False), encoding="utf-8")
     if imgs:
-        cols = max(len(escalera) + 1, 3)
-        hoja_contacto(imgs, rots, lote / "escalera.png", cols=min(cols, 6), lado=200)
+        cols = 4 if args.entero else min(max(len(escalera) + 1, 3), 6)
+        hoja_contacto(imgs, rots, lote / "escalera.png", cols=cols, lado=300 if args.entero else 200)
         print(f"hoja de comparación: {lote / 'escalera.png'}")
+    elif args.entero:
+        print(f"Ninguna pieza tiene `id` en {rj.name}: no se ha hecho nada.")
+        return 1
     return 0
 
 
@@ -792,11 +1026,13 @@ def main():
     sp = ap.add_subparsers(dest="cmd", required=True)
     a = sp.add_parser("ver")
     a.add_argument("glb")
+    a.add_argument("--nombres", default="")
     a.set_defaults(f=cmd_ver)
     a = sp.add_parser("lote")
     a.add_argument("glb")
     a.add_argument("--escalera", default=",".join(map(str, ESCALERA)))
     a.add_argument("--solo", default="")
+    a.add_argument("--entero", action="store_true")
     a.set_defaults(f=cmd_lote)
     a = sp.add_parser("lamina")
     a.add_argument("glb")

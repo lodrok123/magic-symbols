@@ -1,0 +1,104 @@
+#############################
+#############################
+######RRRRRRRR###############
+######RRRRRRRR###############
+######RRRRRRRR###############
+######RRRRRRRR###############
+######RRRRRRRR###############
+######RRRRRRRR###############
+######RRRRRRRR###############
+######RRRRRRRR###############
+######RRRRRRRR###############
+######RRRRRRRR###############
+######RRRRRRRR###############
+##########g##################
+##............###############
+##.##########.###############
+##.###.#...##.###############
+##.###.##R###.###############
+##.#...#....#.###############
+##.#.#.#....#.###############
+##.#.#......#.###############
+##.#........#.###############
+##............###############
+##............###############
+###########g#################
+########............#########
+########.##########.#########
+########.#........#.#########
+########.#.T......#.#########
+########.##.#.#...#.#########
+########.#....#.T.#.#########
+########.#....#####.#########
+########.#........#.#########
+########............#########
+########............#########
+############g################
+###########............######
+###########.##########.######
+###########.#..TT.#.##.######
+###########.#.....#R##.######
+###########.##...##.##.######
+###########.#........#.######
+###########.#........#.######
+###########............######
+###########............######
+####################g########
+################...........##
+################...........##
+################...........##
+################...........##
+################.....S.....##
+################...........##
+################...........##
+################...........##
+################...........##
+################...........##
+#############################
+#############################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-20. Nivel «PtDobleSolucion», 29 × 58, algoritmo «recorrido», semilla 3.
+;  5 salas, 4 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtDobleSolucion.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"bosque","metodo":"fractal","n_salas":3,"nombre":"PtDobleSolucion","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Dos caminos"},{"id":"s1","plantilla":"b1_postigos_gemelos","tipo":"puzle"},{"id":"s2","plantilla":"b2_luz_prestada","tipo":"puzle"},{"id":"s3","plantilla":"r2_relevo_cantera","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"tesoro","de":"s3"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,tierra,flecha,haz,muro,rebote,buscar","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Dos caminos","titulos_claros":"","v":2}
+;
+; zona 1,1..27,56 bosque mezcla=0.8 rotulo=Dos_caminos
+;
+; camara 16,46..26,55
+; camara 11,36..22,44
+; camara 8,25..19,34
+; camara 2,14..13,23
+; camara 6,2..13,12
+;
+; pieza inicio entrada 21 50
+; pieza cats1_m1 decorado 14 40 modelo=ss_wall_dmg_02 bajo=si
+; pieza cats1_m2 decorado 15 40 modelo=ss_wall_dmg_02 bajo=si
+; pieza cats1_m3 decorado 16 40 modelo=ss_wall_dmg_02 bajo=si
+; pieza cats1_ba brasero 15 38 dura=3
+; pieza cats1_bb brasero 16 38 dura=3
+; pieza cats1_rj puerta 19 39 modelo=reja abierto=ptdoblesolucion.cats1.hecho
+; pieza cats1_cierre logica 19 39 modo=y memoria=si entradas=cats1_ba.encendido+cats1_bb.encendido flag=ptdoblesolucion.cats1.dos
+; puzle cats1_abre cuando=cats1_cierre.activado hace=cats1_rj.abrir
+; pieza cats1_cofre cofre 19 38 abierto=ptdoblesolucion.cats1.cofre da=oro:40+pocion:1
+; muros_ruina 12 37 21 40
+; pieza cats2_m1 decorado 11 29 modelo=ss_wall_dmg_02 bajo=si
+; pieza cats2_cerca brasero 11 28
+; pieza cats2_mv0 decorado 13 29 modelo=ss_wall_dmg_02 bajo=si
+; pieza cats2_br brasero 16 30 ruta=17,30 vel=2.5
+; puzle cats2_marca cuando=cats2_br.encendido hace=flag.poner(ptdoblesolucion.cats2.hecho)
+; pieza cats2_cofre cofre 17 32 aparece_si=flag.ptdoblesolucion.cats2.hecho abierto=ptdoblesolucion.cats2.cofre da=oro:40+pocion:1
+; muros_ruina 9 26 18 31
+; pieza cats3_rj puerta 9 17 modelo=reja abierto=ptdoblesolucion.cats3.hecho
+; pieza cats3_pa pulsador 6 16 modo=presencia peso=1
+; pieza cats3_r1 roca_empujable 6 17 tam=mediana
+; pieza cats3_pb pulsador 6 18 modo=presencia peso=1
+; pieza cats3_r2 roca_empujable 6 19 tam=mediana
+; pieza cats3_cierre logica 9 17 modo=y memoria=si entradas=cats3_pa.activo+cats3_pb.activo flag=ptdoblesolucion.cats3.dos
+; puzle cats3_abre cuando=cats3_cierre.activado hace=cats3_rj.abrir
+; pieza cats3_cofre cofre 9 16 abierto=ptdoblesolucion.cats3.cofre da=oro:40+pocion:1
+; pieza tesoro cofre 9 7 abierto=ptdoblesolucion.tesoro.cofre da=oro:60+pocion:1
+; zona 11,36..22,44 bosque mezcla=0.5 nombre=pt_b1_postigos_gemelos rotulo=1._Los_postigos_gemelos
+; zona 8,25..19,34 bosque mezcla=0.5 nombre=pt_b2_luz_prestada rotulo=2._La_luz_prestada
+; zona 2,14..13,23 bosque mezcla=0.5 nombre=pt_r2_relevo_cantera rotulo=3._El_relevo_de_la_cantera

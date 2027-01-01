@@ -1,0 +1,112 @@
+###################
+###################
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+#############..####
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+########..#########
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+#############..####
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###......S......###
+###################
+###################
+; ======================================================================================================================
+;  PtTapadera (27/12/2026) · NIVEL HECHO A MANO para probar TODO lo de la TAPADERA del goblin (escudo de metal): para las flechas; el haz de fuego sostenido la pone al rojo y la
+;  suelta; en el suelo se enfría y el goblin vuelve a por ella; agua sobre la tapadera caliente = vapor. De abajo (inicio) arriba, seis zonas separadas por un muro con un paso:
+;    1 «Calentar» (quieto) · 2 «Vapor» (nace al rojo, quieto) · 3 «A cubierto» (tapadera y dos goblins en línea detrás) · 4 «Recoger» (con IA) · 5 «Madera y metal» (quietos) · 6 «Combate» (tres con IA)
+;  Alt+1..6 salta de zona · Alt+F6 repone los goblins de la zona · Alt+F2 apaga y enciende el calentarse del metal (nodo Tapadera de la escena).
+; ======================================================================================================================
+; # pared · . suelo · S inicio
+;
+; zona 1,1..17,73 cueva mezcla=0.8 rotulo=PtTapadera
+;
+; camara 2,61..16,73
+; camara 2,49..16,61
+; camara 2,37..16,49
+; camara 2,25..16,37
+; camara 2,13..16,25
+; camara 2,1..16,13
+;
+; pieza inicio entrada 9 71
+;
+; pieza calentar1 goblin_escudo 9 70 quieto=si material=metal
+; pieza vapor2 goblin_escudo 9 58 quieto=si material=metal caliente=si
+; pieza cubierto3 goblin_escudo 9 47 quieto=si material=metal
+; pieza detras3a goblin 9 46 quieto=si
+; pieza detras3b goblin 9 45 quieto=si
+; pieza recoger4 goblin_escudo 9 31 material=metal
+; pieza madera5 goblin_escudo 8 22 quieto=si
+; pieza metal5 goblin_escudo 11 22 quieto=si material=metal
+; pieza tapadera6 goblin_escudo 9 7 material=metal
+; pieza guerrero6 goblin_escudo 7 6
+; pieza arquero6 goblin 11 4 arquero=si
+;
+; zona 3,62..15,72 cueva mezcla=0.5 nombre=pt_tapadera_calentar rotulo=1._Calentar
+; zona 3,50..15,60 cueva mezcla=0.5 nombre=pt_tapadera_vapor rotulo=2._Vapor
+; zona 3,38..15,48 cueva mezcla=0.5 nombre=pt_tapadera_cubierto rotulo=3._A_cubierto
+; zona 3,26..15,36 cueva mezcla=0.5 nombre=pt_tapadera_recoger rotulo=4._Recoger
+; zona 3,14..15,24 cueva mezcla=0.5 nombre=pt_tapadera_madera_metal rotulo=5._Madera_y_metal
+; zona 3,2..15,12 cueva mezcla=0.5 nombre=pt_tapadera_combate rotulo=6._Combate

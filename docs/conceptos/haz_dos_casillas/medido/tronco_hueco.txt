@@ -1,0 +1,26 @@
+; catalogo tronco_hueco
+; titulo Las cuatro antorchas del tronco
+; tipo premio
+; necesita fuego+haz
+; validacion pendiente
+;  29/12/2026 · Medida para la tanda haz_dos_casillas con el haz de 2 casillas. NO está en el catálogo ni montada: espera la revisión de Pablo.
+;  Medir: tools\gd_claude.ps1 comprobar_puzles_agua -Extra "tronco_hueco +corto +catalogo=<ruta absoluta de esta carpeta>"
+; resuelto cofre.abierto
+; bioma bosque
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 1:1 con linea_x desde 3:1 | reposo 2.0 | golpe fuego 5:1 con linea_x desde 3:1 | espera luces todos | max 3 | abre cofre
+; prueba solucion B: golpe fuego 2:1 con flecha+raido desde 2:2 | reposo 1.7 | golpe fuego 4:1 con flecha+raido desde 4:2 | espera luces todos | max 3
+; prueba solucion C: golpe fuego 1:1 con linea_x desde 3:1 | reposo 0.7 | golpe fuego 4:1 con flecha+raido desde 4:2 | espera luces todos | max 3
+; prueba nada_un_haz: golpe fuego 5:1 con linea_x+linea_x+linea_x desde 3:1 | nunca luces todos | durante 3
+; prueba nada_flechas_una_pagina: golpe fuego 1:1 con flecha desde 1:2 | reposo 0.7 | golpe fuego 2:1 con flecha desde 2:2 | reposo 0.7 | golpe fuego 4:1 con flecha desde 4:2 | reposo 0.7 | golpe fuego 5:1 con flecha desde 5:2 | nunca luces todos | durante 3
+#########
+.TT.TT...
+.........
+.........
+; muros_ruina 0 0 8 0
+; pieza bt1 brasero 1 1 dura=3 modelo=pared
+; pieza bt2 brasero 2 1 dura=3 modelo=pared
+; pieza bt3 brasero 4 1 dura=3 modelo=pared
+; pieza bt4 brasero 5 1 dura=3 modelo=pared
+; pieza luces contador 7 2 de=1,1+2,1+4,1+5,1 modelo=totem
+; pieza cofre cofre 8 1 modelo=epico aparece_si=luces.todos abierto=$NIVEL.$ID.cofre da=fragmento_savia:1

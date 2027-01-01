@@ -1,4 +1,6 @@
 extends SceneTree
+## 27/12/2026: la prueba cuenta fotogramas y la cámara y el andar van por tiempo: necesita tiempo fijo para dar lo mismo cada vez.
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_camara_cuevas.gd
 
 const LabCueva = preload("res://laboratorios/lab_camara_cuevas_3d.gd")
 const Bordes = preload("res://laboratorios/camara_bordes_bosque.gd")

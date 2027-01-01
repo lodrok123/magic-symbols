@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## TRIÁNGULO DE LA DEMO (21/11/2026; docs/DEBILIDADES_ELEMENTOS_2026-11-21.md §5.1). Reacciones contra enemigos con solo fuego, agua y tierra, sobre la escena real del Bosque y con goblins reales:
+## TRIÁNGULO DE LA DEMO (21/11/2026). Reacciones contra enemigos con solo fuego, agua y tierra, sobre la escena real del Bosque y con goblins reales:
 ##   COSTRA   fuego sobre un ralentizado deja costra `Combate3D.COSTRA_S` s; tierra o golpe F encima = ROTO (×`Dano.X_ROTO`, aviso «roto»); el agua no la rompe; el magma no la crea; caduca sola.
 ##   SOFOCADO tierra sobre quien arde: lo apaga (aviso «apagado_agua» una vez) y lo aturde `SOFOCADO_ATURDE_S` s.
 ##   EMPAPADO tierra sobre un mojado: `lento` ×`LENTO_MOJADO_MULT`.

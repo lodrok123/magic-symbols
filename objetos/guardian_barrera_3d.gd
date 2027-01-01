@@ -1,5 +1,5 @@
 class_name GuardianBarrera3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## GUARDIÁN (28/10, la Gruta Batida; docs/GRUTA_BATIDA.md §2): un tótem antiguo con ᛜ tallado que LEVANTA LA BARRERA en sus MARCAS (losas rúnicas del suelo, a cualquier
 ## distancia: tras una reja, al otro lado del agua). Es la forma de enseñar la barrera ANTES de dársela a la jugadora, como el cristal enseña el pulso antes de ᚱ:
@@ -62,12 +62,7 @@ func _ready() -> void:
 	collision_mask = 0
 	collision_layer = 0 if roto else Lanzador3D.CAPA_REACTIVO
 	if not roto:
-		var forma := CollisionShape3D.new()
-		var caja := BoxShape3D.new()
-		caja.size = Vector3(ANCHO_CUERPO, ALTO_CUERPO, ANCHO_CUERPO)
-		forma.shape = caja
-		forma.position = Vector3(0.0, ALTO_CUERPO * 0.5, 0.0)
-		add_child(forma)
+		_poner_caja_de_golpe(Vector3(ANCHO_CUERPO, ALTO_CUERPO, ANCHO_CUERPO), Vector3(0.0, ALTO_CUERPO * 0.5, 0.0))
 	_dibujar()
 	set_process(not roto)
 
@@ -164,14 +159,6 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 func spell_reacts(_rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> bool:
 	return not roto and _enfriando <= 0.0
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

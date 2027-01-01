@@ -1,6 +1,6 @@
 # Referencia visual de la prueba 3 (fuego estilo Link's Awakening 2019 y Echoes of Wisdom)
 
-Capturas de *The Legend of Zelda: Link's Awakening* (2019) y *Echoes of Wisdom* (2024), de Nintendo, guardadas solo como referencia interna de aspecto para `docs/PRUEBA3_VFX_TOY_2026-11-01.md`. No se redistribuyen ni se usan como textura.
+Capturas de *The Legend of Zelda: Link's Awakening* (2019) y *Echoes of Wisdom* (2024), de Nintendo, guardadas solo como referencia interna de aspecto para las pruebas de VFX toy. No se redistribuyen ni se usan como textura.
 
 | Archivo | Qué mirar | Para qué efecto | Origen |
 |---|---|---|---|

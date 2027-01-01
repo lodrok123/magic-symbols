@@ -1,0 +1,259 @@
+[
+  {
+    "skill": "lamina-a-resultado",
+    "cuando": "una lámina o modelo",
+    "si": [
+      "\\blaminas?\\b",
+      "\\bstory ?board",
+      "\\bturn ?around\\b",
+      "\\bmodel ?sheet\\b",
+      "\\bconcept ?art\\b",
+      "\\bhojas? (de )?(referencia|modelo|concepto)",
+      "\\b(imagen(es)?|foto(s)?) de (referencia|concepto)",
+      "\\breferencia visual",
+      "\\b(tengo|te paso|paso|adjunto|mando|envio|creado) (ya )?((el|la|los|las|un|una|este|esta|estos|estas|algunos|algunas) )?(siguiente |nuev[oa]s? )?concept",
+      "\\b(igual|identic[oa]|fiel|parec\\w+|acerc\\w+|llegar|alcanzar)\\b.{0,30}\\bconcept",
+      "\\bconceptos?\\b.{0,60}\\bblender\\b",
+      "\\bblender\\b",
+      "\\b(no|tampoco)\\b.{0,20}\\b(se (le )?parece|cuadra)",
+      "\\bsigue sin (parecer|cuadrar)",
+      "\\b(parece|parecido) (muy )?poco\\b",
+      "\\bsilueta",
+      "\\bhasta que (sea|quede|salga|este)n? (exact|igual|identic|clavad)",
+      "\\b(iter\\w+|reitera\\w+)\\b.{0,40}\\b(modelo|diseno|concept|malla|enemigo|personaje)",
+      "\\b(modelo|diseno|malla|enemigo|personaje)\\b.{0,40}\\b(iter\\w+|reitera\\w+)",
+      "\\b(otra|una) (pasada|ronda|vuelta)\\b.{0,40}\\b(modelo|detalle|pulido|hocico|cabeza|malla)",
+      "\\bronda\\b.{0,15}\\b(pulido|detalle)",
+      "\\b(modelo|modelado|modela|modelar)\\b.{0,15}\\b3 ?d\\b",
+      "\\b(pasa|pasar|pasalas?|pasalos?|convierte|convertir)\\w*\\b.{0,20}\\ba 3 ?d\\b",
+      "\\bmodela(r|lo|la|los|las|do)?\\b",
+      "\\b(utiliz\\w+|usa|usar|usaria) (este|ese|el siguiente) concept",
+      "\\b(crea|crear|prepara|preparar)\\b.{0,30}\\breferencias?\\b",
+      "\\b(crea|crear|mejora|mejorar|depura|depurar|rehaz|rehacer|pule|pulir)\\b.{0,30}\\b(modelos?|malla|animacion)\\b",
+      "\\bmodelos?\\b.{0,20}\\b(depurar|pulir|rehacer)\\b",
+      "\\brondas?\\b.{0,40}\\bpulir\\b",
+      "\\breferencias?\\b",
+      "\\bhasta que\\b.{0,40}\\bexact",
+      "\\bmodelos?\\b",
+      "\\bretoqu\\w+|\\bretoca\\w*",
+      "\\b(otra|una) (pasada|ronda|vuelta)\\b.{0,20}\\b(cara|cuerpo|orejas|manos|ropa|color|perfil|frente)",
+      "\\b(hocico|orejas|barbilla|tupe|contorno|tunica|capucha)\\b",
+      "\\b(a|como) (esta|la) imagen\\b",
+      "\\bestilo (artistico|visual|pintado)",
+      "\\btexturas?\\b|\\brelieve\\b"
+    ]
+  },
+  {
+    "skill": "probar-godot",
+    "cuando": "comprobar algo en Godot (prueba, error o captura)",
+    "si": [
+      "\\bcomprueb\\w+",
+      "\\bcomproba\\w+",
+      "\\bverific\\w+",
+      "\\b(pasa|pasar|pasale|lanza|lanzar|repite|ejecuta)\\b.{0,20}\\b(pruebas?|tests?)\\b",
+      "\\bpruebas (rapidas|de godot|de la)",
+      "\\b(cuando|al) (acaben?|terminen?) las pruebas",
+      "\\bfunciona\\w*",
+      "\\berror(es)?\\b",
+      "\\bfall(a|an|ando|o|os)\\b",
+      "\\bbugs?\\b",
+      "\\bcrash\\w*|\\bpeta(n|do)?\\b|\\bse (cuelga|colg\\w+|congela|cierra solo)",
+      "\\b(esta|estan|sigue|siguen|parece)n? rot[oa]s?\\b",
+      "\\bno (me )?(deja|carga|arranca|abre|responde|hace nada|puedo|soy capaz|consigo)\\b",
+      "\\b(haz|saca|sacame|toma|hazme)\\b.{0,20}\\bcapturas?\\b",
+      "\\bsi (esta|va|queda|sigue) (todo )?(bien|correcto)\\b",
+      "\\b(disena|escribe|anade|crea|haz) (una|la) prueba\\b",
+      "\\b(mide|medir|midelo)\\b",
+      "\\bfugas? de memoria",
+      "\\bgodot\\b.{0,30}\\b(prueb\\w+|error\\w*|fall\\w+)"
+    ]
+  },
+  {
+    "skill": "cerrar-tarea",
+    "cuando": "cerrar o apuntar trabajo (commit, push, diario o tablero)",
+    "si": [
+      "\\bcommit\\w*",
+      "\\bpush\\b",
+      "\\bsube(lo|los|la|las)\\b",
+      "\\b(sube todo|subelo todo|subir(lo)? (a|al) (git|github|remoto)|subid[oa] a (git|github))\\b",
+      "^\\s*((si|ok|vale)[ ,.]+)?sube\\b",
+      "\\bguarda(lo)? todo\\b|\\bguardalo\\b|\\bguarda los cambios\\b",
+      "\\bcierr(a|alo|ala)\\b|\\bcerrar (la )?(tarea|sesion)\\b",
+      "\\bapunta(lo|la|me)?\\b(?! a )",
+      "\\bapuntar\\b|\\banota(lo|la)?\\b",
+      "\\bdiario\\b",
+      "\\btarjetas?\\b",
+      "\\btablero\\b",
+      "\\ben git\\b|\\brepo(sitorio)?\\b",
+      "\\bramas?\\b.{0,30}\\b(remot\\w+|git|borra\\w*|fusion\\w*|unid\\w+)|\\b(borr|fusion|une|unir|subir|sube)\\w*\\b.{0,30}\\bramas?\\b",
+      "\\bfusiona(r)? (ya|las ramas|la rama|a main)\\b",
+      "\\bfusiona(la|las|lo|los)\\b",
+      "\\b(lo|la) (anoto|apunto)\\b",
+      "\\b(organiza\\w*|revisa\\w*) (las )?(tareas|lo pendiente)\\b",
+      "\\bgithub\\b|\\bworktrees?\\b",
+      "\\bintegra\\w*\\b.{0,20}\\ben la rama\\b",
+      "\\bms-\\d+\\b"
+    ]
+  },
+  {
+    "skill": "code-review",
+    "cuando": "revisar código en busca de fallos",
+    "si": [
+      "\\b(revis\\w+|repas\\w+|audit\\w+)\\b.{0,25}\\b(el |del |mi |todo el )?(codigo|scripts?|diff|pull request)\\b",
+      "\\bcode ?review\\b",
+      "\\brevis\\w+\\b.{0,25}\\b(la rama|el commit|los commits)\\b",
+      "\\bbusca\\w*\\b.{0,15}\\b(bugs|fallos|errores)\\b.{0,20}\\b(codigo|scripts?|rama)\\b"
+    ]
+  },
+  {
+    "skill": "simplify",
+    "cuando": "limpiar o simplificar código",
+    "si": [
+      "\\brefactori\\w+",
+      "\\b(limpi\\w+|simplific\\w+|orden\\w+)\\b.{0,20}\\b(codigo|scripts?)\\b",
+      "\\b(reorganiz\\w+|estructur\\w+|desech\\w+|quit\\w+)\\b.{0,40}\\bcodigo\\b",
+      "\\bcodigo\\b.{0,20}\\b(repetido|duplicado|enredado|espagueti|muerto)\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:xlsx",
+    "cuando": "una hoja de cálculo",
+    "si": [
+      "\\bexcels?\\b",
+      "\\bxlsx\\b",
+      "\\bcsv\\b",
+      "\\bhojas? de calculo\\b",
+      "\\bhoja maestra\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:pptx",
+    "cuando": "una presentación de PowerPoint",
+    "si": [
+      "\\bpptx?\\b",
+      "\\bpower ?points?\\b",
+      "\\bdiapositivas?\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:deep-research",
+    "cuando": "investigar un tema con varias fuentes",
+    "si": [
+      "\\binvestiga\\w*\\b.{0,40}\\b(a fondo|internet|la web|online|fuentes|otros juegos|mercado|opciones)\\b",
+      "\\bbusca\\w*\\b.{0,20}\\b(en internet|en la web|online)\\b",
+      "\\b(como|que) (lo )?(hacen|resuelven|usan)\\b.{0,20}\\b(otros|los) juegos\\b",
+      "\\bcompar\\w+\\b.{0,20}\\bcon otros juegos\\b",
+      "\\binvestigacion\\b.{0,20}\\b(profunda|a fondo|de mercado)\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:consolidate-memory",
+    "cuando": "ordenar la memoria de Claude",
+    "si": [
+      "\\b(orden\\w+|limpi\\w+|consolid\\w+|revis\\w+|depur\\w+|junt\\w+|actualiz\\w+)\\b.{0,20}\\b(tu|la|las notas de|tus notas de) memoria\\b"
+    ],
+    "no": [
+      "\\bfugas?\\b",
+      "\\bmemoria (ram|de video|grafica)\\b",
+      "\\bvram\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:explain-usage",
+    "cuando": "el consumo de tokens de la sesión",
+    "si": [
+      "\\btokens\\b.{0,30}\\b(gast\\w+|consum\\w+|usad\\w+|ido|van)\\b",
+      "\\b(gast\\w+|consum\\w+|usa\\w*|cuantos)\\b.{0,25}\\btokens\\b",
+      "\\b(limite|cuota) (de uso|semanal)\\b"
+    ]
+  },
+  {
+    "skill": "fewer-permission-prompts",
+    "cuando": "los permisos que pide Claude",
+    "si": [
+      "\\b(pid\\w+|pregunt\\w+|dar\\w*|acept\\w+|quit\\w+|menos|tant\\w+)\\b.{0,25}\\bpermisos?\\b"
+    ]
+  },
+  {
+    "skill": "puzles",
+    "cuando": "puzles, salas o mecanismos",
+    "si": [
+      "\\bpuz+les?\\b",
+      "\\bacertijos?\\b",
+      "\\bmecanismos?\\b",
+      "\\brompecabezas\\b",
+      "\\breactivos?\\b",
+      "\\bsalas?\\b.{0,30}\\b(nuevas?|practi\\w+|combate|prueba|trampa)\\b",
+      "\\b(varias|otra|una sola|unica|multiples) solucion(es)?\\b",
+      "\\b(resolver|resuelve|resuelto|resolvible)\\b",
+      "\\b(braseros?|placas?|rejas?|palancas?|poleas?|contrapesos?|pesos|cuerdas?|vagonetas?|compuertas?|cerrojos?|pilas?|contrafuego)\\b.{0,60}\\b(braseros?|placas?|rejas?|palancas?|poleas?|contrapesos?|pesos|cuerdas?|vagonetas?|compuertas?|cerrojos?|pilas?|contrafuego)\\b",
+      "\\bpracti\\w+\\b.{0,25}\\bglifos?\\b"
+    ]
+  },
+  {
+    "skill": "mirar-playtest",
+    "cuando": "una partida jugada o grabada por Pablo",
+    "si": [
+      "\\b(mira\\w*|revis\\w+|analiz\\w+|datos|metricas|resultados?|comentarios|feedback|vistazo|notas|registros?)\\b.{0,40}\\bplay ?tests?\\b",
+      "\\bplay ?test(ead|e[eé])\\w*",
+      "\\b(mira|revisa|analiza|ver?|te paso|adjunto)\\b.{0,25}\\b(video|grabacion|partida)\\b",
+      "\\.mp4\\b",
+      "\\b(lo|la|los|las|le) he (jugado|probado|testeado)\\b",
+      "\\bhe (jugado|probado|testeado|playtesteado)\\b",
+      "\\bacabo de (jugar|probar)",
+      "\\b(jugando|al jugar|cuando juego)\\b",
+      "\\bno (supe|sabia|se) (que|como|donde|por donde)\\b.{0,20}\\b(hacer|ir|seguir|pasar)\\b",
+      "\\bme (han )?mata(ron|do|n)?\\b",
+      "\\bme (he )?(atasc\\w+|perdi\\w*|bloque\\w+)\\b"
+    ]
+  },
+  {
+    "skill": "rig-de-glb",
+    "cuando": "esqueleto, ropa o animación de un personaje",
+    "si": [
+      "\\bglbs?\\b",
+      "\\b(auto)?rigg?(e\\w*|ing|s)?\\b",
+      "\\besqueletos?\\b",
+      "\\bhuesos?\\b",
+      "\\bmixamo\\b",
+      "\\bkimodo\\b",
+      "\\bquaternius\\b|\\bual\\b",
+      "\\b(anima|animar|animalo|animala|animaciones|animacion|clips?)\\b",
+      "\\bpesos\\b.{0,20}\\b(malla|huesos?|rig|piel)\\b",
+      "\\b(se )?(deforma|estira|patina|flota)n?\\b.{0,40}\\b(brazo|pierna|mano|pie|cuerpo|malla|personaje|andar|correr|jugadora|goblin)s?\\b",
+      "\\b(brazo|pierna|mano|pie|cuerpo|malla|personaje|jugadora|goblin|codo|rodilla)s?\\b.{0,40}\\b(se )?(deforma|estira|patina|flota|atraviesa|dobla)n?\\b",
+      "\\b(ropa|capa|tunica|armadura)\\b.{0,30}\\b(atraviesa|encaj\\w+|clipping)\\b"
+    ]
+  },
+  {
+    "skill": "loop",
+    "cuando": "repetir algo cada cierto tiempo o vigilarlo",
+    "si": [
+      "\\bcada (\\d+|un|una|dos|tres|cinco|diez|quince|media) ?(min\\w*|h|hora|horas|seg\\w*|rato)\\b",
+      "\\bcada (hora|rato|poco)\\b",
+      "\\b(vigila|vigilalo|vigilar|monitoriza\\w*)\\b.{0,40}\\b(build|prueba|pruebas|proceso|render|horneado|export\\w*|tarea|rama|pr)\\b",
+      "\\b(repite|repitelo|repetir|sigue|ve)\\b.{0,30}\\b(hasta que|en bucle|periodicamente)\\b",
+      "\\bmientras (duermo|no estoy|estoy fuera)\\b",
+      "\\bloop\\b"
+    ],
+    "no": [
+      "\\b(animacion|clip|sonido|musica|idle|audio)\\b"
+    ]
+  },
+  {
+    "skill": "dataviz",
+    "cuando": "una gráfica o visualización de datos",
+    "si": [
+      "\\bgraficas?\\b(?! (del juego|de la tarjeta|integrada))",
+      "\\bgraficos? (de|con|que|para) (barras|lineas|datos|tiempo|evolucion|comparar|dano|fps|balance|rendimiento)",
+      "\\b(un|en|haz|hazme|saca) graficos?\\b",
+      "\\bvisualiza\\w*\\b.{0,25}\\b(datos|dano|fps|balance|rendimiento|progresion|curva)\\b",
+      "\\bdashboard\\b|\\bpanel de datos\\b",
+      "\\bmapas? de calor\\b|\\bhistograma\\b|\\bdiagrama de (barras|sectores)\\b",
+      "\\bcurvas? de (dano|dificultad|progresion|balance|experiencia)\\b"
+    ],
+    "no": [
+      "\\btarjeta grafica\\b|\\bmotor grafico\\b"
+    ]
+  }
+]

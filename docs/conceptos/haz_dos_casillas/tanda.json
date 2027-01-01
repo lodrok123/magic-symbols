@@ -1,0 +1,86 @@
+{
+ "titulo": "El haz de 2 casillas: dos salas del Bosque 01",
+ "nota": "Con el haz a 2 casillas, de los puzles de la ruta que usan haz solo estos dos pierden todas sus soluciones previstas. Cada sala conserva su tamaño y su premio. Plano de arriba en casillas; esquema, no el aspecto final. Medido en simulación con el haz corto, sin jugar. El haz corto sigue apagado hasta que los valides.",
+ "fecha": "2026-12-29",
+ "puzles": [
+  {
+   "id": "tronco_hueco",
+   "titulo": "1 · Las cuatro antorchas: un hueco en medio",
+   "nivel": "Bosque 01, Las cuatro antorchas del tronco",
+   "etapa": "bosque01",
+   "filas": ["#########", ".TTJTT..E", ".......N.", "........."],
+   "leyenda": {
+    "T": {"color": "#c9a06a", "icono": "brasero", "texto": "antorcha de pared: arde 3 s, se pasa por delante"},
+    "N": {"color": "#7d8a6a", "icono": "N", "texto": "tótem que cuenta las que arden", "paso": "no"},
+    "E": {"color": "#7a5aa0", "icono": "epico", "texto": "cofre épico: sale con las cuatro ardiendo", "premio": true}
+   },
+   "textos": [
+    ["Qué cambia", ["Hoy son cuatro seguidas y arden 2 s. Pasan", "a ser dos y dos, y arden 3 s."]],
+    ["Qué enseña", ["El haz corto obliga a buscar el sitio: en", "el hueco, tienes dos a cada lado."]],
+    ["Lo que no llega", ["Un solo hechizo, ni con tres glifos. Ni", "cuatro Flechas de una misma página."]],
+    ["Soluciones", ["· Haz a un lado y Haz al otro", "· Flecha + Pulso a cada pareja", "· Haz a un lado, Flecha + Pulso al otro"]]
+   ],
+   "flechas": [
+    {"de": [3, 1], "a": [1, 1], "color": "naranja", "que": "primer Haz"},
+    {"de": [3, 1], "a": [5, 1], "color": "rojo", "que": "segundo Haz, antes de 3 s"}
+   ],
+   "objetivo": "Que el examen del haz siga siéndolo con 2 casillas: elegir bien dónde te pones.",
+   "antes": "Cuatro antorchas en la pared con un hueco en medio y un tótem que marca cuántas arden.",
+   "solucion": "Ponerse en el hueco, encender las dos de un lado y girarse a por las otras dos antes de que se apaguen.",
+   "fallo": "Desde la punta solo prenden dos y el tótem marca dos: el haz se queda corto. Si tardas en girarte, se apagan las primeras.",
+   "soluciones": [
+    {"pasos": [{"sello": "fuego", "glifos": ["haz"], "como": "a un lado, desde el hueco"}, {"sello": "fuego", "glifos": ["haz"], "como": "al otro lado, antes de 3 s"}]},
+    {"pasos": [{"sello": "fuego", "glifos": ["flecha", "pulso"], "como": "a una pareja"}, {"sello": "fuego", "glifos": ["flecha", "pulso"], "como": "a la otra"}]},
+    {"pasos": [{"sello": "fuego", "glifos": ["haz"], "como": "a una pareja, desde el hueco"}, {"sello": "fuego", "glifos": ["flecha", "pulso"], "como": "a la otra"}]}
+   ],
+   "analisis": {
+    "existe": "Todo: las antorchas, el tótem y el cofre. Es mover dos antorchas una casilla, correr el tótem y el cofre, y subir el tiempo de 2 a 3 s. Cabe en la misma sala.",
+    "falta": "Nada por construir.",
+    "riesgo": "El haz tarda 2 s en recargar y las antorchas duran 3: con una sola página queda algo menos de 1 s de margen, justo si hay que girarse y apuntar. Con varias páginas de Flecha y tirando muy seguido (cuatro tiros en 2,4 s) también sale.",
+    "mejora": "Si al jugarlo va justo, subir a 3,5 s; a cambio, las flechas seguidas lo tendrían más fácil.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "esquina_nicho",
+   "titulo": "2 · Las antorchas de la esquina: un nicho con dos",
+   "nivel": "Bosque 01, Las tres antorchas de la esquina (opcional)",
+   "etapa": "bosque01",
+   "filas": ["##########", "#C..######", "#..JmTT###", "#...######", "#...######", "...N......"],
+   "leyenda": {
+    "T": {"color": "#c9a06a", "icono": "brasero", "texto": "antorcha de pared, al fondo del nicho: arde 1 s", "paso": "no"},
+    "m": {"color": "#8f8a7c", "icono": "", "texto": "murete: no se pasa, la llama sí", "paso": "no"},
+    "N": {"color": "#7d8a6a", "icono": "N", "texto": "tótem que cuenta las que arden", "paso": "no"},
+    "C": {"color": "#b98a3a", "icono": "cofre", "texto": "cofre: sale con las dos ardiendo", "premio": true}
+   },
+   "textos": [
+    ["Qué cambia", ["Hoy son tres en escalera y el haz corto no", "llega. Pasan a ser dos en un nicho estrecho."]],
+    ["Qué enseña", ["El Rebote es del glifo, no de la Flecha: el", "Haz también rebota, y así llega más lejos."]],
+    ["Lo que no llega", ["El Haz recto: prende la primera y se queda", "corto. Flecha + Rebote: prende una."]],
+    ["Soluciones", ["· Haz + Rebote contra la pared del nicho", "· Haz + Pulso, pegada a la ventana", "· Flecha + Pulso, también desde lejos"]]
+   ],
+   "flechas": [
+    {"de": [3, 2], "a": [4.5, 2.5], "color": "naranja", "que": "Haz + Rebote contra la pared"},
+    {"de": [4.5, 2.5], "a": [6.2, 1.93], "color": "rojo", "que": "sale rebotado y alcanza la segunda"}
+   ],
+   "objetivo": "Enseñar que una forma hereda los glifos que le escribes: el haz también rebota.",
+   "antes": "Un nicho tras un murete, con dos antorchas en fila, y un tótem a la entrada. La nota de hoy se queda.",
+   "solucion": "Desde la ventana, lanzar el haz torcido contra la pared del nicho para que rebote y pase por las dos.",
+   "fallo": "El haz recto enciende la primera y no llega a la segunda: hace falta que recorra más camino.",
+   "soluciones": [
+    {"sello": "fuego", "glifos": ["haz", "rebote"], "como": "torcido, contra la pared del nicho"},
+    {"sello": "fuego", "glifos": ["haz", "pulso"], "como": "recto, pegada a la ventana"},
+    {"sello": "fuego", "glifos": ["flecha", "pulso"], "como": "a la primera antorcha, desde donde quieras"}
+   ],
+   "analisis": {
+    "existe": "Todo: las antorchas, el murete, el tótem y el cofre. Es rehacer los muros del rincón y quitar una antorcha. Cabe en la misma sala.",
+    "falta": "Nada por construir.",
+    "riesgo": "El Rebote ya no es obligatorio: con Pulso sale más fácil, porque no hay que apuntar torcido. El Haz + Rebote sale desde la casilla de la ventana, con unos 15 grados de margen en total según el cálculo del plano; desde la de detrás también, pero casi sin margen.",
+    "mejora": "Si quieres que enseñe solo el Rebote, habría que separar más las antorchas para que el Pulso no llegue. Es una idea, sin medir.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  }
+ ]
+}

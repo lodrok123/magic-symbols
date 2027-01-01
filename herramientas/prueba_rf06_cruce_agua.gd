@@ -1,15 +1,7 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RF06 del plan de reactividad (docs/PLAN_REACTIVIDAD_2026-12-14.md): entrar, estar, flotar y salir del agua, separados de la salpicadura.
 ## Controles del plan: una entrada y una salida por cruce; flotar diez segundos no repite la entrada; quitar las salpicaduras no altera la masa.
 ##   godot --headless --path . --script res://herramientas/prueba_rf06_cruce_agua.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _suelo_plano(raiz: Node, ancho: float, y: float) -> void:
@@ -86,5 +78,4 @@ func _initialize() -> void:
 	_ok("4 al volver a caer, la segunda entrada y nada más", int(con["entradas_final"]) == 2 and int(con["salidas_final"]) == 1 and con["senales"] == ["entra", "sale", "entra"], str(con["senales"]))
 	_ok("5 sin salpicaduras, los mismos cruces", sin["senales"] == con["senales"] and int(sin["entradas_final"]) == int(con["entradas_final"]) and int(sin["salidas_final"]) == int(con["salidas_final"]), str(sin["senales"]))
 	_ok("6 y la misma agua: la presentación no cambia la masa", is_equal_approx(float(sin["masa"]), float(con["masa"])), "con %.5f · sin %.5f" % [con["masa"], sin["masa"]])
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

@@ -1,0 +1,59 @@
+######################################
+######################################
+######################################
+######################....############
+######################....############
+######################~~~~############
+######################~~~~############
+###########.........##~~~~##.........#
+#........##.........##~~~~##....T....#
+#S...................................#
+#........#...........................#
+######################################
+; ======================================================================================================================
+;  Nivel de prueba HECHO A MANO (31/12/2026), fuera de la ruta: «La despensa», cuatro capturas de Gatipedro aceptadas por Pablo
+;  (docs/conceptos/gatipedros_terrafina/tanda.json). Escena: escenas/PruebaPtDespensaGatipedros.tscn · tools\probar_despensa_gatipedros.cmd
+;  Kit del principio de la cueva: sello de fuego, Flecha y 2 huecos por página.
+;  El camino son las filas 9 y 10; las cuatro situaciones quedan al NORTE de él, porque con la cámara A lo que hay al sur de Mid no se ve.
+;    1 · El dormilón (columnas 1..8): su única salida es la casilla 9,9, con sal.
+;    2 · El pasillo de dos bocas (fila 7, columnas 13..17): pasillo recto con un rincón abierto en cada punta; la sal, en el extremo oeste.
+;        Murete de media altura (fila 8, columnas 13..17). MEDIDO: sin la sal también se le atrapa (control 2c), y ensanchar a 2 no lo arregla: es la regla de acorralado, no el plano.
+;    3 · El de la otra orilla (filas 3 y 4, columnas 22..25): repisa de dos filas tras cuatro de agua; el gato en 22,4 y la jaula en 23,3,
+;        a un paso. Se tira desde la fila 9. Medido: con la jaula ahí la doble lo enjaula las 6 veces probadas; con repisa de una fila
+;        nunca o a veces (huye hacia el muro y se queda), y con la jaula a 2 o 3 casillas falla alguna.
+;    4 · El aguador (fila 7, columnas 30..34): como el 2, con agua; el brasero en la pared (32,8) y la sal en el extremo este. Medido: dos
+;        toques lo suelen dejar sin agua, pero a veces pisa lo que acaba de mojar al estornudar y la recupera (la prueba lo ha dado mal en unas pasadas y bien en otras).
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · T brasero · S inicio
+;
+; zona 1,8..9,10 cueva mezcla=0.8 rotulo=El_dormilón
+; zona 11,7..19,9 cueva mezcla=0.8 rotulo=El_pasillo_de_dos_bocas
+; zona 20,3..27,10 cueva mezcla=0.8 rotulo=El_de_la_otra_orilla
+; zona 28,7..36,9 cueva mezcla=0.8 rotulo=El_aguador
+;
+; pieza inicio entrada 1 9 mira=e
+;
+; pieza g1 gatopedro 6 9 dormido=si hambre=0 agua=0 nombre=dormilon
+; pieza s1 sal 9 9 forma=ranura dir=e
+;
+; hambre=18 en los tres despiertos: con 30 llega a 50 a los ~33 s y, hambriento, deja de apartarse de Mid y la acecha.
+; pieza g2 gatopedro 15 7 hambre=18 somnolencia=40 agua=0 paseo=1 nombre=paseante
+; pieza s2 sal 13 7 forma=ranura dir=e
+;
+; pieza g3 gatopedro 22 4 hambre=18 somnolencia=20 agua=60 nombre=lejano
+; pieza j1 jaula 23 3 dir=o
+;
+; pieza g4 gatopedro 32 7 hambre=18 agua=60 paseo=1 nombre=aguador
+; pieza br1 brasero 32 8 modelo=cueva luz=2.4
+; pieza s3 sal 34 7 forma=ranura dir=e
+;
+; Muretes de ruina (regla del 12/12): cierran el paso a pie, se ve y se dispara por encima. Fila 8 de los pasillos 2 y 4.
+; pieza mv2_0 decorado 13 8 modelo=ss_wall_half_04 bajo=si
+; pieza mv2_1 decorado 14 8 modelo=ss_wall_half_04 bajo=si
+; pieza mv2_2 decorado 15 8 modelo=ss_wall_half_04 bajo=si
+; pieza mv2_3 decorado 16 8 modelo=ss_wall_half_04 bajo=si
+; pieza mv2_4 decorado 17 8 modelo=ss_wall_half_04 bajo=si
+; pieza mv4_0 decorado 30 8 modelo=ss_wall_half_04 bajo=si
+; pieza mv4_1 decorado 31 8 modelo=ss_wall_half_04 bajo=si
+; pieza mv4_2 decorado 33 8 modelo=ss_wall_half_04 bajo=si
+; pieza mv4_3 decorado 34 8 modelo=ss_wall_half_04 bajo=si

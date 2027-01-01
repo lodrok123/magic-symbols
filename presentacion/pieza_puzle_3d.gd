@@ -1046,7 +1046,7 @@ func _e_reja(id: String, animar: bool, antes: String) -> void:
 				_tween.tween_callback(func() -> void:
 					estado = "abierta"                    # al terminar de bajar queda «abierta» (sin repetir sonido ni efecto)
 					estado_cambiado.emit("abierta")).set_delay(1.4)
-			_suena("compuerta_madera", animar)   # 6/12: reja de hierro → el sonido de antes (S10 es para piedra)
+			_suena("reja_hierro", animar)   # 22/12: clave propia; 6/12: reja de hierro → el sonido de antes (S10 es para piedra)
 			if _hay_fx(animar):
 				VfxPuzle3D.polvo(_fx_padre(), _fx_pos(Vector3(0, 0.15, 0)), 0.7)
 		"abierta":

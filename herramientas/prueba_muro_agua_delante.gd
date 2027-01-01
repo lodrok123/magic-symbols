@@ -1,9 +1,9 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba de que el MURO DE AGUA MOJA HACIA DELANTE (21/11, Pablo: «el muro de agua moja hacia delante, coherente con la rotura»).
 ##   godot --headless --path . --script res://herramientas/prueba_muro_agua_delante.gd
 ## Lanza agua + barrera + ᛁ (un muro) hacia +X y hacia +Z y comprueba: las casillas donde cae el agua (el charco de cruce que registra HechizoVivo) están por delante de las del muro y ninguna
 ## detrás; nunca son MÁS que las del muro (tope de legibilidad); el agua que entra en la simulación sale de ellas y el centro de lo mojado queda por delante del muro; con otra cosa delante
-## (pared) el agua se queda en la casilla del muro y no revienta; una barrera SIN ᛁ (no es muro) y una bola no cambian.
+## (pared) el agua se queda en la casilla del muro y no revienta; la barrera sola (que es un muro de una casilla) moja la suya y una bola no cambia.
 
 class MundoFalso extends Node3D:
 	var _lado: int = 20
@@ -16,17 +16,10 @@ class MundoFalso extends Node3D:
 		pass
 
 const LADO: int = 20
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: Jugador3D = null
 var _volumenes: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -36,8 +29,7 @@ func _initialize() -> void:
 	await _caso(Vector2i(5, 10), Vector3.RIGHT, {"barrera": 1, "linea_x": 2}, "+X, ᛁ×2")
 	await _contra_pared()
 	await _no_muro()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:
@@ -146,13 +138,13 @@ func _contra_pared() -> void:
 
 
 func _no_muro() -> void:
-	# una barrera sin ᛁ no es muro: su agua sigue en su casilla (sin desplazar)
+	# 27/12/2026: desde el 23/11 (Pablo) la barrera sola SÍ es un muro de una casilla por delante (`prueba_receta_v2`); su agua cae en las casillas de ese muro
 	_montar()
 	await process_frame
 	var h: Hechizo = _lanzar(Vector2i(5, 10), Vector3.RIGHT, {"barrera": 1})
 	var muro: Array = _del_muro()
 	var dest: Array = _destino()
-	_ok("3 una barrera sin ᛁ (no es muro) no desplaza el agua: cae en las casillas del volumen %s → %s" % [str(muro), str(dest)], not Lanzador3D.GeometriaV2.es_muro(h.geo()) and dest.size() == muro.size() and dest.all(func(c: Vector2i) -> bool: return muro.has(c)))
+	_ok("3 la barrera sola es un muro de una casilla por delante y el agua cae en ella %s → %s" % [str(muro), str(dest)], Lanzador3D.GeometriaV2.es_muro(h.geo()) and muro == [Vector2i(6, 10)] and dest.size() == muro.size() and dest.all(func(c: Vector2i) -> bool: return muro.has(c)))
 	# una bola de agua (sin barrera) tampoco
 	_montar()
 	await process_frame

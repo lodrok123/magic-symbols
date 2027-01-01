@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## E4 y E5 (Juego): el MOURO ESPECTRO con su MÁMOA (enemigos/mouro_espectro_3d.gd, objetos/mamoa_3d.gd) y la SANTA COMPAÑA (enemigos/santa_compana_3d.gd + anima_compana_3d.gd). Sin ventana, con un
 ## mundo falso (como prueba_contrato_enemigo) y el tiempo avanzado a mano a 1/60 s por paso: nada depende del reloj de la máquina. La jugadora es una subclase de `Jugador3D` que apunta lo que le
 ## hacen (daño, raíces, estados): lo que se comprueba es que los enemigos le piden lo que dice su diseño.
@@ -37,17 +37,10 @@ class JugadoraFalsa extends Jugador3D:
 
 var _mundo: Mundo3D = null
 var _jug: JugadoraFalsa = null
-var _fallos: int = 0
 var _mouros: Array = []
 var _procs: Array = []
 var _creados: Array = []
 var _muertos: int = 0                    ## veces que se emitió `Estado.enemigo_muerto`
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -71,8 +64,7 @@ func _initialize() -> void:
 	await _compana_niebla()
 	_piezas_de_mapa()
 	Sensacion3D.ACTIVA = sensacion_antes
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:
@@ -716,6 +708,8 @@ func _compana_toque_y_maldicion() -> void:
 	var viva: Array = sc.vivas()
 	_jug.position = (viva[1] as Node3D).position
 	_paso(0.2)
+	_ok("10 se les cruza: a los 0,2 s solo está el aviso (27/12, R6)", _jug.danos.is_empty() and _jug.estados.is_empty())
+	_paso(AnimaCompana3D.T_AVISO_TOQUE - 0.1)
 	_ok("10 se les cruza: 10 de daño y ralentizada 1,5 s", _jug.danos.size() >= 1 and _jug.danos[0] == 10.0 and _jug.estados.size() >= 1 and _jug.estados[0] == ["hielo", 1.5], "daño %s · estados %s" % [_jug.danos, _jug.estados])
 	await _limpiar()
 	# Maldición: atacan a una ánima que NO es el guía; solo el guía se gira y lanza una maldición con aviso.

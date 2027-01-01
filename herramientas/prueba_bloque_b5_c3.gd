@@ -5,6 +5,7 @@ extends "res://herramientas/escenario_base.gd"
 ##        que cruza un río). La previsión lo anuncia («vapor», «llamarada», «descarga») como entrada de suelo, sin cambiar nada.
 ##   C3 · ⧖ `retardo` ENTRE dos formas deja de ser carga: lo dibujado después es el HIJO (la siguiente forma de la página), que nace donde el proyectil se para (golpe o muro/alcance); sin orden o con ⧖
 ##        al principio/al final sigue siendo carga. El hijo se cobra con `Dano.K_HIJO` (una vez, aunque esté en dos finales).
+##        La Barrera está retirada: el hijo que se prueba es el MURO de hoy (ᛁ vertical, `linea_z`); el de fuego no bloquea, vive como zona marcada `muro_geo` y nace en la casilla de delante de donde para la flecha.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_bloque_b5_c3.gd
 
 const DT: float = 1.0 / 30.0
@@ -118,6 +119,11 @@ func _limpiar() -> void:
 			Terreno3D.estados.poner(c as Vector2i, String(e), false)
 	_avisos_vistos.clear()
 	await avanzar(2)                        # que los queue_free hayan salido del grupo antes de crear nada nuevo
+
+
+## Las zonas vivas de MURO (la barrera está retirada: el muro lo decide la ᛁ vertical, y el de fuego no tiene solidez, solo zona marcada `muro_geo`).
+func _muros() -> Array:
+	return lanzador._zonas_v2.filter(func(z: Variant) -> bool: return is_instance_valid(z) and not (z as Node).is_queued_for_deletion() and (z as Node).has_meta("muro_geo"))
 
 
 func _n_aviso(nombre: String) -> int:
@@ -383,80 +389,87 @@ func _b5_real() -> void:
 
 func _c3_puro() -> void:
 	var fuego: RuneData = _rune("fire")
-	var cont: Dictionary = {"flecha": 1, "retardo": 1, "barrera": 1}
-	var h: Hechizo = Hechizo.construir(fuego, cont, 1.0, false, ["flecha", "retardo", "barrera"])
+	var cont: Dictionary = {"flecha": 1, "retardo": 1, "linea_z": 1}
+	var h: Hechizo = Hechizo.construir(fuego, cont, 1.0, false, ["flecha", "retardo", "linea_z"])
 	var sola: Hechizo = Hechizo.construir(fuego, {"flecha": 1}, 1.0, false, ["flecha"])
-	_ok("C3 flecha + ⧖ + barrera: el PADRE es solo la flecha (sin barrera, sin carga)", h.glifos == {"flecha": 1} and is_equal_approx(h.retardo, 0.0) and is_equal_approx(h.solidez, 0.0) and h.viaja and h.proyectil,
+	_ok("C3 flecha + ⧖ + ᛁ: el PADRE es solo la flecha (sin muro, sin carga)",h.glifos == {"flecha": 1} and is_equal_approx(h.retardo, 0.0) and is_equal_approx(h.solidez, 0.0) and h.viaja and h.proyectil,
 		"glifos %s · retardo %.1f · solidez %.1f" % [str(h.glifos), h.retardo, h.solidez])
 	_ok("C3 y el padre es EXACTAMENTE la flecha sola (mismas cifras de daño, alcance y forma)", is_equal_approx(h.dano, sola.dano) and is_equal_approx(h.distancia_max, sola.distancia_max) and h.forma == sola.forma and h.semiejes.is_equal_approx(sola.semiejes))
-	_ok("C3 el hijo es la siguiente forma: la barrera", h.hijo_siguiente.get("glifos", {}) == {"barrera": 1} and h.hijo_siguiente.get("orden", []) == ["barrera"], str(h.hijo_siguiente))
+	_ok("C3 el hijo es la siguiente forma: el muro (ᛁ vertical)", h.hijo_siguiente.get("glifos", {}) == {"linea_z": 1} and h.hijo_siguiente.get("orden", []) == ["linea_z"], str(h.hijo_siguiente))
 	var fines_ok: bool = true
 	for ev in ["al_impactar", "al_detenerse"]:
 		var acc: Array = h.eventos.get(ev, []) as Array
-		fines_ok = fines_ok and acc.size() == 1 and String(acc[0]["accion"]) == "crear_hijo" and acc[0]["glifos_hijo"] == {"barrera": 1} and (acc[0]["salvo"] as Array).has("retorno")
+		fines_ok = fines_ok and acc.size() == 1 and String(acc[0]["accion"]) == "crear_hijo" and acc[0]["glifos_hijo"] == {"linea_z": 1} and (acc[0]["salvo"] as Array).has("retorno")
 	_ok("C3 el hijo está en los dos finales (al_impactar y al_detenerse, que no saltan a la vez)", fines_ok, str(h.eventos))
 	_ok("C3 y solo UNO cuenta como hijo previsto (K_HIJO una vez)", Dano.hijos_previstos(h) == 1, str(Dano.hijos_previstos(h)))
 	_ok("C3 el coste del padre = el de la flecha sola × (1 + K_HIJO) (%.2f contra %.2f)" % [h.coste_tinta, sola.coste_tinta * (1.0 + Dano.K_HIJO)], absf(h.coste_tinta - sola.coste_tinta * (1.0 + Dano.K_HIJO)) < 0.01 and h.coste_tinta > sola.coste_tinta)
 	# Todo lo que NO es el disparador: sigue siendo carga, igual que siempre.
 	var sin_orden: Hechizo = Hechizo.construir(fuego, cont, 1.0)
-	_ok("C3 sin orden de dibujo ⧖ sigue siendo CARGA (la receta es un multiconjunto: flecha+barrera fundidas, +1 s de espera)", is_equal_approx(sin_orden.retardo, 1.0) and sin_orden.hijo_siguiente.is_empty() and sin_orden.eventos.is_empty() and sin_orden.glifos.has("retardo"))
-	for caso in [["retardo", "flecha", "barrera"], ["flecha", "barrera", "retardo"], ["flecha", "retardo"], ["retardo", "flecha"], ["barrera", "retardo", "flecha"], ["flecha", "retardo", "altura"], ["flecha", "retardo", "repeticion"]]:
+	_ok("C3 sin orden de dibujo ⧖ sigue siendo CARGA (la receta es un multiconjunto: flecha+ᛁ fundidas, +1 s de espera)", is_equal_approx(sin_orden.retardo, 1.0) and sin_orden.hijo_siguiente.is_empty() and sin_orden.eventos.is_empty() and sin_orden.glifos.has("retardo"))
+	for caso in [["retardo", "flecha", "linea_z"], ["flecha", "linea_z", "retardo"], ["flecha", "retardo"], ["retardo", "flecha"], ["linea_z", "retardo", "flecha"], ["flecha", "retardo", "altura"], ["flecha", "retardo", "repeticion"]]:
 		var cc: Dictionary = {}
 		for g in caso:
 			cc[g] = int(cc.get(g, 0)) + 1
 		var hc: Hechizo = Hechizo.construir(fuego, cc, 1.0, false, caso)
 		_ok("C3 %s no es disparador: sigue siendo carga (retardo %.0f) y sin hijo" % [str(caso), hc.retardo], is_equal_approx(hc.retardo, 1.0) and hc.hijo_siguiente.is_empty() and Dano.hijos_previstos(hc) == 0)
 	# Variantes que sí lo son.
-	var h2: Hechizo = Hechizo.construir(fuego, {"flecha": 2, "retardo": 1, "barrera": 1}, 1.0, false, ["flecha", "flecha", "retardo", "barrera"])
-	_ok("C3 flecha + flecha + ⧖ + barrera: el padre lleva las dos flechas (alcance de dos) y el hijo la barrera", h2.glifos == {"flecha": 2} and h2.hijo_siguiente["glifos"] == {"barrera": 1} and is_equal_approx(h2.distancia_max, Hechizo.construir(fuego, {"flecha": 2}).distancia_max))
+	var h2: Hechizo = Hechizo.construir(fuego, {"flecha": 2, "retardo": 1, "linea_z": 1}, 1.0, false, ["flecha", "flecha", "retardo", "linea_z"])
+	_ok("C3 flecha + flecha + ⧖ + ᛁ: el padre lleva las dos flechas (alcance de dos) y el hijo el muro", h2.glifos == {"flecha": 2} and h2.hijo_siguiente["glifos"] == {"linea_z": 1}and is_equal_approx(h2.distancia_max, Hechizo.construir(fuego, {"flecha": 2}).distancia_max))
 	var h3: Hechizo = Hechizo.construir(fuego, {"flecha": 2, "retardo": 1}, 1.0, false, ["flecha", "retardo", "flecha"])
 	_ok("C3 flecha + ⧖ + flecha: el hijo es otra flecha", h3.glifos == {"flecha": 1} and h3.hijo_siguiente["glifos"] == {"flecha": 1})
-	var h4: Hechizo = Hechizo.construir(fuego, {"flecha": 1, "retardo": 1, "barrera": 1, "altura": 1}, 1.0, false, ["flecha", "retardo", "barrera", "levitacion"])
-	_ok("C3 el hijo lleva TODO lo que se dibuja después (barrera + altura) y el alias ᛏ se resuelve", h4.hijo_siguiente["glifos"] == {"barrera": 1, "altura": 1} and h4.hijo_siguiente["orden"] == ["barrera", "altura"], str(h4.hijo_siguiente))
-	var h5: Hechizo = Hechizo.construir(fuego, {"retardo": 2, "flecha": 1, "barrera": 1}, 1.0, false, ["retardo", "flecha", "retardo", "barrera"])
-	_ok("C3 con un ⧖ al principio (carga) y otro entre dos formas: el primero carga al padre y el segundo es el disparador", is_equal_approx(h5.retardo, 1.0) and h5.glifos == {"retardo": 1, "flecha": 1} and h5.hijo_siguiente["glifos"] == {"barrera": 1})
-	var h6: Hechizo = Hechizo.construir(fuego, {"flecha": 2, "retardo": 2, "barrera": 1}, 1.0, false, ["flecha", "retardo", "flecha", "retardo", "barrera"])
+	var h4: Hechizo = Hechizo.construir(fuego, {"flecha": 1, "retardo": 1, "linea_z": 1, "altura": 1}, 1.0, false, ["flecha", "retardo", "linea_z", "levitacion"])
+	_ok("C3 el hijo lleva TODO lo que se dibuja después (ᛁ + altura) y el alias ᛏ se resuelve", h4.hijo_siguiente["glifos"] == {"linea_z": 1, "altura": 1} and h4.hijo_siguiente["orden"] == ["linea_z", "altura"], str(h4.hijo_siguiente))
+	var h5: Hechizo = Hechizo.construir(fuego, {"retardo": 2, "flecha": 1, "linea_z": 1}, 1.0, false, ["retardo", "flecha", "retardo", "linea_z"])
+	_ok("C3 con un ⧖ al principio (carga) y otro entre dos formas: el primero carga al padre y el segundo es el disparador", is_equal_approx(h5.retardo, 1.0) and h5.glifos == {"retardo": 1, "flecha": 1} and h5.hijo_siguiente["glifos"] == {"linea_z": 1})
+	var h6: Hechizo = Hechizo.construir(fuego, {"flecha": 2, "retardo": 2, "linea_z": 1}, 1.0, false, ["flecha", "retardo", "flecha", "retardo", "linea_z"])
 	var nieto: Hechizo = Hechizo.construir(fuego, h6.hijo_siguiente["glifos"] as Dictionary, 1.0, false, h6.hijo_siguiente["orden"] as Array)
-	_ok("C3 encadenado (ᛇ ⧖ ᛇ ⧖ ᛜ): el hijo de la página es otra flecha con SU propio hijo (la barrera): padre → hijo → nieto", h6.glifos == {"flecha": 1} and nieto.glifos == {"flecha": 1} and nieto.hijo_siguiente["glifos"] == {"barrera": 1},
+	_ok("C3 encadenado (ᛇ ⧖ ᛇ ⧖ ᛁ): el hijo de la página es otra flecha con SU propio hijo (el muro): padre → hijo → nieto", h6.glifos == {"flecha": 1} and nieto.glifos == {"flecha": 1} and nieto.hijo_siguiente["glifos"] == {"linea_z": 1},
 		"%s · %s" % [str(h6.hijo_siguiente), str(nieto.hijo_siguiente)])
 	# La receta del lanzador lleva el orden hasta el Hechizo.
 	var receta := Lanzador3D.Receta3D.new(Vector2.RIGHT)
-	for g in ["flecha", "retardo", "barrera"]:
+	for g in ["flecha", "retardo", "linea_z"]:
 		receta.apply(g)
 	var hr: Hechizo = receta.hechizo(fuego)
-	_ok("C3 Receta3D: el orden de dibujo llega hasta el hijo (la caché distingue el orden)", hr.hijo_siguiente.get("glifos", {}) == {"barrera": 1} and receta._clave() != Lanzador3D.Receta3D.new(Vector2.RIGHT)._clave())
+	_ok("C3 Receta3D: el orden de dibujo llega hasta el hijo (la caché distingue el orden)", hr.hijo_siguiente.get("glifos", {}) == {"linea_z": 1}and receta._clave() != Lanzador3D.Receta3D.new(Vector2.RIGHT)._clave())
 	# Una copia independiente (el lanzador copia el hechizo antes de lanzarlo): el hijo viaja con ella.
 	_ok("C3 `copiar` conserva el hijo (el lanzador lanza una copia)", h.copiar().hijo_siguiente == h.hijo_siguiente and h.copiar().eventos.get("al_impactar", []).size() == 1)
 
 
 func _c3_vuelo() -> void:
 	await _limpiar()
-	var h: Hechizo = Hechizo.construir(_rune("fire"), {"flecha": 1, "retardo": 1, "barrera": 1}, 1.0, false, ["flecha", "retardo", "barrera"]).con({"distancia_max": 3.8, "gravedad": 0.0})
+	var h: Hechizo = Hechizo.construir(_rune("fire"), {"flecha": 1, "retardo": 1, "linea_z": 1}, 1.0, false, ["flecha", "retardo", "linea_z"]).con({"distancia_max": 3.8, "gravedad": 0.0})
 	var c3: Vector2i = _libre + Vector2i(3, 0)
-	var nacidos: Array = []              # los HechizoVivo que nacen, medidos al entrar en el árbol (el hijo de una barrera se borra enseguida: su SolidezV2 es la que vive)
+	var nacidos: Array = []              # los HechizoVivo que nacen, medidos al entrar en el árbol (el hijo de un muro se borra enseguida: su zona es la que vive)
 	var al_nacer: Callable = func(n: Node) -> void:
 		if n is HechizoVivo:
-			nacidos.append({"profundidad": (n as HechizoVivo).h.profundidad, "solidez": (n as HechizoVivo).h.solidez, "elemento": (n as HechizoVivo).h.elemento, "viaja": (n as HechizoVivo).h.viaja})
+			nacidos.append({"profundidad": (n as HechizoVivo).h.profundidad, "muro": (n as HechizoVivo).h.muro_geo, "elemento": (n as HechizoVivo).h.elemento, "viaja": (n as HechizoVivo).h.viaja})
 	lanzador.child_entered_tree.connect(al_nacer)
 	# (a) la flecha golpea a un goblin: el hijo nace en el punto del golpe
 	var g: Combate3D = _goblin(c3)
 	await avanzar(2)
 	var solideces0: int = lanzador._solideces_v2.size()
-	var zonas0: int = lanzador._zonas_v2.size()
+	var muros0: int = _muros().size()
 	nacidos.clear()
 	var v: HechizoVivo = _flecha(h)
 	_volar(v)
 	var causa_a: String = v.motivo_fin
+	var p_fin: Vector3 = v.p                             # la flecha se borra al acabar
 	var finales_a: Array = v.finales_vistos.duplicate()
 	_ok("C3 vuelo: la flecha para por GOLPE y salta al_impactar", causa_a == "golpe" and finales_a == ["al_impactar"], "%s %s" % [causa_a, str(finales_a)])
 	await avanzar(2)
 	var hijos: Array = nacidos.filter(func(d: Dictionary) -> bool: return int(d["profundidad"]) == 1)
-	_ok("C3 vuelo: nace UN hijo, de profundidad 1, y es una BARRERA del elemento del padre (fuego), no otra flecha", hijos.size() == 1 and float(hijos[0]["solidez"]) > 0.0 and String(hijos[0]["elemento"]) == "fuego" and not bool(hijos[0]["viaja"]),
+	_ok("C3 vuelo: nace UN hijo, de profundidad 1, y es un MURO del elemento del padre (fuego), no otra flecha", hijos.size() == 1 and bool(hijos[0]["muro"]) and String(hijos[0]["elemento"]) == "fuego" and not bool(hijos[0]["viaja"]),
 		"nacidos %s" % str(nacidos))
-	_ok("C3 vuelo: la barrera del hijo existe de verdad (una SolidezV2 y la llama de la barrera de fuego)", lanzador._solideces_v2.size() == solideces0 + 1 and lanzador._zonas_v2.size() > zonas0, "solideces %d→%d · zonas %d→%d" % [solideces0, lanzador._solideces_v2.size(), zonas0, lanzador._zonas_v2.size()])
-	var sol: Lanzador3D.SolidezV2 = lanzador._solideces_v2.back() if not lanzador._solideces_v2.is_empty() else null
-	_ok("C3 vuelo: nace en el punto del impacto (la casilla del goblin, o una pegada)", sol != null and (sol.celdas.has(c3) or sol.celdas.has(c3 - Vector2i(1, 0))), str(sol.celdas.keys()) if sol != null else "sin solidez")
-	_ok("C3 vuelo: el padre no dejó su propia barrera ni su zona al pararse como flecha de fuego «normal» con barrera fundida (solo UNA solidez en total)", lanzador._solideces_v2.size() == solideces0 + 1)
+	# El muro de fuego no tiene solidez (no bloquea: solo quema): lo que vive es su zona, marcada `muro_geo`.
+	var muros: Array = _muros()
+	_ok("C3 vuelo: el muro del hijo existe de verdad (una zona de muro de fuego, sin solidez)", muros.size() == muros0 + 1 and (muros.back() as Lanzador3D.ZonaV2).elemento == "fuego" and lanzador._solideces_v2.size() == solideces0,
+		"muros %d→%d · solideces %d→%d" % [muros0, muros.size(), solideces0, lanzador._solideces_v2.size()])
+	var fin: Vector2i = Terreno3D.celda_de(p_fin)
+	var delante: Vector2i = Terreno3D.celda_de(p_fin + ESTE * HechizoVivo.DESPLAZA_HIJO_U) + Vector2i(1, 0)        # el muro nace en la casilla de delante de donde nace el hijo
+	var celdas_muro: Array = (muros.back() as Lanzador3D.ZonaV2).celdas.keys() if not muros.is_empty() else []
+	_ok("C3 vuelo: nace en el punto del impacto (la casilla de delante de donde paró la flecha, junto al goblin)", (fin == c3 or fin == c3 - Vector2i(1, 0)) and celdas_muro == [delante],
+		"fin %s · goblin %s · muro %s · esperado %s" % [str(fin), str(c3), str(celdas_muro), str(delante)])
+	_ok("C3 vuelo: el padre no dejó su propio muro al pararse como flecha de fuego (solo UN muro en total)", _muros().size() == muros0 + 1)
 	await _limpiar()
 	# (b) sin golpear a nadie: llega a su alcance y el hijo nace donde acaba (al_detenerse)
 	var v2: HechizoVivo = _flecha(h)
@@ -464,17 +477,17 @@ func _c3_vuelo() -> void:
 	var causa_b: String = v2.motivo_fin
 	var finales_b: Array = v2.finales_vistos.duplicate()
 	await avanzar(2)
-	_ok("C3 vuelo: sin blanco, la flecha acaba por alcance (al_detenerse) y también deja su barrera", causa_b == "alcance" and finales_b == ["al_detenerse"] and lanzador._solideces_v2.size() == 1, "%s %s · solideces %d" % [causa_b, str(finales_b), lanzador._solideces_v2.size()])
+	_ok("C3 vuelo: sin blanco, la flecha acaba por alcance (al_detenerse) y también deja su muro", causa_b == "alcance" and finales_b == ["al_detenerse"] and _muros().size() == 1, "%s %s · muros %d" % [causa_b, str(finales_b), _muros().size()])
 	await _limpiar()
 	# (c) el padre solo es flecha: sin ⧖ (la misma flecha sin hijo) no deja nada
 	var h_sola: Hechizo = Hechizo.construir(_rune("fire"), {"flecha": 1}, 1.0, false, ["flecha"]).con({"distancia_max": 3.8, "gravedad": 0.0})
 	var v3: HechizoVivo = _flecha(h_sola)
 	_volar(v3)
 	await avanzar(2)
-	_ok("C3 control: la flecha sola no deja barrera", lanzador._solideces_v2.is_empty())
+	_ok("C3 control: la flecha sola no deja muro", lanzador._solideces_v2.is_empty() and _muros().is_empty())
 	await _limpiar()
 	# (d) un proyectil que VUELVE a la mano (retorno) no deja el hijo al recogerlo
-	var h_ret: Hechizo = Hechizo.construir(_rune("fire"), {"flecha": 1, "retardo": 1, "barrera": 1, "retorno": 1}, 1.0, false, ["flecha", "retorno", "retardo", "barrera"]).con({"distancia_max": 3.0, "gravedad": 0.0})
+	var h_ret: Hechizo = Hechizo.construir(_rune("fire"), {"flecha": 1, "retardo": 1, "linea_z": 1, "retorno": 1}, 1.0, false, ["flecha", "retorno", "retardo", "linea_z"]).con({"distancia_max": 3.0, "gravedad": 0.0})
 	var v4: HechizoVivo = _flecha(h_ret)
 	var pasos: int = 0
 	while v4.activo and pasos < 900:
@@ -482,11 +495,11 @@ func _c3_vuelo() -> void:
 		pasos += 1
 	var causa_d: String = v4.motivo_fin
 	await avanzar(2)
-	_ok("C3 vuelo: con ᛃ retorno el proyectil acaba al volver a la mano y NO deja el hijo allí (causa «retorno» excluida)", causa_d == "retorno" and lanzador._solideces_v2.is_empty(), "%s · solideces %d" % [causa_d, lanzador._solideces_v2.size()])
+	_ok("C3 vuelo: con ᛃ retorno el proyectil acaba al volver a la mano y NO deja el hijo allí (causa «retorno» excluida)", causa_d == "retorno" and lanzador._solideces_v2.is_empty() and _muros().is_empty(), "%s · muros %d" % [causa_d, _muros().size()])
 	await _limpiar()
 	# (e) el hijo hereda la potencia (sobrecarga) y el pigmento del padre
-	var hp: Hechizo = Hechizo.construir(_rune("fire"), {"flecha": 1, "retardo": 1, "barrera": 1}, 1.0, false, ["flecha", "retardo", "barrera"])
-	var base_hijo: float = Hechizo.construir(_rune("fire"), {"barrera": 1}).dano
+	var hp: Hechizo = Hechizo.construir(_rune("fire"), {"flecha": 1, "retardo": 1, "linea_z": 1}, 1.0, false, ["flecha", "retardo", "linea_z"])
+	var base_hijo: float = Hechizo.construir(_rune("fire"), {"linea_z": 1}).dano
 	hp.dano *= 2.0
 	hp.potencia = 1.5
 	var vp: HechizoVivo = HechizoVivo.preparar(hp, lanzador)
@@ -499,21 +512,25 @@ func _c3_vuelo() -> void:
 
 func _c3_tinta_y_prevision() -> void:
 	await _limpiar()
-	# Por el camino REAL del libro: la página dibujada en ese orden lanza la flecha y la barrera nace al impactar.
-	var salio: bool = lanzar("fuego", ["flecha", "retardo", "barrera"], ESTE)
-	_ok("C3 libro: la página flecha + ⧖ + barrera se lanza", salio)
-	await avanzar_s(2.0)
-	_ok("C3 libro: la barrera del hijo se levantó donde acabó la flecha", lanzador._solideces_v2.size() == 1, "solideces %d" % lanzador._solideces_v2.size())
+	# Por el camino REAL del libro: la página dibujada en ese orden lanza la flecha y el muro nace al impactar.
+	colocar_jugador(_libre)                              # desde el claro, como los vuelos de arriba
+	await avanzar(2)
+	var salio: bool = lanzar("fuego", ["flecha", "retardo", "linea_z"], ESTE)
+	_ok("C3 libro: la página flecha + ⧖ + ᛁ se lanza", salio)
+	var t_libro: float = reloj.t
+	while _muros().is_empty() and reloj.t - t_libro < 4.0:          # la flecha vuela sus 4 casillas a 4 u/s: tarda algo más de 2 s
+		await process_frame
+	_ok("C3 libro: el muro del hijo se levantó donde acabó la flecha", _muros().size() == 1, "muros %d a los %.2f s" % [_muros().size(), reloj.t - t_libro])
 	await _limpiar()
 	# La previsión de esa página no lanza ni crea hijos.
 	colocar_jugador(_libre)
-	_preparar("fuego", ["flecha", "retardo", "barrera"])
+	_preparar("fuego", ["flecha", "retardo", "linea_z"])
 	var nodos_antes: int = lanzador.get_children().filter(func(n: Node) -> bool: return n is HechizoVivo).size()
 	PrevisionHechizo.olvidar()
 	var prev: Array[Dictionary] = PrevisionHechizo.prever(lanzador, lanzador._preparado, jugador.position, ESTE)
 	var nodos_despues: int = lanzador.get_children().filter(func(n: Node) -> bool: return n is HechizoVivo).size()
-	_ok("C3 previsión de la página con «al impactar»: no crea nodos ni solideces (en seco) y no revienta", nodos_antes == nodos_despues and lanzador._solideces_v2.is_empty() and prev is Array)
+	_ok("C3 previsión de la página con «al impactar»: no crea nodos ni solideces (en seco) y no revienta", nodos_antes == nodos_despues and lanzador._solideces_v2.is_empty() and _muros().is_empty() and prev is Array)
 	var h_prev: Hechizo = lanzador.hechizo_de(lanzador._preparado)
-	_ok("C3 el Hechizo preparado lleva el hijo y el recargo K_HIJO en su tinta", h_prev.hijo_siguiente.get("glifos", {}) == {"barrera": 1} and Dano.hijos_previstos(h_prev) == 1)
+	_ok("C3 el Hechizo preparado lleva el hijo y el recargo K_HIJO en su tinta", h_prev.hijo_siguiente.get("glifos", {}) == {"linea_z": 1} and Dano.hijos_previstos(h_prev) == 1)
 	lanzador._cancelar_modo()
 	await _limpiar()

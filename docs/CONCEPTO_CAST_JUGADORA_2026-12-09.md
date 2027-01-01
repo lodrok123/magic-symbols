@@ -33,7 +33,7 @@ Es la identidad del juego (dibujar glifos en un libro) llevada al cuerpo. Encaja
 
 1. **El libro siempre en la mano izquierda, abierto hacia fuera.** Nunca a dos manos al soltar. Se acaba la pelea entre `BrazoLibro3D` y los clips: los clips nuevos ya traen el libro.
 2. **Tres gestos, no uno por forma.** Uno por **origen** de cast point (`mano_libre`, `manos_alto`, `suelo_delante`); la forma y el elemento los modulan con tiempo y VFX, no con clips nuevos.
-3. **Silueta primero.** La figura mide ~75 px (PERSONAJE.md): cada pose clave tiene que leerse en negro sobre gris. Brazo extendido lejos del cuerpo, capucha y capa marcando la dirección.
+3. **Silueta primero.** La figura mide ~75 px: cada pose clave tiene que leerse en negro sobre gris. Brazo extendido lejos del cuerpo, capucha y capa marcando la dirección.
 4. **Disparo rápido, salida larga.** Pulsar → disparo ≤ 0,35 s en proyectiles (≤ 0,5 s en tierra). La lentitud se pone **después** del disparo (recuperación), y la recuperación se cancela al moverse o lanzar otra vez.
 5. **El cuerpo vende el golpe.** En el disparo, 2–3 fotogramas congelados (hold), impulso a los muelles de la capa (`CapaMuelles3D`) y paso hacia atrás de 3–5 cm. Sin tocar malla, pelo ni orejas de la base: solo la ropa reacciona.
 6. **La tinta es la constante, el elemento es el color.** El hilo, el trazo y el cierre son iguales en todos los elementos; cambian color, textura del hilo y sonido de la suelta.

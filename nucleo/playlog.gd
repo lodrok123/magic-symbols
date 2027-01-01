@@ -76,6 +76,15 @@ static func event(tipo: String, datos: Dictionary = {}) -> void:
 	_file.flush()
 
 
+## 01/01/2027: la receta de un hechizo para el registro: los nombres de sus glifos (repetidos si hay varios). La usa quien apunta un golpe, para saber con qué se golpeó.
+static func glifos_de(hechizo: Object) -> Array:
+	var out: Array = []
+	var contadores: Dictionary = hechizo.get("glifos")
+	for g: Variant in contadores:
+		for i: int in int(contadores[g]):
+			out.append(String(g))
+	return out
+
 ## Pide al nivel que escriba su resumen de tiempos (si lo hay).
 static func volcar() -> void:
 	if volcado.is_valid():
@@ -88,6 +97,8 @@ static func _abrir() -> void:
 	DirAccess.make_dir_recursive_absolute(CARPETA)
 	var marca: String = Time.get_datetime_string_from_system().replace(":", "-")
 	var ruta: String = "%s/run_%s.jsonl" % [CARPETA, marca]
+	if FileAccess.file_exists(ruta):
+		ruta = "%s/run_%s_%d.jsonl" % [CARPETA, marca, OS.get_process_id()]      # 27/12/2026: dos copias arrancadas en el mismo segundo escribían en el mismo archivo y se lo estropeaban
 	_file = FileAccess.open(ruta, FileAccess.WRITE)
 	if _file == null:
 		push_warning("PlayLog: no se pudo abrir %s" % ruta)

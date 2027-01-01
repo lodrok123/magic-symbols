@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RF04 (15/12/2026, docs/PLAN_REACTIVIDAD_2026-12-14.md): resolver el impacto POR PARTE, solo donde cambia el resultado. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_rf04_partes.gd
 ## Primer uso: cuenco (contenido / recipiente). Segundo uso: molino (palas / eje). Controles del plan: un área que toca dos partes consume una vez; sin pedir
@@ -7,15 +7,8 @@ extends SceneTree
 const FUEGO := preload("res://nucleo/fire_rune.tres")
 const AGUA := preload("res://nucleo/water_rune.tres")
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _mundo: Node3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _cuenco(x: int, por_partes: bool) -> Reactivo3D:
@@ -156,5 +149,4 @@ func _initialize() -> void:
 		"%s · %s" % [m2.parte_en(m2.to_global(Vector3(0.0, cy2, 0.62))), m2.parte_en(m2.to_global(Vector3(0.62, cy2 - 0.5, 0.0)))])
 
 	Terreno3D.estados.limpiar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

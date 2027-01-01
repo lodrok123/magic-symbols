@@ -1,15 +1,7 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Titan3D (14/10): el titán procedural se construye, es del tamaño pensado, lleva su pueblo y su castillo, y es repetible con la
 ## misma semilla. Sin ventana. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_titan.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _caja_total(t: Titan3D) -> AABB:
@@ -78,5 +70,4 @@ func _initialize() -> void:
 	await process_frame
 	await process_frame
 	_ok("9 construir() de nuevo no deja nodos de más", t.get_child_count() == antes, "%d -> %d" % [antes, t.get_child_count()])
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

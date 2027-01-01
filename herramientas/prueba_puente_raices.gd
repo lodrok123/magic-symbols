@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 23/11 (fase 1 del PUENTE DE RAÍCES, modelos provisionales): un `bancal modelo=tocon` (tocón seco sobre tierra) que al mojarse germina y, con la regla `cuando=tocon.germino hace=raices.tender`,
 ## tiende un `puente estilo=raices` (PuenteRaices3D) sobre el agua, tramo a tramo desde el tocón. Lo que se prueba, con el mundo falso de prueba_puzle_condiciones (sin GPU: lo visual NO se mira):
 ##   1 · parseo de las claves nuevas (`modelo=tocon`, `estilo`, `tendido_si`, `dir`) y avisos de las malas
@@ -38,22 +38,13 @@ const TXT: String = """
 ; puzle crece cuando=tocon.germino hace=raices.tender
 """
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
 	_parseo()
 	await _bancal_y_puente()
 	await _losas()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _parseo() -> void:

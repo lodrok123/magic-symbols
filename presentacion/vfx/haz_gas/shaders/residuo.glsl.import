@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://chvesxcw28gli"
+path="res://.godot/imported/residuo.glsl-c9a55473c3cabae0d539ad1909e6e3d9.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/residuo.glsl"
+dest_files=["res://.godot/imported/residuo.glsl-c9a55473c3cabae0d539ad1909e6e3d9.res"]
+
+[params]
+

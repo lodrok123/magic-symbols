@@ -1,7 +1,7 @@
 class_name ImpactoAguaToy
-extends Node3D
+extends "res://presentacion/vfx/toy/impacto_toy_variantes.gd"
 
-## SALPICADURA DEL AGUA «TOY» (3/11/2026, fase 1 de docs/PROPUESTA_AGUA_TOY_2026-11-02.md; el equivalente de ImpactoFuegoToy). Misma API: `crear(variante, normal, radio)`, `tiempo()`, `duracion()`,
+## SALPICADURA DEL AGUA «TOY» (3/11/2026, fase 1; el equivalente de ImpactoFuegoToy). Misma API: `crear(variante, normal, radio)`, `tiempo()`, `duracion()`,
 ## `avanzar_a(t)`, `lanzar()` / `morir()` (contrato de EfectoVfx3D). Es AGUA: mezcla normal, sin luz, sin destello, sin aditivo. Todo se libera solo.
 ## Lo que lleva (GOLPE, contra una pared o el suelo; `normal` = normal de la superficie hacia fuera):
 ##   · CORONA DE GOTAS: un MultiMesh movido por la CPU (agua_gota.gdshader) con gotas que salen del punto de impacto HACIA FUERA, en el hemisferio de la normal (más abiertas que altas: corona baja),
@@ -22,7 +22,6 @@ const AguaMallas = preload("res://presentacion/vfx/toy/agua_mallas.gd")
 ##   (c) 0,45 - 0,95 s las lenguas se CURVAN HACIA FUERA y se inclinan como cuernos; de 0,8 a 1,45 s caen y se acortan
 ##   (d) 0,6 - 1,7 s   charco grande con anillos de ondas (agua_onda.gdshader) que se expande y se desvanece; gotas que salen hacia fuera (0,78 - 1,0 s) y caen
 ## Solo suelo (la normal siempre es arriba). Sin luces, sin aditivo; ≤ 90 instancias de MultiMesh (gotas + lenguas + espuma) y 8 mallas (4 con material de agua propio).
-enum Variante { GOLPE, FIN, REBOTE, AREA }
 
 ## Por variante: nº de gotas, de burbujas, tamaño de la lámina (× radio), radio del anillo (× radio), nº de anillos, nº de bocanadas de vaho, duración (s).
 const PARAMS: Dictionary = {
@@ -35,10 +34,8 @@ const N_COLUMNAS_AREA: int = 5
 const N_ESPUMA_AREA: int = 8 + 3 * 5
 const T_ESTALLIDO_AREA: float = 0.2
 ## Una superficie cuenta como SUELO (los anillos de ondas solo van ahí) si su normal apunta hacia arriba (cos ≥ 0,7 ≈ 45°); si no, es PARED (o techo): gotas que caen, lámina, mancha húmeda y, si llegan, un charquito en el suelo.
-const COS_SUELO: float = 0.7
 const T_ESPUMA: float = 0.45              ## s que dura cada bocanada de espuma de la corona
 const T_CHARCO: float = 0.34              ## s a los que aparece el charquito del suelo tras un golpe en una pared
-const GRAVEDAD: float = 9.8
 const ROZAMIENTO: float = 0.6
 const COS_ABERTURA: float = 0.18          ## cos del ángulo máximo respecto a la normal (≈ 80°): la corona sale abierta; todas las gotas quedan en el hemisferio de la normal
 const ONDAS_EXTRA: int = 2               ## anillos que salen detrás del primero en el GOLPE (25/11/2026, de ToonWater)
@@ -47,16 +44,11 @@ const T_LAMINA: float = 0.2              ## s que dura la lámina de salpicadura
 
 ## true: el agua cae sobre algo que ARDE; con `HumoRegla.capas["vapor"]` encendida levanta vapor (nada lo pone en el juego todavía: lo pone quien sepa que hay fuego; el lab lo pone con la tecla 8).
 var sobre_fuego: bool = false
-@export var variante: Variante = Variante.GOLPE
-@export var normal: Vector3 = Vector3.UP
-@export_range(0.05, 4.0, 0.01, "or_greater") var radio: float = 0.4
 ## Altura (m) bajo el punto de la FIN a la que se supone el suelo: las gotas que caen hasta ahí desaparecen.
 @export var altura_suelo: float = 0.7
 
-var _t: float = -1.0
 var _p: Dictionary = {}
 var _dur: float = 0.8
-var _plano: Node3D = null
 var _lamina: MeshInstance3D = null
 var _anillo: MeshInstance3D = null
 var _ondas_extra: Array = []            ## GOLPE en suelo: los anillos escalonados (meta t0 = su retraso)
@@ -85,13 +77,6 @@ static func crear(var_: Variante, normal_: Vector3, radio_: float) -> ImpactoAgu
 	return i
 
 
-## Se llama ANTES de añadirlo al árbol. La FIN siempre sube (normal arriba).
-func configurar(var_: Variante, normal_: Vector3, radio_: float) -> void:
-	variante = var_
-	normal = Vector3.UP if var_ == Variante.FIN or var_ == Variante.AREA or normal_.length() < 0.001 else normal_.normalized()
-	radio = maxf(radio_, 0.05)
-
-
 func _ready() -> void:
 	_p = PARAMS[variante]
 	_dur = float(_p["dur"])
@@ -101,41 +86,10 @@ func _ready() -> void:
 	_construir()
 
 
-func lanzar(_v: float = -1.0) -> void:
-	pass
-
-
-func morir() -> void:
-	queue_free()
-
-
-## Instante actual de la animación (s desde que empezó).
-func tiempo() -> float:
-	return maxf(_t, 0.0)
-
-
 func duracion() -> float:
 	if not _p.is_empty():
 		return _dur
 	return float(PARAMS[variante]["dur"])
-
-
-## ¿Es suelo (normal hacia arriba)? Solo ahí hay anillos de ondas.
-func es_suelo() -> bool:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	return variante != Variante.FIN and n.dot(Vector3.UP) >= COS_SUELO
-
-
-## ¿Es pared o techo (superficie no horizontal hacia arriba)?
-func es_pared() -> bool:
-	return variante != Variante.FIN and not es_suelo()
-
-
-func _base_normal() -> Basis:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	if n.dot(Vector3.UP) < -0.999:
-		return Basis(Quaternion(Vector3.RIGHT, PI))
-	return Basis(Quaternion(Vector3.UP, n))
 
 
 # ------------------------------------------------------------------ construcción ------------------------------------------------------------------
@@ -400,7 +354,6 @@ func gotas_estado(t: float) -> Array:
 		res.append({"pos": global_transform * p, "dir": vm.normalized(), "dist": p.length(), "altura": _altura(p), "vy": vm.y,
 			"vivo": float(e["u"]) < 1.0 and t > float(d["retraso"]) and not _hundida(p), "burbuja": bool(d["burbuja"]), "vida": float(d["vida"])})
 	return res
-
 
 
 ## Gotas y burbujas generadas: [n_gotas, n_burbujas].

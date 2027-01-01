@@ -1,0 +1,39 @@
+; catalogo gm_molino
+; titulo El molino: la compuerta atada
+; tipo paso
+; necesita fuego+flecha | agua+haz | agua+flecha
+; bioma ruinas
+; espejo no
+; entrada s
+; bocas n
+; validacion aceptado
+; nota_playtest Aceptado en el chat el 31/12, sin jugar; sigue fuera de la ruta.
+; pide fuego o agua
+; resuelto rj.abierta
+; diseno 19/12/2026 · Gondemunde, Z5. La acequia del molino corre, pero los molineros dejaron la compuerta cerrada y ATADA con una soga antes de irse. Fuego a la soga: se rompe, la compuerta cae abierta, el agua llega a la rueda y la rueda gira; el eje mueve el cerrojo de la reja (en el juego, el primer cerrojo de la Torre da Hedra). Es `molino_hielo` con la soga en lugar de la compuerta de hielo. Se queda fuera por ahora la parte de subir la rueda hundida con el torno (el torno de dos marchas está sin jugar).
+; nota 31/12/2026 · RUEDA SECA (Pablo, sobre las dos propuestas de docs/conceptos/molino_soga: «La 2, rueda seca»). Antes la soga (5,4) caía dentro de la pared y el generador descartaba la sala entera. Ahora la compuerta está arriba, con la soga en un hueco del muro a su lado, y la rueda abajo, en seco: al entrar se ve agua retenida y una rueda a la que le falta. Dos ideas: soltar el agua del pueblo (la rueda ya no para) o echar la propia al cauce o a la rueda (se para sola a los 6-10 s, pero la reja se queda abierta).
+; nota la flecha de agua a la rueda es SOLUCIÓN, no fallo: con hechizo=no el golpe no la empuja, pero su agua cae al cauce y la corriente la mueve. La antigua `prueba nada_agua` lo daba por imposible y era falsa.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego soga con flecha desde 7:2 | espera soga rota | espera molino girando | espera rj abierta | max 25 | cruza 1:6 a 1:0
+; prueba solucion B: golpe agua 4:3 con linea_x desde 6:3 sostener 2.9 | espera molino girando | espera rj abierta | max 12 | cruza 1:6 a 1:0
+; prueba solucion C: golpe agua 4:4 con linea_x desde 4:6 sostener 2.9 | espera molino girando | espera rj abierta | max 12 | cruza 1:6 a 1:0
+; prueba solucion D: golpe agua 4:3 con flecha desde 6:3 | espera molino girando | espera rj abierta | max 12 | cruza 1:6 a 1:0
+; prueba solucion E: golpe agua molino con flecha desde 4:6 | espera molino girando | espera rj abierta | max 12 | cruza 1:6 a 1:0
+; prueba nada: reposo 10 | nunca molino girando | nunca rj abierta | durante 8
+#R#######
+#..#c#..#
+#..#c...#
+#..#c...#
+#..#c#..#
+#..#c#..#
+#.......#
+.........
+; pieza rj puerta 1 0 modelo=reja
+; pieza manantial manantial 4 1 caudal=1.5 rampa=no
+; pieza compuerta compuerta 4 2 vertical=no
+; pieza canal cuenca 4 3 celdas=4,3..4,4
+; pieza molino molino 4 4 umbral=0.3 hechizo=no
+; pieza desague cuenca 4 5 fijo=0.02
+; pieza soga cuerda 5 2
+; puzle suelta cuando=soga.rota hace=compuerta.abrir
+; puzle abre cuando=molino.girando hace=rj.abrir

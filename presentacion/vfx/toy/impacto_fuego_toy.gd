@@ -1,5 +1,5 @@
 class_name ImpactoFuegoToy
-extends Node3D
+extends "res://presentacion/vfx/toy/impacto_toy_base.gd"
 
 ## IMPACTO DEL FUEGO «TOY» (3.ª versión, 2/11/2026, revisión de Pablo; la 2.ª es de 1/11/2026, rama fuego-toy-carga-impacto).
 ## ESTILO C (POR DEFECTO desde la revisión de Pablo): «no veo impact VFX; usa un golpe sutil y chispas desde el impacto hacia afuera». Un GOLPE breve y pequeño (destello hit22 de ~0,1 s, un halo
@@ -71,18 +71,19 @@ var recorte_bola: Vector2 = Vector2(0.0, 1.0)
 var aplasta_bola: float = 1.0
 var dur_k: float = 1.0
 var halo_hit01: bool = true
+var de_proyectil := false
+const DURACION_ABANICO := 0.36
+const SH_ABANICO := preload("res://presentacion/vfx/toy/abanico_impacto.gdshader")
+static var _malla_abanico: MultiMesh
+var _abanico: MultiMeshInstance3D
 
 @export var variante: Variante = Variante.GOLPE
-@export var normal: Vector3 = Vector3.UP
-@export_range(0.05, 4.0, 0.01, "or_greater") var radio: float = 0.4
 
 var _estilo: int = Estilo.C
 var _tam: float = 1.0
 var _vel: float = 1.0
-var _t: float = -1.0
 var _p: Dictionary = {}
 var _dur: float = 0.8
-var _plano: Node3D = null
 var _destello: MeshInstance3D = null
 var _estallido: MeshInstance3D = null      ## A (o el remolino de FIN)
 var _bola: MeshInstance3D = null           ## B
@@ -121,19 +122,6 @@ func _ready() -> void:
 	_construir()
 
 
-func lanzar(_v: float = -1.0) -> void:
-	pass
-
-
-func morir() -> void:
-	queue_free()
-
-
-## Instante actual de la animación (s desde que empezó).
-func tiempo() -> float:
-	return maxf(_t, 0.0)
-
-
 func duracion() -> float:
 	if not _p.is_empty():
 		return _dur
@@ -145,14 +133,7 @@ func _duracion_de(est: int) -> float:
 	return float(q["dur_a"] if est == Estilo.A else (q["dur_b"] * dur_k if est == Estilo.B else q["dur_c"]))
 
 
-
 # ------------------------------------------------------------------ construcción ------------------------------------------------------------------
-
-func _base_normal() -> Basis:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	if n.dot(Vector3.UP) < -0.999:
-		return Basis(Quaternion(Vector3.RIGHT, PI))
-	return Basis(Quaternion(Vector3.UP, n))
 
 
 func _construir() -> void:
@@ -239,6 +220,8 @@ func _construir() -> void:
 	_plano.add_child(_luz)
 	if es_c:
 		_montar_chispas_c()
+		if de_proyectil and variante == Variante.GOLPE:
+			_montar_abanico()
 		if variante == Variante.GOLPE and halo_hit01:
 			var h: Node3D = ImpactoCapasToy.crear(RecetasEffekseer.solo_capas("hit01", CAPAS_HIT01), "fuego", normal, radio)
 			h.name = "HaloHit01"
@@ -247,6 +230,35 @@ func _construir() -> void:
 
 
 # ------------------------------------------------------------------ estilo C: chispas desde el impacto hacia afuera ------------------------------------------------------------------
+
+## Un núcleo y cinco lenguas en una sola malla compartida. El material conserva
+## el reloj de cada golpe, también al pausar o avanzar a mano en el laboratorio.
+func _montar_abanico() -> void:
+	if _malla_abanico == null:
+		_malla_abanico = MultiMesh.new()
+		_malla_abanico.transform_format = MultiMesh.TRANSFORM_3D
+		_malla_abanico.mesh = QuadMesh.new()
+		_malla_abanico.instance_count = 6
+		for i in _malla_abanico.instance_count:
+			_malla_abanico.set_instance_transform(i, Transform3D.IDENTITY)
+	var mat := ShaderMaterial.new()
+	mat.shader = SH_ABANICO
+	mat.render_priority = 1
+	mat.set_shader_parameter("atlas", load(SpriteToy.TEX + SpriteToy.T_FLIPBOOK))
+	mat.set_shader_parameter("rampa", FuegoToy._rampa_bola)
+	mat.set_shader_parameter("ultimo", float(FOTOGRAMAS - 1))
+	mat.set_shader_parameter("giro", _giro0)
+	# La flecha básica es pequeña a cámara de juego. Contener el crecimiento en las cargadas.
+	var escala := clampf(0.49 * pow(radio / 0.4, 0.40), 0.20, 0.85) * _tam
+	mat.set_shader_parameter("escala", escala)
+	_abanico = MultiMeshInstance3D.new()
+	_abanico.name = "Abanico"
+	_abanico.multimesh = _malla_abanico
+	_abanico.material_override = mat
+	_abanico.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_abanico.extra_cull_margin = escala * 4.0
+	_plano.add_child(_abanico)
+
 
 ## Genera las chispas (trazos) y las brasas del estilo C: todas salen del punto de impacto, dentro de un cono de ~70° alrededor de la normal.
 func _montar_chispas_c() -> void:
@@ -475,6 +487,10 @@ func avanzar_a(t: float) -> void:
 		_:
 			if es_c:
 				_actualizar_chispas(t)
+				if _abanico != null:
+					_abanico.visible = t < DURACION_ABANICO
+					if _abanico.visible:
+						(_abanico.material_override as ShaderMaterial).set_shader_parameter("progreso", t / DURACION_ABANICO)
 			elif _estilo == Estilo.A:
 				var ua: float = clampf(t / ABRE_A, 0.0, 1.0)
 				var over: float = 1.0 + 0.1 * sin(ua * PI)

@@ -8,7 +8,7 @@ Escribe <carpeta>/tabla_rendimiento.md y la imprime. El objetivo de la demo es 6
 import glob, io, json, os, sys
 
 OBJETIVO_MS = 16.7
-ORDEN = ['TerraFina', 'Cueva_Terrafina', 'Bosque01Prototipo01', 'BosqueProto02', 'MonteSumicio', 'BosqueCabana']
+ORDEN = ['TerraFina', 'Cueva_Terrafina', 'BosqueProto01', 'BosqueProto02', 'MonteSumicio', 'BosqueCabana']
 
 
 def n(x, dec=1):

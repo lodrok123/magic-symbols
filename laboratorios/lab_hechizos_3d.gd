@@ -2,7 +2,7 @@ class_name LabHechizos3D
 extends LabRecetas3D
 
 ## LABORATORIO DE HECHIZOS (H1, 18/10, Juego). Es el laboratorio de recetas (LabRecetas3D, que sigue siendo su base: HUD, panel de glifos, alambre,
-## barrido, tiempo) MÁS lo que pide docs/PLAN_TRES_FRENTES.md §0: pestañas, el modo de conjuro completo y un goblin que ataca. Hereda en vez de
+## barrido, tiempo) MÁS: pestañas, el modo de conjuro completo y un goblin que ataca. Hereda en vez de
 ## copiar para no tener dos laboratorios que se desincronicen: lo de R4 (154) sigue igual y aquí solo se añade.
 ## Escena: laboratorios/LabHechizos3D.tscn (LabRecetas3D.tscn queda como alias que la instancia). Mapa: mapas/LabHechizos.txt.
 ##
@@ -895,7 +895,7 @@ func guardar() -> bool:
 ## La tabla lista para pegar en el código (la imprime P). Devuelve el texto.
 func tabla_texto() -> String:
 	var t: PackedStringArray = []
-	t.append("# F3 Impacto · constantes de enemigos/combate_3d.gd (y, con «S:», de presentacion/sensacion_3d.gd)")
+	t.append("# F3 Impacto · constantes de enemigos/combate/combate_datos.gd (cadena de capas de Combate3D; y, con «S:», de presentacion/sensacion_3d.gd)")
 	for e in IMPACTO:                                  # (los «dB:» no: se vuelcan con su propia entrada «dB:imprimir ajustes», en formato de catálogo)
 		var n: String = String(e["n"])
 		var base: float = float(impacto_inicial.get(n, 0.0))

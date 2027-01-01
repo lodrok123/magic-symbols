@@ -36,6 +36,7 @@ func _escenario() -> void:
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, true)
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE_ELEMENTOS, VfxToyJuego.ELEMENTOS_DEFECTO)
 	ProjectSettings.set_setting(HazGasJuego.AJUSTE, true)
+	ProjectSettings.set_setting(HazGasJuego.AJUSTE_REACCION, false)      # 26/12: esta prueba mide el choque ENTERO (reacción 1); la acotada va en prueba_haz_gas_reaccion.gd
 	ProjectSettings.set_setting(HazGasJuego.AJUSTE_AGUA, true)
 	for e in ["viento", "rayo"]:
 		ProjectSettings.set_setting(HazGasJuego.AJUSTES_ELEMENTO[e][0], true)
@@ -273,7 +274,7 @@ static func _p90(v: Array) -> float:
 
 ## Sin GPU: la escala por receta, el dominio derivado (radio del chorro y escala de la masa EN METROS) y los toys (radio y choques).
 func _sin_gpu_tamano() -> void:
-	var consts: Dictionary = (load("res://laboratorios/haz_gas/haz_gas.gd") as Script).get_script_constant_map()
+	var consts: Dictionary = (load("res://presentacion/vfx/haz_gas/haz_gas.gd") as Script).get_script_constant_map()
 	if not consts.has("ESCALA_BASE"):
 		_aviso("HazGas no tiene ESCALA_BASE (código de antes): solo se mide")
 		return

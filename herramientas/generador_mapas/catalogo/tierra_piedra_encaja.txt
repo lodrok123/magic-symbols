@@ -1,0 +1,22 @@
+; catalogo tierra_piedra_encaja
+; titulo La piedra que se encaja
+; tipo paso
+; necesita tierra
+; papel ensena tierra
+; validacion aceptado
+; pide tierra sola (la piedra que levita)
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; diseno 19/12/2026 · Tanda tierra_identidad, lámina 1, ACEPTADA por Pablo. Una zanja de una casilla de hondo cruza la sala de lado a lado. La tierra sola levanta la piedra que
+;  levita delante de la jugadora; al soltarla (lanzar otra o que se acabe) sobre la zanja, CAE Y SE ENCAJA: una losa pisable a ras del borde, que dura lo que una losa del tramo.
+; prueba solucion A: golpe tierra 3:3 con ninguno desde 3:4, tierra 3:3 con ninguno desde 3:4 | reposo 0.5 | cruza 3:4 a 3:1 | abre cofre desde 5:2 | max 10
+###.###
+#.....#
+#.....#
+#_____#
+#.....#
+#.....#
+###.###
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:15

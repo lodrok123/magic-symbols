@@ -1,5 +1,5 @@
 class_name CristalPulso3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## CRISTAL (23/10, FASE 1 del Pulso resonante; docs/PLAN_PULSO_RESONANTE.md §4): el EMISOR. Un cristal resonante sobre su base de roca que LATE: suelta un `Pulso3D` desde su
 ## casilla cada `cada` s (0 = solo cuando se le golpea) y también cuando le da un hechizo (el pulso lleva el elemento del hechizo y toma el color de su runa; un hechizo sin
@@ -60,16 +60,8 @@ func preparar(p_celda: Vector2i, p_cada: float = CADA_DEFECTO, p_alcance: int = 
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(ANCHO_CUERPO, ALTO_CUERPO, ANCHO_CUERPO)
-	forma.shape = caja
-	forma.position = Vector3(0.0, ALTO_CUERPO * 0.5, 0.0)
-	add_child(forma)
+	_hacerse_blanco()
+	_poner_caja_de_golpe(Vector3(ANCHO_CUERPO, ALTO_CUERPO, ANCHO_CUERPO), Vector3(0.0, ALTO_CUERPO * 0.5, 0.0))
 	_dibujar()
 	esquirla_dada = nivel != "" and Flags.i().tiene(flag_esquirla())
 	_pintar()
@@ -162,14 +154,6 @@ func flag_esquirla() -> String:
 
 func spell_reacts(_rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> bool:
 	return _enfriando <= 0.0
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

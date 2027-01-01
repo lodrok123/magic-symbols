@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Armazón común de los ESCENARIOS (Fase 13.10, 15/10). Lo escribe el Juego.
 ##
 ## Qué es un escenario: una prueba que carga la ESCENA de verdad (`escenas/PruebaBosque.tscn`, con la maqueta, el jugador, el
@@ -41,8 +41,6 @@ var maqueta: Node = null          ## la raíz de la escena (PruebaTest2)
 var lanzador: Lanzador3D = null
 var jugador: Node3D = null       ## Jugador3D
 var reloj: Reloj = null
-var _fallos: int = 0
-var _avisos: int = 0
 ## 22/11 (PLAN_HECHIZOS §2.2b): las escenas de la ruta de la demo llevan ya `kit = "demo_inicio"` (fuego, ᛇ y ᛜ), y los escenarios se escribieron con el kit de pruebas
 ## (los 6 elementos). `cargar` sustituye ese kit por «pruebas», como estaban antes. Un escenario que quiera el arranque REAL de la demo pone esto a false antes de `cargar`.
 var kit_de_pruebas: bool = true
@@ -51,9 +49,14 @@ var estilo_forzado: String = ""
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()   # solo con --modelo-asesino=
 	await process_frame
 	await _escenario()
+	# 22/12/2026: una prueba que se rompía nada más empezar acababa en «FALLOS: 0» (tres de Gondemunde pasaron así en falso). Una prueba que no comprueba nada es un fallo.
+	if _dichos == 0 and _fallos == 0 and String((get_script() as Script).resource_path).get_file().begins_with("prueba_"):
+		_ok("la prueba ha comprobado algo", false, "ninguna comprobación: mira si hay un error de script más arriba")
 	print("FALLOS: %d" % _fallos)
+	await _soltar_precargas()
 	quit(1 if _fallos > 0 else 0)
 
 
@@ -66,16 +69,7 @@ func _escenario() -> void:
 #  Afirmar
 # ---------------------------------------------------------------------------------------------------------------------
 
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
-
-## Algo que se mide y se enseña, pero que todavía no es una exigencia: no suma fallos.
-func _aviso(nombre: String, info: String = "") -> void:
-	_avisos += 1
-	print("AVISO " + nombre + "  " + info)
+# `_ok` y `_aviso` (y sus contadores) vienen del padre, `base_prueba.gd`.
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -160,6 +154,19 @@ func celda_jugador() -> Vector2i:
 	return Terreno3D.celda_de(jugador.position)
 
 
+## 20/12/2026 · TOPES DE TIEMPO ANDANDO. Los topes de tiempo de los trayectos a pie se escribieron con el andar de `VEL_ANDAR` de la maqueta (1,6 u/s).
+## Desde el 15/12 la jugadora intermedia anda más despacio (`Jugador3D.montar`: VEL_ANDAR × Pj3D.RITMO_ANDAR_INT = 1,12 u/s) y el mismo trayecto tarda más.
+## Un tope es distancia / velocidad × (1 + margen); con la misma distancia y el mismo margen proporcional, el tope a la velocidad de ahora es
+## tope_viejo × VEL_ANDAR / velocidad real. `s_andando(tope_viejo)` hace esa cuenta con la velocidad que lleva el jugador de verdad (`_vel_andar`),
+## así que si el andar vuelve a cambiar, el tope le sigue solo. No afloja nada: es el mismo margen, medido en la velocidad real.
+func s_andando(s_a_vel_andar: float) -> float:
+	var vel: float = float(jugador.get("_vel_andar")) if jugador != null and jugador.get("_vel_andar") != null else 0.0
+	var k: Dictionary = ConstantesGuion.de(maqueta.get_script() as Script) if maqueta != null and maqueta.get_script() != null else {}
+	if vel <= 0.0 or not k.has("VEL_ANDAR"):
+		return s_a_vel_andar
+	return s_a_vel_andar * float(k["VEL_ANDAR"]) / vel
+
+
 ## Anda de verdad hacia una casilla con `Input.parse_input_event` (teclas WASD, que es lo que lee Jugador3D), hasta llegar a menos
 ## de `tol` casillas o agotar `max_s`. Como el movimiento sigue a la cámara, antes mide hacia dónde empuja W y hacia dónde D
 ## (0,3 s cada una) y reparte las teclas según eso. Devuelve true si llegó.
@@ -173,6 +180,8 @@ func mover_hacia(c: Vector2i, max_s: float = 15.0, tol: float = 0.5) -> bool:
 	var inicio: float = reloj.t
 	var llego: bool = false
 	while reloj.t - inicio < max_s:
+		if not is_instance_valid(jugador):       # 27/12/2026: al pisar una salida el nivel cambia y la jugadora de este se libera
+			break
 		var a: Vector2 = Vector2(meta.x - jugador.position.x, meta.z - jugador.position.z)
 		if a.length() <= tol * Terreno3D.casilla:
 			llego = true

@@ -119,7 +119,7 @@ Reparto: Opus diseña y revisa, Sonnet programa (L1–L3 y L7 primero, que no to
 ## 6. Arte y sonido que hace falta
 
 - **Lámina del libro avanzado** con las dos zonas de dibujo y la fila de resultado (base: `pagina_*_s2g6.png` y `docs/referencia_grimorio.png`; medidas en `docs/ARTE.md` §16).
-- **Runas de magma y naturaleza** (hielo y rayo ya están en `docs/runas.png`), y sus medallones en gris.
+- **Runas de magma y naturaleza**, y sus medallones en gris.
 - **Efecto de anulación** (soplo de vapor y polvareda sobre la página) y **efecto de reacción** (los dos medallones se funden en el tercero).
 - Sonido: anular, reaccionar, pasar al libro nuevo.
 

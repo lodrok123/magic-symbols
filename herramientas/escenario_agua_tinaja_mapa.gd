@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Escenario 13.8 (15/10, versión «mapa solo») · el agua de la tinaja en el canal del BOSQUE REAL, sin ventana. Usa el mapa de verdad
 ## (mundo/datos_nivel/mapas/Bosque.txt: tinaja `u` (3,26), codo `L` (2,26), rectos `-` (2,27) y (2,28), río `~` (2,29)), la
 ## simulación de verdad (Terreno3D.montar_agua_sim → AguaSim3D) y las dos vías por las que llega el agua al canal:
@@ -32,14 +32,6 @@ const MEDIDA: float = ReaccionesAgua3D.ARRANQUE_CAUCE     ## instante de la medi
 const TINAJA := Vector2i(3, 26)
 const CANAL: Array = [Vector2i(2, 26), Vector2i(2, 27), Vector2i(2, 28)]
 const RIO := Vector2i(2, 29)
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Un mundo nuevo con el Bosque real. Devuelve [mundo, simulación].
@@ -167,5 +159,4 @@ func _initialize() -> void:
 		s.queue_free()
 		m.queue_free()
 		await process_frame
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

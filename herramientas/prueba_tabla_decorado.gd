@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PRUEBA DE LA TABLA DE DECORADO POR BIOMA (26/11/2026, presentacion/tabla_decorado_bioma.gd):
 ##   1. SIN el pack (`con_pack = false`) la tabla da EXACTAMENTE las listas y repartos de antes (así los niveles hechos a mano no cambian): árboles de la masa,
 ##      árbol de borde, arbusto de la masa, decorado de los claros y flores de borde.
@@ -11,13 +11,6 @@ extends SceneTree
 
 const TABLA = preload("res://presentacion/tabla_decorado_bioma.gd")
 const PN: String = "res://arte/pure_nature/"
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -53,7 +46,15 @@ func _initialize() -> void:
 		if TABLA.elegir("bosque", "masa_menor", k * 6, false) != "arbusto":
 			solo_arbusto = false
 	_ok("1 arbusto de la masa sin pack = siempre «arbusto» (como antes: `h % 6 == 0` implica par)", solo_arbusto)
-	_ok("1 árbol de borde sin pack = siempre «pino»", TABLA.elegir("bosque", "arbol_borde", 12345, false) == "pino" and TABLA.elegir("bosque", "arbol_borde", 7, false) == "pino")
+	# 27/12/2026: desde el 2/12 (Pablo, muro de troncos gruesos) el pino ya no está en `arbol_borde`: sin pack la tabla no da nada y el pino lo pone `_arbol_de_muro`.
+	_ok("1 árbol de borde sin pack: la tabla no da ninguno", TABLA.elegir("bosque", "arbol_borde", 12345, false) == "" and TABLA.elegir("bosque", "arbol_borde", 7, false) == "")
+	var mq: Node = (load("res://presentacion/prueba_test2.gd") as GDScript).new()
+	mq.set("estilo", "bosque")
+	mq.set("decorado_bioma", false)
+	mq.set("_mapa", PackedStringArray(["##", "#."]))
+	var borde: Vector2i = Vector2i(0, 0)
+	_ok("1 árbol de borde sin pack = siempre «pino» (lo pone `_arbol_de_muro`)", bool(mq.call("_borde_de_muro", borde)) and mq.call("_arbol_de_muro", 12345, borde) == "pino" and mq.call("_arbol_de_muro", 7, borde) == "pino")
+	mq.free()
 	_ok("1 las ruinas heredan del bosque lo que no definen", TABLA.filas("ruinas", "arbol_masa", false).size() == 3 and TABLA.filas("ruinas", "ruina", true).size() > TABLA.filas("bosque", "ruina", true).size())
 	var sin_pack_limpio: bool = true
 	for est in TABLA.TABLA:
@@ -124,5 +125,4 @@ func _initialize() -> void:
 			if int(f[1]) > 0 and (id.contains("asianvalley") or id.contains("savanna") or id.contains("islands") or id.contains("jungle") or id.contains("palm") or id.contains("bamboo")):
 				exoticas.append(id)
 	_ok("4 el bosque no lleva piezas de sabana, selva, islas ni asiáticas (con peso > 0)", exoticas.is_empty(), str(exoticas))
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

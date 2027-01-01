@@ -1,0 +1,19 @@
+#############
+#####...#####
+######R######
+#...........#
+#...........#
+#.ccz.......#
+#........#T.#
+#...........#
+#.....S.....#
+#...........#
+#############
+; pieza reja puerta 6 2 modelo=reja
+; pieza canal cuenca 2 5 celdas=2,5..3,5
+; pieza rueda molino 3 5 hechizo=si
+; pieza cesta colgante 7 5 tipo=cesta alto=si pide=2 lado=n molino=rueda ayuda=1
+; pieza raices seto 4 5
+; pieza hilo veta 10 5 celdas=10,5+10,4+10,3
+; pieza freno receptor 9 3
+; pieza nudo brasero 10 6

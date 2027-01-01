@@ -1,0 +1,29 @@
+; catalogo cu_caida
+; titulo Desde arriba
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto mu.roto
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 2
+; diseno El muro agrietado está al pie de la terraza y el barril, arriba. Encendido, no aguanta el golpe de la caída: explota donde da. Apagado, cae y sigue rodando (pesos y rampas, 22/12/2026)
+; alternativa A: Toque de fuego y golpe hacia el borde: explota al caer, junto al muro.
+; alternativa B: Tirarlo apagado, bajar, devolverlo de un golpe contra el pie de la terraza y una flecha.
+#############
+#####.#######
+#####.#######
+.............
+.............
+.............
+.gg..........
+.gg..........
+.............
+; muros_ruina 4 0 6 2 cierra
+; desnivel 0 3 4 5
+; rampa 1 6 2 7 n
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:50
+; pieza mu muro 5 2 golpes=6
+; pieza ba barril 2 3

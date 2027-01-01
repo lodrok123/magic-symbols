@@ -24,7 +24,7 @@ Las unidades de cada juego no se pueden comparar directamente, así que todo se 
 | Dato | Valor | Dónde |
 |---|---|---|
 | Casilla | 2,3 u | `S = 2.3`, `agua_sim_3d.gd:75` |
-| Jugadora | ~1 u de alto | `PLAN_RIGGING.md`, `ANALISIS_CAMARA_2026-12-04.md` |
+| Jugadora | ~1 u de alto | `PLAN_RIGGING.md` |
 | Andar / correr | 1,6 / 3,0 u/s | `jugador_3d.gd:194-195` |
 | Voltereta | ≤ 1 casilla (2,3 u) | `pj_3d.gd:1645` |
 | Alcance de los hechizos | 3 casillas (6,9 u) | `lanzador_3d.gd` |
@@ -187,7 +187,7 @@ Contadas las líneas `; pieza`, las zonas de puzle (`pz_` / `pt_`) y los enemigo
 - **Combate y puzle van separados.** Casi ninguna sala tiene las dos cosas. En Link's Awakening es justo al revés. Aquí encajan bien las «salas combinadas» (cadenas de 2–3 acciones, tanda 3) y el enemigo que enseña un hechizo (REFERENCIAS_JUEGOS §3.6).
 - **Cofres: de más.** Hay 4–11 por nivel, uno cada 12–22 s. Es igual o más que una mazmorra de Zelda, pero sin la receta (objeto, llaves, llave grande) que les da sentido.
 - **Rompibles: pocos.** Hay 4–18 por nivel, menos de uno por sala. En los Zelda hay vasijas y matas en casi todas las salas.
-- **El vacío lo causan los pasillos, no la falta de salas** (80–93 % del recorrido sin nada en pantalla, `ANALISIS_CAMARA_2026-12-04.md` §2).
+- **El vacío lo causan los pasillos, no la falta de salas** (80–93 % del recorrido sin nada en pantalla, análisis de cámara del 4/12).
 
 ### 6.3 Objetivo por nivel
 

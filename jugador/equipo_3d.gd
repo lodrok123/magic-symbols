@@ -52,19 +52,27 @@ const BASTON_CHAMAN_APOYO: Dictionary = {"agarre_y": BASTON_CHAMAN_AGARRE / BAST
 const NIVELES_GRIMORIO: Array = ["", "botánico", "rúnico", "legendario"]
 static var nivel_grimorio: int = 1          ## 10/12/2026 (Pablo: «siempre usa el libro más reciente, el verde»): el verde; antes, desde el 12/11, el azul (rúnico) era el de partida; también manda sobre la lámina del libro abierto (Spellbook, Laminas.POR_NIVEL)
 
-## Dagas del goblin asesino (daga_goblin.glb: 0,5 de largo con el centro de la empuñadura en el origen y la hoja hacia +Y; hoja = 0,265). El asesino mide 0,977 y
-## en el juego 0,85, o sea ×0,87: con DAGA_ESCALA 1,3 la hoja mide ~0,30 u en el juego. Posición en el espacio del hueso de la mano (+Y hacia los dedos), giro en grados.
-## La izquierda va reflejada (escala X negativa).
-## 30/11 (daga nueva de Meshy y modelo nuevo): 1,3 → 0,7. Con 1,3 la pieza medía 0,56 u, dos tercios del goblin; en el concepto
-## (arte/meshy/goblin_asesino_concepto_v2.webp) la daga es del largo del antebrazo con la mano: pieza ~0,30 u, hoja ~0,16 u.
+## Dagas del goblin asesino (26/12, rehechas en Blender): daga_asesino_curva.glb en la derecha y daga_asesino_recta.glb en la izquierda, sin reflejar. 0,55 de largo
+## (0,50 sin la gota de veneno), hoja hacia +Y y origen en el centro de la empuñadura; la curva lleva el filo (envenenado) en -X. Con DAGA_ESCALA 0,7 y el asesino
+## a 0,85 (×0,87) miden 0,30 u sin la gota, como la daga anterior («del largo del antebrazo con la mano»).
 const DAGA_ESCALA: float = 0.7
-## Los giros salen de pedir que en cada corte del ataque doble (AtaqueDoble.CORTES) la hoja apunte hacia delante (a lo largo del brazo) con el filo curvo hacia el lado
-## al que barre (derecha en el primer corte, izquierda en el segundo): giro_mano_en_el_corte⁻¹ · giro(+90° en X). El hueso de la mano de Mixamo no apunta igual en las dos.
-const DAGA_POS_DERECHA: Vector3 = Vector3(0.0, 0.045, 0.0)
-## 30/11: medidos de nuevo con herramientas/medir_dagas_asesino.gd para el modelo de Meshy con el esqueleto de goblin_base (antes -31,7 y -108,9).
-const DAGA_GIRO_DERECHA: Vector3 = Vector3(0.5, -41.1, -3.0)
-const DAGA_POS_IZQUIERDA: Vector3 = Vector3(0.0, 0.045, 0.0)
-const DAGA_GIRO_IZQUIERDA: Vector3 = Vector3(0.5, -106.9, 3.0)
+## Posición en el espacio del hueso de la mano (+Y hacia los dedos, +Z la palma, +X el pulgar de la derecha): medida sobre la malla del puño cerrado del asesino
+## (0,088 de largo desde la muñeca). La envoltura del mango (en la malla, de y -0,05 a 0,075) queda dentro del puño; el pomo asoma por la muñeca y la guarda por los nudillos.
+## Los giros salen de pedir que en cada corte del ataque doble (AtaqueDoble.CORTES) la hoja apunte hacia delante (a lo largo del brazo) y plana, con lo que el filo
+## de la curva mira al lado al que barre. Medidos con herramientas/medir_dagas_asesino.gd (el hueso de la mano de Mixamo no apunta igual en las dos).
+const DAGA_POS_DERECHA: Vector3 = Vector3(-0.004, 0.045, 0.018)
+const DAGA_GIRO_DERECHA: Vector3 = Vector3(0.3, -19.9, -3.0)
+const DAGA_POS_IZQUIERDA: Vector3 = Vector3(0.004, 0.045, 0.018)
+const DAGA_GIRO_IZQUIERDA: Vector3 = Vector3(0.4, 61.0, 3.0)
+
+## ESPADA MELLADA del goblin de la tapadera (28/12; arte/equipo/espada_mellada.glb, sin esqueleto: origen en el puño, hoja hacia +Y y mellas a +X). En el espacio de
+## RightHand: centro de la empuñadura y eje hacia la hoja [-0.813, -0.135, 0.567] (medidos en la malla del cuerpo); las mellas, hacia los nudillos (+Y del hueso).
+const ESPADA_MELLADA_POS: Vector3 = Vector3(0.0047, 0.0449, -0.0470)
+## Gris: baja el valor lo que aclaran el toon y el grado del nivel, sin virar el acero (con blanco, la guarda quedaba casi blanca).
+const ESPADA_MELLADA_TONO: Color = Color(0.82, 0.82, 0.82)
+const ESPADA_MELLADA_GIRO: Vector3 = Vector3(53.36, 45.42, 103.03)
+## Las piezas que son una espada (lo que antes se preguntaba por «espada_goblin» o por el id del espadachín).
+const PIEZAS_ESPADA: PackedStringArray = ["espada_goblin", "espada_mellada"]
 
 ## Núcleo del gólem de piedra (nucleo_golem.glb, 0,259 de alto con su jaula, centrado en su centro) en el hueco del pecho del cuerpo (golem_piedra_rig.glb, 0,704 de alto). Medido en el cuerpo
 ## centrado: centro del hueco (-0,006, 0,429, 0,09), radio de la abertura 0,053; escala = 0,85 × diámetro de la abertura / 0,259 (un poco hundido). Colgado de Spine2, cuyo reposo
@@ -89,6 +97,7 @@ const GRIMORIO_INTERMEDIA_ESCALA: Vector3 = Vector3(0.8, 0.8, 0.8)
 ## 0,022–0,027, antebrazo de 0,151) y 0,107 de largo. Va en el antebrazo IZQUIERDO (el del libro: la derecha ataca, la izquierda defiende), con la boca de abajo
 ## en la muñeca y la de arriba bajo la manga de campana. En el espacio de LeftForeArm (Mixamo: +Y hacia la mano, +Z hacia el pulgar, la palma a +X en la
 ## izquierda): +Y del brazal = +Y del hueso y la piedra (+Z) hacia −X, el dorso de la muñeca. Giro Y −90°: X→+Z, Z→−X.
+const Engarces = preload("res://jugador/engarces.gd")
 const BRAZAL_ID: String = "brazal_resguardo"
 ## 10/12: 0,095 → 0,125 (3 cm hacia la mano): la manga de campana llega a la muñeca y lo tapaba entero; así la boca de abajo y la piedra asoman.
 const BRAZAL_POS: Vector3 = Vector3(0.0, 0.125, 0.0)
@@ -164,10 +173,10 @@ const EQUIPO: Dictionary = {
 	"golem_piedra": [
 		["nucleo_golem", "Spine2", NUCLEO_GOLEM_POS, NUCLEO_GOLEM_GIRO, Vector3(NUCLEO_GOLEM_ESCALA, NUCLEO_GOLEM_ESCALA, NUCLEO_GOLEM_ESCALA)],
 	],
-	# Goblin asesino: la misma daga (arte/equipo/daga_goblin.glb) en las DOS manos, la izquierda reflejada. Medidas en DAGA_* (más abajo).
+	# Goblin asesino: una daga en cada mano, la curva en la derecha y la recta en la izquierda. Medidas en DAGA_* (más arriba).
 	"goblin_asesino": [
-		["daga_goblin", "RightHand", DAGA_POS_DERECHA, DAGA_GIRO_DERECHA, Vector3(DAGA_ESCALA, DAGA_ESCALA, DAGA_ESCALA)],
-		["daga_goblin", "LeftHand", DAGA_POS_IZQUIERDA, DAGA_GIRO_IZQUIERDA, Vector3(-DAGA_ESCALA, DAGA_ESCALA, DAGA_ESCALA)],
+		["daga_asesino_curva", "RightHand", DAGA_POS_DERECHA, DAGA_GIRO_DERECHA, Vector3(DAGA_ESCALA, DAGA_ESCALA, DAGA_ESCALA)],
+		["daga_asesino_recta", "LeftHand", DAGA_POS_IZQUIERDA, DAGA_GIRO_IZQUIERDA, Vector3(DAGA_ESCALA, DAGA_ESCALA, DAGA_ESCALA)],
 	],
 	"goblin_warrior_chibi": [
 		# 21/11 (Pablo: «la maza la está sujetando al revés»): Z 90 → −90, la cabeza de la porra pasa al otro lado del puño.
@@ -178,6 +187,10 @@ const EQUIPO: Dictionary = {
 	"goblin_espadachin": [
 		["espada_goblin", "RightHand", GARROTE_POS, GARROTE_GIRO],     # 21/11 (Pablo: «corrige también la espada»): el mismo agarre en el puño y el mismo giro que la porra (mismo goblin y mismo convenio de pieza)
 		["escudo", "LeftForeArm", Vector3(0.0, 0.12, -0.07), Vector3(90.0, 0.0, 0.0)],
+	],
+	# 28/12: el de la tapadera, con cuerpo y espada propios. Sin escudo de madera de adorno: el suyo es la tapadera de verdad (Escudo3D).
+	"goblin_tapadero": [
+		["espada_mellada", "RightHand", ESPADA_MELLADA_POS, ESPADA_MELLADA_GIRO],
 	],
 	# La elfa: el grimorio colgado a la espalda, a la altura de la cadera y centrado (con la pluma metida en el
 	# lomo). Antes iba en la cadera izquierda; atrás se ve más desde la cámara y tapa el solape del vestido con
@@ -194,6 +207,7 @@ const EQUIPO: Dictionary = {
 	# herramientas/medidas_jugadora_integrada.gd; ver GRIMORIO_JUGADORA_*).
 	"jugadora_base": [
 		["grimorio", "Hips", GRIMORIO_JUGADORA_POS, GRIMORIO_JUGADORA_GIRO],
+		[BRAZAL_ID, "LeftForeArm", BRAZAL_POS, BRAZAL_GIRO],
 	],
 	# 3/12: la jugadora de proporción intermedia. Su esqueleto copia los ejes de hueso de jugadora_base (tools/autorig_jugadora_intermedia.py) y su .glb mide lo mismo
 	# (1,7): el mismo punto de la cadera. Sin afinar a ojo: su cadera es más estrecha.
@@ -308,7 +322,36 @@ static func equipar(id: String, modelo: Node3D) -> Array[Node3D]:
 					mano.palma_hacia = extra.get("empunar_palma_hacia", Vector3.ZERO)
 					mano.preparar(sk, hueso, float(extra.get(PiezaApoyada3D.K_LADO, -1.0)), apoyo, modelo)
 		puestas.append(p)
+	if id == "goblin_asesino":
+		# Las dagas van en las manos: se esconden los mangos que asoman de sus fundas (mallas «Mango…» del modelo, si las trae).
+		for m in modelo.find_children("Mango*", "MeshInstance3D", true, false):
+			(m as MeshInstance3D).visible = false
 	return puestas
+
+
+## El arma de corte que lleva este id de personaje según EQUIPO: «espada», «garrote» o «» (ninguna). Es la clave de `Combate3D.CORTE_ARMA`.
+static func arma_de_corte(id: String) -> String:
+	for e in (EQUIPO.get(id, []) as Array):
+		var pieza: String = String((e as Array)[0])
+		if PIEZAS_ESPADA.has(pieza):
+			return "espada"
+		if pieza == "garrote":
+			return "garrote"
+	return ""
+
+
+## ¿Este id de personaje va armado con espada?
+static func lleva_espada(id: String) -> bool:
+	return arma_de_corte(id) == "espada"
+
+
+## La espada que lleva puesta `pj`, o null.
+static func espada_de(pj: Pj3D) -> Node3D:
+	for nombre in PIEZAS_ESPADA:
+		var p: Node3D = pj.pieza_equipo(nombre)
+		if p != null:
+			return p
+	return null
 
 
 static func _hueso(sk: Skeleton3D, fin: String) -> int:
@@ -329,6 +372,8 @@ static func pieza(id: String) -> Node3D:
 	if id == "grimorio" and ResourceLoader.exists(CARPETA + "grimorio_%d.glb" % nivel_grimorio):
 		var g: Node3D = (load(CARPETA + "grimorio_%d.glb" % nivel_grimorio) as PackedScene).instantiate() as Node3D
 		g.name = "grimorio"
+		if nivel_grimorio == 1:
+			preload("res://presentacion/equipo_pintado_3d.gd").aplicar(g,false)
 		return g
 	if id == BASTON_CHAMAN_ID:
 		return BastonChaman3D.crear()
@@ -338,7 +383,13 @@ static func pieza(id: String) -> Node3D:
 	if ResourceLoader.exists(ruta):
 		var ps: PackedScene = load(ruta) as PackedScene
 		if ps != null:
-			return ps.instantiate() as Node3D
+			var modelo := ps.instantiate() as Node3D
+			if id == BRAZAL_ID:
+				preload("res://presentacion/equipo_pintado_3d.gd").aplicar(modelo,true)
+				Engarces.montar(modelo)
+			if id == "espada_mellada":
+				_toon(modelo)
+			return modelo
 	var de_biblioteca: Node3D = _de_biblioteca(id)
 	if de_biblioteca != null:
 		return de_biblioteca
@@ -354,6 +405,28 @@ static func pieza(id: String) -> Node3D:
 		"carcaj":
 			return _carcaj()
 	return Node3D.new()
+
+
+## 28/12: el glTF de la mellada no dice factor de metal (vale 1) y en PBR el acero sale NEGRO en una sala oscura. Va con el mismo toon que el cuerpo del goblin, con su textura.
+static func _toon(modelo: Node3D) -> void:
+	var mallas: Array = modelo.find_children("*", "MeshInstance3D", true, false)
+	if modelo is MeshInstance3D:
+		mallas.append(modelo)
+	for nodo in mallas:
+		var mi := nodo as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var base := mi.get_active_material(i) as StandardMaterial3D
+			if base == null:
+				continue
+			var mat := base.duplicate() as StandardMaterial3D
+			mat.metallic = 0.0
+			mat.metallic_texture = null
+			mat.albedo_color = ESPADA_MELLADA_TONO
+			var toon: ShaderMaterial = MaterialPersonaje3D.juguete(mat)
+			toon.set_shader_parameter("matcap_intensidad", 0.12)        # el brillo ancho del toon dejaba la hoja casi blanca
+			mi.set_surface_override_material(i, toon)
 
 
 ## Bibliotecas de equipo (un GLB con una pieza por nodo, separadas con meshy/agrupar_3d.py).

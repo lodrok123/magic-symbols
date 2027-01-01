@@ -1,6 +1,6 @@
 # Prompts de los assets del laboratorio de fuego (16 de octubre de 2026)
 
-Lo que falta de **arte** para `LabPuzlesFuego3D` (F1–F10, `docs/FASE14_PRESENTACION.md` §6; primera tanda F1–F5 hecha por el Juego, entrada 100 del diario).
+Lo que falta de **arte** para `LabPuzlesFuego3D` (F1–F10; primera tanda F1–F5 hecha por el Juego, entrada 100 del diario).
 Mismo método que `PROMPTS_PIEZAS_PUZLE.md`: **una pieza por generación**, *Text to 3D* (o *Image to 3D*), pega el bloque [ESTILO] **al final** de cada
 prompt y refina con el *target poly count* y la textura de cada título. Al bajar: `meshy\entrada\<id>.glb` → `INTEGRAR_PIEZAS.cmd` → `CatalogoAssets` tecla H.
 

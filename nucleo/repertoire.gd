@@ -42,7 +42,10 @@ static var DEPURACION_EN_DEMO: bool = false
 
 
 ## ¿Responden ahora las teclas de prueba? Sí fuera de los kits de demo, o si `DEPURACION_EN_DEMO`.
+## 18/12/2026 (MS-76): en la build de la demo (preset «Windows (demo)», característica `demo`) nunca, en ningún nivel.
 static func teclas_de_prueba() -> bool:
+	if OS.has_feature("demo"):
+		return false
 	return DEPURACION_EN_DEMO or not kit_de_demo
 
 
@@ -81,9 +84,12 @@ static var max_sigils_per_page: int = 0:
 static var base_sigils_per_page: int = 0
 ## 17/12/2026 (Pablo, kit del Bosque 01): en la ruta de la demo cada engarce SUMA un hueco a la base (2 → 3 con el del elemental). Lo pone `Lanzador3D.aplicar_progresion`.
 static var engarce_suma: bool = false
-## 31/12/2026: huecos que hay como mínimo en ese nivel de la ruta, aunque falte el engarce (`Niveles.HECHIZOS_RUTA`, clave `huecos`). 0 = sin mínimo.
-static var huecos_minimos: int = 0
 static var _desde_mejoras: bool = false      ## true mientras escribe `Mejoras` (no es una base nueva)
+
+
+## 22/12/2026: ¿el nivel que está montado es de la ruta de la demo? (`aplicar_progresion` pone `engarce_suma` solo en ellos.) Lo lee la regla «una sola forma por hechizo» (`Sigils.formas_chocan`).
+static func en_ruta() -> bool:
+	return engarce_suma
 
 
 ## CUÁNTAS PÁGINAS (libros) TIENES. 0 = todas las del Spellcaster. Lo fija cada nivel como `max_sigils_per_page`: el primero
@@ -312,6 +318,30 @@ static func reset_to_p0() -> void:
 ## `Partida.guardar` toma las páginas de `extra["paginas"]` si el nivel las da, y si no, de aquí. Al cargar se dejan aquí para que el libro las lea.
 static var paginas: Array = []
 
+## 22/12/2026 (Pablo: «sí a reforzar la identidad»): LO QUE EL LIBRO RECUERDA. Las recetas que la jugadora ha lanzado, la última primero, con su nombre y su letra: páginas con el mismo formato que
+## `paginas` y siempre `nombre`. Se guardan con la partida. El libro las enseña («Tus hechizos») para volver a dibujarlas; no se escriben solas en una página.
+static var recordados: Array = []
+const MAX_RECORDADOS: int = 12
+
+
+static func clave_receta(p: Dictionary) -> String:
+	return "%s|%s|%s" % [String(p.get("elemento", "")), String(p.get("elemento2", "")), "+".join(PackedStringArray(p.get("glifos", [])))]
+
+
+static func recordar(p: Dictionary, nombre: String) -> void:
+	if String(p.get("elemento", "")) == "":
+		return
+	var e: Dictionary = {"elemento": String(p["elemento"]), "glifos": (p.get("glifos", []) as Array).duplicate(), "nombre": nombre}
+	if String(p.get("elemento2", "")) != "":
+		e["elemento2"] = String(p["elemento2"])
+	if p.get("letras") is Dictionary:
+		e["letras"] = (p["letras"] as Dictionary).duplicate(true)
+	var clave: String = clave_receta(e)
+	recordados = recordados.filter(func(o: Dictionary) -> bool: return clave_receta(o) != clave)
+	recordados.push_front(e)
+	if recordados.size() > MAX_RECORDADOS:
+		recordados.resize(MAX_RECORDADOS)
+
 
 ## --- EL LIBRO COMO OBJETO (libro avanzado, fase 2, 6/11/2026; docs/LIBRO_AVANZADO_2026-11-06.md §4) ---
 ## `libro_conseguido`: el libro lo ha dado la aventura (cofre), no la progresión del nivel. Persiste. Mientras sea true, `Lanzador3D.aplicar_progresion` NO debe
@@ -364,7 +394,7 @@ static func derivado_descubierto(id: String) -> bool:
 
 static func a_dic() -> Dictionary:
 	return {"sellos": Array(_elements), "glifos": Array(_sigils), "paginas": paginas.duplicate(true),
-		"libro": libro, "libro_conseguido": libro_conseguido, "derivados": Array(derivados_descubiertos)}
+		"libro": libro, "libro_conseguido": libro_conseguido, "derivados": Array(derivados_descubiertos), "recordados": recordados.duplicate(true)}
 
 
 ## Sustituye sellos (elementos) y glifos conocidos y las páginas. Una clave que falte deja ESO como está (el repertorio de partida lo pone el nivel).
@@ -378,6 +408,11 @@ static func desde_dic(d: Dictionary) -> void:
 		for g in d.get("glifos", Array(_sigils)):
 			gl.append(String(g))
 		set_active(el, gl)
+	if d.has("recordados") or d.has("paginas"):            # una partida anterior al 22/12 no trae la clave: empieza sin recuerdos, no con los de otra
+		recordados = []
+		for r in d.get("recordados", []):
+			if r is Dictionary and String((r as Dictionary).get("elemento", "")) != "" and (r as Dictionary).get("glifos") is Array and recordados.size() < MAX_RECORDADOS:
+				recordados.append((r as Dictionary).duplicate(true))
 	if d.has("paginas"):
 		paginas = []
 		for p in d["paginas"]:
@@ -397,6 +432,9 @@ static func desde_dic(d: Dictionary) -> void:
 				if (p as Dictionary).get("hijo") is Dictionary:
 					pag["hijo"] = ((p as Dictionary)["hijo"] as Dictionary).duplicate(true)
 					pag["condicion"] = String((p as Dictionary).get("condicion", "al_impactar"))
+				# 21/12/2026: la letra de la jugadora en cada hueco (`Grimorio.poner_letra`). Una partida sin ella no gana la clave: sale la runa de imprenta.
+				if (p as Dictionary).get("letras") is Dictionary:
+					pag["letras"] = ((p as Dictionary)["letras"] as Dictionary).duplicate(true)
 				paginas.append(pag)
 	# El libro y lo descubierto. Una partida anterior a la fase 2 no trae estas claves: se queda lo que hubiera (el libro lo fija entonces la progresión del nivel).
 	if d.has("libro"):

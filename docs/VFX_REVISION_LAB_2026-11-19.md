@@ -1,5 +1,7 @@
 # Revisión de VFX en laboratorio — 19/11/2026
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Implementación de los pasos 1–5 de [la secuencia](VFX_SECUENCIA_MEJORAS_2026-11-19.md), preparada para revisión. Las clases de producción no cambian. Las variantes heredan las APIs y ciclos existentes; la selección experimental vive exclusivamente en `LabVfxRevision3D`.
 
 ## Estado vigente: restaurada la cuarta revisión

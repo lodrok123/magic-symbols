@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/zanahoria.glb" id="1_ofjhc"]
+
+[node name="zanahoria" type="Node3D" unique_id=1610808841]
+metadata/id = "zanahoria"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=69252510]
+
+[node name="zanahoria2" type="Node3D" parent="modelo" unique_id=1045296500 instance=ExtResource("1_ofjhc")]
+transform = Transform3D(0.89502084, 0, 0, 0, 0.89502084, 0, 0, 0, 0.89502084, 0, 0, 0)

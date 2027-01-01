@@ -1,14 +1,6 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Grimorio (M4, 13/10): el lanzador 3D ya no es un nodo 2D y conserva el contrato con el libro. Sin ventana. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_grimorio.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -49,5 +41,4 @@ func _initialize() -> void:
 	_ok("8 Sfx.play acepta un nodo 3D", true)
 	g.queue_free()
 	l.queue_free()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

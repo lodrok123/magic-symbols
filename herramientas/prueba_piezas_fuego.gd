@@ -1,5 +1,5 @@
 extends SceneTree
-## Prueba sin ventana de PiezaFuego3D (T6 c/d): las 17 piezas se crean, miden lo previsto (con su origen), y los estados cambian lo que dicen.
+## Prueba sin ventana de PiezaFuego3D (T6 c/d): las 18 piezas se crean, miden lo previsto (con su origen), y los estados cambian lo que dicen.
 ##   godot --headless --path . --script res://herramientas/prueba_piezas_fuego.gd
 var fallos: int = 0
 
@@ -41,6 +41,8 @@ func _piezas(mundo: Node3D, modo: bool) -> void:
 			ok(c.end.y > -0.15 and c.end.y < 0.12 and c.position.y < -0.2, "%s: cuelga del origen (%.2f..%.2f)" % [pid, c.position.y, c.end.y])
 		elif pid.begins_with("goblin_escudo"):
 			ok(absf(c.position.y + c.size.y * 0.5) < 0.05, "%s: origen en el centro del disco" % pid)
+		elif pid == "goblin_tapadera":
+			ok(absf(c.position.y + c.size.y * 0.5) < 0.05, "%s: origen en el centro del disco" % pid)
 		else:
 			ok(absf(c.position.y) < 0.12, "%s: origen en la base (y mín %.2f)" % [pid, c.position.y])
 
@@ -48,7 +50,7 @@ func _piezas(mundo: Node3D, modo: bool) -> void:
 func _initialize() -> void:
 	await process_frame
 	var mundo := Node3D.new(); root.add_child(mundo)
-	ok(PiezaFuego3D.ids().size() == 17, "hay 17 piezas (%d)" % PiezaFuego3D.ids().size())
+	ok(PiezaFuego3D.ids().size() == 18, "hay 18 piezas (%d)" % PiezaFuego3D.ids().size())
 	ok(PiezaFuego3D.crear("no_existe") == null, "una pieza que no existe da null")
 	for modo in [true, false]:
 		_piezas(mundo, modo)

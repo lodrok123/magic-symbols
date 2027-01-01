@@ -1,15 +1,7 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Estado SEGADA del suelo (14.2 · P3, 16/10, Juego): existe, se acepta sin aviso, avisa solo al cambiar de verdad, no se mezcla con «quemada»
 ## y la fachada lo reenvía como «siega». Sin ventana.
 ##   godot --headless --path . --script res://herramientas/prueba_segada.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -38,5 +30,4 @@ func _initialize() -> void:
 	m.casilla_cambio.connect(func(cc: Vector2i, que: String) -> void: qs.append([cc, que]))
 	m.estados.poner(Vector2i(2, 2), EstadosSuelo3D.SEGADA, true)
 	_ok("6 Mundo3D reenvía casilla_cambio(c, «siega»)", qs.size() == 1 and qs[0][1] == "siega", str(qs))
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

@@ -27,7 +27,7 @@ extends Node3D
 
 ## 17/10 (encargo del Juego): solo quedan los tres enemigos en uso. El gato, el loberno v1/meshy y el lince_gato se quitaron con sus GLB.
 ## Con el gato fuera, todos los modelos usan PERFIL_LOBERNO (`_cambiar_modelo` lo aplica a todo id distinto de «gato»); el canouro viene retargeteado al rig del lobo.
-const MODELOS: Dictionary = {"loberno": "res://arte/modelos/emberheart.glb",
+const MODELOS: Dictionary = {"loberno": "res://arte/modelos/loberno_fraga.glb",
 	"lince": "res://arte/modelos/lince.glb",
 	"canouro": "res://arte/modelos/canouro.glb",
 	"jabali": "res://arte/modelos/jabali.glb"}     ## 30/11: el jabalí de Meshy con el esqueleto «Wolf» ajustado (herramientas/rig/rigar_jabali.py)

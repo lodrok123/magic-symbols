@@ -14,6 +14,11 @@ const CASTER_FALSO: String = """extends Node
 const G = preload("res://magia/grimorio.gd")
 var GESTURE_TO_RUNE: Dictionary = G.GESTURE_TO_RUNE
 var feedback_until: float = 0.0
+# 27/12/2026: el libro también lee del lanzador las páginas y sus componentes (desde el 6/11, 60d99a34d)
+var page: int = 0
+var pages: Array = [{"element": Runes.Type.NONE, "components": []}]
+func components() -> Array:
+	return []
 var rune_database: Dictionary = {
 	Runes.Type.SHAPE_TRIANGLE: G.FIRE_RUNE, Runes.Type.SHAPE_CIRCLE: G.WATER_RUNE, Runes.Type.SHAPE_LINES: G.WIND_RUNE,
 	Runes.Type.SHAPE_ARC: G.EARTH_RUNE, Runes.Type.ELEMENT_LIGHTNING: G.LIGHTNING_RUNE, Runes.Type.ELEMENT_ICE: G.ICE_RUNE,
@@ -69,11 +74,13 @@ func _init() -> void:
 	_ok(_cuenta(p, true) == 4 and _cuenta(p, false) == _con_dibujo(), "lleno: la página derecha pinta los 4 elementos y los %d de los 6 glifos que tienen dibujo (%d, %d; «altura» aún no tiene glifo en Sigils.GLYPHS)" % [_con_dibujo(), _cuenta(p, true), _cuenta(p, false)])
 	_ok(libro.get("cerradas") == [2, 3], "y deja cerradas 2 casillas de elemento y 3 de glifo de la lámina (6 y 9): %s" % str(libro.get("cerradas")))
 	Lanzador3D.aplicar_progresion("bosque")
+	Repertoire.libro = "bosque"          # 22/12/2026: los kits ponen ya el libro «avanzado», que pinta otra leyenda; aquí se cuenta la de la lámina «bosque», como arriba
 	libro.set("pintados", [])
 	libro.call("_draw_legend")
 	p = libro.get("pintados")
 	_ok(_cuenta(p, true) == 1 and _cuenta(p, false) == 1 and libro.get("cerradas") == [2, 3], "al empezar el bosque (fuego + flecha): 1 y 1 pintados, y las cerradas son las mismas (lo abierto es la capacidad, no lo ganado)")
 	Lanzador3D.aplicar_progresion("pruebas")
+	Repertoire.libro = "bosque"
 	libro.set("pintados", [])
 	libro.call("_draw_legend")
 	p = libro.get("pintados")

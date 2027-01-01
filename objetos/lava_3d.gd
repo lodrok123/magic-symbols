@@ -1,5 +1,5 @@
 class_name Lava3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## LAVA (bloque 3 de la revisión EoW, 23/10). Un charco de lava sobre unas casillas: no se pisa, alumbra, prende lo inflamable que tiene al
 ## lado y, con AGUA o HIELO, se ENFRÍA en roca que sí se pisa (como `ac_FrozenInHotWater` / el suelo de lava de EoW). Da a una sala de fuego
@@ -188,10 +188,7 @@ func preparar(p_celdas: Array, p_vuelve: float = 0.0) -> void:
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	add_to_group("lava3d")                  # A2: la previsión del indicador las encuentra por aquí
 	if celdas.is_empty():
 		return
@@ -328,10 +325,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	return rune_data != null and not _lava.is_empty() and _enfria(Materia.de(hechizo if hechizo != null else rune_data))
 
 
-func carried_element() -> RuneData:
-	return null
-
-
 func nivel_altura() -> int:
 	return 0                                # a ras: reacciona pero no detiene lo que vuela por encima
 
@@ -345,6 +338,31 @@ func enfriar_en(c: Vector2i, via: String = VIA_AGUA) -> void:
 	if _lava.is_empty():
 		is_lit = false
 		apagada.emit()
+
+
+## 18/12/2026 (MS-480, Pablo en el laboratorio de conceptos el 8/12: «también podemos aceptar tierra como solución si pones un suelo»): TIERRA + SUELO sobre una casilla de lava la cubre
+## de roca pisable. Solo esa casilla (el agua enfría también las cuatro vecinas) y con la misma regla de `vuelve`: es una costra, no un puente. La llama `GlifoSuelo` (toque y tramo).
+const VIA_TIERRA: String = "tierra"
+
+func cubrir_con_tierra(c: Vector2i) -> bool:
+	if not _lava.has(c):
+		return false
+	_enfriar(c, VIA_TIERRA)
+	if _lava.is_empty():
+		is_lit = false
+		apagada.emit()
+	return true
+
+
+## La lava que tiene la casilla `c` ahora mismo como lava (no roca ni puente), o null. Las lavas están en el grupo «lava3d».
+static func en(c: Vector2i) -> Lava3D:
+	var arbol := Engine.get_main_loop() as SceneTree
+	if arbol == null:
+		return null
+	for n in arbol.get_nodes_in_group("lava3d"):
+		if n is Lava3D and (n as Lava3D).es_lava(c):
+			return n as Lava3D
+	return null
 
 
 ## --- Por dentro ---
@@ -399,6 +417,8 @@ func _enfriar(c: Vector2i, via: String = VIA_AGUA) -> void:
 	var p: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 	if get_parent() is Node3D:
 		VfxPuzle3D.vapor(get_parent() as Node3D, p + Vector3(0.0, 0.2, 0.0), 1.0)
+	if via != VIA_TIERRA:
+		preload("res://mundo/quimica_agua_3d.gd").humear(p + Vector3(0.0, 0.5, 0.0), self)
 	Sfx.play(self, "congelar")
 	enfriada.emit(c)
 
@@ -457,9 +477,18 @@ func _mas_cercana(c: Vector2i) -> Vector2i:
 	return mejor
 
 
+const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+
 func _prender_vecinos() -> void:
 	var s: float = Terreno3D.casilla
-	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE) + get_tree().get_nodes_in_group("explosionable"):
+	# 22/12: los barriles están en GRUPO_BARRILES; se buscaban en «explosionable», que es de cajas, jarrones y cofres, y la lava nunca los encendía. Y a las piezas de la química les llega como cualquier otro fuego.
+	var barriles: Array = get_tree().get_nodes_in_group(Barril3D.GRUPO_BARRILES) if QUIMICA.vale("lava_prende") else []
+	if not _lava.is_empty() and QUIMICA.vale("lava_prende"):
+		QUIMICA._avisar_piezas(get_tree(), func(p: Vector3) -> bool:
+			var c: Vector2i = _mas_cercana(Terreno3D.celda_de(p))
+			var h: Vector3 = Terreno3D.centro_de(c, 0.0) - p
+			return Vector2(h.x, h.z).length() <= (0.5 + ALCANCE_FUEGO) * s and absf(p.y - Terreno3D.y_pies(c)) <= Terreno3D.ALTO_NIVEL * 0.75, global_position, "lava")
+	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE) + barriles:
 		if not is_instance_valid(n) or not (n is Node3D) or n == self:
 			continue
 		var cn: Vector2i = Terreno3D.celda_de((n as Node3D).global_position)
@@ -472,7 +501,7 @@ func _prender_vecinos() -> void:
 			continue
 		if n.has_method("ignite") and not bool(n.get("is_lit")):
 			n.call("ignite")
-		elif n is Barril3D and not (n as Barril3D).encendido and not (n as Barril3D).explotado:
+		elif n is Barril3D and (n as Barril3D).puede_prender():
 			(n as Barril3D).encender()
 
 

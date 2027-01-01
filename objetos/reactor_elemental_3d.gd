@@ -1,4 +1,4 @@
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## Componente colocable para puzles. La escena decide su dibujo; este nodo
 ## expone el mismo contrato de runas y un inventario guardable.
 signal cambio
@@ -46,7 +46,7 @@ func ocupada() -> bool:
 	q.collision_mask=0xFF # cuerpos, excluyendo la capa de reactivos.
 	return not get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
 
-func spell_reacts(runa: RuneData) -> bool:
+func spell_reacts(runa: RuneData, _dir: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> bool:
 	return runa!=null and (runa.tags.has("calor") or runa.tags.has("frio") or runa.tags.has("tierra"))
 
 func on_spell_hit(runa: RuneData, _dir: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> void:

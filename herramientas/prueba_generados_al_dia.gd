@@ -98,8 +98,10 @@ func _leer_escena(texto: String) -> Dictionary:
 func _nombres_maqueta(ruta: String = MAQUETA) -> Dictionary:
 	var r: Dictionary = {}
 	var s: Script = load(ruta) as Script
-	for p in s.get_script_property_list():
-		r[String(p["name"])] = true
+	while s != null:   # 22/12/2026: la maqueta es una cadena de capas: se recorren los scripts base
+		for p in s.get_script_property_list():
+			r[String(p["name"])] = true
+		s = s.get_base_script()
 	return r
 
 
@@ -114,7 +116,8 @@ func _revisar_escena(nombre: String, esc: Dictionary, cab: Dictionary, maqueta: 
 	# 11/12: también el de la cueva (piloto_cueva_gen.gd).
 	var guion_esc: String = String(esc.get("guion", ""))
 	var piloto: bool = guion_esc == Exportador.GUION_PILOTO or guion_esc == Exportador.GUION_PILOTO_CUEVA
-	var lista: Dictionary = _nombres_maqueta(guion_esc) if piloto else maqueta
+	# 27/12/2026: la cámara A va de serie (16/12) con su propio guion, que tiene `modo_inicial`; no es un piloto (no apaga `usar_escena`).
+	var lista: Dictionary = _nombres_maqueta(guion_esc) if piloto or guion_esc == Exportador.GUION_CAMARA_A else maqueta
 	var obsoletas: Array = []
 	for k in props:
 		if String(k) in ["script", "metadata/generador_mapas"]:
@@ -320,6 +323,9 @@ func _sfx() -> void:
 		var lineas: PackedStringArray = FileAccess.get_file_as_string(ruta).split("\n")
 		for i in range(lineas.size()):
 			for m in re.search_all(lineas[i]):
+				# 27/12/2026: un literal seguido de «+» es solo el principio de una clave compuesta («lesma_»+variante, `limo_3d.gd`), no una clave.
+				if lineas[i].substr(m.get_end()).strip_edges().begins_with("+"):
+					continue
 				var cls: String = m.get_string(1)
 				var fn: String = m.get_string(2)
 				var tabla: String = "AMB" if fn == "ambiente" else cls

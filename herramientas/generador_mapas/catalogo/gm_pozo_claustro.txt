@@ -1,0 +1,32 @@
+; catalogo gm_pozo_claustro
+; titulo El pozo del claustro
+; tipo paso
+; necesita agua+haz
+; bioma ruinas
+; espejo no
+; entrada s
+; bocas n
+; validacion pendiente
+; pide agua y haz
+; resuelto rj.abierta
+; diseno 19/12/2026 · Gondemunde, Z6, el ejemplo de Pablo («activar un mecanismo que llene un pozo»). El pozo del claustro (3 × 3) está seco: la cisterna que lo llenaba se cerró cuando el sitio se abandonó. Junto al brocal cuelga el CUBO del torno que abre la boca de la cisterna. Haz de agua sostenido al cubo: lleno pesa, baja y el torno abre la boca; la cisterna llena el pozo y, con el pozo lleno, la reja del claustro se abre. Mecanismo del cubo de `hz_cubo_contrapeso` (aceptado 18/12) y llenado de `lab_vaso_ancho` (manantial con volumen abierto por una regla). Llenar el pozo con el haz a pulso tampoco está prohibido (R1), pero tarda mucho más.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua cb con linea_x desde 5:6 sostener 2.4 | espera cb tirando | espera nivel alcanzado | espera rj abierta | max 90 | cruza 1:5 a 1:0
+; prueba nada: nunca nivel alcanzado | durante 8
+; prueba nada_flecha: golpe agua cb con flecha desde 5:6 | nunca nivel alcanzado | durante 8
+; prueba nada_fuego: golpe fuego cb desde 5:6 | nunca nivel alcanzado | durante 6
+#R#####
+#.ccc.#
+#.ccc.#
+#.ccc.#
+#.....#
+#.....#
+#.....#
+.......
+; pieza rj puerta 1 0 modelo=reja
+; pieza pozo cuenca 2 1 celdas=2,1..4,3
+; pieza cisterna manantial 2 1 caudal=2.5 volumen=0 rampa=no inicia=no
+; pieza nivel nivel 4 3 objetivo=0.3
+; pieza cb colgante 5 4 tipo=cubo pide=2 chorro=1.8 lado=n
+; puzle llena cuando=cb.tira hace=cisterna.abrir_cauce(2.5,90)
+; puzle abre cuando=nivel.alcanzado hace=rj.abrir

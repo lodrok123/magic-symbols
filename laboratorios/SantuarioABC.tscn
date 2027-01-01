@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/PruebaBosque01Prototipo01.tscn" id="1"]
+[ext_resource type="Script" path="res://laboratorios/santuario_abc.gd" id="2"]
+
+[node name="SantuarioABC" instance=ExtResource("1")]
+
+[node name="Comparador" type="Node" parent="."]
+script = ExtResource("2")

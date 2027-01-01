@@ -57,7 +57,11 @@ func _escenario() -> void:
 	Repertoire.activate_all()
 	Repertoire.max_sigils_per_page = maxi(Repertoire.max_sigils_per_page, 8)
 	await avanzar(10)
+	# 30/12: AVANZA_CUBIERTO viene de serie; la arena comprueba que el goblin prendido se queda quemándose el brazo (lo nuevo: `prueba_escudo_avanza`).
+	var avanza_antes: bool = Escudo3D.AVANZA_CUBIERTO
+	Escudo3D.AVANZA_CUBIERTO = false
 	await _escudo()
+	Escudo3D.AVANZA_CUBIERTO = avanza_antes
 	await _mouro()
 	await _compana()
 

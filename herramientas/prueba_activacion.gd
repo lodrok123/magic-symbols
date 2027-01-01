@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Punto de activación (P2, 13/10): la bola y el chorro acaban en `punto_activacion()` del objeto que los para, no donde rozan su caja.
 ## Sin ventana ni Vfx3D: se prueba la pregunta que el Lanzador le hace al objeto (la de la bola; la del chorro se retiró con el camino «Campo»). Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_activacion.gd
@@ -16,14 +16,6 @@ class Cuenco extends Area3D:
 class SinPunto extends Area3D:
 	func on_spell_hit(_r: RuneData, _d: Vector3 = Vector3.ZERO) -> void:
 		pass
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _caja(a: Area3D, centro: Vector3) -> void:

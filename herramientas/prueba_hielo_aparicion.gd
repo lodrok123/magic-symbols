@@ -1,18 +1,10 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 7/12/2026: al cargar un nivel salía hielo en el punto de aparición. Eran los cristales del precalentado de efectos (Vfx3D.precalentar lanza
 ## un hechizo de cada elemento junto a la jugadora): duran ~8 s y el velo de «Preparando efectos…» solo 1,6 s.
 ## Esta prueba carga un nivel dos veces (la segunda como un viaje, con `_ya_precalentado`) y cuenta los cristales al levantarse el velo.
 ##   godot --fixed-fps 30 --path . --script res://herramientas/prueba_hielo_aparicion.gd
 
 const NIVEL: String = "res://escenas/PruebaBosque02.tscn"
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -36,8 +28,7 @@ func _initialize() -> void:
 		m.queue_free()
 		await process_frame
 		await process_frame
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Restos de Vfx3D (cristales de hielo, marcas del suelo) vivos en la maqueta.

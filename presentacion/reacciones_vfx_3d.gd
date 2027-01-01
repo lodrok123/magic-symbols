@@ -137,6 +137,8 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 	fila["tipo"] = tipo
 	if nombre == "aturdido" and nodo != null and nodo.get("elemental") == true:
 		fila["sfx"] = "elemental_aturdido"
+	if nombre == "bloqueado" and nodo != null and nodo.has_method("aviso_bloqueo"):
+		fila.merge(nodo.call("aviso_bloqueo"), true)          # 27/12: la tapadera de metal suena a chapa y pone sus propias chispas
 	if nombre == "prendido" and nodo != null and nodo.get("elemental") == true:
 		# EB03: SonidoElemental controla un solo crepitar para el cuerpo y sus defensas.
 		fila["sfx"] = ""
@@ -157,12 +159,18 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 				VfxReaccion3D.llamarada(padre, punto, esc)
 		"llamas_cuerpo": VfxReaccion3D.llamas_cuerpo(cuerpo, esc)
 		"llamas_flecha": VfxReaccion3D.llamas_flecha(cuerpo)
-		"apagar_vapor": VfxReaccion3D.apagar_vapor(padre, punto, cuerpo, esc)
+		"apagar_vapor":
+			# El apagado ya levanta vapor antes del aviso de ceguera.
+			if nombre != "cegado" or not cuerpo is Combate3D:
+				VfxReaccion3D.apagar_vapor(padre, punto, cuerpo, esc)
 		"apagar_soplo": VfxReaccion3D.apagar_soplo(padre, punto, cuerpo, esc)
 		"ceniza": VfxReaccion3D.ceniza(padre, punto, esc)
 		"mojar": VfxReaccion3D.mojar(padre, punto, esc)
 		"secar": VfxReaccion3D.secar(padre, punto, esc)
-		"escarcha": VfxReaccion3D.escarcha(padre, punto, esc)
+		"escarcha":
+			# La rotura de combate ya expulsa fragmentos. Evita volver a formar hielo al romperlo.
+			if nombre != "roto" or not cuerpo is Combate3D:
+				VfxReaccion3D.escarcha(padre, punto, esc)
 		"derretir": VfxReaccion3D.derretir(padre, punto, esc)
 		"descarga": VfxReaccion3D.descarga(padre, punto, esc)
 		"hundimiento": VfxReaccion3D.hundimiento(padre, punto, esc, dura_hundimiento(cuerpo))
@@ -171,24 +179,34 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 		"escudo_golpe": VfxReaccion3D.escudo_golpe(padre, punto, Vector3.UP, esc)
 		"escudo_roto": VfxReaccion3D.escudo_roto(padre, punto, false, esc)
 		"raices":
-			# R3: el corro de raíces del elemental, apretado a los pies del sujetado y dura lo que el enraizado (la mitad si estaba seco: ver `Combate3D.ENRAIZADO_S`).
-			var raices: RaicesElemental3D = RaicesElemental3D.avisar(padre, punto, 0.9 * esc, 0.05)
-			raices.brotar(Combate3D.ENRAIZADO_S)
-			raices.cerrar_sobre(punto)
-			# 6/11: y la plantita de `naturaleza.png` naciendo a sus pies (sin bucle: nace y se queda lo que dura el enraizado, luego se va).
-			ARTE_ENTORNO.brote(padre, punto, 0.5 * esc, Combate3D.ENRAIZADO_S)
+			# Combate3D ajusta sus raíces al estado real, incluido el doble de duración al mojarse.
+			if not cuerpo is Combate3D:
+				# R3: el corro de raíces del elemental, apretado a los pies del sujetado y dura lo que el enraizado (la mitad si estaba seco: ver `Combate3D.ENRAIZADO_S`).
+				var raices: RaicesElemental3D = RaicesElemental3D.avisar(padre, punto, 0.9 * esc, 0.05)
+				raices.brotar(Combate3D.ENRAIZADO_S)
+				raices.cerrar_sobre(punto)
+				# 6/11: y la plantita de `naturaleza.png` naciendo a sus pies (sin bucle: nace y se queda lo que dura el enraizado, luego se va).
+				ARTE_ENTORNO.brote(padre, punto, 0.5 * esc, Combate3D.ENRAIZADO_S)
 	var sfx: String = String(fila.get("sfx", ""))
 	if sfx != "":
 		var origen: Node = cuerpo if cuerpo != null and cuerpo.is_inside_tree() else padre
 		if vfx == "hundimiento":
 			# Las burbujas suenan lo que dura el hundimiento real: el sonido se corta con un fundido justo cuando acaba el cuerpo de bajar.
-			_sonido_acotado(origen, sfx, dura_hundimiento(cuerpo), float(fila.get("tono", 1.0)))
+			var burbujas: Node = _sonido_acotado(origen, sfx, dura_hundimiento(cuerpo), float(fila.get("tono", 1.0)))
+			# 31/12/2026 (MS-824): sin cuerpo el origen es el padre (0,0,0) y el bucle nacía allí: se lleva al punto de la reacción, con su bus de oclusión.
+			if origen == padre and burbujas is AudioStreamPlayer3D and burbujas.is_inside_tree():
+				(burbujas as AudioStreamPlayer3D).global_position = punto
+				(burbujas as AudioStreamPlayer3D).bus = Sfx3D.bus_para(burbujas as Node3D)
 		elif bool(fila.get("bucle", false)) and cuerpo != null:
 			if not _bucles.has(cuerpo.get_instance_id()):
 				var p: Node = Sfx.bucle(origen, sfx, float(fila.get("tono", 1.0)))
 				if p != null:
 					_bucles[cuerpo.get_instance_id()] = p
-					cuerpo.tree_exiting.connect(func() -> void: _cortar_bucle(cuerpo))   # si el nodo se libera ardiendo, el crepitar se va con él
+					if not cuerpo.tree_exiting.is_connected(_cortar_bucle.bind(cuerpo)):      # una vez por cuerpo: con una lambda se sumaba otra cada vez que volvía a arder
+						cuerpo.tree_exiting.connect(_cortar_bucle.bind(cuerpo))   # si el nodo se libera ardiendo, el crepitar se va con él
+		elif origen == padre:
+			# 22/12/2026: sin cuerpo (o con el cuerpo ya fuera del árbol) el origen es el padre, en 0,0,0: el sonido nacía a decenas de u. Suena en el punto de la reacción.
+			Sfx.play_en(origen, sfx, punto, float(fila.get("tono", 0.0)))
 		else:
 			Sfx.play(origen, sfx, float(fila.get("tono", 0.0)))
 	return fila

@@ -1,5 +1,7 @@
 # Catálogo de animaciones a mejorar (6/12/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Revisión a ojo de tiras de fotogramas (frente y lado, con esqueleto) de los clips que marcó el medidor. Se abre en el laboratorio con `REVISION_ANIMACIONES.cmd`. Fuera quedan las que Pablo ya validó o descartó en el laboratorio y las que se ven bien.
 
 ## Arregladas: falta que Pablo las compruebe (fotos de después en fotos_despues/ y tiras_despues/)

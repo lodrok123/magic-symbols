@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## A2 de docs/PLAN_EOW.md (21/10, Juego): EL FUEGO PASA POR CONTACTO. Regla de Pablo: solo pasa de algo que ESTÁ ARDIENDO a algo INFLAMABLE que lo
 ## TOCA (sin radio de calor). Sin ventana: `--headless --fixed-fps 30` (las flechas vuelan con tweens y necesitan fotogramas).
 ## Los cuatro casos del plan:
@@ -25,13 +25,6 @@ const DT: float = 1.0 / 60.0
 const S: float = 2.3
 var _mundo: MundoFalso = null
 var _fx: Vfx3D = null
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _crear_mundo() -> void:
@@ -106,8 +99,7 @@ func _initialize() -> void:
 	_llama_prende_goblin()
 	_goblin_prende_goblin()
 	await _caso_2_flecha()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 # ---------------------------------------------------------------------------------------------------------------------

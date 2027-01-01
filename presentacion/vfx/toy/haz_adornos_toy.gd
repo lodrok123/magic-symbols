@@ -66,22 +66,46 @@ static func poner(padre: Node, hz: Dictionary, elemento: String, vida: float, su
 	if origen != Vector3.INF:
 		mano = Vector3(origen.x, desde.y, origen.z) + dir * MANO_ADELANTE
 	var hueco: float = clampf(Vector2(desde.x - mano.x, desde.z - mano.z).dot(Vector2(dir.x, dir.z)), 0.0, 2.0) + 0.35      # + lo que el gas tarda en verse
-	var b: Node3D = ImpactoCapasToy.crear(receta_boquilla(elemento, v, hueco), elemento, dir, RADIO)
-	b.set("suelo_y", suelo)
-	padre.add_child(b)
-	b.global_position = mano
-	r.append(b)
+	if int(hz.get("tramo", 0)) == 0:      # 28/12 (haz que rebota): la boquilla es de la mano; los tramos doblados salen de la pared
+		var b: Node3D = ImpactoCapasToy.crear(receta_boquilla(elemento, v, hueco), elemento, dir, RADIO)
+		b.set("suelo_y", suelo)
+		padre.add_child(b)
+		b.global_position = mano
+		if hz.has("al_girar"):                 # 30/12: el chorro gira (`HazGasJuego`): la boquilla va con él; lo de donde choca se queda
+			(hz["al_girar"] as Callable).call(b)
+		r.append(b)
+	# El fuego atraviesa. Una ráfaga corta sobre el cuerpo permite leer el
+	# golpe sin repetir la llamarada que se reserva para el muro.
+	for cuerpo in hz.get("brasas", []):
+		var receta := receta_punta("fuego", 0.12)
+		receta.capas = receta.capas.filter(func(capa: Dictionary) -> bool: return capa.pieza == "chispas")
+		var chispa := ImpactoCapasToy.crear(receta, elemento, cuerpo.normal, RADIO * 0.75)
+		chispa.set("suelo_y", suelo)
+		padre.add_child(chispa)
+		chispa.global_position = cuerpo.punto
+		r.append(chispa)
+	# El agua también puede rozar una criatura en la última casilla
+	# antes de chocar con una pieza. Una salpicadura breve, sin otro tope.
+	if elemento == "agua" and hz.has("roce"):
+		var roce: Dictionary = hz.roce
+		var gotas := ImpactoCapasToy.crear(receta_punta(elemento, minf(v, 0.15)), elemento, roce.normal, RADIO * 0.55)
+		gotas.set("suelo_y", suelo)
+		padre.add_child(gotas)
+		gotas.global_position = roce.punto
+		r.append(gotas)
 	for ch in (hz.get("choques", []) as Array):
 		var c: Dictionary = ch
 		if String(c.get("tipo", "")) != "muro":
 			continue
 		var n: Vector3 = c.get("normal", -dir)
 		n = Vector3(n.x, 0.0, n.z).normalized() if Vector2(n.x, n.z).length() > 0.01 else -dir
-		var p: Node3D = ImpactoCapasToy.crear(receta_punta(elemento, v), elemento, n, RADIO)
+		# El cuerpo sale despedido. No dejar un surtidor fijo en su posición inicial.
+		var emision := minf(v, 0.12) if c.has("cuerpo_id") and elemento == "agua" else v
+		var p: Node3D = ImpactoCapasToy.crear(receta_punta(elemento, emision), elemento, n, RADIO)
 		p.set("suelo_y", suelo)
 		padre.add_child(p)
 		var punto: Vector3 = c["punto"]
-		p.global_position = Vector3(punto.x, desde.y, punto.z)
+		p.global_position = punto if hz.has("bosque") or c.has("cuerpo_id") else Vector3(punto.x, desde.y, punto.z)
 		r.append(p)
 		break
 	return r

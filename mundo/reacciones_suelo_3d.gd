@@ -288,6 +288,8 @@ static func sincronizar_hierba(m: Object) -> void:
 		vistas[c] = true
 		if not _hierba_mia.has(c) and e.poner(c, EstadosSuelo3D.QUEMADA, true):
 			_hierba_mia[c] = true
+			if m is Node and (m as Node).is_inside_tree():
+				preload("res://mundo/quimica_entorno_3d.gd").hierba_arde((m as Node).get_tree(), c)       # 22/12: el incendio asa las setas y prende el gas que toca
 	for k in _hierba_mia.keys():
 		if not vistas.has(k):
 			e.poner(k as Vector2i, EstadosSuelo3D.QUEMADA, false)

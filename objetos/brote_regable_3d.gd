@@ -1,5 +1,5 @@
 class_name BroteRegable3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## BROTE QUE SE RIEGA (15/12/2026, entrega R8 de docs/PLAN_REACTIVIDAD_2026-12-14.md): «un brote opcional reacciona al riego y ofrece una cosecha».
 ## Un brote pequeño en una casilla de paso. El agua (un hechizo que riega, o el suelo de su casilla mojado) lo RIEGA; regado, crece y MADURA: en su sitio queda una
 ## planta de las de siempre (`Recolectable3D`, por defecto un arbusto de bayas) que se coge con E. Cogida, no vuelve: una cosecha por brote y por partida.
@@ -57,16 +57,8 @@ func preparar(p_celda: Vector2i, p_planta: String = "bayas", p_crece: float = 0.
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(0.9, 0.7, 0.9)
-	forma.shape = caja
-	forma.position = Vector3(0.0, 0.35, 0.0)
-	add_child(forma)
+	_hacerse_blanco()
+	_poner_caja_de_golpe(Vector3(0.9, 0.7, 0.9), Vector3(0.0, 0.35, 0.0))
 	_dibujar()
 	# Lo guardado manda. «regado» de otra visita = ya creció mientras no estábamos.
 	var guardado: String = String(Flags.i().valor(flag())) if nivel != "" and Flags.i().tiene(flag()) else SECO
@@ -90,10 +82,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if spell_reacts(rune_data, Vector3.ZERO, hechizo):
 		regar()
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

@@ -1,11 +1,14 @@
 # pruebas_rapidas.txt - la lista de tools\pruebas_rapidas.cmd (una prueba por linea, sin .gd; se corren en este orden).
 # Afinada el 13/12/2026 con los tiempos de docs\pruebas\bateria_2026-12-12.csv (bateria completa: 563 pruebas, 441 BIEN, casi 9 horas).
 # Criterio: en la bateria completa sale BIEN, tarda poco, y entre todas no pasan de 10 minutos (estas 20 sumaron 521 s).
-# Fuera por estar en rojo (van en tools\pruebas_cuarentena.txt): prueba_hechizo_golden, prueba_barrido_hechizos, prueba_receta_v2,
-# prueba_prevision_hechizo, prueba_vasos_comunicantes, prueba_generador_regresion, prueba_bd. Cuando se arreglen, vuelven aqui las cortas.
+# Fuera por estar en rojo (van en tools\pruebas_cuarentena.txt, con su motivo): prueba_receta_v2, prueba_prevision_hechizo,
+# prueba_vasos_comunicantes, prueba_generador_regresion. Cuando se arreglen, vuelven aqui las cortas.
+# 27/12/2026: vuelve prueba_hechizo_golden (foto fija de las recetas, regenerada ese dia; unos 50 s). prueba_barrido_hechizos pasa, pero tarda 16 minutos.
 # Fuera por larga: prueba_eventos_hechizo (217 s).
 prueba_compila
 prueba_hechizo
+prueba_hechizo_golden
+prueba_recetas_demo
 prueba_hechizo_vivo
 prueba_ejecucion_combinaciones
 prueba_dano_tinta
@@ -24,3 +27,6 @@ prueba_agua_balance
 prueba_humedad
 prueba_generador_fases
 prueba_kit
+prueba_constantes_guion
+prueba_capas
+prueba_aserradero

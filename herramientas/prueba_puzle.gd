@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Puzle3D (Fase 12.3, 16/10): la gramática de `; pieza` / `; puzle`, sin escena ni ventana y con un mundo falso. Lo escribe el Juego.
 ##   · LEER: líneas buenas (valores, listas de casillas, valores por defecto), líneas malas (cada una avisa con su número de línea y las
 ##     demás siguen), ids repetidos, referencias a lo que no existe, comentarios libres que no son instrucciones.
@@ -28,14 +28,6 @@ class MundoFalso extends Node3D:
 	func _letra(c: Vector2i) -> String:
 		return String(_mapa[c.y][c.x])
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
@@ -43,8 +35,7 @@ func _initialize() -> void:
 	_leer_mal()
 	await _montar_y_jugar()
 	await _montar_mal()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 # ---------------------------------------------------------------------------------------------------------------------

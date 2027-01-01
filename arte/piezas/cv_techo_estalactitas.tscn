@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/cv_techo_estalactitas.glb" id="1_4u3c6"]
+
+[node name="cv_techo_estalactitas" type="Node3D" unique_id=656762167]
+metadata/id = "cv_techo_estalactitas"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=1700798898]
+
+[node name="cv_techo_estalactitas2" type="Node3D" parent="modelo" unique_id=850689822 instance=ExtResource("1_4u3c6")]
+transform = Transform3D(6.175595, 0, 0, 0, 6.175595, 0, 0, 0, 6.175595, 0, 0, 0)

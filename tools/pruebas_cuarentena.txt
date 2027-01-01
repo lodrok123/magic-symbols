@@ -1,126 +1,103 @@
-# Pruebas en rojo conocidas. No cuentan para el codigo de salida de tools\pruebas.cmd; salen como 'CONOCIDA'.
+# Pruebas en rojo conocidas. No cuentan para el código de salida de tools\pruebas.cmd; salen como 'CONOCIDA'.
 # Formato:  nombre ; tarjeta del tablero ; motivo
-# Origen: bateria completa del 12-13/12/2026 (docs/pruebas/bateria_2026-12-12.csv). 'MS-?' = sin tarjeta propia todavia:
-# van en la tarjeta 'Rojas de la bateria del 12/12 sin tarjeta propia'. Al arreglar una, borrala de aqui.
-prueba_ajustes_sfx ; MS-? ; mal, 1 fallos
-prueba_albedos ; MS-43 ; mal, 2 fallos
-prueba_apuntado ; MS-? ; mal, 1 fallos
-prueba_arte_entorno ; MS-? ; mal (error de codigo), 1 fallos, 1 errores de codigo
-prueba_asistencia ; MS-? ; mal, 3 fallos
-prueba_ataques_avisados ; MS-424 ; mal, 1 fallos
-prueba_barrido_hechizos ; MS-43 ; mal, 2 fallos
-prueba_bd ; MS-? ; mal, 4 fallos
-prueba_bloque_b_enemigo ; MS-? ; mal, 3 fallos
-prueba_bolsa ; MS-303 ; mal, 1 fallos
-prueba_bosque_02_recorrido ; MS-43 ; mal, 20 fallos
-prueba_bugs_logicos ; MS-? ; mal, 2 fallos
-prueba_camara_cuevas ; MS-? ; mal, 6 fallos
-prueba_capacidad_libro ; MS-? ; mal (+error de codigo), 2 fallos, 2 errores de codigo
-prueba_carga_impacto_toy ; MS-? ; mal, 1 fallos
-prueba_catalogo_hechizos ; MS-? ; mal, 1 fallos
-prueba_chaman_combate ; MS-199 ; mal, 12 fallos
-prueba_colision_contorno ; MS-? ; mal, 2 fallos
-prueba_colisiones_mapa ; MS-? ; mal, 21 fallos
-prueba_colisiones_proporcion ; MS-? ; mal, 4 fallos
-prueba_combates_rehechos ; MS-? ; mal, 1 fallos
-prueba_conjuro_ual ; MS-? ; sin resultado
-prueba_construccion_unica ; MS-? ; mal, 1 fallos
-prueba_corrales_sumicio ; MS-? ; sin resultado
-prueba_cueva_gen ; MS-466 ; mal, 2 fallos
-prueba_cueva_recorrido ; MS-538 ; mal, 2 fallos
-prueba_empujado_goblin ; MS-? ; mal, 2 fallos
-prueba_escalinata_sumicio ; MS-? ; sin resultado
-prueba_escritura_hud ; MS-303 ; mal, 1 fallos
-prueba_escudo_barrera ; MS-? ; mal, 1 fallos
-prueba_estela_mundo ; MS-? ; sin resultado
-prueba_fases_fuego ; MS-? ; mal, 3 fallos
-prueba_flecha_agua_revision ; MS-43 ; sin resultado
-prueba_galeria_ual ; MS-? ; sin resultado
-prueba_generador_asesino ; MS-? ; mal, 2 fallos
-prueba_generador_densidad ; MS-409 ; mal, 2 fallos
-prueba_generador_fuentes ; MS-? ; mal (error de codigo), 1 fallos, 7 errores de codigo
-prueba_generador_lotes ; MS-289 ; mal, 66 fallos
-prueba_generador_mapas ; MS-238 ; mal, 326 fallos
-prueba_generador_objetos ; MS-? ; mal (error de codigo), 1 fallos, 38 errores de codigo
-prueba_generador_regresion ; MS-302 ; mal, 22 fallos
-prueba_generados_al_dia ; MS-291 ; mal, 1 fallos
-prueba_gestos_raido_permanencia ; MS-? ; mal, 1 fallos
-prueba_glifos_dibujables ; MS-534 ; mal, 8 fallos
-prueba_golpe ; MS-43 ; mal, 1 fallos
-prueba_gremio_sumicio ; MS-? ; sin resultado
-prueba_haz_gas_viento_rayo ; MS-? ; mal (sale con -1073741819), 1 fallos
-prueba_haz_tamano ; MS-? ; mal (sale con -1073741819), 1 fallos
-prueba_hechizo_golden ; MS-43 ; mal, 126506 fallos
-prueba_hierba_matas ; MS-386 ; mal, 1 fallos
-prueba_ia_fuego_obstaculos ; MS-430 ; mal, 1 fallos
-prueba_impactos_effekseer ; MS-? ; sin resultado
-prueba_input_map ; MS-387 ; mal, 1 fallos
-prueba_interfaz_u1_u4 ; MS-43 ; mal, 4 fallos
-prueba_interfaz_u5_u8 ; MS-? ; mal, 11 fallos
-prueba_inventario_venta_almacen ; MS-? ; mal (error de codigo), 1 fallos, 6 errores de codigo
-prueba_joints ; MS-? ; mal, 1 fallos
-prueba_jugadora_intermedia ; MS-285 ; mal (error de codigo), 1 fallos, 6 errores de codigo
-prueba_lab_fuego_modelos ; MS-? ; mal (sin final), 1 fallos, 1 errores de codigo
-prueba_lab_humanoide ; MS-? ; mal, 8 fallos
-prueba_lab_jugadora ; MS-? ; mal (+error de codigo), 4 fallos, 8 errores de codigo
-prueba_libro_avanzado ; MS-? ; mal, 21 fallos
-prueba_libro_rojo ; MS-429 ; mal, 2 fallos
-prueba_magma_haz_juego ; MS-? ; mal, 3 fallos
-prueba_materia_reactivos_3 ; MS-? ; mal (error de codigo), 1 fallos, 1 errores de codigo
-prueba_mochila_sensacion ; MS-303 ; mal, 3 fallos
-prueba_muro_agua_delante ; MS-43 ; mal, 1 fallos
-prueba_muros_alineacion ; MS-? ; mal, 1 fallos
-prueba_niveles_bosque ; MS-251 ; mal, 16 fallos
-prueba_niveles_cueva_ruinas ; MS-251 ; mal, 6 fallos
-prueba_oclusion_sfx ; MS-? ; mal, 1 fallos
-prueba_partida ; MS-? ; mal, 1 fallos
-prueba_pasar_pagina ; MS-? ; mal, 2 fallos
-prueba_presion_goblin ; MS-? ; mal, 3 fallos
-prueba_prevision_hechizo ; MS-43 ; mal, 3 fallos
-prueba_proto_bosques ; MS-251 ; mal, 8 fallos
-prueba_prototipo_30_ruinas ; MS-? ; mal, 6 fallos
-prueba_prototipo_anidado ; MS-? ; mal, 2 fallos
-prueba_puzles_concepto ; MS-? ; mal, 6 fallos
-prueba_reaccion_seta ; MS-? ; mal, 3 fallos
-prueba_reacciones_entorno_enemigo ; MS-? ; mal, 3 fallos
-prueba_receta_v2 ; MS-? ; mal, 1 fallos
-prueba_relieve_v5 ; MS-? ; sin resultado
-prueba_ritmo_goblin ; MS-? ; mal, 8 fallos
-prueba_rocas_empujables ; MS-? ; mal, 5 fallos
-prueba_ropa_capa ; MS-? ; mal, 5 fallos
-prueba_ruinas_assets_demo ; MS-? ; mal, 1 fallos
-prueba_ruinas_glifos ; MS-? ; mal, 2 fallos
-prueba_sfx_aprobados ; MS-? ; mal, 2 fallos
-prueba_sintesis ; MS-? ; mal, 7 fallos
-prueba_soluciones_ruinas ; MS-? ; mal (sin final), 5 fallos
-prueba_sonidos_grabados_2 ; MS-? ; mal, 1 fallos
-prueba_tabla_decorado ; MS-? ; mal, 1 fallos
-prueba_tamano_proyectil ; MS-? ; mal, 1 fallos
-prueba_textos_objetos ; MS-? ; mal, 4 fallos
-prueba_torre_plantas ; MS-66 ; sin resultado, 1 errores de codigo
-prueba_trampas_pared ; MS-? ; mal, 3 fallos
-prueba_variantes_vegetacion ; MS-? ; sin resultado
-prueba_vasos_comunicantes ; MS-283 ; mal (error de codigo), 1 fallos, 4 errores de codigo
-escenario_bosque_01_v01 ; MS-385 ; mal, 3 fallos
-escenario_catalogo_nuevos ; MS-? ; mal, 1 fallos
-escenario_coca_lago ; MS-? ; mal, 1 fallos
-escenario_coca_sin_agua ; MS-43 ; mal, 1 fallos
-escenario_cueva_completa ; MS-? ; mal (+error de codigo), 6 fallos, 1 errores de codigo
-escenario_cueva_pulso ; MS-385 ; mal, 2 fallos
-escenario_cueva_resonante ; MS-385 ; mal, 3 fallos
-escenario_enlace_puzle_cofre ; MS-? ; mal (error de codigo), 1 fallos, 1 errores de codigo
-escenario_gruta_batida ; MS-385 ; mal, 4 fallos
-escenario_lab_geometrias ; MS-? ; mal, 1 fallos
-escenario_lab_hechizos ; MS-? ; mal, 5 fallos
-escenario_lab_recetas ; MS-? ; mal, 5 fallos
-escenario_libro ; MS-? ; mal, 3 fallos
-escenario_muerte ; MS-? ; mal, 1 fallos
-escenario_orilla_natural ; MS-? ; mal, 1 fallos
-escenario_playtest_eow ; MS-? ; mal (sin final), 3 fallos
-escenario_puzles_fuego_nuevos_muro ; MS-? ; mal, 1 fallos
-escenario_puzles_fuego_tanda2 ; MS-? ; mal, 2 fallos
-escenario_revision_zona_blender ; MS-? ; mal (error de codigo), 1 fallos, 38 errores de codigo
-escenario_sala_golem ; MS-487 ; mal, 1 fallos
-escenario_sala_limo ; MS-? ; mal, 4 fallos
-escenario_sintesis ; MS-? ; mal, 2 fallos
-escenario_verraco ; MS-? ; mal, 1 fallos
+# Rehecha el 27/12/2026 tras diagnosticar una por una las rojas de la batería completa: cada una dice POR QUÉ está aquí.
+# Al arreglar una, bórrala de aquí. Una prueba nueva en rojo no se apunta sin motivo: «mal, N fallos» no es un motivo.
+# La tarjeta es la del tablero donde está apuntado (MS-1060 a MS-1070 son las del cierre del 27/12).
+
+# ====================================================================================================
+# FALLO DEL JUEGO O DE UNA HERRAMIENTA. La prueba tiene razón: se quita de aquí cuando se arregle lo que señala. (24)
+# ====================================================================================================
+escenario_lab_geometrias ; MS-1069 ; al laboratorio de geometrías le falta el carril «suelo» (laboratorios/lab_geometrias_3d.gd:30-45). Solo afecta al laboratorio
+escenario_playtest_eow ; MS-1069 ; en el laboratorio de playtest la tecla M guarda y además abre el mapa, que pausa el juego (lab_playtest_eow_3d.gd:843-863)
+escenario_puzles_fuego_nuevos_muro ; MS-1068 ; el barril en diagonal rompe el muro: explota a 1,59 u y la regla deja solo 3 cm de margen (objetos/barril_3d.gd:631-638)
+prueba_puzles_concepto ; MS-1122 ; concepto 8 del laboratorio (fuera de la ruta): sus dos pilas están a 1 y 3 casillas y el haz llega a 2 desde el 29/12
+escenario_sintesis ; MS-1066 ; la jugadora no puede ponerse tres prendas bordadas (capa de escarcha, túnica de salamandra, capucha de musgo): pj_equipo.gd:25-27 las toma por prendas del cuerpo antiguo
+prueba_afinidades ; MS-1066 ; el ámbar, el huevo y el huevo asado no están en ningún perfil de nucleo/afinidades.gd: echarlos a la síntesis no aporta nada
+prueba_asistencia ; MS-1065 ; la asistencia del gesto ya no reconoce la flecha al 60 %: nucleo/gesture_assist.gd no se reajustó a los trazos regrabados (8/12)
+prueba_canouro_v2 ; MS-1067 ; el Canouro dormido por lejanía no recupera la niebla: combate_estados.gd:40 (_sigue_tranquilo) no mira si está expuesto
+prueba_catalogo_hechizos ; MS-1065 ; la receta «haz» del laboratorio usa linea_z, que desde el 10/12 es muro (nucleo/recetas_lab.gd:36)
+prueba_colisiones_mapa ; MS-1068 ; huecos de colisión invisibles en niveles de la ruta: Bosque 01 (9,25) (9,26) (8,15) (7,5) (8,5), BosqueProto02 (71,11) y la empalizada (84,52-55), PuestoLeonardo (18-19,35), Ruinas_01 y TransitoPantano
+prueba_colisiones_proporcion ; MS-1068 ; la colisión se pide por id y no por la variante que se ve (terreno_3d.gd:1203), y raices_obstaculo.tscn tiene la colisión anticuada
+prueba_escritura_hud ; MS-1066 ; 16 objetos sin su icono PNG en presentacion/ui/laminas/
+prueba_fantasmas_hechizos ; MS-1068 ; en la cueva (TerrafinaC) el 25 % de las flechas y el 51 % de los haces chocan con aire: casi todo es pared_terreno
+prueba_generados_al_dia ; MS-1068 ; PruebaBosqueProto02 y PruebaPuzlesFisica sin arqueros=true, braseros de plantilla sin $MODELO, y la rueda de la caldera gira muda (molino_eje no está en Sfx.CATALOGO)
+prueba_glifos_dibujables ; MS-1065 ; la barrera, retirada el 8/12 y sin trazo, la siguen entregando los kits (lanzador_datos.gd:129 y 140) y varios cofres
+prueba_prevision_hechizo ; MS-1065 ; caso 16: se prevé «apaga», pero la flecha de agua no apaga la hierba y el fuego sigue (8,30)-(9,31). Antes pasaba en vacío. Sin llegar a la causa
+prueba_receta_glifos ; MS-1060 ; 24 plantillas del catálogo (17 a 26/12) no dicen su papel («, papel») y el generador no las reparte bien
+prueba_salas_combate ; MS-1069 ; el generador, con la semilla 20 y puzles y combates juntos, deja un tramo de foso de 5 casillas (fila 47, x 23 a 27) sin unir al resto; solo falla esa de las semillas que prueba
+prueba_receta_v2 ; MS-1065 ; HechizoVivo sigue preguntando por el glifo «flecha» en el ciclo de vida (hechizo_vivo_vuelo.gd:301 y 308, hechizo_vivo_materia.gd:405)
+prueba_recetas_lanzables ; MS-1066 ; el odre de rocío no se puede lanzar: nucleo/datos/objetos.tsv:113 lleva lanzamiento_pendiente=1, que volvió en una fusión del 20/12
+prueba_rf01_inspector ; MS-1066 ; el inspector no consulta la tabla de reacciones (reactivo_reaccion.gd:56-71) y dice otra cosa que lo que pasa (seto + agua)
+prueba_ruinas_glifos ; MS-1062 ; RuinasGlifos pide 7 glifos y el primer libro tiene tope 6 (lanzador_datos.gd:125), así que Buscar no se puede usar. La decisión del 22/12 dice que los glifos conocidos no tienen tope
+prueba_soluciones_ruinas ; MS-1069 ; 31/12: pasa de 600 s y fallan tres: rg_pasillo_prestado se cruza sin resolverlo, rg_galeria_partida A pierde 22 de vida en un cruce que debía ser limpio y rg_fuego_elige nada_pilar tira desde una casilla que no se pisa
+prueba_textos_objetos ; MS-1066 ; faltan textos de objetos en nucleo/textos_objetos.gd (ámbar, huevo, odre de rocío, varios orbes…)
+
+# ====================================================================================================
+# ESPERA UNA DECISIÓN DE PABLO. No se sabe si manda la prueba o el juego; la pregunta está en el tablero («Decide Pablo»). (12)
+# ====================================================================================================
+escenario_sala_golem ; MS-1063 ; desde el 22/11 flecha y buscar no suman daño y cada rayo quita 8: ¿cuántos rayos vencen al gólem con 3 huecos? Además la flecha de hielo no hiela (como en escenario_sala_limo)
+prueba_gondemunde_peleas ; MS-1126 ; desde el 30/12 los guerreros nacen con escudo de madera, que para el agua de frente: en la nave del aljibe, agua y flecha ya no ganan en el tiempo de la prueba (3 fallos). ¿Se queda así o esos dos van sin escudo?
+prueba_pt_despensa_gatipedros ; MS-1140 ; 31/12: falla solo 4a: el aguador pisa lo que moja al estornudar y recupera el agua (83 tras cada toque), así que nunca se queda sin otro estornudo. Lo de atrapar al gato andando (2b y 2c) ya está arreglado.
+prueba_generador_asesino ; MS-1060 ; misma pregunta que prueba_generador_lotes: compara el disco con lo que saca el generador de hoy, y BosqueCabana está retocado a mano
+prueba_generador_densidad ; MS-1060 ; con la semilla 23 la cueva generada no trae ninguna fuente de ingredientes: ¿toda cueva generada debe traer una?
+prueba_generador_fuentes ; MS-1060 ; misma pregunta que prueba_generador_lotes: BosqueGen01 y BosqueGen02 no se regeneran desde el 1/12 y el 11/12 y no están en la ruta
+prueba_generador_lotes ; MS-1060 ; ¿sigue la regla «el disco es lo que sale del lote» con niveles retocados a mano? Además lotes.gd:407 revienta con jefe_golem y jefe_elemental
+prueba_generador_mapas ; MS-1060 ; plantillas nuevas que no cumplen reglas anteriores (la principal, «ninguna pared de punta», del 17/11): ¿valen esas reglas para las plantillas nuevas?
+prueba_generador_objetos ; MS-1060 ; misma pregunta que prueba_generador_lotes
+prueba_generador_regresion ; MS-1060 ; las huellas son del 17/12 y el generador y el catálogo cambiaron después: se regraban cuando Pablo decida qué niveles se regeneran
+prueba_presion_goblin ; MS-1063 ; el guerrero persigue a 0,31 u/s con el clip walk02: ¿es a propósito?
+prueba_prototipo_30_ruinas ; MS-1062 ; con haz y muro partidos el kit llega a seis glifos y Buscar se queda fuera por el tope. Misma decisión que prueba_ruinas_glifos
+
+# ====================================================================================================
+# SIN CAUSA LOCALIZADA. Falla igual antes y después de la reestructuración del 27/12; nadie sabe aún si es la prueba o el juego. (18)
+# ====================================================================================================
+escenario_ascuas_charco ; MS-1067 ; el goblin en llamas llega tarde al charco: la quemadura dura 3 s y se acaba una casilla antes. No se sabe qué lo retrasó
+escenario_coca_sin_agua ; MS-1070 ; el tiro de agua no enfría a la coca y el mismo tiro con fuego sí la calienta. Sin localizar
+escenario_cueva_completa ; MS-1068 ; C4: el primer pulso no se cuenta a tiempo en la estalagmita (0 y luego 2). Antes la prueba no llegaba hasta aquí. Sin investigar
+escenario_lab_hechizos ; MS-1070 ; quedan 4 de 8: receta_rara, el agua pierde un 8 %, un desfase de 11 fotogramas y los semiejes de líquido+solidez+suelo. Tarda 810 s
+escenario_orilla_natural ; MS-1070 ; el puente se quitó del mapa el 14/12 (eso es de la prueba). Las otras dos comprobaciones juntan cuatro cosas y no dicen cuál cambia
+escenario_sala_limo ; MS-1065 ; la flecha de hielo no congela al limo. congelar_en_bloque llamado a mano sí funciona. Probable causa común con escenario_sala_golem
+prueba_agua_referencia_jugable ; MS-1070 ; o la flecha ya no se para en la piscina (vuela 4 casillas) o cambió el trato del agua de hechizos (23/12). Sin confirmar
+prueba_ataques_avisados ; MS-1067 ; caso 7: el guerrero no llega a avisar justo después de la flecha de fuego del caso 6. El caso 8 monta lo mismo y pasa
+prueba_bosque01_prototipo ; MS-1067 ; dos enemigos de la emboscada siguen vivos sin su modelo. No se ha encontrado quién lo libera
+prueba_bosque02_prototipo ; MS-1068 ; 7 casillas «suelo sólido»: tres son rutas de braseros móviles (la prueba debería excluirlas) y cuatro están junto a muros y al montón de paja de cats5 y cats6
+prueba_canouro_completo ; MS-1067 ; «Reaparecen las motas» falla unas pasadas sí y otras no, sola y en compañía. Inestable, sin localizar
+prueba_hook_camino ; MS-1068 ; Bosque01Prototipo01: el plano no da camino a la salida a_salida_2 en (33,9). Fallaba desde antes, pero el corredor no lo veía (acaba en «FALLOS: 1» sin línea FALLO)
+prueba_joints ; MS-1070 ; monta el bosque dos veces seguidas y cuenta distinto a los 30 fotogramas: orden de montaje o carga a medias. Sin aislar
+prueba_linde_santuario ; MS-1070 ; el muro de tres rayas debería cubrir los tres braseros (22-24,29) y no lo hace. Ya fallaba el 22/12
+prueba_niveles_cueva_ruinas ; MS-1070 ; el fallo de andar cambia de claro entre pasadas (7, luego 11): inestable
+prueba_sonidos_grabados_2 ; MS-1070 ; cuenta pasos de más. Sospecha: el segundo gólem que ya trae PruebaSalaGolem
+prueba_trampas_pared ; MS-1070 ; 7.3: tres avisos de línea de mira de los tótems de la sala F11 siguen activos aunque la prueba apaga las otras salas. Sin localizar
+prueba_transicion_pies ; MS-1070 ; el desliz máximo de los pies sale 0,184. Mismos números antes de la reestructuración. No se sabe si llegó a pasar con el ritmo de andar final
+
+# ====================================================================================================
+# NO SE PUEDE LANZAR EN LA BATERÍA. Pide ventana, un argumento, un programa o más tiempo del que da el corredor. (13)
+# ====================================================================================================
+escenario_r0 ; MS-1070 ; pide la variable MAGIC_R0, que pone su lanzador R0_REACTIVIDAD.cmd
+prueba_atajos_quimica ; MS-1070 ; pide un nivel como argumento: se lanza desde python herramientas/atajos_quimica.py
+prueba_camino_bosque_c ; MS-1070 ; hereda de prueba_camino_transitable y se lanza sin su argumento
+prueba_camino_transitable ; MS-1070 ; es una herramienta con argumento (-- <Nivel>): la usan los lotes y las pruebas de ruta
+prueba_combates_rehechos ; MS-1070 ; pide el nivel como argumento y además ventana (lo dice su cabecera)
+prueba_flecha_agua_revision ; MS-1070 ; lee la posición de las gotas del dibujante, que sin ventana no existe
+prueba_gondemunde_salas ; MS-1070 ; necesita unos 1.800 s y el corredor corta antes
+prueba_nivel_ruta ; MS-1070 ; pide -- <Nivel>: la lanza tools\pruebas_ruta.cmd
+prueba_niveles_cuevaprueba ; MS-1070 ; recorre a pie 26 claros: unos 17 a 22 minutos. Lanzada sola con -Segundos 1500 da 0 fallos
+prueba_relieve_v5 ; MS-1070 ; lee la imagen de la ventana
+prueba_sfx_aprobados ; MS-1064 ; lee output/auditoria_sfx_integracion_2026-11-30/aprobados.json, que no está en git ni en el portátil
+prueba_vasos_comunicantes ; MS-1070 ; pide ventana (lo dice su cabecera)
+prueba_visuales_aprobados ; MS-1064 ; compara con una copia de «antes» del 24/11 que no está en git ni en el portátil
+
+# ====================================================================================================
+# ATADA A NIVELES ANTIGUOS. Qué niveles se quedan lo decide Pablo; mientras, no se toca ni la prueba ni el nivel. (7)
+# ====================================================================================================
+escenario_bosque_01_v01 ; MS-1061 ; el Bosque 01 v01 no está en la ruta y su recorrido usa la barrera, retirada el 8/12
+escenario_bosque_02 ; MS-1061 ; recorre el Bosque 02 antiguo (PruebaBosque02), fuera de la ruta
+escenario_gruta_batida ; MS-1061 ; la solución de la gruta usa la barrera de fuego, retirada el 8/12. Pablo aparcó la gruta ese día
+prueba_bosque_02_recorrido ; MS-1061 ; recorre el Bosque 02 antiguo (PruebaBosque02), fuera de la ruta. De ella heredan prueba_canouro_v2 y escenario_bosque_02
+prueba_cueva_gen ; MS-1061 ; compara Gen01 y Gen02, niveles de comparación del 11/12 que no están en la ruta
+prueba_cueva_recorrido ; MS-1061 ; primera pasada del recorrido de la cueva (11/12), sustituida por el prototipo v3
+prueba_ropa_capa ; MS-1061 ; mide la capa sobre jugadora_base. Desde el 3/12 la jugadora es jugadora_intermedia con otra ropa
+
+# ====================================================================================================
+# PRUEBA POR PONER AL DÍA. El juego cambió por una decisión y la prueba sigue midiendo lo de antes. (0)
+# ====================================================================================================

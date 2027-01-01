@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## A4 de docs/PLAN_EOW.md (21/10, Juego): SEÑALES DE REACCIÓN CON NOMBRE. `Mundo3D.reaccion(nombre, punto, nodo)` + catálogo cerrado `Mundo3D.REACCIONES`.
 ## Sin ventana: godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_reacciones.gd
 ## Lo que comprueba:
@@ -19,15 +19,8 @@ const Y_FILAS: Array = [3, 4, 5, 6, 7, 8]
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
 var _fx: Vfx3D = null
-var _fallos: int = 0
 var _emitidas: Array = []        ## [nombre, punto, nodo] de cada Mundo3D.reaccion
 var _impactos: Array = []        ## [punto, elemento, radio] de cada Mundo3D.impacto
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -39,8 +32,7 @@ func _initialize() -> void:
 	_enemigos()
 	await _hundimiento()
 	_fuera_de_catalogo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

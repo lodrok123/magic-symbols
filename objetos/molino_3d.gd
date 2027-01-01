@@ -1,5 +1,5 @@
 class_name Molino3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## MOLINO DE AGUA (15/10, Juego; referencia de Pablo: la rueda de TotK que gira con el agua y «al impactar en el molino este gira
 ## habilitando un mecanismo»). Una rueda de palas sobre una casilla de agua (canal, cauce o río). Giro REALISTA (23/11, Pablo: «revisa el
@@ -24,6 +24,7 @@ extends Area3D
 ## Se dibuja solo (eje + rueda de palas que gira de verdad): el modelo bueno lo pondrá el Pipeline encima con `visual`.
 
 signal girando(si: bool)
+signal impulso_pala
 
 const T_IMPULSO: float = 6.0            ## s que gira tras un hechizo de agua (con `hechizo=si`)
 const VEL_MAX: float = 3.0              ## rad/s: tope de la rueda y velocidad a la que la lleva un hechizo de agua
@@ -135,16 +136,8 @@ func dir_abajo() -> Vector2:
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(RADIO * 2.2, RADIO * 2.4, RADIO * 2.2)
-	forma.shape = caja
-	forma.position = Vector3(0.0, _cy, 0.0)
-	add_child(forma)
+	_hacerse_blanco()
+	_poner_caja_de_golpe(Vector3(RADIO * 2.2, RADIO * 2.4, RADIO * 2.2), Vector3(0.0, _cy, 0.0))
 	_dibujar()
 	_montar_embrague()
 	if atasco:
@@ -632,6 +625,7 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		_signo_impulso = s
 	else:
 		_w_golpe = s * EMPUJON
+		impulso_pala.emit()
 
 
 ## RF04: la parte del molino en la que cae un punto del mundo ("" si no se sabe el punto o no cae en ninguna). Marco: el centro de la rueda, con X a lo largo del eje, sin el giro de la rueda.
@@ -647,14 +641,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data != null and Materia.calienta(Materia.de(hechizo_lanzado if hechizo_lanzado != null else rune_data)):
 		return atasco or vapor
 	return rune_data != null and Materia.riega(Materia.de(hechizo_lanzado if hechizo_lanzado != null else rune_data))
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

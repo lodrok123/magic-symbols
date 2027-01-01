@@ -35,6 +35,8 @@ const CORRALES := [
 static var recuento := {}
 
 
+const LeccionAgua = preload("res://nucleo/leccion_agua.gd")
+
 static func montar(mundo: Node3D) -> void:
 	if not activo or not ResourceLoader.exists(VALLA):
 		return
@@ -50,7 +52,9 @@ static func montar(mundo: Node3D) -> void:
 		raiz.add_child(corral)
 		var esquinas := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
 		for i in 4:
-			_lado(corral, esquinas[i], esquinas[(i + 1) % 4], mats)
+			# 01/01/2027: en la lección de agua, el tramo central del lado sur del corral grande es el abrevadero (la pared de choque sigue entera).
+			var hueco := 1 if LeccionAgua.activa and i == 2 and corral.name == "CorralGrande" else -1
+			_lado(corral, esquinas[i], esquinas[(i + 1) % 4], mats, hueco)
 		for a in d["animales"]:
 			var p := _punto(r, a[1])
 			if String(a[0]) == "jabali":
@@ -75,13 +79,15 @@ static func suelo(p: Vector3) -> float:
 
 
 ## Un lado de la cerca: n tramos iguales de la pieza de Meshy (largo en su X local) y un cuerpo sólido de punta a punta.
-static func _lado(padre: Node3D, a: Vector2, b: Vector2, mats: Dictionary) -> void:
+static func _lado(padre: Node3D, a: Vector2, b: Vector2, mats: Dictionary, hueco: int = -1) -> void:
 	var escena := load(VALLA) as PackedScene
 	var largo := a.distance_to(b)
 	var n := maxi(1, roundi(largo / TRAMO))
 	var dir := (b - a) / largo
 	var giro := -atan2(dir.y, dir.x)            # la X local de la pieza a lo largo del lado
 	for i in n:
+		if i == hueco:
+			continue
 		var m := (a + (b - a) * ((float(i) + 0.5) / float(n)))
 		var pieza := escena.instantiate() as Node3D
 		padre.add_child(pieza)

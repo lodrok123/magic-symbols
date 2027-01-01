@@ -1,0 +1,31 @@
+; catalogo cr_tolva
+; titulo La tolva
+; tipo premio
+; necesita agua+haz | agua+flecha | fuego+agua
+; validacion pendiente
+; pide fuego y agua
+; resuelto mu.roto
+; espejo no
+; solo_mano si
+; bioma ruinas
+; dificultad 2
+; diseno Gondemunde, bodega. Por la tolva bajaban los toneles a la calle. Queda uno contra la reja, que se alzaba con el peso de un cubo; el cubo está seco. (rampas y pesos en ruinas, 22/12/2026)
+; alternativa A: Llenar el cubo: la reja sube, el barril baja solo hasta el muro y se enciende allí.
+; alternativa B: Sin pólvora: calentar el muro y echarle agua.
+#############
+#####...#####
+#####...#####
+#..gg......##
+#####...#####
+#####...#####
+.............
+.............
+.............
+; desnivel 1 3 2 3
+; rampa 3 3 4 3 o
+; pieza cofre cofre 10 3 abierto=$NIVEL.$ID.cofre da=oro:45
+; pieza mu muro 9 3 golpes=3
+; pieza ba barril 4 3
+; pieza rj puerta 5 3 modelo=reja
+; pieza cu colgante 7 1 tipo=cubo pide=2 dosis=3 chorro=1.8 lado=n
+; puzle abre cuando=cu.tira hace=rj.abrir

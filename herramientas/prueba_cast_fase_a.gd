@@ -262,19 +262,20 @@ func _escenario() -> void:
 	_ok("5 ConjuroVfx3D monta TintaConjuro3D", vfx != null and vfx.tinta != null and vfx.tinta.is_inside_tree() and TintaConjuro3D.activo)
 	var tinta: TintaConjuro3D = vfx.tinta
 	_ok("5 el perfil de tinta es el genérico (el mismo para todos los elementos)", TintaConjuro3D.perfil_tinta("fuego") == TintaConjuro3D.perfil_tinta("agua") and TintaConjuro3D.perfil_tinta("rayo")["color"] == TintaConjuro3D.COLOR_TINTA)
-	# Círculo de glifos mientras se apunta.
+	# Lo escrito flota sobre la página mientras se apunta: las runas propias (22/12, «lanzas lo que has escrito») en lugar del círculo genérico. 31/12 (MS-1136): con Flecha y no con el haz, que desde el 30/12 sale solo a los `Hechizo.HAZ_MANTENIDO_SALE_S` de mantener la tecla.
 	_listo()
 	lanzador.select_page(0)
 	lanzador.clear_sequence()
 	lanzador.place_element("fuego")
-	lanzador.place_sigil("linea_x")
+	lanzador.place_sigil("flecha")
 	_listo()
 	lanzador.pulsar_pagina(0)
 	await avanzar_s(0.4)
-	_ok("5 al apuntar hay un círculo de glifos sobre la página", lanzador.modo_lanzar and tinta.glifos_visibles(), "modo_lanzar %s" % lanzador.modo_lanzar)
+	_ok("5 al apuntar flotan sobre la página las runas escritas, y no el círculo genérico", lanzador.modo_lanzar and tinta.runas_visibles() and not tinta.glifos_visibles(),
+		"modo_lanzar %s · runas %s · círculo %s" % [lanzador.modo_lanzar, tinta.runas_visibles(), tinta.glifos_visibles()])
 	lanzador._cancelar_modo()
 	await avanzar_s(0.4)
-	_ok("5 al cancelar el círculo se va", not tinta.glifos_visibles())
+	_ok("5 al cancelar se van", not tinta.runas_visibles() and not tinta.glifos_visibles())
 	await _reposo()
 	# Un lanzamiento: hilo en «voluta», aros hasta «disparo».
 	CastPoints.POR_NOMBRE.erase("haz")

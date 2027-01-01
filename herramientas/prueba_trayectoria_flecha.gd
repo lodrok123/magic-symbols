@@ -22,7 +22,9 @@ func _escenario() -> void:
 	_ok("0 hay una pared a 1,5 casillas al oeste de una casilla libre", pared.x >= 0, str(pared))
 	for el in ["fuego", "tierra", "agua"]:
 		for gl in [["flecha"], ["flecha", "flecha"]]:
-			await _caso(el, gl, "libre", Vector2i(12, 33), Vector2i(-1, -1))
+			# 27/12/2026: con ᛇᛇ la flecha llega a 5 casillas (DECISIONES_VIGENTES, 18/12) y desde (12,33) daba en el agua de (7,33). La fila 33 no tiene
+			# más sitio (al este hay pared): el caso libre de dos flechas sale de la fila 22, con doce casillas seguidas de tierra.
+			await _caso(el, gl, "libre", Vector2i(12, 22 if gl.size() > 1 else 33), Vector2i(-1, -1))
 			await _caso(el, gl, "goblin", Vector2i(12, 33), Vector2i(10, 33))
 			if pared.x >= 0:
 				await _caso(el, gl, "pared", pared, Vector2i(-1, -1))
@@ -75,8 +77,10 @@ func _caso(elemento: String, glifos: Array, caso: String, desde: Vector2i, gobli
 		return
 	var ultimo: Vector3 = vivo.p
 	var motivo: String = ""
-	var fin_real: Array = [""]
-	vivo.terminado.connect(func(causa, _p, _n, _m): fin_real[0] = String(causa), CONNECT_ONE_SHOT)
+	var fin_real: Array = ["", null]
+	vivo.terminado.connect(func(causa, p, _n, _m):
+		fin_real[0] = String(causa)
+		fin_real[1] = p, CONNECT_ONE_SHOT)
 	var t: float = 0.0
 	while t < 3.0 and is_instance_valid(vivo) and (vivo.activo or t < 0.05):
 		ultimo = vivo.p
@@ -84,6 +88,8 @@ func _caso(elemento: String, glifos: Array, caso: String, desde: Vector2i, gobli
 	if is_instance_valid(vivo):
 		ultimo = vivo.p
 	motivo = String(fin_real[0])
+	if fin_real[1] != null:
+		ultimo = fin_real[1]       # 27/12/2026: el punto de parada es el que da `terminado`, no la última posición muestreada
 	var err: float = Vector2(ultimo.x - fin_prev.x, ultimo.z - fin_prev.z).length()
 	_ok("%s: el final previsto cae a ±0,5 casilla del real (%.2f u)" % [nombre, err], err <= 0.5 * Terreno3D.casilla, "previsto %s · real %s" % [fin_prev, ultimo])
 	var esperado: String = {"libre": "alcance", "goblin": "golpe", "pared": "muro"}[caso]

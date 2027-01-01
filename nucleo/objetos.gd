@@ -18,13 +18,16 @@ extends RefCounted
 ## §2.1 del plan: hongo, planta, raiz, mineral, animal, botin, consumible, pigmento, clave, ropa, glifo), `etiquetas`, `potencia`, `pila`, `uso`, `modelo` y `zona`.
 static var DATOS: Dictionary = {}
 
-## --- Calidades (PLAN_PULSO_RESONANTE §7): común gris/blanco · épico morado · legendario dorado ---
+## --- Calidades (PLAN_PULSO_RESONANTE §7): común gris/blanco · raro azul claro (27/12) · épico morado · legendario dorado ---
+## El ORDEN de `CALIDADES` es la escala de rareza (CofrePuzle.dar_botin elige por él el color del aviso).
 ## `color` pinta el borde del aviso al cogerlo y el aro del icono; `aviso_s` es lo que dura el aviso en pantalla.
 const CALIDAD_COMUN: String = "comun"
+const CALIDAD_RARO: String = "raro"
 const CALIDAD_EPICO: String = "epico"
 const CALIDAD_LEGENDARIO: String = "legendario"
 const CALIDADES: Dictionary = {
 	"comun": {"nombre": "Común", "color": Color(0.85, 0.87, 0.9), "aviso_s": 1.4},
+	"raro": {"nombre": "Raro", "color": Color(0.30, 0.68, 1.0), "aviso_s": 2.2},
 	"epico": {"nombre": "Épico", "color": Color(0.7, 0.4, 1.0), "aviso_s": 3.0},
 	"legendario": {"nombre": "Legendario", "color": Color(1.0, 0.82, 0.3), "aviso_s": 4.5},
 }
@@ -336,6 +339,9 @@ static func dibujar(c: CanvasItem, id: String, p: Vector2, r: float) -> void:
 	var d: Dictionary = DATOS.get(id, {})
 	var col: Color = d.get("color", Color.WHITE)
 	var oscuro: Color = col.darkened(0.45)
+	if id in ["patata", "patata_asada", "carne_jabali", "carne_asada", "zanahoria"] or d.get("categoria") == "comida":
+		_alimento(c, id, p, r, col)
+		return
 	match String(d.get("forma", "cristal")):
 		"moneda":
 			c.draw_circle(p, r, oscuro)
@@ -478,3 +484,43 @@ static func gota_brote(c: CanvasItem, p: Vector2, r: float) -> void:
 		var a: Vector2 = punta + Vector2(s * r * 0.36, -r * 0.18)
 		var n: Vector2 = Vector2(0.0, -r * 0.1)
 		c.draw_colored_polygon(PackedVector2Array([punta, (punta + a) * 0.5 + n, a, (punta + a) * 0.5 - n * 0.3]), hoja)
+
+
+## Iconos de la cocina portátil, también para los avisos de recogida.
+static func _alimento(c: CanvasItem, id: String, p: Vector2, r: float, col: Color) -> void:
+	var borde := Color("593427")
+	var crema := Color("ffe6af")
+	if id == "zanahoria":
+		for dx in [-0.15,0.42,0.94]:
+			c.draw_line(p+Vector2(0.3,-0.46)*r,p+Vector2(dx,-1.03)*r,Color("77af49"),r*0.23,true)
+		c.draw_colored_polygon(PackedVector2Array([p+Vector2(-0.88,1.04)*r,p+Vector2(-0.14,-0.74)*r,p+Vector2(0.79,-0.12)*r]), col)
+		c.draw_circle(p+Vector2(0.29,-0.38)*r,0.54*r,col,true,-1,true)
+		c.draw_line(p+Vector2(-0.12,-0.4)*r,p+Vector2(-0.45,0.45)*r,crema,0.1*r,true)
+	elif id.begins_with("carne") or id.begins_with("patata"):
+		var carne := id.begins_with("carne")
+		for i in [0,1,2]:
+			var tono: Color = [borde,crema if carne else col.darkened(0.22),col][i]
+			for signo in [-1,1]:
+				c.draw_circle(p+Vector2(0.36,-0.2)*signo*r,r*(0.83-0.13*i),tono,true,-1,true)
+		if carne:
+			c.draw_circle(p+Vector2(0.38,-0.16)*r,0.23*r,crema,true,-1,true)
+		for a in [-0.6,-0.22,0.16]:
+			var q: Vector2 = p+Vector2(a,-a*0.55)*r
+			if id.ends_with("asada"):
+				c.draw_line(q-Vector2(0.12,0.23)*r,q+Vector2(0.12,0.23)*r,borde,r*0.11,true)
+			else:
+				c.draw_circle(q,0.07*r,crema,true,-1,true)
+	else:
+		var bol := PackedVector2Array()
+		for i in 25:
+			bol.append(p+Vector2(cos(PI*i/24.0)*1.1,sin(PI*i/24.0)*0.98-0.14)*r)
+		c.draw_colored_polygon(bol,Color("ad5337"))
+		c.draw_polyline(bol,borde,r*0.12,true)
+		for i in [0,1]:
+			var elipse := PackedVector2Array()
+			for k in 32:
+				elipse.append(p+Vector2(cos(TAU*k/32.0)*(1.19-0.16*i),sin(TAU*k/32.0)*(0.49-0.14*i)-0.16)*r)
+			c.draw_colored_polygon(elipse,crema if i == 0 else col)
+		for a in [-0.45,0.0,0.45]:
+			c.draw_circle(p+Vector2(a,-0.15+0.12*sin(9*a))*r,r*0.14,crema if a != 0 else Color("57803e"),true,-1,true)
+			c.draw_arc(p+Vector2(a,-0.86)*r,0.3*r,2.52,3.98,9,crema,r*0.09,true)

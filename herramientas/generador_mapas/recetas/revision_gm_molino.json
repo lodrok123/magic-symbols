@@ -1,0 +1,28 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "El molino de la rueda seca"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "gm_molino"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "tesoro"
+    }
+  ]
+}

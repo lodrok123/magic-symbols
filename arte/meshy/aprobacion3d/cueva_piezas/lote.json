@@ -1,0 +1,182 @@
+{
+ "cv_pared_recta": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 139146,
+  "niveles": {
+   "139146": {
+    "archivo": "cv_pared_recta.glb",
+    "tris": 139146,
+    "kb": 9150
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "retocada: retocar_cueva_piezas.py",
+  "seg": 2.9
+ },
+ "cv_talud": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 83610,
+  "niveles": {
+   "83610": {
+    "archivo": "cv_talud.glb",
+    "tris": 83610,
+    "kb": 5031
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "",
+  "seg": 2.9
+ },
+ "cv_repisa_musgo": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 161872,
+  "niveles": {
+   "161872": {
+    "archivo": "cv_repisa_musgo.glb",
+    "tris": 161872,
+    "kb": 8894
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "",
+  "seg": 2.8
+ },
+ "cv_pared_remate": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 49404,
+  "niveles": {
+   "49404": {
+    "archivo": "cv_pared_remate.glb",
+    "tris": 49404,
+    "kb": 2757
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "retocada: retocar_cueva_piezas.py",
+  "seg": 2.3
+ },
+ "cv_pilar_roca": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 103676,
+  "niveles": {
+   "103676": {
+    "archivo": "cv_pilar_roca.glb",
+    "tris": 103676,
+    "kb": 6344
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "",
+  "seg": 2.7
+ },
+ "cv_techo_estalactitas": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 93228,
+  "niveles": {
+   "93228": {
+    "archivo": "cv_techo_estalactitas.glb",
+    "tris": 93228,
+    "kb": 6014
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "",
+  "seg": 2.6
+ },
+ "cv_colada": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 159034,
+  "niveles": {
+   "159034": {
+    "archivo": "cv_colada.glb",
+    "tris": 159034,
+    "kb": 9829
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "",
+  "seg": 2.9
+ },
+ "cv_rincon": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 133896,
+  "niveles": {
+   "133896": {
+    "archivo": "cv_rincon.glb",
+    "tris": 133896,
+    "kb": 8698
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "retocada: retocar_cueva_piezas.py",
+  "seg": 2.8
+ },
+ "cv_portico_mina": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 92138,
+  "niveles": {
+   "92138": {
+    "archivo": "cv_portico_mina.glb",
+    "tris": 92138,
+    "kb": 5156
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "",
+  "seg": 2.3
+ },
+ "cv_pilar_trisquel": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 79358,
+  "niveles": {
+   "79358": {
+    "archivo": "cv_pilar_trisquel.glb",
+    "tris": 79358,
+    "kb": 4296
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "retocada: retocar_cueva_piezas.py",
+  "seg": 2.2
+ },
+ "cv_vagoneta": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 225512,
+  "niveles": {
+   "225512": {
+    "archivo": "cv_vagoneta.glb",
+    "tris": 267294,
+    "kb": 13533
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "retocada: retocar_cueva_piezas.py",
+  "seg": 3.4
+ },
+ "cv_roca_zarpazo": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 91666,
+  "niveles": {
+   "91666": {
+    "archivo": "cv_roca_zarpazo.glb",
+    "tris": 91666,
+    "kb": 6021
+   }
+  },
+  "origen": "cueva_piezas.glb",
+  "nota": "",
+  "seg": 2.7
+ }
+}

@@ -27,6 +27,8 @@ func _init() -> void:
 	Repertoire.max_pages = 0
 	Repertoire.max_sigils_per_page = 6
 	Repertoire.libro = "avanzado"
+	# 27/12/2026: el libro pone tantos sellos por página como medallones tenga su lámina, y la verde (nivel 1, de serie) tiene uno (láminas del 12/11). Los dos sellos se prueban con la azul (nivel 2).
+	Equipo3D.nivel_grimorio = 2
 	l.tinta = Tinta.new()
 	var libro: Control = load("res://presentacion/ui/spellbook.gd").new()
 	libro.size = Vector2(1280.0, 720.0)
@@ -45,6 +47,7 @@ func _init() -> void:
 	_glifos(l, libro)
 	await _lanzar(l)
 	_resumen(l)
+	_verde(l, libro)
 	_bosque_igual(l)
 
 	print("FALLOS: ", fallos)
@@ -153,14 +156,14 @@ func _glifos(l: Lanzador3D, libro: Control) -> void:
 	l.clear_sequence()
 	var zg: Vector2 = libro._on_page(libro._av()["zona_glifos"]["centro"])
 	var sector: Vector2 = libro._sector_of_point(zg)
-	l.add_gesture(_dibujar(String(TrazosRectos.SELLOS["barrera"])), sector)
-	_ok(_glifo_en(l, 0) == "barrera", "el primer glifo dibujado en la zona de glifos va al hueco 1 de la corona", _glifo_en(l, 0))
+	l.add_gesture(_dibujar(String(TrazosRectos.SELLOS["posicion"])), sector)      # 26/12: el rombo es de Posición (la barrera ya no tiene trazo)
+	_ok(_glifo_en(l, 0) == "posicion", "el primer glifo dibujado en la zona de glifos va al hueco 1 de la corona", _glifo_en(l, 0))
 	sector = libro._sector_of_point(zg)
 	_ok(sector.is_equal_approx(Grimorio.dir_corona(1)), "con el hueco 1 ocupado, la zona de glifos apunta ya al 2")
 	l.add_gesture(_dibujar(String(TrazosRectos.SELLOS["rebote"])), sector)
-	_ok(_glifo_en(l, 1) == "rebote" and _glifo_en(l, 0) == "barrera", "el segundo va al hueco 2 y el primero se queda", "%s / %s" % [_glifo_en(l, 0), _glifo_en(l, 1)])
+	_ok(_glifo_en(l, 1) == "rebote" and _glifo_en(l, 0) == "posicion", "el segundo va al hueco 2 y el primero se queda", "%s / %s" % [_glifo_en(l, 0), _glifo_en(l, 1)])
 	l.undo_last()
-	_ok(_glifo_en(l, 1) == "" and _glifo_en(l, 0) == "barrera" and libro._sector_of_point(zg).is_equal_approx(Grimorio.dir_corona(1)), "deshacer libera el hueco 2 y el siguiente glifo vuelve a ir ahí")
+	_ok(_glifo_en(l, 1) == "" and _glifo_en(l, 0) == "posicion" and libro._sector_of_point(zg).is_equal_approx(Grimorio.dir_corona(1)), "deshacer libera el hueco 2 y el siguiente glifo vuelve a ir ahí")
 	# Un sello dibujado en la zona de glifos NO es un elemento: se compara solo con glifos.
 	var antes: Dictionary = l.pages[0].duplicate()
 	l.feedback_text = ""
@@ -287,6 +290,18 @@ func _resumen(l: Lanzador3D) -> void:
 	var a: Dictionary = l.resumen_pagina()
 	_ok(String(a["pareja"]) == "anulan" and String(a["titulo"]) == "Se anulan" and (a["avisos"] as Array).has("Se anulan") and not bool(a["vacia"]), "resumen_pagina de fuego + agua dice «Se anulan» (y no «Sin elemento»)", str(a["avisos"]))
 	_ok(l.page_element_data(0) == null and not l.page_ready(0) and l.pagina_anulada(0), "y la página anulada se pinta apagada y no cuenta como lista")
+	l.clear_sequence()
+
+
+## --- 6b. LA LÁMINA VERDE (27/12/2026): un medallón, el segundo sello sustituye al primero ---
+func _verde(l: Lanzador3D, libro: Control) -> void:
+	Equipo3D.nivel_grimorio = 1
+	libro._libro()      # recargar la lámina reajusta los sellos por página
+	l.clear_sequence()
+	_ok(l.sellos_por_pagina == 1, "con la lámina verde hay un sello por página", str(l.sellos_por_pagina))
+	l.place_element("fuego")
+	l.place_element("agua")
+	_ok(l.pages[0]["element"] == Runes.Type.SHAPE_CIRCLE and l.pages[0]["element2"] == Runes.Type.NONE, "con la lámina verde el segundo sello (agua) sustituye al primero y no hay segundo medallón", "%s / %s" % [l.pages[0]["element"], l.pages[0]["element2"]])
 	l.clear_sequence()
 
 

@@ -9,7 +9,7 @@ extends Node3D
 ##
 ## Lo crea quien ataca (`Combate3D._avisar_ataque`, `Limo3D`) con la MISMA forma y el mismo centro con que luego comprueba el daño, y el mismo tiempo hasta el golpe; así
 ## «lo que se ve es lo que pega». Formas:
-##   · `circulo(mundo, centro, radio, t_impacto, dueno)`            el guerrero (alrededor de él), la flecha (donde va a caer), el limo (donde va a aterrizar)
+##   · `circulo(mundo, centro, radio, t_impacto, dueno)`            el guerrero (adelantado, con espada o garrote; si no, alrededor de él), la flecha (donde va a caer), el limo (donde va a aterrizar)
 ##   · `rectangulo(mundo, origen, dir, largo, ancho, t_impacto, dueno)`   el puñetazo del elemental (desde él hacia delante; `ancho` = la mitad a cada lado)
 ## `seguir(nodo)`: el centro va con ese nodo hasta `fijar(punto, t_restante)` (la flecha: apunta a la jugadora mientras tensa y se queda donde la suelta).
 ## El reloj es el del juego (delta con `Engine.time_scale`): en cámara lenta el aviso también va lento.
@@ -245,6 +245,7 @@ const ALFA_PARPADEO_BAJO: float = 0.4        ## alfa de la zona en la mitad apag
 var esquivado: bool = false                  ## ya dio su premio de esquiva (una vez por aviso)
 var imparable: bool = false                  ## 5/12 (guardia): la zona se pinta en MORADO (COLOR_IMPARABLE): este golpe atraviesa la guardia (ver `marcar_imparable`)
 var _sigue: Node3D = null
+var _punto: Callable = Callable()            ## 27/12/2026: o sigue un punto que se calcula cada fotograma (`seguir_punto`)
 var _malla: MeshInstance3D = null
 var _mat: ShaderMaterial = null
 # --- línea de mira ---
@@ -639,9 +640,18 @@ func seguir(nodo: Node3D) -> void:
 	_sigue = nodo
 
 
+## 27/12/2026: como `seguir`, pero el centro va donde diga `f() -> Vector3` (la flecha que apunta por delante de la jugadora) hasta `fijar`.
+func seguir_punto(f: Callable) -> void:
+	_punto = f
+	_sigue = null
+	centro = f.call()
+	_colocar()
+
+
 ## Deja de seguir: el golpe caerá en `p`, dentro de `t_restante` s (≥ 0: si es menor que lo que quedaba, el aviso se acorta; nunca baja de lo que ya pasó).
 func fijar(p: Vector3, t_restante: float = -1.0) -> void:
 	_sigue = null
+	_punto = Callable()
 	centro = p
 	if t_restante >= 0.0:
 		t_impacto = t + t_restante
@@ -711,6 +721,9 @@ func _process(delta: float) -> void:
 		return
 	if _sigue != null and is_instance_valid(_sigue):
 		centro = _sigue.global_position
+		_colocar()
+	elif _punto.is_valid():
+		centro = _punto.call()
 		_colocar()
 	var k: float = clampf(t / t_impacto, 0.0, 1.0)
 	_mat.set_shader_parameter("progreso", k)
