@@ -20831,3 +20831,17 @@ Pablo: «Con respecto a los puzzles crea varias alternativas y las mejores se qu
 - `tools\pruebas_rapidas.cmd`: 23 bien y 2 mal, las dos de MS-1100 (`prueba_recetas_demo`, 9; `prueba_capas`, 5, una de ellas nueva: `PruebaLeccionAgua.tscn` usa un guion de `herramientas/`).
 - `docs/MEDICIONES_RUTA_2027-01-01.md`, regenerado: mismas cifras.
 - **Sin confirmar y sin dueño conocido:** unas líneas de aspecto en `objetos/muro_agrietado_3d.gd` (grietas más anchas y menos brillantes). Sus dos pruebas pasan; nadie las ha visto en captura.
+
+## 01/01/2027 · Cueva de Terra Fina: muros bajos del lado de la cámara, y quietos
+
+Pablo: «Baja los muros del lado de la cámara Revisa el como se comprimen los muros para que no sea un efecto visual que el jugador vea.»
+
+- **Qué cambia:** la altura de un muro ya no depende de dónde esté la cámara. Los del lado de la cámara van bajos y más oscuros; los de los lados y los de los pasillos, a unas 2 u; los del fondo, altos. Solo se mueven los del fondo, y solo con la cámara girada más de 100°. La pieza baja entera, sin aplastarse (`bajada()` en `presentacion/muros_piezas_cueva.gd`).
+- **La cámara ya no da tirones en esta cueva:** el rayo que la acerca al chocar con un muro se apaga aquí (`anti_pared` en `camara_perspectiva_3d.gd`, encendido en los demás niveles). Andando saltaba hasta 3,16 u en un fotograma; ahora, 0,01.
+- **Por qué así:** la primera versión hundía cada muro según el giro, y en la sala del cristal se veía crecer un bloque al girar 90°. Con alturas fijas no hay nada que ver. A cambio, los muros laterales de las salas son más bajos que los que Pablo aceptó.
+- **Juntas:** al bajar una pieza queda a la vista su mitad alta, más metida, y asomaba la roca lisa del fondo. Esa roca va más atrás, las piezas bajadas se adelantan y hay calzos detrás de rincones y pilares (665 piezas). `medir_dientes_muros`, rocas viejas → ahora: hueco 15 → 11, vacío 15 → 0, escalón de fondo 259 → 236, diente 118 → 120, cresta 146 → 20.
+- **Ojo:** esa medida no ve lo que se hunde por sombreado. El «0 huecos» de la versión que se hundía al girar no era cierto.
+- **Galería:** la roca vieja de (25,39) se veía hueca al abrirse; se esconde su malla y va un pilar de 1,4 u. Su cuerpo no cambia.
+- **Coste en la gráfica, rocas viejas → ahora:** vagoneta 5,4 → 7,4 ms; haz 4,8-5,5 → 6,65; el resto, hasta 0,9 más. Los calzos son unos 0,4 de ellos: lo primero que recortar.
+- **Pruebas:** 0 fallos en `prueba_piezas_cueva` (42), `prueba_compila`, `prueba_colision_contorno`, `prueba_colisiones_forma`, `prueba_cueva_terra_fina_escena`, `prueba_materiales_cueva`, `prueba_xiganton_cueva_ruta`, `prueba_pasadizo_terrafina`, `prueba_camara_perspectiva` y `prueba_camara_a_lab`. `prueba_capas` sigue con cuatro dependencias ajenas (MS-1100).
+- **SIN JUGAR.** Se ve en `tools\probar_piezas_cueva.cmd` (MS-1152). Lo flojo: quedan 11 juntas abiertas de 0,4 a 1,1 u, las peores en (73,12) y (54,16); dándose la vuelta del todo, el muro es una fila baja con mucha roca lisa encima.

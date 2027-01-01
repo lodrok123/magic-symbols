@@ -124,6 +124,9 @@ var cp_cielo: bool = false
 var _yaw_vista: float = 0.0
 var _pies_suave := Vector3.ZERO
 var _fraccion_pared: float = 1.0
+## 01/01/2027: el rayo anti-pared (acercar la cámara si un cuerpo se cruza). La cueva con los muros de piezas lo apaga: sus rocas quedan por
+## debajo de la línea de visión y los cuerpos de los muros, que siguen como antes, la hacían saltar cerca y lejos. El terreno no cambia.
+var anti_pared: bool = true
 var _elev_extra: float = 0.0                 ## grados que sube la cámara de A para ver por encima de un piso o terraza
 const SUBIDA_MAX: float = 40.0
 var _raton_liberado: bool = false
@@ -592,10 +595,11 @@ func _colocar_camara() -> void:
 	var objetivo_fr: float = 1.0
 	var largo: float = cabeza.distance_to(completa)
 	if largo > 0.01 and is_inside_tree():
-		var q := PhysicsRayQueryParameters3D.create(cabeza, completa, 1 | Lanzador3D.CAPA_SOLIDO)
-		var golpe: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
-		if not golpe.is_empty():
-			objetivo_fr = clampf((cabeza.distance_to(golpe["position"] as Vector3) - HOLGURA_PARED) / largo, 0.05, 1.0)
+		if anti_pared:
+			var q := PhysicsRayQueryParameters3D.create(cabeza, completa, 1 | Lanzador3D.CAPA_SOLIDO)
+			var golpe: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+			if not golpe.is_empty():
+				objetivo_fr = clampf((cabeza.distance_to(golpe["position"] as Vector3) - HOLGURA_PARED) / largo, 0.05, 1.0)
 		objetivo_fr = minf(objetivo_fr, _fraccion_terreno(cabeza, completa))
 	if snap or objetivo_fr < _fraccion_pared:
 		_fraccion_pared = objetivo_fr

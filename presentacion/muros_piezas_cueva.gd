@@ -39,12 +39,12 @@ const TABLA_GALERIA: Array = [
 	["cv_talud", 27.60, 33.90, -0.10, -12.0, 0.9],
 	["cv_portico_mina", 30.50, 33.97, 0.0, 0.0, 3.4],
 	# Jambas de los dos pasos del norte.
-	["cv_pared_recta", 19.60, 33.05, -0.30, 90.0, 3.0],
+	["cv_pared_recta", 19.60, 33.20, -0.30, 90.0, 3.0],
 	["cv_pared_recta", 21.40, 32.30, -0.40, -90.0, 3.0],
 	["cv_pared_recta", 29.60, 32.25, -0.45, 90.0, 3.0],
 	# Esquina noreste y este.
 	["cv_rincon", 32.12, 33.95, -0.05, 0.0, 3.0],
-	["cv_pared_recta", 32.38, 35.20, -0.12, -90.0, 3.0],
+	["cv_pared_recta", 32.38, 35.05, -0.12, -90.0, 3.0],
 	["cv_pared_recta", 32.40, 36.65, -0.30, 90.0, 3.0],
 	["cv_pared_recta", 32.38, 38.10, -0.05, -90.0, 3.0],
 	["cv_pilar_roca", 32.40, 39.30, -0.10, -90.0, 3.3],
@@ -88,6 +88,21 @@ const TABLA_SALAS: Array = [
 	["cv_pilar_trisquel", 60.96, 17.30, 0.0, 90.0, 2.2],
 ]
 
+## Retoques a mano sobre lo que saca la regla, donde quedaba una junta abierta (medidas de herramientas/medir_dientes_muros.gd):
+## [pieza, x y z donde la deja la regla, x y z donde va]. Casillas. Si la regla deja de poner esa pieza ahí, el retoque no hace nada.
+const AJUSTES: Array = [
+	["cv_pared_recta", 17.74, 40.65, 17.87, 40.65],       # las dos jambas del paso de la puerta (18, 41), cortas
+	["cv_pared_recta", 17.74, 42.40, 18.00, 42.40],
+	["cv_pared_recta", 68.98, 6.63, 69.08, 6.63],         # junta entre las dos paredes al norte de (69, 7)
+	["cv_pared_recta", 60.50, 15.01, 60.75, 15.01],       # la pared baja junto a los trisqueles del claro, metida de más
+]
+## Y juntas que solo se cierran con una pieza más (mismo formato que las tablas): se ponen al final, sin cambiar lo que decide la regla.
+const AÑADIDAS: Array = [
+	["cv_pared_recta", 21.40, 31.30, -0.35, -90.0, 2.9],      # las jambas de los dos pasos del norte de la galería
+	["cv_pared_recta", 29.60, 31.30, -0.35, 90.0, 2.9],
+	["cv_pared_recta", 65.50, 13.50, -0.30, 0.0, 2.4],        # entre la colada del claro del tesoro y el pilar
+	["cv_pared_recta", 6.42, 37.90, -0.20, 90.0, 2.9],        # detrás del pilar del paso de la vagoneta: bajado a 2 u dejaba un hueco
+]
 const SIN_SOMBRA: Array = ["cv_talud", "cv_repisa_musgo"]
 const VIEJA_VAGONETA: String = "res://arte/lostcave/piezas/lost_trolley_d.tscn"
 const VIEJO_ARCO: String = "res://arte/lostcave/piezas/lost_minearch.tscn"
@@ -102,12 +117,44 @@ const TINTE_CALIDO: float = 0.95
 const TINTE_CLARIDAD: float = 1.15
 const TINTE_RAMPA: float = 0.1                  ## cuánto queda del tinte frío de sombra de la cueva (1 = todo)
 const MARCA_TINTE: String = "tinte_galeria"
+## La línea del CORTE de laboratorios/pasadizo_natural.gd que aplasta las rocas según la cámara.
+const MARCA_APLASTA: String = "-.84*bajar_tf"
+
+## Los enemigos del mapa se mueven (o desaparecen): no cuentan como objeto fijo al repartir taludes, repisas ni límites. Tipos de pieza de
+## `PuzleDatos` que crean un combatiente (la lista del generador, herramientas/generador_mazmorra.gd, no está completa ni es del juego).
+const ENEMIGOS: Array = ["limo", "golem", "gatopedro", "goblin", "goblin_escudo", "goblin_coraza", "hondero", "chaman", "druida", "asesino",
+	"loberno", "mouro", "compana", "verraco", "jabali_madera", "jabali_piedra", "coca", "dragon_jefe", "elemental_jefe"]
+## HUNDIR. Con el picado de la cámara A (36°), una roca de alto h tapa h / tan 36° de suelo por detrás: para tapar como mucho TAPA u, su
+## alto sobre el suelo no pasa de (distancia al suelo + TAPA) × PICADO. Lo que sobra es lo que se hunde la pieza entera.
+const PICADO := 0.727
+const TAPA := 0.55
+const MIRAR := 3                               ## casillas: más lejos de un suelo que esto, no se hunde
+const CALZO_FONDO := 0.3                       ## casillas: las paredes de detrás de los rincones, metidas en el muro como las de al lado
+const CALZO_PILAR := -0.25                        ## casillas: lo mismo para la de detrás de cada pilar (0,5 - esto desde el borde)
+const CALZO_LARGO := 0.75
+const CALZO_ALTO := 2.9
+const ADELANTA_DESDE := 0.3                     ## u bajadas a partir de las que la pieza se adelanta
+const PIE_VISTO := 0.5                          ## u sobre el suelo que cuentan como su pie
+const AVANCE_MAX := 1.0
+const TRAMO_PERFIL := 0.01                      ## alto de cada tramo del perfil, en medidas del modelo
+const EXENTAS: Array = ["cv_portico_mina", "cv_pilar_trisquel", "cv_vagoneta"]
+## Los muros de lado de un pasillo (solo dan a suelo de una casilla de ancho) se quedan SIEMPRE a esta altura a la vista: a 3 u llenaban media
+## pantalla. Es un hundido fijo del nodo, igual se mire desde donde se mire.
+const ALTO_PASILLO := 2.0
+## Un tabique (muro de una casilla, con suelo a los dos lados) hace de pared de fondo de la sala de delante: se le deja tapar algo más.
+const TAPA_TABIQUE := 1.05
+## El paso de entrada a la arena y la sala del muro (casillas): la pared de la arena no puede taparlos.
+const PASOS_ARENA: Array = [Rect2i(61, 7, 11, 2), Rect2i(61, 7, 7, 6)]
+## Las rocas viejas sueltas en suelo más altas que esto se cambian por un pilar bajo (se abrían y se veían huecas).
+const ROCA_ALTA := 1.5
+## El orden de `hundir` en el shader: dónde queda el suelo que se taparía (norte, sur, este, oeste).
+const DIRS_HUNDIR: Array = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0)]
 
 ## Parámetros del material (ver presentacion/pieza_cueva.gdshader).
 const MAT_PIEZAS: Dictionary = {"gris_calido": Color(0.51, 0.525, 0.53), "calido": 0.92, "claridad": 0.72, "relleno": 0.0, "pie": 0.6, "relieve": 1.0}
 ## Las caras que miran al norte (muros del sur) no reciben las luces de la sala: con la cámara girada quedaban casi negras.
-const RELLENO_SUR: float = 0.05
-const CLARIDAD_SUR: float = 0.78
+const RELLENO_SUR: float = 0.26
+const CLARIDAD_SUR: float = 0.88
 
 const DIRS: Array = [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]      ## hacia dónde mira la cara: sur, norte, este, oeste
 const PASO_HUELLA: float = 0.14
@@ -127,6 +174,7 @@ var nuevos: bool = false
 var raiz: Node3D = null                        ## todo lo nuevo cuelga de aquí
 ## Cada pieza puesta: {id, x, z, y, giro (grados), alto, mira (Vector2i), mano (bool), nodo}
 var puestas: Array = []
+var sueltas: Array = []                         ## los pilares que van en el sitio de una roca vieja en mitad del suelo (no son muro)
 var cambios: Array = []                        ## [objeto, propiedad, valor de antes, valor nuevo]
 var mapa := PackedStringArray()
 var objetos: Dictionary = {}                   ## casilla con un objeto del mapa -> nombre
@@ -147,6 +195,7 @@ var matas_quedan: Array = []                   ## de cada malla de los bancos qu
 var _mata: int = 0
 var _piedra: int = 0
 var _sin_apuntar: int = 0
+var _perfiles: Dictionary = {}                 ## [id, dirección] -> perfil del modelo (ver _perfil)
 var _materiales: Dictionary = {}
 var _tintados: Dictionary = {}                 ## material de antes -> su copia gris
 var _codigos: Dictionary = {}                  ## shader de antes -> shader con el tinte
@@ -194,8 +243,12 @@ func _ready() -> void:
 	listo = true
 
 
+## Solo lo que usa el plan (filas del plano, salas y objetos que cuentan): mover un enemigo o tocar un comentario no obliga a recalcular.
+## Hace falta haber llamado antes a `cargar_mapa`.
 func firma() -> String:
-	return FileAccess.get_file_as_string(MAPA).md5_text()
+	var fijos: Array = objetos.keys()
+	fijos.sort()
+	return var_to_str([mapa, salas, fijos.map(func(c): return [c, objetos[c]])]).md5_text()
 
 
 func _leer_cache() -> Resource:
@@ -234,13 +287,14 @@ func poner(v: bool) -> void:
 #  El mapa
 # ---------------------------------------------------------------------------------------------------------------------
 
-func cargar_mapa() -> void:
+## 	exto: otro contenido en vez del archivo del mapa (lo usa la prueba).
+func cargar_mapa(texto: String = "") -> void:
 	mapa = PackedStringArray()
 	objetos.clear()
 	salas.clear()
 	_anillo.clear()
 	_fondo.clear()
-	for linea in FileAccess.get_file_as_string(MAPA).split("\n"):
+	for linea in (texto if not texto.is_empty() else FileAccess.get_file_as_string(MAPA)).split("\n"):
 		if not linea.begins_with(";"):
 			if mapa.size() < ALTO and linea.length() >= ANCHO:
 				mapa.append(linea)
@@ -252,7 +306,7 @@ func cargar_mapa() -> void:
 				var a: PackedStringArray = e[0].split(",")
 				var b: PackedStringArray = e[1].split(",")
 				salas.append(Rect2i(int(a[0]), int(a[1]), int(b[0]) - int(a[0]) + 1, int(b[1]) - int(a[1]) + 1))
-		elif t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
+		elif t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and not ENEMIGOS.has(t[2]):
 			var c := Vector2i(int(t[3]), int(t[4]))
 			objetos[c] = t[1]
 			for extra in t.slice(5):
@@ -520,6 +574,57 @@ func _plan(lugar: Node) -> void:
 	_fondo_de_arena()
 	_pie_de_muro(juntas)
 	_ajustar_antorchas()
+	_retocar()
+	_calzar_hundidos()
+
+
+## Lo que se estrecha arriba, hundido, deja huecos. El rincón se queda sin brazos: su parte alta no llega hasta las paredes vecinas. Detrás de cada uno van dos paredes, una por cara,
+## que se hunden por la misma regla que las demás y cierran la esquina.
+func _calzar_hundidos() -> void:
+	var S: float = Terreno3D.casilla
+	for i in puestas.size():
+		var r: Dictionary = puestas[i]
+		var pos := Vector2(r.x, r.z)
+		if r.id == "cv_pilar_roca" and r.mira != Vector2i(0, 1):
+			# El pilar se estrecha arriba: hundido, deja la junta abierta a los lados. Una pared detrás, a la hondura de las demás.
+			var q := pos
+			if r.mira.x != 0:
+				q.x = floorf(pos.x) + 0.5 - r.mira.x * CALZO_PILAR
+			else:
+				q.y = floorf(pos.y) + 0.5 - r.mira.y * CALZO_PILAR
+			if es_muro(Vector2i(q.floor())):
+				_calzar(q, r.mira)
+		if r.id != "cv_rincon":
+			continue
+		var k: Vector2 = pos.round()
+		var hacia: Vector2 = (pos - k).sign()
+		for cara in [[Vector2(0.0, hacia.y), Vector2(hacia.x, 0.0)], [Vector2(hacia.x, 0.0), Vector2(0.0, hacia.y)]]:
+			var centro: Vector2 = k - (cara[0] as Vector2) * CALZO_FONDO + (cara[1] as Vector2) * CALZO_LARGO
+			_calzar(centro, Vector2i(cara[0]))
+
+
+## Una pared de calzo en `centro` (casillas): solo si cae en muro y respeta el suelo como cualquier otra.
+func _calzar(centro: Vector2, mira: Vector2i) -> void:
+	var p := _pieza("cv_pared_recta", centro * Terreno3D.casilla, mira, CALZO_ALTO, -0.1 - 0.15 * _azar(centro.x, centro.y, 5))
+	if es_muro(Vector2i(centro.floor())):
+		_poner(p, Vector2(mira))          # si se pasa, se mete hacia el muro o se encoge, como cualquier otra
+
+
+func _retocar() -> void:
+	for a in AJUSTES:
+		for p in puestas:
+			if p.id == a[0] and not p.mano and absf(float(p.x) - a[1]) < 0.06 and absf(float(p.z) - a[2]) < 0.06:
+				p.x = a[3]
+				p.z = a[4]
+	_ocupado.clear()
+	_tocado.clear()
+	_sin_apuntar = puestas.size()
+	_apuntar_lo_pendiente()
+	for fila in AÑADIDAS:
+		var S: float = Terreno3D.casilla
+		var mira := Vector2(sin(deg_to_rad(float(fila[4]))), cos(deg_to_rad(float(fila[4])))).round()
+		var p := _pieza(fila[0], Vector2(fila[1], fila[2]) * S, Vector2i(mira), fila[5], fila[3])
+		_poner(p, mira)
 
 
 func _a_mano(lugar: Node) -> void:
@@ -869,11 +974,15 @@ func _ajustar_antorchas() -> void:
 # ---------------------------------------------------------------------------------------------------------------------
 
 func _montar_pieza(p: Dictionary) -> void:
+	if _nodo_de_pieza(p):
+		_asentar(p)
+
+func _nodo_de_pieza(p: Dictionary) -> bool:
 	var id: String = p.id
 	var vis: Node3D = Pieza3D.crear_visual(id)
 	if vis == null:
 		push_warning("MurosPiezas: falta el modelo de %s" % id)
-		return
+		return false
 	var S: float = Terreno3D.casilla
 	var nodo := Node3D.new()
 	nodo.name = "%s_%d" % [id, raiz.get_child_count()]
@@ -892,6 +1001,192 @@ func _montar_pieza(p: Dictionary) -> void:
 		if sur or SIN_SOMBRA.has(id):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.nodo = nodo
+	return true
+
+
+## ¿Es `c` un muro de una sola casilla, con suelo a los dos lados?
+func es_tabique(c: Vector2i) -> bool:
+	return es_muro(c) and [Vector2i(0, 1), Vector2i(1, 0)].any(func(d): return not es_muro(c + d) and not es_muro(c - d))
+
+
+## ¿Es `c` suelo de pasillo (una casilla de ancho, con sus recodos)? Lo es si no entra en ningún cuadrado de 2 × 2 de suelo.
+func es_pasillo(c: Vector2i) -> bool:
+	if es_muro(c):
+		return false
+	for d in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		if not es_muro(c + d) and not es_muro(c + Vector2i(d.x, 0)) and not es_muro(c + Vector2i(0, d.y)):
+			return false
+	return true
+
+
+## ¿Solo da a pasillos? Mira el suelo bajo su planta y el que la toca de lado.
+func solo_pasillo(c: AABB) -> bool:
+	var S: float = Terreno3D.casilla
+	var ini := Vector2i((Vector2(c.position.x + 0.5, c.position.z + 0.5) / S).floor())
+	var fin := Vector2i((Vector2(c.end.x - 0.5, c.end.z - 0.5) / S).floor())
+	var hay := false
+	for y in range(ini.y, fin.y + 1):
+		for x in range(ini.x, fin.x + 1):
+			for d in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q: Vector2i = Vector2i(x, y) + d
+				if es_muro(q):
+					continue
+				if not es_pasillo(q):
+					return false
+				hay = true
+	return hay
+
+
+func casilla_de(p: Dictionary) -> Vector2i:
+	return Vector2i(Vector2(float(p.x), float(p.z)).floor())
+
+
+## La colada del tesoro está en un tabique: hundida salía cortada, así que se queda entera.
+func es_exenta(p: Dictionary) -> bool:
+	return EXENTAS.has(p.id) or (p.id == "cv_colada" and es_tabique(casilla_de(p)))
+
+
+## Cuánto sobra de una pieza de coronación `tope` para que, vista desde el otro lado de un suelo a `dist` u, no tape más de `tapa`.
+func _sobra_de_vista(tope: float, dist: float, tapa: float, azar: float) -> float:
+	return 0.0 if dist == INF else maxf(0.0, tope - ((dist + tapa) * PICADO + azar))
+
+
+## Cuánto baja la pieza: `fija` (se aplica al montarla y no cambia nunca), `atras` (lo único que se mueve: solo las paredes de fondo y solo con
+## la cámara girada más de 100°) y `oscuro`. Regla única, sin tablas por sala; la cámara de salida mira al norte:
+##  - suelo al norte (el lado de la cámara): baja lo que hace falta para no taparlo;
+##  - suelo al este o al oeste: se queda a ALTO_PASILLO (o lo que permita la vista, si está más lejos);
+##  - suelo solo al sur (pared de fondo): entera, y se hunde con la cámara al norte.
+func bajada(p: Dictionary) -> Dictionary:
+	var r: Dictionary = {"fija": 0.0, "atras": 0.0, "oscuro": 0.0}
+	if es_exenta(p):
+		return r
+	var tapa: float = TAPA_TABIQUE if es_tabique(casilla_de(p)) else TAPA
+	var c: AABB = caja(p.nodo)
+	var tope: float = c.end.y - Terreno3D.alto_suelo
+	# Un pelín distinto en cada una, siempre igual: que la coronación baja no salga a regla.
+	var azar: float = (_azar(p.x, p.z, 17) - 0.5) * 0.2
+	var norte: float = _sobra_de_vista(tope, distancia_a_suelo(c, Vector2i(0, -1)), tapa, azar)
+	# Los lados se miran desde un poco dentro del muro: una pared de fondo que asoma sobre su suelo no tiene suelo al lado.
+	var detras := AABB(c.position - Vector3(p.mira.x, 0.0, p.mira.y) * 0.5, c.size)
+	var al_lado: float = minf(distancia_a_suelo(detras, Vector2i(1, 0)), distancia_a_suelo(detras, Vector2i(-1, 0)))
+	var alto_lado: float = ALTO_PASILLO + azar
+	var lado: float = 0.0
+	if al_lado < INF:
+		lado = maxf(0.0, tope - maxf(alto_lado, (al_lado + tapa) * PICADO + azar))
+	if solo_pasillo(c):
+		lado = maxf(lado, tope - alto_lado)
+	r.fija = maxf(norte, lado)
+	r.oscuro = smoothstep(0.1, 0.9, norte)
+	if r.fija <= 0.05:
+		r.atras = _sobra_de_vista(tope, distancia_a_suelo(c, Vector2i(0, 1)), tapa, azar)
+	return r
+
+
+func _asentar(p: Dictionary) -> void:
+	var nodo: Node3D = p.nodo
+	# Al bajar, lo que queda a la vista es la parte alta, más metida en el muro que el pie: se adelanta hasta donde llegaba el pie.
+	# Cuánto, se calcula una vez y se guarda con el plan (mirar vértice a vértice que no invada el suelo cuesta).
+	if not p.has("avance"):
+		p.avance = _adelanto(p)
+	nodo.position += p.avance as Vector3
+	var b: Dictionary = bajada(p)
+	p.merge(b, true)
+	nodo.position.y -= float(b.fija)
+	for m in nodo.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).set_instance_shader_parameter("hundir_atras", b.atras)
+		(m as MeshInstance3D).set_instance_shader_parameter("oscuro_fijo", b.oscuro)
+		(m as MeshInstance3D).extra_cull_margin = b.atras
+
+## El adelanto de una pieza: lo que pide `_avance`, recortado hasta que, ya bajada, no se meta en el suelo más de lo permitido.
+func _adelanto(p: Dictionary) -> Vector3:
+	var fija: float = bajada(p).fija
+	if fija <= ADELANTA_DESDE:
+		return Vector3.ZERO
+	var nodo: Node3D = p.nodo
+	var sitio: Vector3 = nodo.position
+	var r: Vector3 = _avance(p, fija)
+	for intento in 5:
+		if r == Vector3.ZERO:
+			break
+		nodo.position = sitio + r
+		nodo.position.y -= float(bajada(p).fija)
+		if invasion(nodo, 0, 2) <= 0.43 and invasion(nodo, 1, 2) <= 0.23 and invasion(nodo, 2, 2) <= 0.04:
+			break
+		r = r * 0.8 if intento < 4 else Vector3.ZERO
+	nodo.position = sitio
+	return r
+
+
+## Cuánto hay que acercar a la sala una pieza que va a bajar `fija` para que su parte visible llegue donde llegaba su pie. Se mira por la cara
+## de la pieza y, en esquinas y puntas, también por los lados que tocan suelo.
+func _avance(p: Dictionary, fija: float) -> Vector3:
+	var c: AABB = caja(p.nodo)
+	var s: float = (p.nodo as Node3D).scale.y
+	var y0: float = float(p.y)
+	var r := Vector3.ZERO
+	for d in DIRS:
+		if d == -p.mira or (d != p.mira and distancia_a_suelo(c, d) > 0.5):
+			continue
+		var perfil: Dictionary = _perfil(p, d)
+		var pie: float = _frente(perfil, -y0 / s, (PIE_VISTO - y0) / s)
+		var visto: float = _frente(perfil, (fija - y0) / s, (fija + PIE_VISTO - y0) / s)
+		if pie > -INF and visto > -INF:
+			r += Vector3(d.x, 0.0, d.y) * clampf((pie - visto) * s, 0.0, AVANCE_MAX)
+	return r
+
+
+## Lo que asoma el modelo hacia `d` a cada altura (en sus medidas, sin escala): tramo de altura -> máximo. Se calcula una vez por modelo y giro.
+func _perfil(p: Dictionary, d: Vector2i) -> Dictionary:
+	var nodo: Node3D = p.nodo
+	var local: Vector3 = nodo.global_transform.basis.orthonormalized().inverse() * Vector3(d.x, 0.0, d.y)
+	var clave := [p.id, Vector3i((local * 20.0).round())]
+	if not _perfiles.has(clave):
+		var r: Dictionary = {}
+		for h in nodo.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = h
+			var xf: Transform3D = nodo.global_transform.affine_inverse() * mi.global_transform
+			for i in mi.mesh.get_surface_count():
+				var verts: PackedVector3Array = mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+				for k in range(0, verts.size(), maxi(1, verts.size() / 6000)):
+					var v: Vector3 = xf * verts[k]
+					var tramo: int = floori(v.y / TRAMO_PERFIL)
+					r[tramo] = maxf(float(r.get(tramo, -INF)), v.dot(local))
+		_perfiles[clave] = r
+	return _perfiles[clave]
+
+
+func _frente(perfil: Dictionary, desde: float, hasta: float) -> float:
+	var r: float = -INF
+	for tramo in range(floori(desde / TRAMO_PERFIL), floori(hasta / TRAMO_PERFIL) + 1):
+		r = maxf(r, float(perfil.get(tramo, -INF)))
+	return r
+
+
+## Distancia (u) al primer suelo en la dirección `d`, mirada en todo el ancho de la pieza (centro y los dos extremos); INF si no hay
+## en MIRAR casillas. Un extremo que ya cae fuera del muro no cuenta: es el canto de un muro de lado, no suelo que quede detrás.
+func distancia_a_suelo(c: AABB, d: Vector2i) -> float:
+	var S: float = Terreno3D.casilla
+	var centro := Vector2(c.get_center().x, c.get_center().z)
+	var lado := Vector2(absf(d.y), absf(d.x))
+	var medio: float = 0.4 * (c.size.x * lado.x + c.size.z * lado.y)
+	var mejor: float = INF
+	for k in [0.0, -1.0, 1.0]:
+		var q: Vector2 = centro + lado * medio * k
+		var casilla := Vector2i((q / S).floor())
+		if not es_muro(casilla):
+			if k == 0.0:
+				return 0.0
+			continue
+		for paso in MIRAR + 1:
+			casilla += d
+			var borde: Vector2 = (Vector2(casilla) + Vector2(0.5, 0.5) - Vector2(d) * 0.5) * S
+			var dist: float = (borde - q).dot(Vector2(d))
+			if dist > MIRAR * S:
+				break
+			if not es_muro(casilla):
+				mejor = minf(mejor, dist)
+				break
+	return mejor
 
 
 func _material_de(mi: MeshInstance3D, id: String) -> Material:
@@ -913,8 +1208,6 @@ func _material_de(mi: MeshInstance3D, id: String) -> Material:
 		m.set_shader_parameter("rugosidad", 0.5)
 	if id == "cv_vagoneta" or id == "cv_portico_mina":
 		m.set_shader_parameter("calido", 0.35)                  # madera y hierro: se quedan como son
-	if id == "cv_portico_mina":
-		m.set_shader_parameter("abatir", 0.0)                   # aplastado se lee roto, y sus dos patas no tapan
 	_materiales[id] = m
 	return m
 
@@ -928,7 +1221,7 @@ func _del_sur(m: ShaderMaterial) -> ShaderMaterial:
 	return _materiales[m]
 
 
-## Los materiales de las piezas (la captura les quita el abatimiento en sus vistas propias).
+## Los materiales de las piezas (la captura les quita el hundido en sus vistas propias).
 func materiales() -> Array:
 	return _materiales.values()
 
@@ -949,6 +1242,8 @@ func _material(color: Texture2D, normal: Texture2D) -> ShaderMaterial:
 # ---------------------------------------------------------------------------------------------------------------------
 
 const PIE := 0.56                              ## alto (u) del pie de roca que queda siempre a lo largo del borde del suelo
+const FONDO_DESDE := 0.25                       ## casillas dentro del muro desde donde sube la roca de fondo: detrás de las piezas hundidas
+const PIE_DESDE := 0.1
 const MUESTRAS := 3                            ## cuadros por lado de casilla junto al suelo; lejos, uno
 
 func _relleno_de_roca() -> void:
@@ -978,7 +1273,7 @@ func _mallas_de_fondo() -> void:
 		if not trozos.has(k):
 			trozos[k] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array()]
 		var t: Array = trozos[k]
-		for j in MUESTRAS:                          # todas igual de finas: el abatimiento abriría rendijas entre finas y bastas
+		for j in MUESTRAS:                          # todas igual de finas: entre finas y bastas se abren rendijas
 			for i in MUESTRAS:
 				var q: Array = []
 				for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
@@ -1045,8 +1340,8 @@ func _material_de_fondo(alta: bool = false) -> ShaderMaterial:
 	var mat := _material(ImageTexture.create_from_image(color), ImageTexture.create_from_image(normal))
 	mat.set_shader_parameter("triplanar", 0.22)
 	mat.set_shader_parameter("relieve", 0.6)
-	mat.set_shader_parameter("claridad", 0.62 if alta else 0.4)
-	mat.set_shader_parameter("relleno", 0.16 if alta else 0.12)          # las masas anchas no reciben luz: sin esto son un negro liso
+	mat.set_shader_parameter("claridad", 0.62 if alta else 0.44)
+	mat.set_shader_parameter("relleno", 0.16 if alta else 0.24)          # las masas anchas no reciben luz: sin esto son un negro liso
 	mat.set_shader_parameter("pie", 1.0 if alta else 0.4)
 	return mat
 
@@ -1056,29 +1351,26 @@ func _vertice_roca(p: Vector2, ruido: FastNoiseLite) -> Array:
 	var S: float = Terreno3D.casilla
 	var c := Vector2i(p.floor())
 	var d2 := 9.0
-	var al_norte := 9.0                            ## distancia al suelo que queda al norte: ese muro es un muro sur de esa sala
-	for z in range(c.y - 2, c.y + 3):
-		for x in range(c.x - 2, c.x + 3):
+	for z in range(c.y - 3, c.y + 4):
+		for x in range(c.x - 3, c.x + 4):
 			if not es_muro(Vector2i(x, z)):
 				var d: float = (p - Vector2(x + 0.5, z + 0.5)).abs().max(Vector2(0.5, 0.5)).distance_squared_to(Vector2(0.5, 0.5))
 				d2 = minf(d2, d)
-				if float(z + 1) <= p.y + 0.01:
-					al_norte = minf(al_norte, d)
 	var d: float = sqrt(d2)
 	var n: float = ruido.get_noise_2d(p.x * S, p.y * S)
 	var tope: float = 1.5 + 0.35 * n                                      # por debajo de la coronación de las piezas
-	tope = lerpf(0.55 + 0.3 * n, tope, smoothstep(0.4, 1.3, sqrt(al_norte)))
 	# Alrededor de la arena del Xigantón la roca sube, como la pared de antes: es el fondo de su presentación. Al sur (la cámara), menos.
 	var arena := Rect2(ARENA)
 	var lejos_arena: float = p.distance_to(p.clamp(arena.position, arena.end))
 	if lejos_arena < 5.0:
 		var alta: float = 2.2 + 0.6 * n if p.y > arena.end.y else 4.0 + 1.3 * n
 		tope = lerpf(tope, alta, smoothstep(0.55, 1.6, d) * (1.0 - smoothstep(4.0, 5.0, lejos_arena)))
-	var h: float = tope * smoothstep(0.12, 0.8 + 0.3 * n, d)
-	# El pie: pegado al borde del suelo y subiendo deprisa, para que el muro se lea como muro aunque lo de arriba esté abatido.
-	h = maxf(h, (PIE + 0.09 * n) * smoothstep(0.0, 0.3, d))
+	var aspero: float = 1.0 + 0.08 * ruido.get_noise_2d(p.x * S * 2.9, p.y * S * 2.9)
+	# La roca de fondo no se mueve nunca: se hace ya a la altura que, mirada desde cualquier lado, tapa como mucho TAPA u de suelo.
+	var h: float = minf(tope * smoothstep(FONDO_DESDE, 0.85 + 0.3 * n, d) * aspero, (d * S + TAPA) * PICADO)
+	# El pie: pegado al borde del suelo y subiendo deprisa, para que el muro se lea como muro aunque las piezas estén hundidas.
+	h = maxf(h, (PIE + 0.09 * n) * smoothstep(PIE_DESDE, PIE_DESDE + 0.35, d) * aspero)
 	var desvio := Vector2(ruido.get_noise_2d(p.y * S * 2.3, p.x * S), ruido.get_noise_2d(p.x * S, p.y * S * 2.3)) * 0.1 * smoothstep(0.1, 0.5, d)
-	h *= 1.0 + 0.08 * ruido.get_noise_2d(p.x * S * 2.9, p.y * S * 2.9)
 	p += desvio
 	# Lejos del suelo se apaga, como el fondo de la cueva de antes.
 	return [Vector3(p.x * S, Terreno3D.alto_suelo - 0.06 + h, p.y * S), 1.0 - 0.62 * smoothstep(0.35, 1.8, d)]
@@ -1134,9 +1426,65 @@ func _apuntar_lo_de_antes(lugar: Node, pas: Node) -> void:
 			var centro: Vector2 = Rect2(ARENA).get_center() * Terreno3D.casilla
 			var medio := Vector3(centro.x, 0.0, centro.y)
 			var lejos := Transform3D(Basis.from_scale(Vector3(1.05, 1.0, 1.05)), medio - medio * Vector3(1.05, 1.0, 1.05))
-			_cambio(h, "material_override", _material_de_fondo(true))
+			var alta := _material_de_fondo(true)
+			alta.set_shader_parameter("radial", 1.0)
+			alta.set_shader_parameter("radial_centro", centro)
+			var S: float = Terreno3D.casilla
+			for i in PASOS_ARENA.size():
+				var r := Rect2(PASOS_ARENA[i])
+				alta.set_shader_parameter(["paso_a", "paso_b"][i], Vector4(r.position.x * S, r.position.y * S, r.end.x * S, r.end.y * S))
+			_cambio(h, "material_override", alta)
 			_cambio(h, "transform", lejos * (h as MeshInstance3D).transform)
 	_filtrar_lotes(lugar)
+	_cambiar_rocas_altas(lugar)
+	# La cámara no tiene nada que esquivar en estos muros y sus cuerpos de antes la hacían saltar.
+	if "anti_pared" in lugar:
+		_cambio(lugar, "anti_pared", false)
+
+
+## Las rocas azules altas sueltas en mitad del suelo: se esconde su malla (el cuerpo no se toca) y en su sitio va un pilar bajo, fijo, que
+## cubre la planta de ese cuerpo sin pasarse más de una décima por lado.
+func _cambiar_rocas_altas(lugar: Node) -> void:
+	sueltas.clear()
+	var S: float = Terreno3D.casilla
+	for h in lugar.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = h
+		if is_ancestor_of(mi) or mi.mesh == null or mi.mesh.get_surface_count() == 0 or not _es_azul(mi.get_active_material(0)):
+			continue
+		var c: AABB = mi.global_transform * mi.mesh.get_aabb()
+		if c.end.y - Terreno3D.alto_suelo <= ROCA_ALTA or not mi.is_visible_in_tree() or es_muro(Vector2i((Vector2(c.get_center().x, c.get_center().z) / S).floor())):
+			continue
+		var pieza: Node = mi
+		while pieza.get_parent() != lugar and pieza.find_children("*", "CollisionShape3D", true, false).is_empty():
+			pieza = pieza.get_parent()
+		var cuerpo := AABB()
+		var primera := true
+		for f in pieza.find_children("*", "CollisionShape3D", true, false):
+			var forma: CollisionShape3D = f
+			var b: AABB = forma.global_transform * forma.shape.get_debug_mesh().get_aabb()
+			cuerpo = b if primera else cuerpo.merge(b)
+			primera = false
+		if primera or cuerpo.size.x > S or cuerpo.size.z > S:
+			continue                                 # sin cuerpo propio no hay planta que cubrir
+		_cambio(mi, "visible", false)
+		var planta: Rect2 = _planta("cv_pilar_roca")
+		var k: float = minf((cuerpo.size.x + 0.2) / planta.size.x, (cuerpo.size.z + 0.2) / planta.size.y)
+		var centro := Vector2(cuerpo.get_center().x, cuerpo.get_center().z) - planta.get_center() * k
+		var p := _pieza("cv_pilar_roca", centro, Vector2i(0, 1), k * float(Pieza3D.MEDIDA["cv_pilar_roca"]))
+		if _nodo_de_pieza(p):
+			_que_no_se_abra(p.nodo)
+		sueltas.append(p)
+
+
+## El pilar de en medio del suelo no se abre nunca con la oclusión (se veía hueco por dentro): la jugadora ya se silueta detrás.
+func _que_no_se_abra(nodo: Node3D) -> void:
+	for h in nodo.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = h
+		var m := mi.get_active_material(0) as ShaderMaterial
+		if m != null:
+			var fijo: ShaderMaterial = m.duplicate()
+			fijo.set_shader_parameter("pie_visible", 100.0)
+			mi.material_override = fijo
 
 
 ## De un banco o una jamba del pasadizo se esconde la piedra; sus plantas se quedan si tienen dónde apoyarse (el suelo o la roca nueva).
@@ -1288,48 +1636,79 @@ func _filtrar_lotes(lugar: Node) -> void:
 func _tintar_rocas(lugar: Node) -> void:
 	var escondidas: Dictionary = {}
 	for c in cambios:
-		if c[1] == "visible":
+		if c[1] == "visible" or c[1] == "material_override":      # escondida, o ya con material nuevo (la pared de la arena)
 			escondidas[c[0]] = true
-	for h in lugar.find_children("*", "MeshInstance3D", true, false):
-		var mi: MeshInstance3D = h
-		if is_ancestor_of(mi) or mi.mesh == null or escondidas.has(mi):
+	for h in lugar.find_children("*", "GeometryInstance3D", true, false):
+		if is_ancestor_of(h) or escondidas.has(h):
 			continue
-		var es_azul: bool = false
-		for s in mi.mesh.get_surface_count():
-			es_azul = es_azul or _copia_gris(mi.get_active_material(s)) != null
-		if not es_azul:
-			continue
-		# El azul lo pone sobre todo la veladura de color que la cueva les echa encima (`material_overlay`): fuera.
-		if mi.material_overlay is BaseMaterial3D:
-			_cambio(mi, "material_overlay", null)
-		for s in mi.mesh.get_surface_count():
-			var propiedad: String = "material_override" if mi.material_override != null else "surface_material_override/%d" % s
-			var copia: Material = _copia_gris(mi.get_active_material(s))
+		var puesto: Material = (h as GeometryInstance3D).material_override
+		var mesh: Mesh = null
+		if h is MeshInstance3D:
+			mesh = (h as MeshInstance3D).mesh
+		elif h is MultiMeshInstance3D and (h as MultiMeshInstance3D).multimesh != null:
+			mesh = (h as MultiMeshInstance3D).multimesh.mesh
+		if puesto != null:
+			var copia: Material = _copia_nueva(puesto)
 			if copia != null:
-				_cambio(mi, propiedad, copia)
-			if mi.material_override != null:
-				break
+				_quitar_veladura(h, puesto)
+				_cambio(h, "material_override", copia)
+			continue
+		if mesh == null:
+			continue
+		for s in mesh.get_surface_count():
+			var m: Material = (h as MeshInstance3D).get_active_material(s) if h is MeshInstance3D else mesh.surface_get_material(s)
+			var copia: Material = _copia_nueva(m)
+			if copia == null:
+				continue
+			_quitar_veladura(h, m)
+			if h is MeshInstance3D:
+				_cambio(h, "surface_material_override/%d" % s, copia)
+			elif mesh.get_surface_count() == 1:
+				_cambio(h, "material_override", copia)
 
 
-## La copia gris de un material de roca azul; null si no es de una roca azul. El tono no es gris en el albedo: la niebla de la cueva suma
-## azul verdoso, y en pantalla queda gris cálido.
-func _copia_gris(m: Material) -> Material:
+## El azul lo pone sobre todo la veladura de color que la cueva echa encima de las rocas (`material_overlay`): fuera.
+func _quitar_veladura(h: Node, m: Material) -> void:
+	if _es_azul(m) and (h as GeometryInstance3D).material_overlay is BaseMaterial3D:
+		_cambio(h, "material_overlay", null)
+
+
+func _es_azul(m: Material) -> bool:
+	var sm := m as ShaderMaterial
+	if sm == null or sm.shader == null:
+		return false
+	var tex: Variant = sm.get_shader_parameter("tex_albedo")
+	if not tex is Texture2D:
+		return false
+	var nombre: String = (tex as Texture2D).resource_path.get_file()
+	return ROCAS_AZULES.any(func(k): return nombre.contains(k))
+
+
+## La copia de un material de antes que se usa con los muros nuevos; null si no necesita ninguna. Dos cosas:
+## · gris cálido en las rocas azules (el tono no es gris en el albedo: la niebla de la cueva suma azul verdoso y en pantalla queda gris);
+## · sin el aplastado del pasadizo (la línea de CORTE que baja los vértices según dónde está la cámara: se veía comprimir la roca al
+##   andar). Su erosión, que es fija, se queda.
+func _copia_nueva(m: Material) -> Material:
 	var sm := m as ShaderMaterial
 	if sm == null or sm.shader == null:
 		return null
-	var tex: Variant = sm.get_shader_parameter("tex_albedo")
-	if not tex is Texture2D:
-		return null
-	var nombre: String = (tex as Texture2D).resource_path.get_file()
-	if not ROCAS_AZULES.any(func(k): return nombre.contains(k)):
+	var azul: bool = _es_azul(sm)
+	if not azul and not sm.shader.code.contains(MARCA_APLASTA):
 		return null
 	if _tintados.has(sm):
 		return _tintados[sm]
-	if not _codigos.has(sm.shader):
+	var clave: Array = [sm.shader, azul]
+	if not _codigos.has(clave):
 		var sh := Shader.new()
 		var codigo: String = sm.shader.code
-		var fin: int = codigo.rfind("}", codigo.find("void light()"))          # el cierre de fragment()
-		codigo = codigo.insert(fin, """
+		var en: int = codigo.find(MARCA_APLASTA)
+		while en >= 0:
+			var ini: int = codigo.rfind("\n", en) + 1
+			codigo = codigo.erase(ini, codigo.find("\n", en) + 1 - ini)
+			en = codigo.find(MARCA_APLASTA)
+		if azul:
+			var fin: int = codigo.rfind("}", codigo.find("void light()"))          # el cierre de fragment()
+			codigo = codigo.insert(fin, """
 	{ // gris cálido de las rocas sueltas
 		vec3 tg_mundo = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec2 tg_p = tg_mundo.xz / tinte_casilla;
@@ -1341,26 +1720,26 @@ func _copia_gris(m: Material) -> Material:
 		ALBEDO = mix(ALBEDO, tg_gris, tg_f * tinte_calido * (1.0 - tg_musgo));
 	}
 """)
-		codigo = codigo.insert(codigo.find("void fragment()"), "uniform vec4 tinte_galeria; uniform float tinte_casilla; uniform float tinte_fundido; uniform float tinte_calido; uniform float tinte_claridad;\n")
+			codigo = codigo.insert(codigo.find("void fragment()"), "uniform vec4 tinte_galeria; uniform float tinte_casilla; uniform float tinte_fundido; uniform float tinte_calido; uniform float tinte_claridad;\n")
 		sh.code = codigo
-		_codigos[sm.shader] = sh
+		_codigos[clave] = sh
 	var copia := ShaderMaterial.new()
-	copia.shader = _codigos[sm.shader]
+	copia.shader = _codigos[clave]
 	for u in sm.shader.get_shader_uniform_list():
 		var v: Variant = sm.get_shader_parameter(u.name)
 		if v != null:
 			copia.set_shader_parameter(u.name, v)
-	copia.set_shader_parameter("tinte_galeria", Vector4(0, 0, ANCHO, ALTO))
-	copia.set_shader_parameter("tinte_casilla", Terreno3D.casilla)
-	copia.set_shader_parameter("tinte_fundido", 2.0)
-	copia.set_shader_parameter("tinte_calido", TINTE_CALIDO)
-	copia.set_shader_parameter("tinte_claridad", TINTE_CLARIDAD)
-	copia.set_shader_parameter("rampa_sombra", TINTE_RAMPA)
+	if azul:
+		copia.set_shader_parameter("tinte_galeria", Vector4(0, 0, ANCHO, ALTO))
+		copia.set_shader_parameter("tinte_casilla", Terreno3D.casilla)
+		copia.set_shader_parameter("tinte_fundido", 2.0)
+		copia.set_shader_parameter("tinte_calido", TINTE_CALIDO)
+		copia.set_shader_parameter("tinte_claridad", TINTE_CLARIDAD)
+		copia.set_shader_parameter("rampa_sombra", TINTE_RAMPA)
 	copia.render_priority = sm.render_priority
 	copia.next_pass = sm.next_pass
 	_tintados[sm] = copia
 	return copia
-
 
 # ---------------------------------------------------------------------------------------------------------------------
 #  Medidas (las usan la prueba y la captura)
