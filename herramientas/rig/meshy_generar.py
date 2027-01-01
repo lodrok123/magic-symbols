@@ -9,8 +9,8 @@ Una imagen: «image to 3D». De dos a cuatro (frente, lado, espalda): «multi-im
 («por smart topology y 25k»). Es OTRO modelo de generación, no un rehacer de la malla densa: `meshy-t3`, de caras cuadradas, de 100 a
 25 000 (el .glb las trae partidas en triángulos: el doble). Cuesta 20 créditos con textura en vez de 30. Solo con UNA imagen.
 OJO: su hermano barato `meshy-t2.5` (triángulos, 15 créditos) NO vale para una lámina de caras: las separa, pero planas, como un
-relieve de 4 cm (probado el 1/1/2027 con las doce de mujer; 15 créditos tirados). Con `meshy-t3` la petición está comprobada contra
-la API (la acepta y valida el tope), pero a 1/1/2027 no se ha lanzado ninguna generación real.
+relieve de 4 cm (probado el 1/1/2027 con las doce de mujer; 15 créditos tirados). Con `meshy-t3`, PROBADO el 1/1/2027 con esa misma
+lámina: doce cabezas separadas y con volumen (24 cm de fondo), como las de la web (`arte/meshy/entrada/cabezas_mujer/LEEME.md`).
 
 La clave: en una sesión de la nube la pone el entorno (un «network secret» para api.meshy.ai; el guion no la ve). En un ordenador,
 en la variable MESHY_API_KEY. Cada modelo con textura cuesta 30 créditos de la cuenta (1/1/2027, modelo «latest»).

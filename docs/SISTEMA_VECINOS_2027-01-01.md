@@ -155,6 +155,12 @@ cuerpo grueso, que es el del varón engordado al cargar (`jugador/forma_gruesa.g
 `varon`; `Vecinos.texto` lo marca como `varon (grueso)`. Lámina: `docs/capturas/vecinos/grueso.png` (varón y grueso sin ropa; cantero
 flaco y grueso; calderero y hombre de mandil gruesos; de pie y andando). Cómo está hecho: guía, encargo G.
 
+## Las cabezas de las vecinas (1/1/2027, noche)
+
+`cabeza_m01` a `cabeza_m12` (`"cuerpo": "mujer"`, prendas `cabeza_NN_int`): las doce de la lámina de Pablo, generadas por la API de Meshy
+(`meshy-t3`) e instaladas sobre el cuerpo de ella. La vecina carga con la cabeza en una superficie aparte (`jugador/cabeza_aparte.gd`);
+la jugadora, que lleva el mismo .glb, no. Lámina: `docs/capturas/vecinos/cabezas_mujer.png`. Guía, encargo H.
+
 ## Qué se ha comprobado y qué no
 
 - (1/1/2027, tarde: `prueba_vecinos` 37 de 37 y `prueba_habitantes` 41 de 41, ya con el varón de malla propia y las seis prendas nuevas.)

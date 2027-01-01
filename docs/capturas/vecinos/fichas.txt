@@ -8,7 +8,7 @@ FILA 1
   7  labradora 7 · mujer · base: conjunto · torso: mandil · tocado: panuelo (ocre) · pelo castano, piel rosada
   8  labradora 8 · mujer · base: conjunto (pardo, gris) · torso: tunica_corta (oliva) · tocado: panuelo (ocre) · pelo castano_oscuro, piel clara
 FILA 2
-  1  hilandera 1 · mujer · base: conjunto (pardo) · falda: falda_larga (pardo) · torso: tunica_corta (granate) · abrigo: manton (pardo) · pelo rubio, piel rosada
+  1  hilandera 1 · mujer · base: conjunto (pardo) · falda: falda_larga (pardo) · torso: tunica_corta (granate) · abrigo: manton (pardo) · cabeza: cabeza_m11 · pelo rubio, piel rosada
   2  hilandera 2 · varon · base: conjunto (pardo) · torso: tunica_campana (granate) · abrigo: capelina (granate) · pelo negro, piel rosada
   3  hilandera 3 · mujer · base: conjunto (gris, gris) · falda: falda_larga (azul) · torso: corpino (morado) · abrigo: capelina (granate) · pelo rubio, piel clara
   4  hilandera 4 · mujer · base: conjunto (pardo) · falda: falda_larga (morado) · torso: corpino (verde) · abrigo: capelina (gris) · pelo negro, piel triguena
@@ -54,4 +54,4 @@ FILA 6
   8  cantero 8 · varon · torso: tunica_cantero (verde) · piernas: bombacho_cantero · pies: botas_cantero · brazos: brazales_cantero · cinto: cinturon_cantero · cabeza: cabeza_03 · pelo castano_oscuro, piel morena
 FILA 7
   1  La estudiante del puente 1 · mujer · base: conjunto · torso: tunica_campana · abrigo: capelina · pelo castano_oscuro, piel rosada
-  2  La hilandera del castaño 2 · mujer · base: conjunto (pardo) · falda: falda_larga (pardo) · torso: corpino · abrigo: manton · pelo cano, piel triguena
+  2  La hilandera del castaño 2 · mujer · base: conjunto (pardo) · falda: falda_larga (pardo) · torso: corpino · abrigo: manton · cabeza: cabeza_m09 · pelo cano, piel triguena

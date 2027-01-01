@@ -202,7 +202,9 @@ func _probar() -> void:
 		str(h["colores"]))
 	_ok("5 un vecino que no existe no da ficha", Vecinos.ficha_de("nadie").is_empty())
 	var pj5: Pj3D = Vecinos.montar(h)
-	_ok("5 y se monta", pj5 != null and Array(pj5.ropa_puesta()) == ["conjunto_int", "falda_larga_int", "corpino_int", "manton_int"], str(pj5.ropa_puesta() if pj5 != null else []))
+	# 1/1/2027: desde que hay cabezas de mujer lleva la suya, escrita en su ficha (la cana de media melena), no la que le tocara en el sorteo.
+	_ok("5 y se monta, con su cabeza", pj5 != null and Array(pj5.ropa_puesta()) == ["conjunto_int", "falda_larga_int", "corpino_int", "manton_int", "cabeza_09_int"]
+		and String(h.get("cabeza", "")) == "cabeza_m09", str(pj5.ropa_puesta() if pj5 != null else []))
 	if pj5 != null:
 		pj5.free()
 
@@ -291,7 +293,9 @@ func _probar() -> void:
 		alguna = alguna or String(f["cabeza"]) != ""
 	_ok("8 sin cabezas en el json, la ropa, los colores y el pelo de 60 labradores son los mismos, y nadie lleva cabeza", iguales and not alguna)
 	d8["cabezas"] = {"cabeza_mala": {"cuerpo": "ogro", "prenda": "no_existe_var"}}
-	_ok("8 una cabeza mal escrita se detecta (2 errores)", Vecinos.errores().size() == 2, str(Vecinos.errores()))
+	# (Con la tabla de cabezas cambiada por la mala, la hilandera se queda además sin la suya: ese tercer aviso no es de esta prueba.)
+	_ok("8 una cabeza mal escrita se detecta (2 errores)", Vecinos.errores().filter(func(e): return String(e).begins_with("cabeza cabeza_mala")).size() == 2,
+		str(Vecinos.errores()))
 	d8["cabezas"] = guardadas
 	Vecinos.recargar()
 	var pj8: Pj3D = Vecinos.montar(f8)
@@ -419,3 +423,58 @@ func _probar() -> void:
 		_ok("10 `piel_cabeza` tiene su material de personaje (se tiñe con el cuerpo)", n_piel == 1, str(n_piel))
 	vecina.free()
 	jugadora.free()
+
+	# 11. CABEZAS DE RECAMBIO DE LAS VECINAS (1/1/2027, lámina de Pablo «para el modelo femenino»): doce, sobre el cuerpo de ella.
+	var de_mujer: Array = []
+	for c11 in Vecinos.cabezas():
+		if String(Vecinos.cabezas()[c11]["cuerpo"]) == "mujer":
+			de_mujer.append(String(c11))
+	_ok("11 hay doce cabezas de mujer, todas con modelo y encajadas a jugadora_intermedia", de_mujer.size() == 12
+		and de_mujer.all(func(c): return Vecinos.cabeza_disponible(c) and String(Ropa3D.datos_de(String(Vecinos.cabezas()[c]["prenda"])).get("cuerpo", "")) == "jugadora_intermedia"),
+		str(de_mujer))
+	var zonas_pelo: int = 0
+	var apagan: bool = true
+	var cv11 := Pj3D.new()
+	cv11.cargar("habitante_mujer")
+	var cuerpo11: MeshInstance3D = Ropa3D.cuerpo(cv11.get("_modelo"))
+	var superficies11: Array = []
+	for s11 in cuerpo11.mesh.get_surface_count():
+		superficies11.append(cuerpo11.mesh.surface_get_name(s11))
+		zonas_pelo += 1 if String(superficies11[s11]).begins_with("pelo_fuera_") else 0
+	for c11 in de_mujer:
+		var oculta: Array = Ropa3D.datos_de(String(Vecinos.cabezas()[c11]["prenda"])).get("oculta", [])
+		apagan = apagan and oculta.has(CabezaAparte.ZONA) and superficies11.all(func(z): return not String(z).begins_with("pelo_fuera_") or oculta.has(z))
+	_ok("11 cada una apaga `piel_cabeza` y las %d zonas de pelo del cuerpo" % zonas_pelo, apagan and zonas_pelo > 0)
+	cv11.free()
+	var f11: Dictionary = {}
+	for of11 in Vecinos.oficios():
+		for i in 60:
+			var f: Dictionary = Vecinos.ficha(String(of11), i, "mujer")
+			if f11.is_empty() and not f.is_empty() and de_mujer.has(String(f.get("cabeza", ""))):
+				f11 = f
+	var pj11: Pj3D = Vecinos.montar(f11) if not f11.is_empty() else null
+	_ok("11 una vecina con cabeza de recambio se monta", pj11 != null, Vecinos.texto(f11) if not f11.is_empty() else "a ninguna le sale")
+	if pj11 != null:
+		var prenda11: String = String(Vecinos.cabezas()[f11["cabeza"]]["prenda"])
+		# Las superficies del cuerpo que de verdad se han quedado sin dibujar (el cuerpo de ella viene ya partido: se mira su material).
+		var apagadas_de := func(pj: Pj3D) -> Array:
+			var res: Array = []
+			var c: MeshInstance3D = Ropa3D.cuerpo(pj.get("_modelo"))
+			for s in c.mesh.get_surface_count():
+				if c.get_surface_override_material(s) == Ropa3D._material_apagado():
+					res.append(c.mesh.surface_get_name(s))
+			return res
+		var apagadas11: Array = apagadas_de.call(pj11)
+		var nodo11: MeshInstance3D = Ropa3D.puesta(pj11.get("_modelo"), prenda11)
+		_ok("11 lleva la cabeza puesta y la del cuerpo apagada, con todo su pelo", pj11.ropa_puesta().has(prenda11) and nodo11 != null
+			and apagadas11.has(CabezaAparte.ZONA) and apagadas11.filter(func(z): return String(z).begins_with("pelo_fuera_")).size() == zonas_pelo
+			and not apagadas11.has("piel"), str(apagadas11.size()))
+		if nodo11 != null:
+			var caja11: AABB = nodo11.mesh.get_aabb()
+			_ok("11 la cabeza arranca en el anillo del cuello y tiene tamaño de cabeza", absf(caja11.position.y - CabezaAparte.ANILLO_CUELLO) < 0.03
+				and caja11.size.y > 0.25 and caja11.size.y < 0.50 and caja11.size.x < 0.55, "de %.3f a %.3f; ancho %.3f" % [caja11.position.y, caja11.end.y, caja11.size.x])
+		var sin11: Dictionary = f11.duplicate(true)
+		sin11["cabeza"] = ""
+		Vecinos.vestir(pj11, sin11)
+		_ok("11 al vestirla sin ella vuelve la cabeza del cuerpo", not pj11.ropa_puesta().has(prenda11) and not (apagadas_de.call(pj11) as Array).has(CabezaAparte.ZONA))
+		pj11.free()

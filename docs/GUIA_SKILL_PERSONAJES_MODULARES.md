@@ -130,7 +130,7 @@ pone en su sitio. Hechas las doce de su lámina (`arte/meshy/entrada/cabezas_var
    vez: iban con el modelo denso (`latest`). «Smart Topology» es otra familia de modelos. El de la web de Pablo es `meshy-t3` (caras
    cuadradas, tope 25 000): por la API, `meshy_generar.py <salida.glb> <lámina.png> --inteligente 25000` (20 créditos, una sola imagen).
    `meshy-t2.5` (15 créditos) NO vale para láminas: separa las caras pero las deja planas, en relieve (probado con las de mujer).
-   Con `meshy-t3` la API acepta la petición; una generación real está sin probar. Con 3 000 a 5 800 triángulos y unos 590 px de textura
+   Probado con la lámina de mujer: por la API salen las doce separadas y con volumen, como en la web. Con 3 000 a 5 800 triángulos y unos 590 px de textura
    por cabeza basta: en el juego no se distinguen de una densa de 14 000.
 2. **Colocar:** `colocar_kit.py`, modo `cabeza` (`herramientas/rig/kit_cabezas_varon.json`). Corta el busto por donde acaba el cuello, la
    escala según su tamaño en la lámina (`escala`), apoya el corte en el anillo del cuello del cuerpo (1,36 m en el varón) y cierra el cuello
@@ -188,8 +188,16 @@ quien lleva sombrero o capucha no lleva cabeza de recambio, así que nunca sale 
 El cuerpo de las vecinas es el .glb de la JUGADORA, y su cara va en la superficie `piel` con los brazos: no había nada que apagar.
 `jugador/cabeza_aparte.gd` (`CabezaAparte`, `Pj3D.FORMA_DE` = «cabeza_aparte») parte `piel` por el anillo del cuello (1,27 m) al cargar
 una vecina y deja la cabeza en `piel_cabeza`, la última superficie. El .glb y la jugadora no se tocan. Basta la altura: en `piel`, entre
-el cuello de la camisa y el borde de la melena solo hay cuello. Las cabezas de mujer se instalan como las del varón, sobre
-jugadora_intermedia (`arte/meshy/entrada/cabezas_mujer/LEEME.md`).
+el cuello de la camisa y el borde de la melena solo hay cuello.
+
+Las doce cabezas de mujer (`cabeza_m01` … `cabeza_m12`) se instalan como las del varón, sobre jugadora_intermedia, con
+`herramientas/rig/kit_cabezas_mujer.json`. Lo que cambia respecto a las del varón, todo en `colocar_kit.py`:
+- `melena`: el cuello se busca por delante (`barbilla`, `cara_x`, `cuello_ancho` leídos en una vista de frente con regla), y el pelo que
+  cuelga junto a él no se cierra con el cuello. El pelo largo queda cortado a la altura del hombro.
+- `cuello`: el cuello del cuerpo a mano, porque la melena de ella cae hasta el anillo. Las medidas son del cuerpo de ENCAJE (1,70 de
+  alto; el del juego es 5,1 cm más bajo de espinillas): anillo a 1,321.
+- Se tiran los mechones sueltos de la cabeza vecina; la nuca oscura se sube a la luz del pelo; `pelo_por_saturacion`, `todo_pelo_atras`
+  y `saturacion_piel` para los casos que fallaban. Detalle y límites: `arte/meshy/entrada/cabezas_mujer/LEEME.md`.
 
 ## D. Alta en el sistema de vecinos
 

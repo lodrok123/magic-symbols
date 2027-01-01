@@ -26,7 +26,7 @@ otra familia de modelos de generación. Mis tres lotes fueron con el modelo dens
 es `meshy-t3`: su .fbx es de caras cuadradas (24 762 de 28 462) y 25 000 es justo el tope de ese modelo. Por la API:
 `herramientas/rig/meshy_generar.py <salida.glb> <lámina.png> --inteligente 25000`, 20 créditos con textura. OJO, `meshy-t2.5` (15
 créditos, triángulos) NO vale: con la lámina de mujer dio las doce separadas pero planas, un relieve de 4 cm (`../cabezas_mujer/`).
-La API acepta la petición con `meshy-t3`; una generación real con él está SIN PROBAR.
+PROBADO el 1/1/2027 con la lámina de mujer: por la API, con `meshy-t3`, salen las doce separadas y con volumen, como en la web.
 
 Las doce están instaladas (`cabeza_01_var` a `cabeza_12_var`) y repartidas por el sorteo. De 3 000 a 5 800 triángulos cada una y unos
 590 px de textura; en el juego, con su luz plana, no se distinguen en calidad de la 03 densa de 14 000 triángulos que había de prueba.

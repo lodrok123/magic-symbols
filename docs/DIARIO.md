@@ -18117,3 +18117,27 @@ Pablo: «He preparado otra lámina de caras, esta vez para el modelo femenino».
 - **Comprobado:** `prueba_vecinos` 61/61 (5 nuevas: la sección 10), `habitantes` 41, `vestuario` 24, `jugadora_base` 147, `marimanta` 70,
   `mixamo_clips` 279, `rigging_postura` 52, `arquero_equipo` 23, sin fallos. Mirado: la vecina con la cabeza apagada queda con el cuello limpio
   y, sin apagar, igual que antes. Sin mirar: ninguna cabeza de mujer puesta (no hay modelo).
+
+## 1/1/2027 (noche, 8) — Las doce cabezas de las vecinas
+
+Sigue el encargo de Pablo: «He preparado otra lámina de caras, esta vez para el modelo femenino».
+
+- **Generación por la API con `meshy-t3`, buena (20 créditos; quedan 428, leído de Meshy).** Pablo dio permiso para esa orden, una vez.
+  Doce cabezas separadas y con volumen: `arte/meshy/entrada/cabezas_mujer/lote_12/doce_cabezas_mujer_meshy.glb`. En total la lámina
+  ha costado 35 créditos (15 de la prueba fallida con `meshy-t2.5`).
+- **Instaladas las doce** sobre jugadora_intermedia: `arte/modelos/ropa_int_cabeza_01…12.glb`, `cabeza_NN_int` en `arte/modelos/ropa.json`
+  (carpeta de OTRO dueño: solo se añaden las doce entradas y sus modelos), `cabeza_m01…m12` en `nucleo/datos/vecinos.json`.
+  La hilandera del castaño lleva la suya escrita (`cabeza_m09`, cana de media melena).
+- **`herramientas/rig/colocar_kit.py`** (mío), para cabezas con melena: `melena` + `barbilla`/`cara_x`/`cuello_ancho` (el cuello se mide por
+  delante con rayos; buscar la barbilla sola falló), `cuello` (el del cuerpo, a mano), mechones sueltos de la cabeza vecina fuera,
+  la nuca oscura subida a la luz del pelo, `pelo_por_saturacion`, `todo_pelo_atras`, `saturacion_piel`. Las reglas de color nuevas
+  también valdrían para las del varón si se reinstalan; NO se han reinstalado, siguen como estaban.
+- **Comprobado:** `prueba_vecinos` 67 bien, 0 fallos (sección 11 nueva: doce cabezas de mujer con modelo, apagan `piel_cabeza` y las
+  quince zonas de pelo, una vecina se monta con la suya y vuelve a la del cuerpo); `habitantes` 41/0, `vestuario` 24/0,
+  `jugadora_base` 147/0, `marimanta` 70/0, `mixamo_clips` 279/0, `rigging_postura` 52/0, `arquero_equipo` 23/0.
+  A la vista: `docs/capturas/vecinos/cabezas_mujer.png` (las doce con su color y teñidas) y `reparto.png`.
+- **Dos pruebas antiguas cambiadas:** «5 y se monta» (la hilandera ahora lleva cabeza) y «8 una cabeza mal escrita» (cuenta solo los
+  avisos de la cabeza mala).
+- **Sin comprobar:** las cabezas en movimiento (andar, girar la cabeza) y dentro de una escena del juego. Solo están vistas quietas.
+- **Queda a la vista** (detalle en `arte/meshy/entrada/cabezas_mujer/LEEME.md`): más pequeñas que la cabeza de serie de ella; pelo largo
+  cortado al hombro; mechas de color carne al teñir de oscuro la 01, la 04, la 06 y la 08; las gruesas sin cuerpo grueso.

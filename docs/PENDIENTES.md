@@ -299,11 +299,11 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 - [x] **Cuerpo grueso para las caras gordas.** El varón engordado al cargar (`FormaGruesa`), con todo su armario; lo piden las cabezas 02, 05,
   07 y 10. Falta que Pablo dé por buena la silueta (`docs/capturas/vecinos/grueso.png`; el varón derivado de la mujer lo rechazó) y, si la
   quiere más o menos gorda, tocar las constantes de `jugador/forma_gruesa.gd` y `herramientas/rig/engordar_glb.py`. El peto del mandil se despega.
-- [ ] **Cabezas de las vecinas** (lámina de Pablo, `arte/meshy/entrada/cabezas_mujer/`). El cuerpo ya las admite (`CabezaAparte`). Falta el
-  modelo: la primera generación por la API salió plana por pedirla con `meshy-t2.5` (15 créditos perdidos). Hay que repetirla con
-  `meshy-t3` (`meshy_generar.py --inteligente 25000`, 20 créditos; sin probar) o que Pablo la genere en la web. Después: partir, colocar,
-  instalar y dar de alta, como las del varón. Las gruesas (02, 07, 10) no tienen cuerpo grueso: `FormaGruesa` es del varón.
-  Saldo real a 1/1/2027 por la noche, leído de Meshy: 448 créditos.
+- [x] **Cabezas de las vecinas**: las doce de la lámina de Pablo, por la API de Meshy con `meshy-t3` (20 créditos) e instaladas
+  (`cabeza_m01` … `cabeza_m12`). Saldo real a 1/1/2027 por la noche, leído de Meshy: 428 créditos.
+- [ ] **De las cabezas de mujer queda** (`arte/meshy/entrada/cabezas_mujer/LEEME.md`): que Pablo diga si el tamaño le vale (son más pequeñas
+  que la de la jugadora); mechas de color carne al teñir de oscuro la 04, la 06 y la 08; adornos dorados que se tiñen con el pelo; el pelo
+  largo cortado al hombro; las gruesas (02, 07, 10) sin cuerpo grueso (`FormaGruesa` es del varón).
 - [ ] **De las cabezas queda:** que convivan con sombreros y capuchas (hoy quien lleva uno se queda con la cabeza del cuerpo); cabezas de mujer;
   las canas no cambian con el color de pelo; mechas de color carne en el pelo teñido de oscuro, sobre todo en la 04; la cara, con luz plana,
   depende de sombra pintada; verlas en un nivel y en movimiento (solo se han mirado quietas y andando en la lámina).

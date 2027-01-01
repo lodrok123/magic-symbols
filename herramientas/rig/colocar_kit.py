@@ -26,7 +26,10 @@ Antes de colocarla suelda las costuras, la reduce a `tris` triángulos y le hace
   "cabeza"  una cabeza de recambio (1/1/2027, caras para los vecinos): busto de Meshy con su cara, sus orejas y su pelo. Se corta por donde el
             cuello es más estrecho (se tira el busto), se escala por "escala" (metros por unidad del modelo: sale de la lámina, para que todas las
             cabezas guarden entre sí el tamaño con que están dibujadas), se apoya el corte en el ANILLO del cuello del cuerpo ("anillo": altura,
-            1,36 en habitante_varon) y el cuello de la cabeza se va cerrando hasta ese anillo. La textura se lleva a los colores de partida del
+            1,36 en habitante_varon; "cuello": [ancho, fondo, x, y] si el del cuerpo no se puede medir solo) y el cuello de la cabeza se va
+            cerrando hasta ese anillo. "melena": true para una cabeza con pelo o trenzas junto al cuello: el cuello se busca por delante
+            (`cuello_por_delante`; pide "barbilla" y admite "cara_x"), el corte va "cuello_visto" metros bajo la barbilla y solo se cierra el
+            cuello, no el pelo. La textura se lleva a los colores de partida del
             cuerpo (pelo naranja y su tono de piel), que es lo que el juego sabe recolorear: ver `colores_de_partida`.
 
 Blender 5.x, modo fondo.
@@ -81,7 +84,7 @@ def rodeado_de_pelo(pos, es_pelo, validos, n: int = 40, radio: int = 1):
     return parte.reshape(-1)[lin]
 
 
-def colores_de_partida(px, guia=None, cana: bool = False):
+def colores_de_partida(px, guia=None, cana: bool = False, por_saturacion: bool = False, todo_pelo_atras: bool = False, saturacion_piel=None):
     """La textura de una cabeza, a los colores de partida de los cuerpos. El juego cambia el color de pelo y de piel de cada vecino midiendo el texel
     (MaterialPersonaje3D, RECOLOR): pelo = muy saturado y a media luz, piel = poco saturada y clara. Una cabeza de Meshy trae su propio castaño y su
     propio moreno, con sombras pintadas: ni se recolorearía ni casaría con el cuello del cuerpo. Aquí cada texel se clasifica (pelo / piel / blanco /
@@ -93,7 +96,10 @@ def colores_de_partida(px, guia=None, cana: bool = False):
     borde tenga exactamente el color del cuello del cuerpo.
     `cana` ("cana": true en el kit): el pelo es gris claro, más claro que la piel, y la regla de arriba lo tomaría por piel y a la piel por
     pelo. Aquí se separan por saturación: lo menos saturado es pelo (se deja gris, sin el tinte cálido, para que el shader no lo tiña como
-    piel) y el resto piel. Una cabeza cana no cambia de color de pelo con el vecino."""
+    piel) y el resto piel. Una cabeza cana no cambia de color de pelo con el vecino.
+    `por_saturacion` ("pelo_por_saturacion": true en el kit): un pelo cobrizo claro tiene la misma luz que la piel y la regla de arriba lo
+    parte por la mitad (lo claro a piel). Con esto los dos grupos se separan sobre todo por saturación: el más saturado es el pelo.
+    `todo_pelo_atras`: ver más abajo."""
     rgb = px[:, :, :3]
     mx = rgb.max(axis=2)
     mn = rgb.min(axis=2)
@@ -106,6 +112,9 @@ def colores_de_partida(px, guia=None, cana: bool = False):
     # Dos grupos por luz y saturación: el oscuro y saturado es el pelo; el claro, la piel.
     f = np.stack([np.log(mx[cand]), sat[cand] * 1.5], axis=1)
     orden = np.argsort(f[:, 0])
+    if por_saturacion:
+        f = np.stack([np.log(mx[cand]) * 0.3, sat[cand] * -4.0], axis=1)      # el grupo 0 (el «oscuro») es el más saturado
+        orden = np.argsort(f[:, 1])
     c = np.array([f[orden[: len(orden) // 4]].mean(axis=0), f[orden[-(len(orden) // 4):]].mean(axis=0)])
     for _ in range(12):
         d = ((f[:, None, :] - c[None, :, :]) ** 2).sum(axis=2)
@@ -113,7 +122,7 @@ def colores_de_partida(px, guia=None, cana: bool = False):
         for i in (0, 1):
             if (g == i).any():
                 c[i] = f[g == i].mean(axis=0)
-    separados = math.exp(c[1, 0]) / math.exp(c[0, 0]) > 1.7
+    separados = por_saturacion or math.exp(c[1, 0]) / math.exp(c[0, 0]) > 1.7
     pelo = np.zeros(mx.shape, dtype=bool)
     piel = np.zeros(mx.shape, dtype=bool)
     if separados:
@@ -170,16 +179,56 @@ def colores_de_partida(px, guia=None, cana: bool = False):
     for _ in range(max(2, mx.shape[0] // 90)):
         cerca = cerca | np.roll(cerca, 1, 0) | np.roll(cerca, -1, 0) | np.roll(cerca, 1, 1) | np.roll(cerca, -1, 1)
     pelo &= ~cerca
+    med_pelo = float(np.median(mx[pelo])) if pelo.any() else 0.0
+    luz = mx.copy()      # la luz con la que se pinta el pelo: la de la textura, salvo lo que se aclara aquí
+    if guia is not None and "pos" in guia:
+        p, n = guia["pos"], guia["normal"]
+        if por_saturacion and piel.any():
+            # La cara: pecas, colorete y labios son tan saturados como un pelo cobrizo. En el óvalo de la cara, lo que salió pelo y no es
+            # oscuro (cejas, pestañas) vuelve a ser piel.
+            cara = (n[:, :, 1] < -0.35) & (np.abs(p[:, :, 0] - 0.5) < 0.2) & (p[:, :, 2] > 0.22) & (p[:, :, 2] < 0.78) & (p[:, :, 1] < 0.42)
+            vuelve = pelo & cara & (mx > 0.6 * float(np.median(mx[piel])))
+            pelo &= ~vuelve
+            piel |= vuelve
+        # LO DE ATRÁS, A OSCURAS (1/1/2027, las doce de mujer): de una lámina de frente, Meshy pinta la parte de atrás del pelo mucho más
+        # oscura (casi negra), con un corte seco de perfil. Detrás de las orejas y en la coronilla no hay más que pelo: lo oscuro de ahí
+        # es pelo, y se sube a la luz del resto conservando sus mechones.
+        atras = ((p[:, :, 1] > 0.48) | (p[:, :, 2] > 0.90)) & lleno & ~cerca
+        if cana and gris.any():
+            claro = float(np.percentile(mx[gris], 75))
+            osc = atras & (mx < 0.5 * claro)
+            if osc.sum() > 50:
+                px = px.copy()
+                px[osc, :3] = (mx[osc] * (0.8 * claro / float(np.median(mx[osc]))))[:, None]
+                rgb = px[:, :, :3]
+                mx = rgb.max(axis=2)
+                piel &= ~osc
+                gris |= osc
+        elif pelo.any():
+            # Lo oscuro de atrás es pelo aunque la cuenta de arriba lo diera por piel (un castaño oscuro satura menos que un cobrizo)...
+            osc = atras & (mx < 0.6 * med_pelo)
+            if osc.sum() > 50:
+                luz[osc] = mx[osc] * (0.85 * med_pelo / float(np.median(mx[osc])))
+                piel &= ~osc
+                pelo |= osc
+            # ...y lo que ahí no tiene color y no es claro (un negro sin saturar), también: las mechas canas y los adornos claros se quedan.
+            pelo |= atras & ~piel & ~gris & (sat < 0.25) & (mx < 0.9 * med_pelo)
+            if todo_pelo_atras:
+                # "todo_pelo_atras": true en el kit, para un recogido de pelo oscuro con brillos anchos que salen piel y no se tiñen: detrás
+                # de la cara, por encima de la nuca y entre las orejas, todo lo que salió piel es pelo.
+                brillo = piel & (p[:, :, 1] > 0.55) & (p[:, :, 2] > 0.45) & (np.abs(p[:, :, 0] - 0.5) < 0.33)
+                piel &= ~brillo
+                pelo |= brillo
     res = px.copy()
     nota = "piel %d %%" % round(100.0 * piel.sum() / max(1, lleno.sum()))
     if gris.any():
         res[gris, :3] = mx[gris][:, None] * np.array((1.0, 0.95, 0.90))[None, :]
         nota += ", canas %d %%" % round(100.0 * gris.sum() / max(1, lleno.sum()))
     if pelo.any():
-        med = float(np.median(mx[pelo]))
-        linea = pelo & (mx < med * 0.25)
+        med = med_pelo
+        linea = pelo & (luz < med * 0.25)
         pelo &= ~linea
-        k = np.clip(mx[pelo] / med, 0.8, 1.5) * 0.52      # el pelo de los cuerpos base ronda 0,50 de luz; el shader lo da por pelo desde 0,40
+        k = np.clip(luz[pelo] / med, 0.8, 1.5) * 0.52      # el pelo de los cuerpos base ronda 0,50 de luz; el shader lo da por pelo desde 0,40
         res[pelo, :3] = np.array(PELO_BASE)[None, :] * k[:, None]
         nota += ", pelo %d %%" % round(100.0 * pelo.sum() / max(1, lleno.sum()))
     if piel.any():
@@ -201,6 +250,15 @@ def colores_de_partida(px, guia=None, cana: bool = False):
         # Por debajo de 0,7 de luz el shader deja de tenerla por piel y no la tiñe: las sombras se quedan por encima.
         tope = col.max(axis=1)
         col = col * np.clip(np.maximum(1.0, 0.70 / np.maximum(tope, 1e-4)), None, 3.0)[:, None]
+        if saturacion_piel is not None:
+            # "saturacion_piel": [0.40, 0.60] en el kit (1/1/2027, las caras de mujer): el shader solo tiñe del todo la piel con saturación
+            # entre 0,38 y 0,62. Un pómulo pálido o un colorete vivo quedan fuera y, con un tono de piel moreno, la cara sale a manchas. Se
+            # lleva la saturación de cada texel a ese tramo, sin cambiarle el tono ni la luz.
+            col = np.clip(col, 0.0, 1.0)
+            tope = col.max(axis=1)
+            sat_c = (tope - col.min(axis=1)) / np.maximum(tope, 1e-5)
+            nueva = np.clip(sat_c, float(saturacion_piel[0]), float(saturacion_piel[1]))
+            col = tope[:, None] - (tope[:, None] - col) * (nueva / np.maximum(sat_c, 1e-5))[:, None]
         res[piel, :3] = np.clip(col, 0.0, 1.0)
     return res, nota
 
@@ -492,12 +550,108 @@ def modo_hueso(o, c: dict, art: dict) -> None:
     reflejar(o)
 
 
+def cuello_por_delante(o, c: dict):
+    """EL CUELLO DE UNA CABEZA CON MELENA (1/1/2027, las doce de mujer): trenzas y melenas cuelgan junto al cuello, y el ancho de la malla a
+    cada altura mide el pelo, no el cuello. El kit dice dónde está la barbilla ("barbilla": fracción de la altura del modelo, mirada en una
+    vista de frente) y, si la cara no está en el centro de la pieza, dónde está la nariz ("cara_x", en unidades del modelo). El corte va
+    "cuello_visto" metros (0,045) por debajo de la barbilla, y ahí el cuello se mide por delante con rayos: el tramo seguido de superficie
+    alrededor de "cara_x", hasta el primer salto hacia atrás (el hueco entre el cuello y el pelo).
+    Devuelve (z del corte, x del centro, y del frente, ancho) en unidades del modelo.
+    Se probó a encontrar la barbilla sola (por el ensanche del tramo): falla con trenzas por delante y con barbillas en punta."""
+    from mathutils.bvhtree import BVHTree
+    arbol = BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get())
+    m = np.array([[v.co.x, v.co.y, v.co.z] for v in o.data.vertices])
+    z0, alto = m[:, 2].min(), m[:, 2].max() - m[:, 2].min()
+    y_lejos = m[:, 1].min() - 1.0
+    cx = float(c.get("cara_x", 0.0))
+    paso = alto * 0.008
+    z_corte = z0 + alto * float(c["barbilla"]) - float(c.get("cuello_visto", 0.045)) / float(c.get("escala", 1.65))
+
+    def frente(x):
+        pto = arbol.ray_cast(Vector((x, y_lejos, z_corte + alto * 0.004)), Vector((0.0, 1.0, 0.0)))[0]
+        return None if pto is None else pto.y
+
+    y_c = frente(cx)
+    if y_c is None:
+        sys.exit("cuello_por_delante: no hay cuello en x %.3f a la altura del corte; revisa `barbilla` y `cara_x`" % cx)
+    lados = []
+    for sentido in (-1.0, 1.0):
+        x, y_ant = cx, y_c
+        while abs(x - cx) < alto * 0.45:
+            y = frente(x + sentido * paso)
+            if y is None or y - y_ant > paso * 2.5 or y_ant - y > paso * 2.5 or y - y_c > alto * 0.16:
+                break
+            x, y_ant = x + sentido * paso, y
+        lados.append(x)
+    if "cuello_ancho" in c:      # a mano (unidades del modelo): unas trenzas pegadas al cuello siguen la superficie sin salto
+        lados = [cx - float(c["cuello_ancho"]) * 0.5, cx + float(c["cuello_ancho"]) * 0.5]
+    print("CUELLO por delante: corte a %.2f de la altura; cuello de %.3f de ancho, centro x %.3f" % ((z_corte - z0) / alto, lados[1] - lados[0],
+                                                                                                    (lados[0] + lados[1]) * 0.5))
+    return (z_corte, (lados[0] + lados[1]) * 0.5, y_c, lados[1] - lados[0])
+
+
+def quitar_sueltos(o) -> None:
+    """Un lote partido por rejilla deja en cada celda algún rizo del vecino, suelto y lejos. Los vértices se agrupan por cercanía (celdas de
+    un 3,5 % de la altura que se tocan: la malla de Meshy viene en muchas islas aunque sea una pieza) o por arista, y se tiran los grupos
+    (de menos de un quinto de los vértices) que no tocan al mayor."""
+    import bmesh
+    m = np.array([[v.co.x, v.co.y, v.co.z] for v in o.data.vertices])
+    lado = (m[:, 2].max() - m[:, 2].min()) * 0.035
+    padre = list(range(len(m)))
+
+    def raiz(i):
+        while padre[i] != i:
+            padre[i] = padre[padre[i]]
+            i = padre[i]
+        return i
+
+    # Unidos por arista (las caras grandes del pelo tienen los vértices más separados que una celda)...
+    for ar in o.data.edges:
+        a, b = raiz(ar.vertices[0]), raiz(ar.vertices[1])
+        if a != b:
+            padre[a] = b
+    # ...o por cercanía: celdas vecinas.
+    celdas = {}
+    for i, q in enumerate(np.floor(m / lado).astype(int)):
+        celdas.setdefault((int(q[0]), int(q[1]), int(q[2])), []).append(i)
+    for x, suyos in celdas.items():
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    otros = celdas.get((x[0] + dx, x[1] + dy, x[2] + dz))
+                    if otros:
+                        a, b = raiz(suyos[0]), raiz(otros[0])
+                        if a != b:
+                            padre[a] = b
+        for i in suyos[1:]:
+            a, b = raiz(i), raiz(suyos[0])
+            if a != b:
+                padre[a] = b
+    grupos = {}
+    for i in range(len(m)):
+        grupos.setdefault(raiz(i), []).append(i)
+    orden = sorted(grupos.values(), key=len, reverse=True)
+    fuera = [i for g in orden[1:] if len(g) < len(m) * 0.2 for i in g]
+    if fuera:
+        print("SUELTOS: %d vértices en %d grupos que no tocan la cabeza, fuera" % (len(fuera), len(orden) - 1))
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.verts.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.verts[i] for i in fuera], context='VERTS')
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.update()
+
+
 def cortar_cuello(o, c: dict) -> None:
     """Quita el busto: corta por la sección más estrecha de la mitad de abajo (el cuello). Deja apuntada la altura del corte."""
     import bmesh
     m = np.array([[v.co.x, v.co.y, v.co.z] for v in o.data.vertices])
     z0, z1 = m[:, 2].min(), m[:, 2].max()
     alto = z1 - z0
+    visto = cuello_por_delante(o, c) if c.get("melena") else None
+    if visto is not None:
+        o["cuello_x"], o["cuello_y"], o["cuello_w"] = visto[1], visto[2], visto[3]
     anchos = {}
     for i in range(6, 50):
         a, b = z0 + alto * i / 100.0, z0 + alto * (i + 1) / 100.0
@@ -514,6 +668,8 @@ def cortar_cuello(o, c: dict) -> None:
     while i - 1 in anchos and anchos[i - 1] <= mejor * 1.12:
         i -= 1
     z_corte = z0 + alto * (i + 0.5) / 100.0 + alto * float(c.get("corte", 0.0))
+    if visto is not None:
+        z_corte = visto[0]
     if "corte_en" in c:
         # A mano (fracción de la altura del modelo): un cuello que acaba en redondo, sin hombros, es más estrecho en la punta que en el cuello.
         z_corte = z0 + alto * float(c["corte_en"])
@@ -533,6 +689,10 @@ def modo_cabeza(o, c: dict, art: dict, cuerpo_pts) -> None:
     f = cuerpo_pts[np.abs(cuerpo_pts[:, 2] - z_anillo) < 0.008]
     ax, ay = (f[:, 0].min() + f[:, 0].max()) * 0.5, (f[:, 1].min() + f[:, 1].max()) * 0.5
     wb, db = f[:, 0].max() - f[:, 0].min(), f[:, 1].max() - f[:, 1].min()
+    if "cuello" in c:
+        # A mano: [ancho, fondo, x, y] del cuello del cuerpo en el anillo. En jugadora_intermedia la melena cae hasta el anillo y la medida de
+        # arriba cogería el pelo con el cuello.
+        wb, db, ax, ay = [float(x) for x in c["cuello"]]
     z_c = float(o["corte_z"])
     m = np.array([[v.co.x, v.co.y, v.co.z] for v in o.data.vertices])
     # "escala" (m por unidad, de la lámina) o "alto_cabeza" (m del corte del cuello a la coronilla, para una cabeza sin lámina con que medirla).
@@ -541,11 +701,21 @@ def modo_cabeza(o, c: dict, art: dict, cuerpo_pts) -> None:
     borde = m[m[:, 2] < z_c + alto * 0.025]
     cx, cy = (borde[:, 0].min() + borde[:, 0].max()) * 0.5, (borde[:, 1].min() + borde[:, 1].max()) * 0.5
     wh, dh = (borde[:, 0].max() - borde[:, 0].min()) * e, (borde[:, 1].max() - borde[:, 1].min()) * e
+    con_melena = "cuello_w" in o.keys()
+    if con_melena:
+        # El cuello medido por delante (cuello_por_delante): el borde del corte lleva también el pelo. Se supone de sección casi redonda.
+        wh = float(o["cuello_w"]) * e
+        dh = wh * float(c.get("fondo_cuello", 0.85))
+        cx, cy = float(o["cuello_x"]), float(o["cuello_y"]) + dh * 0.5 / e
     solape, banda, holgura = float(c.get("solape", 0.012)), float(c.get("banda", 0.05)), float(c.get("holgura", 1.05))
     fx0, fy0 = wb * holgura / wh, db * holgura / dh
     for v in o.data.vertices:
         p = Vector(((v.co.x - cx) * e, (v.co.y - cy) * e + float(c.get("dy", 0.0)), (v.co.z - z_c) * e - solape))
         t = suave((p.z + solape) / banda)
+        if con_melena:
+            # Solo se cierra el cuello: el pelo que cuelga a su lado se queda donde está (de 1,25 a 1,9 radios se va soltando).
+            r = math.hypot(p.x / (wh * 0.5), (p.y - float(c.get("dy", 0.0))) / (dh * 0.5))
+            t = 1.0 - (1.0 - t) * (1.0 - suave((r - 1.25) / 0.65))
         p.x *= fx0 + (1.0 - fx0) * t
         p.y = (p.y - float(c.get("dy", 0.0)) * (1.0 - t)) * (fy0 + (1.0 - fy0) * t) if t < 1.0 else p.y
         v.co = Vector((ax + p.x, ay + p.y, z_anillo + p.z))
@@ -580,13 +750,16 @@ def main() -> None:
     bpy.ops.mesh.remove_doubles(threshold=0.00002)
     bpy.ops.object.mode_set(mode='OBJECT')
     if c["modo"] == "cabeza":
+        if c.get("melena"):
+            quitar_sueltos(o)
         cortar_cuello(o, c)
         # Sombreado suave: la sombra pintada de la cara sale de las normales, y una malla de pocas caras la dejaría a facetas.
         for cara in o.data.polygons:
             cara.use_smooth = True
     reducir(o, int(c["tris"]) // (2 if c["modo"] in ("pie", "hueso") else 1))
     rehacer_textura(o, int(c.get("textura", 1024)), salida[:-4],
-                    (lambda px, guia: colores_de_partida(px, guia, bool(c.get("cana", False)))) if c["modo"] == "cabeza" else None)
+                    (lambda px, guia: colores_de_partida(px, guia, bool(c.get("cana", False)), bool(c.get("pelo_por_saturacion", False)),
+                                                        bool(c.get("todo_pelo_atras", False)), c.get("saturacion_piel"))) if c["modo"] == "cabeza" else None)
     if c["modo"] == "cabeza":
         modo_cabeza(o, c, art, cuerpo_pts)
     else:
