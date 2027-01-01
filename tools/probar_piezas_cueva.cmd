@@ -1,5 +1,5 @@
 @echo off
-rem Sala de prueba de las piezas de cueva de Meshy (31/12/2026): la galeria de los gatopedros. X alterna muros. Partida aparte.
+rem Toda la Cueva de Terra Fina con los muros de Meshy (01/01/2027). X alterna los muros, N y V cambian de sala. Partida aparte.
 setlocal
 cd /d "%~dp0.."
 set "GODOT_GEN="

@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
-// Piezas de roca de la cueva (hoja cueva_piezas, 31/12). La usa laboratorios/sala_piezas_cueva.gd.
-// Hace tres cosas sobre el material de Meshy: abate la parte alta que queda entre la cámara y la jugadora (la misma cuenta que CORTE en
+// Piezas de roca de la cueva (hoja cueva_piezas, 31/12). La usa presentacion/muros_piezas_cueva.gd.
+// Hace varias cosas sobre el material de Meshy: abate la parte alta que queda entre la cámara y la jugadora (la misma cuenta que CORTE en
 // pasadizo_natural.gd, sin la erosión ni el desvío), lleva la piedra hacia un gris cálido y la aclara. El musgo, el óxido, la crema de la
 // colada y la madera no se tocan.
 
@@ -23,12 +23,20 @@ uniform float triplanar = 0.0;                                        // > 0: pr
 uniform vec3 crema_media : source_color = vec3(0.74, 0.61, 0.46);
 uniform float igualar : hint_range(0.0, 1.0) = 0.0;
 uniform float brillo_crema = 1.0;
+// El musgo de Meshy tira a mostaza: va a un verde oliva apagado, como el del suelo de la cueva.
+uniform vec3 musgo_tono : source_color = vec3(0.30, 0.37, 0.21);
+uniform float apagar_musgo : hint_range(0.0, 1.0) = 0.9;
+uniform float vetas : hint_range(0.0, 1.0) = 0.0;                      // cuánto se apagan las vetas naranjas de la piedra
+uniform float pie_abatido = 0.42;                                      // alto sobre el suelo a partir del que actúa el abatimiento
+uniform float pie_visible = 0.55;                                      // de aquí para abajo ni el abatimiento ni el hueco quitan roca
 // Hueco de la oclusión del juego (el mismo de las rocas de ahora, presentacion/ocluso_3d.gd): se abre cuando algo tapa a la jugadora.
 global uniform vec4 oc_jugador;
 
 varying vec3 v_normal;
 
 varying vec3 v_mundo;
+varying float v_bajado;                                               // cuánto se ha abatido (0 a 1)
+varying float v_alto;                                                 // altura sobre el suelo ya abatida
 
 void vertex() {
 	vec3 wtf = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -37,11 +45,16 @@ void vertex() {
 	vec2 centro_tf = ojo_tf.xz - atras_tf.xz * (ojo_tf.y - 0.45) / max(0.2, atras_tf.y);
 	vec2 z_tf = normalize(atras_tf.xz);
 	vec2 rel_tf = wtf.xz - centro_tf;
-	float frente_tf = smoothstep(0.3, 1.52, dot(rel_tf, z_tf));
+	float frente_tf = smoothstep(-0.4, 2.6, dot(rel_tf, z_tf));                      // rampa larga: sin cortes rectos
 	float lado_tf = 1.0 - smoothstep(3.2, 6.8, abs(dot(rel_tf, vec2(z_tf.y, -z_tf.x))));
 	float bajar_tf = abatir * frente_tf * lado_tf * (1.0 - smoothstep(4.4, 8.0, length(rel_tf)));
-	VERTEX += inverse(mat3(MODEL_MATRIX)) * vec3(0.0, -0.84 * bajar_tf * max(0.0, wtf.y - 0.46), 0.0);
+	// Solo se abate lo que sobresale del pie: lo que es muro sigue asomando del suelo.
+	float base_tf = y_suelo + pie_abatido;
+	float baja_tf = 0.94 * bajar_tf * max(0.0, wtf.y - base_tf);
+	VERTEX += inverse(mat3(MODEL_MATRIX)) * vec3(0.0, -baja_tf, 0.0);
 	v_mundo = wtf;
+	v_bajado = bajar_tf * smoothstep(base_tf, base_tf + 0.8, wtf.y);
+	v_alto = wtf.y - baja_tf - y_suelo;
 	v_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 }
 
@@ -61,24 +74,30 @@ void fragment() {
 	// Máscaras sobre el color tal como se ve (gamma aproximada), para no depender del espacio lineal.
 	vec3 s = sqrt(c);
 	float musgo = smoothstep(0.005, 0.07, s.g - max(s.r * 0.99, s.b));
-	float calida = smoothstep(umbral_calida.x, umbral_calida.y, s.r - s.b);        // madera, óxido, crema
+	// Musgo amarillo (verde y rojo parejos y poco azul). La colada (igualar > 0) no tiene: su crema se confundiría.
+	float mostaza = smoothstep(0.76, 0.88, s.g / max(0.001, s.r)) * smoothstep(0.07, 0.18, s.g - s.b) * step(igualar, 0.001);
+	musgo = max(musgo, mostaza);
+	float calida = smoothstep(umbral_calida.x, umbral_calida.y, s.r - s.b) * (1.0 - musgo);        // madera, óxido, crema
 	float piedra = (1.0 - musgo) * (1.0 - calida);
 	float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
 	vec3 tono = gris_calido / max(0.001, dot(gris_calido, vec3(0.2126, 0.7152, 0.0722)));
 	c = mix(c, luma * tono, calido * piedra);
+	c = mix(c, luma * tono, vetas * calida);
+	float claro = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	c = mix(c, musgo_tono * (claro / max(0.001, dot(musgo_tono, vec3(0.2126, 0.7152, 0.0722)))) * 0.48, apagar_musgo * musgo);
 	float es_crema = smoothstep(0.03, 0.1, s.r - s.b) * (1.0 - musgo);
 	c = mix(c, crema_media, igualar * es_crema);
 	c *= mix(1.0, brillo_crema, es_crema);
 	c *= claridad;
-	c *= mix(pie, 1.0, smoothstep(y_suelo - 0.05, y_suelo + 0.8, v_mundo.y));
+	c *= mix(mix(pie, 1.0, v_bajado), 1.0, smoothstep(y_suelo - 0.05, y_suelo + 0.8, v_mundo.y));
 	c *= COLOR.rgb;
 	ALBEDO = c;
 	NORMAL_MAP = mapa_normal;
 	NORMAL_MAP_DEPTH = relieve;
 	ROUGHNESS = rugosidad;
 	SPECULAR = 0.25;
-	EMISSION = c * relleno;
-	if (oc_jugador.w > 0.0 && !IN_SHADOW_PASS) {
+	EMISSION = c * (relleno + (triplanar > 0.0 ? 0.1 : 0.35) * v_bajado);   // lo abatido enseña caras sin luz: que no se vaya a negro (la masa de fondo, menos, para que no parezca suelo)
+	if (oc_jugador.w > 0.0 && !IN_SHADOW_PASS && v_alto > pie_visible) {
 		vec3 pv = (VIEW_MATRIX * vec4(oc_jugador.xyz, 1.0)).xyz;
 		vec2 f = VERTEX.xy;
 		if (PROJECTION_MATRIX[3][3] < 0.5) {

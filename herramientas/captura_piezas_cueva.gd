@@ -1,24 +1,19 @@
 extends "res://herramientas/escenario_base.gd"
-## Fotos y coste de la sala de prueba de las piezas de cueva (laboratorios/SalaPiezasCueva.tscn), en los dos modos. Necesita ventana:
-##   godot --path . --resolution 1440x810 --fixed-fps 30 --script res://herramientas/captura_piezas_cueva.gd
-## Opciones tras `--`: `base` = mide solo la memoria de vídeo de TerrafinaC sin las piezas; `rapido` = sin medir el coste de gráfica.
-## Salida en output/sala_piezas_cueva/: <vista>_ahora.jpg, <vista>_nuevos.jpg y <vista>_hoja.jpg (ahora | nuevos).
+## Fotos y coste de los muros nuevos de la cueva (laboratorios/SalaPiezasCueva.tscn, que es la escena de la ruta), en los dos modos. Necesita ventana:
+##   powershell -File tools\gd_claude.ps1 captura_piezas_cueva -Ventana [-Extra "vista=sala_06"]
+## Opciones tras `--`: `vista=<trozo de nombre>` (se puede repetir) saca solo esas vistas; `coste` mide la gráfica; `base` mide la memoria de vídeo y
+## lo que tarda en montarse TerrafinaC sin los muros. Sin `vista=` ni `coste`, saca todas las vistas.
+## Salida en output/cueva_vestida/: <vista>_ahora.jpg, <vista>_nuevos.jpg y <vista>_hoja.jpg (antes | nuevos).
 
-const DIR := "res://output/sala_piezas_cueva/"
-## Vistas con la cámara del juego: la jugadora en esa casilla.
-const DEL_JUEGO: Array = [Vector2i(22, 40), Vector2i(25, 37), Vector2i(30, 36), Vector2i(26, 41), Vector2i(21, 35)]
-## Vistas propias: [nombre, punto de mira (casillas x, alto u, casillas z), cámara (casillas x, alto u, casillas z), campo].
-const PROPIAS: Array = [
-	["general", Vector3(26.0, 0.5, 38.2), Vector3(26.0, 26.0, 48.5), 55.0],
-	["colada", Vector3(25.5, 1.4, 34.0), Vector3(24.6, 3.6, 37.0), 50.0],
-	["vagoneta_portico", Vector3(30.4, 1.2, 34.6), Vector3(28.4, 4.6, 38.2), 50.0],
-	["oeste", Vector3(20.0, 1.0, 38.5), Vector3(25.5, 6.5, 40.5), 55.0],
-	["este", Vector3(32.0, 1.0, 37.5), Vector3(26.5, 6.5, 40.0), 55.0],
-]
-const SUR: Array = [Vector2i(22, 42), Vector2i(26, 42), Vector2i(30, 42), Vector2i(26, 40)]
-const COSTE: Array = [Vector2i(22, 40), Vector2i(25, 37)]
+const DIR := "res://output/cueva_vestida/"
+## Las salas que además se miran con la cámara girada media vuelta.
+const GIRADAS: Array = [0, 9, 17, 20]
+## Salas en las que se mide la gráfica.
+const COSTE: Array = [0, 2, 6, 9, 17, 20]
 
-var pz: Node = null
+var pz: Node = null        ## el comparador
+var muros: Node = null
+var _solo: Array = []
 
 
 func _escenario() -> void:
@@ -27,76 +22,132 @@ func _escenario() -> void:
 	root.size = Vector2i(1440, 810)
 	LuzTitila3D.activo = false
 	var args := OS.get_cmdline_user_args()
+	for a in args:
+		if a.begins_with("vista="):
+			_solo.append(a.trim_prefix("vista="))
 	Flags.nuevo()
 	Estado.nuevo()
 	if args.has("base"):
-		await cargar("res://escenas/TerrafinaC.tscn", false)
-		var lab: Node = maqueta.get_node("Pasadizo")
-		for i in 2000:
-			if lab.lab_listo:
-				break
+		var t0: int = Time.get_ticks_msec()
+		var escena: Node = (load("res://escenas/TerrafinaC.tscn") as PackedScene).instantiate()
+		escena.get_node("MurosPiezas").activo = false
+		root.add_child(escena)
+		var lab: Node = escena.get_node("Pasadizo")
+		while not lab.lab_listo:
 			await process_frame
-		await avanzar(60)
-		print("MEMORIA sin piezas: vídeo %.1f MB, texturas %.1f MB" % [_mb(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED), _mb(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)])
+		for i in 3:
+			await process_frame
+		print("CARGA sin muros: %d ms" % (Time.get_ticks_msec() - t0))
+		for i in 60:
+			await process_frame
+		print("MEMORIA sin muros: vídeo %.1f MB, texturas %.1f MB" % [_mb(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED), _mb(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)])
 		_ok("medida la base", true)
 		return
+	var t1: int = Time.get_ticks_msec()
 	await cargar("res://laboratorios/SalaPiezasCueva.tscn", false)
 	pz = maqueta.get_node("PiezasCueva")
-	for i in 2000:
+	muros = maqueta.get_node("MurosPiezas")
+	for i in 4000:
 		if pz.listo:
 			break
 		await process_frame
 	_ok("la sala está montada", pz.listo)
 	if not pz.listo:
 		return
+	print("CARGA con muros: %d ms (montaje %d ms)" % [Time.get_ticks_msec() - t1, muros.ms_montaje])
 	for n in get_nodes_in_group("combate3d"):
 		n.quieto = true
 	await avanzar(30)
-	print("MEMORIA con piezas: vídeo %.1f MB, texturas %.1f MB" % [_mb(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED), _mb(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)])
-	for f in pz.puestas:
-		var c: AABB = pz.caja(f[0])
-		print("PIEZA %-22s invade %.2f u · arriba %.2f u · abajo %.2f u" % [f[0].name, pz.invasion(f[0]), c.end.y - Terreno3D.alto_suelo, c.position.y - Terreno3D.alto_suelo])
+	print("MEMORIA con muros: vídeo %.1f MB, texturas %.1f MB" % [_mb(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED), _mb(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)])
 	_ocultar_ui(root)
-	var n := 0
-	for casilla in DEL_JUEGO:
-		_poner_jugadora(casilla)
-		await avanzar(40)
-		await _par("v%d_%d_%d" % [n, casilla.x, casilla.y], root.get_camera_3d())
-		n += 1
-	# Mirando al sur: la cámara del juego girada media vuelta.
-	_poner_jugadora(Vector2i(26, 40))
-	_girar(180.0)
-	await avanzar(60)
-	await _par("sur_girada_26_40", root.get_camera_3d())
-	_girar(0.0)
-	await avanzar(60)
-	# Junto al muro sur con la cámara de siempre: la jugadora y el suelo tienen que verse.
-	for casilla in SUR:
-		_poner_jugadora(casilla)
+	if args.has("coste"):
+		await _coste()
+		if _solo.is_empty():
+			return
+	for i in pz.SALAS.size() - 1:
+		await _sala(i)
+	# Un paso de una casilla con muro al sur: la jugadora tiene que verse entera.
+	if _toca("paso_muro_sur"):
+		_poner_jugadora(Vector2i(17, 41))
 		await avanzar(60)
-		await _par("surn_%d_%d" % [casilla.x, casilla.y], root.get_camera_3d())
-	_poner_jugadora(Vector2i(24, 39))
+		await _par("paso_muro_sur", root.get_camera_3d())
+	# Forzado: sin abatimiento, un muro tapa a la jugadora y se tiene que abrir el hueco de la oclusión.
+	if _toca("tapada"):
+		for m in muros.materiales():
+			m.set_shader_parameter("abatir", 0.0)
+		for par in [["tapada_paso", Vector2i(17, 41)], ["tapada_galeria", Vector2i(25, 42)], ["tapada_braseros", Vector2i(30, 24)]]:
+			_poner_jugadora(par[1])
+			await avanzar(90)
+			await _par(par[0], root.get_camera_3d())
+		for m in muros.materiales():
+			m.set_shader_parameter("abatir", 1.0)
+	# General de todo el mapa, desde arriba.
 	var juego: Camera3D = root.get_camera_3d()
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	var S: float = Terreno3D.casilla
-	# En las vistas propias el abatimiento (pensado para la cámara del juego) aplastaría justo lo que se quiere mirar.
-	for m in pz._materiales.values():
-		m.set_shader_parameter("abatir", 0.0)
-	for v in PROPIAS:
-		cam.fov = v[3]
-		cam.global_position = Vector3(v[2].x * S, Terreno3D.alto_suelo + v[2].y, v[2].z * S)
-		cam.look_at(Vector3(v[1].x * S, Terreno3D.alto_suelo + v[1].y, v[1].z * S))
-		cam.current = true
-		await avanzar(8)
-		await _par(v[0], cam)
+	if _toca("general") or _toca("zona"):
+		for m in muros.materiales():
+			m.set_shader_parameter("abatir", 0.0)
+		cam.far = 600.0
+		cam.environment = _sin_niebla(juego)
+		for v in [["general", Vector2(41.5, 27.0), 150.0], ["zona_oeste", Vector2(17.0, 38.0), 62.0], ["zona_centro", Vector2(42.0, 24.0), 62.0], ["zona_este", Vector2(67.0, 12.0), 60.0]]:
+			if not _toca(v[0]):
+				continue
+			cam.fov = 40.0
+			cam.global_position = Vector3(v[1].x * S, Terreno3D.alto_suelo + v[2], v[1].y * S + v[2] * 0.45)
+			cam.look_at(Vector3(v[1].x * S, Terreno3D.alto_suelo, v[1].y * S))
+			cam.current = true
+			await avanzar(8)
+			await _par(v[0], cam)
+		for m in muros.materiales():
+			m.set_shader_parameter("abatir", 1.0)
 	juego.current = true
-	if not args.has("rapido"):
-		await _coste()
+	# La arena, lo último: su presentación se queda con la cámara.
+	await _sala(pz.SALAS.size() - 1)
+	if _toca("arena_presentacion"):
+		_poner_jugadora(Vector2i(73, 8))
+		await avanzar(360)
+		await _par("arena_presentacion", root.get_camera_3d())
+
+
+func _sala(i: int) -> void:
+	var nombre: String = "sala_%02d" % i
+	if _toca(nombre):
+		pz.ir(i)
+		_poner_jugadora(pz.SALAS[i][1])
+		await avanzar(50)
+		await _par(nombre, root.get_camera_3d())
+	if i in GIRADAS and _toca(nombre + "_girada"):
+		_poner_jugadora(pz.SALAS[i][1])
+		_girar(180.0)
+		await avanzar(60)
+		await _par(nombre + "_girada", root.get_camera_3d())
+		_girar(0.0)
+		await avanzar(40)
+
+
+func _toca(nombre: String) -> bool:
+	if _solo.is_empty():
+		return true
+	return _solo.any(func(k): return nombre == k or (k.ends_with("*") and nombre.begins_with(k.trim_suffix("*"))))
+
+
+## Para las vistas desde lejos: el mismo ambiente de la cueva sin niebla (a 150 u la niebla lo tapa todo).
+func _sin_niebla(juego: Camera3D) -> Environment:
+	var e: Environment = juego.environment if juego.environment != null else root.world_3d.environment
+	if e == null:
+		e = maqueta.get("_env")
+	var copia: Environment = e.duplicate()
+	copia.fog_enabled = false
+	copia.volumetric_fog_enabled = false
+	copia.ambient_light_energy *= 1.6
+	return copia
 
 
 func _par(nombre: String, cam: Camera3D) -> void:
 	var fotos: Array = []
+	paused = true                                   # las dos fotos, en el mismo instante: misma cámara y mismo momento del jefe
 	for modo in [false, true]:
 		pz.poner(modo)
 		await avanzar(8)
@@ -106,7 +157,7 @@ func _par(nombre: String, cam: Camera3D) -> void:
 		img.convert(Image.FORMAT_RGB8)
 		img.save_jpg(DIR + nombre + ("_nuevos" if modo else "_ahora") + ".jpg", 0.93)
 		fotos.append(img)
-		await _colores(nombre + (" nuevos" if modo else " ahora "), img, cam)
+	paused = false
 	var hoja := Image.create(fotos[0].get_width() * 2 + 12, fotos[0].get_height(), false, Image.FORMAT_RGB8)
 	hoja.fill(Color.WHITE)
 	hoja.blit_rect(fotos[0], Rect2i(Vector2i.ZERO, fotos[0].get_size()), Vector2i.ZERO)
@@ -115,59 +166,23 @@ func _par(nombre: String, cam: Camera3D) -> void:
 	_ok("foto " + nombre, true)
 
 
-## Color medio en pantalla de los muros (lo que está en la capa 5, sacado con una máscara) y de lo demás de la mitad central.
-func _colores(nombre: String, foto: Image, cam: Camera3D) -> void:
-	var mascara := Environment.new()
-	mascara.background_mode = Environment.BG_COLOR
-	mascara.background_color = Color(1, 0, 1)
-	var antes_env: Environment = cam.environment
-	var antes_capas: int = cam.cull_mask
-	cam.environment = mascara
-	cam.cull_mask = 1 << 4
-	await avanzar(2)
-	await RenderingServer.frame_post_draw
-	var m: Image = root.get_texture().get_image()
-	cam.environment = antes_env
-	cam.cull_mask = antes_capas
-	await avanzar(2)
-	var muro := Vector3.ZERO
-	var nm := 0
-	var resto := Vector3.ZERO
-	var nr := 0
-	var w := foto.get_width()
-	var h := foto.get_height()
-	for y in range(0, h, 4):
-		for x in range(0, w, 4):
-			var k: Color = m.get_pixel(x, y)
-			var c: Color = foto.get_pixel(x, y)
-			if not (k.r > 0.9 and k.g < 0.1 and k.b > 0.9):
-				muro += Vector3(c.r, c.g, c.b)
-				nm += 1
-			elif x > w / 4 and x < w * 3 / 4 and y > h / 3 and y < h * 5 / 6:
-				resto += Vector3(c.r, c.g, c.b)
-				nr += 1
-	muro *= 255.0 / maxi(nm, 1)
-	resto *= 255.0 / maxi(nr, 1)
-	print("COLOR %-28s muros (%d, %d, %d) en %.0f %% de la foto · suelo y resto (%d, %d, %d)" % [nombre, muro.x, muro.y, muro.z, 100.0 * nm / float(nm + (w / 4) * (h / 4) - nm), resto.x, resto.y, resto.z])
-
-
 func _coste() -> void:
 	var rid: RID = root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
-	for v in [[COSTE[0], 0.0], [COSTE[1], 0.0], [Vector2i(26, 40), 180.0]]:
-		var casilla: Vector2i = v[0]
-		_girar(v[1])
-		_poner_jugadora(casilla)
+	for i in COSTE:
+		pz.ir(i)
+		_poner_jugadora(pz.SALAS[i][1])
 		await avanzar(60)
 		for modo in [false, true, false, true]:
 			pz.poner(modo)
 			await avanzar(30)
 			var suma := 0.0
-			for i in 120:
+			for k in 120:
 				await process_frame
 				suma += RenderingServer.viewport_get_measured_render_time_gpu(rid)
-			print("COSTE (%d,%d) giro %d %s: GPU %.2f ms · %d triángulos · %d llamadas" % [casilla.x, casilla.y, v[1], "nuevos" if modo else "ahora ", suma / 120.0,
+			print("COSTE %-30s %s: GPU %.2f ms · %d triángulos · %d llamadas" % [pz.SALAS[i][0], "nuevos" if modo else "antes ", suma / 120.0,
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+		_ok("medida " + String(pz.SALAS[i][0]), true)
 
 
 func _girar(grados: float) -> void:
