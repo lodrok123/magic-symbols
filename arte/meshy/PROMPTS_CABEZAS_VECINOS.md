@@ -78,3 +78,10 @@ Para el perfil y la espalda de la misma cabeza: el mismo texto cambiando `Front 
 **Riesgos, sin probar todavía:** que la costura del cuello se note al girar la cabeza o con la luz de lado; que el tono de piel no
 case del todo aunque se corrija; que el recolor de pelo no coja bien un pelo con otro sombreado. La primera cabeza se hace sola, como
 prueba, antes de pedir las demás.
+
+## Resultado de la primera prueba (1/1/2027, noche)
+
+- La lámina de doce caras de Pablo está en `arte/meshy/entrada/cabezas_varon/`. **Cuatro caras en una imagen dan una sola cabeza**: una por imagen.
+- La costura del cuello y el tono de piel, que eran los riesgos sin probar, salen bien con la 03: el programa corta el busto, cierra el cuello
+  al del cuerpo y repinta pelo y piel con los colores de partida. No hace falta que la lámina traiga el pelo naranja ni el tono de piel base.
+- Sigue valiendo: busto corto con el cuello a la vista, sin accesorios fundidos, fondo liso.

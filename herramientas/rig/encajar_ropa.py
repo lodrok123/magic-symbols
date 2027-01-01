@@ -1281,7 +1281,8 @@ def main() -> None:
         casco = CascoCabeza(verts_cabeza) if "margen_casco" in c else None
         suave = NormalSuave(base, verts_b, tris_b) if c.get("normal_suave", False) else None
         profundidad = float(c.get("profundidad_max", math.inf))
-        movidos = sacar_de_la_piel(o, arbol, float(c["margen"]), ids, vecinos, casco, float(c.get("margen_casco", 0.0)), suave, profundidad,
+        # 1/1/2027 (cabezas de recambio): `sin_empuje` no la saca de la piel. Una cabeza va en el sitio de la del cuerpo, que se apaga.
+        movidos = 0 if c.get("sin_empuje", False) else sacar_de_la_piel(o, arbol, float(c["margen"]), ids, vecinos, casco, float(c.get("margen_casco", 0.0)), suave, profundidad,
                                    sin_casco=punta_ids, caja_sin_casco=(corte or {}).get("punta", {}).get("sin_casco"), margen_zonas=c.get("margen_zonas"),
                                    radio_empuje=float(c.get("radio_empuje", 0.0)), celdas=c.get("celdas"))
         # Con `pasadas_piel` > 1 se repasa solo la piel (sin el casco, que volvería a ensanchar la capucha): el suavizado del desplazamiento mezcla direcciones y

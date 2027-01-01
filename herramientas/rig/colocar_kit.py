@@ -23,6 +23,12 @@ Antes de colocarla suelda las costuras, la reduce a `tris` triángulos y le hace
             segmento (0 = "de"), "radio": escala de la sección respecto al largo (1 = proporcional). La boca ANCHA de la pieza va hacia "a"
             si "ancha_hacia_a" es cierto. Se hace el lado +X y se refleja el otro.
 
+  "cabeza"  una cabeza de recambio (1/1/2027, caras para los vecinos): busto de Meshy con su cara, sus orejas y su pelo. Se corta por donde el
+            cuello es más estrecho (se tira el busto), se escala por "escala" (metros por unidad del modelo: sale de la lámina, para que todas las
+            cabezas guarden entre sí el tamaño con que están dibujadas), se apoya el corte en el ANILLO del cuello del cuerpo ("anillo": altura,
+            1,36 en habitante_varon) y el cuello de la cabeza se va cerrando hasta ese anillo. La textura se lleva a los colores de partida del
+            cuerpo (pelo naranja y su tono de piel), que es lo que el juego sabe recolorear: ver `colores_de_partida`.
+
 Blender 5.x, modo fondo.
 """
 import json
@@ -52,7 +58,84 @@ def reducir(o, tris_objetivo: int) -> None:
     bpy.ops.object.modifier_apply(modifier=m.name)
 
 
-def rehacer_textura(o, lado: int, temporal: str) -> None:
+PELO_BASE = (1.0, 0.32, 0.145)        # el naranja del pelo de los cuerpos base (lineal), a valor 1
+PIEL_BASE = (0.973, 0.509, 0.347)     # su tono de piel (lineal)
+
+
+def colores_de_partida(px, guia=None):
+    """La textura de una cabeza, a los colores de partida de los cuerpos. El juego cambia el color de pelo y de piel de cada vecino midiendo el texel
+    (MaterialPersonaje3D, RECOLOR): pelo = muy saturado y a media luz, piel = poco saturada y clara. Una cabeza de Meshy trae su propio castaño y su
+    propio moreno, con sombras pintadas: ni se recolorearía ni casaría con el cuello del cuerpo. Aquí cada texel se clasifica (pelo / piel / blanco /
+    línea oscura) y el pelo y la piel toman el color base, conservando parte de su claroscuro (mechones, arrugas, pecas). Lo blanco o gris (ojos,
+    canas) y las líneas oscuras (pestañas, pupila) se quedan como están. `px`: alto × ancho × 4, lineal.
+    `guia`: {"sombra": oclusión (1 = al aire), "normal": hacia dónde mira cada texel, "alto": 0 en el corte del cuello y 1 en la coronilla}. El
+    cuerpo se dibuja con luz PLANA (Pj3D, modo de luz 0): sin sombra pintada, una cara esculpida se queda en un óvalo liso con ojos, sin nariz
+    ni boca. Con la guía, la piel lleva pintada su sombra (luz de arriba y de frente + pliegues), y se desvanece hacia el cuello para que el
+    borde tenga exactamente el color del cuello del cuerpo."""
+    rgb = px[:, :, :3]
+    mx = rgb.max(axis=2)
+    mn = rgb.min(axis=2)
+    sat = np.where(mx > 1e-4, (mx - mn) / np.maximum(mx, 1e-6), 0.0)
+    lleno = mx > 0.004
+    blanco = lleno & (sat < 0.25)
+    cand = lleno & (sat >= 0.25) & (mx > 0.012)
+    if cand.sum() < 100:
+        return px, "sin color que clasificar"
+    # Dos grupos por luz y saturación: el oscuro y saturado es el pelo; el claro, la piel.
+    f = np.stack([np.log(mx[cand]), sat[cand] * 1.5], axis=1)
+    orden = np.argsort(f[:, 0])
+    c = np.array([f[orden[: len(orden) // 4]].mean(axis=0), f[orden[-(len(orden) // 4):]].mean(axis=0)])
+    for _ in range(12):
+        d = ((f[:, None, :] - c[None, :, :]) ** 2).sum(axis=2)
+        g = d.argmin(axis=1)
+        for i in (0, 1):
+            if (g == i).any():
+                c[i] = f[g == i].mean(axis=0)
+    separados = math.exp(c[1, 0]) / math.exp(c[0, 0]) > 1.7
+    pelo = np.zeros(mx.shape, dtype=bool)
+    piel = np.zeros(mx.shape, dtype=bool)
+    if separados:
+        pelo[cand] = g == 0
+        piel[cand] = g == 1
+    else:
+        piel[cand] = True      # solo hay un color con tono: la piel (una cabeza cana)
+    # El iris es tan oscuro y saturado como el pelo: lo que toca el blanco del ojo no se cuenta como pelo.
+    ojo = blanco & (mx > 0.45)
+    cerca = ojo.copy()
+    for _ in range(max(2, mx.shape[0] // 90)):
+        cerca = cerca | np.roll(cerca, 1, 0) | np.roll(cerca, -1, 0) | np.roll(cerca, 1, 1) | np.roll(cerca, -1, 1)
+    pelo &= ~cerca
+    res = px.copy()
+    nota = "piel %d %%" % round(100.0 * piel.sum() / max(1, lleno.sum()))
+    if pelo.any():
+        med = float(np.median(mx[pelo]))
+        linea = pelo & (mx < med * 0.25)
+        pelo &= ~linea
+        k = np.clip(mx[pelo] / med, 0.8, 1.5) * 0.52      # el pelo de los cuerpos base ronda 0,50 de luz; el shader lo da por pelo desde 0,40
+        res[pelo, :3] = np.array(PELO_BASE)[None, :] * k[:, None]
+        nota += ", pelo %d %%" % round(100.0 * pelo.sum() / max(1, lleno.sum()))
+    if piel.any():
+        med = float(np.median(mx[piel]))
+        # El color de cada texel respecto al de su piel (labios más rosas, mejillas, pecas) se conserva sobre el tono base.
+        media = np.median(rgb[piel], axis=0)
+        col = np.array(PIEL_BASE)[None, :] * np.clip(rgb[piel] / media[None, :], 0.4, 1.3) ** 0.8
+        if guia is not None:
+            n = guia["normal"][piel]
+            s = n[:, 1] * -0.45 + n[:, 2] * 0.89      # luz de frente (−Y) y de arriba
+            t = np.clip((s + 0.15) / 0.55, 0.0, 1.0)
+            luz = 1.0 - 0.20 * (1.0 - t * t * (3.0 - 2.0 * t))
+            oc = 1.0 - 0.30 * np.clip((0.90 - guia["sombra"][piel]) / 0.5, 0.0, 1.0)
+            col = col * (luz * oc)[:, None]
+            w = np.clip((guia["alto"][piel] - 0.08) / 0.14, 0.0, 1.0)
+            col = np.array(PIEL_BASE)[None, :] * (1.0 - w)[:, None] + col * w[:, None]
+        # Por debajo de 0,7 de luz el shader deja de tenerla por piel y no la tiñe: las sombras se quedan por encima.
+        tope = col.max(axis=1)
+        col = col * np.clip(np.maximum(1.0, 0.70 / np.maximum(tope, 1e-4)), None, 3.0)[:, None]
+        res[piel, :3] = np.clip(col, 0.0, 1.0)
+    return res, nota
+
+
+def rehacer_textura(o, lado: int, temporal: str, ajuste=None) -> None:
     """Una textura PROPIA para la pieza. Un lote de Meshy trae todas las piezas en un atlas común, en miles de islas pegadas unas a otras: al reducirlo
     y filtrarlo, cada costura coge el color de la isla vecina (rayas claras sobre el cuero) y cada pieza carga con la textura de las demás. Aquí se
     despliega la pieza de nuevo y se hornean en ese despliegue el color y el relieve del atlas."""
@@ -84,6 +167,44 @@ def rehacer_textura(o, lado: int, temporal: str) -> None:
     salida = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
     bsdf = salida.inputs['Surface'].links[0].from_node
     hechas = {}
+    guia = None
+    if ajuste is not None:
+        # Oclusión de corto alcance (un 6 % del alto de la pieza): los pliegues de la cara, no la sombra general del pelo.
+        img = bpy.data.images.new("kit_sombra", lado, lado, alpha=False)
+        img.colorspace_settings.name = 'Non-Color'
+        destino = nt.nodes.new('ShaderNodeTexImage')
+        destino.image = img
+        for n in nt.nodes:
+            n.select = False
+        destino.select = True
+        nt.nodes.active = destino
+        if esc.world is None:
+            esc.world = bpy.data.worlds.new("mundo")
+        esc.world.light_settings.distance = 0.06 * max(o.dimensions)
+        esc.cycles.samples = 48
+        bpy.ops.object.bake(type='AO', margin=8, use_clear=True)
+        esc.cycles.samples = 1
+        guia = {"sombra": np.array(img.pixels[:], dtype=np.float32).reshape(lado, lado, 4)[:, :, 0]}
+        # Hacia dónde mira y a qué altura está cada texel: la geometría, horneada como emisión.
+        geo = nt.nodes.new('ShaderNodeNewGeometry')
+        emite = nt.nodes.new('ShaderNodeEmission')
+        nt.links.new(emite.outputs['Emission'], salida.inputs['Surface'])
+        suma = nt.nodes.new('ShaderNodeVectorMath')
+        suma.operation = 'MULTIPLY_ADD'
+        z0 = min(v.co.z for v in me.vertices)
+        z1 = max(v.co.z for v in me.vertices)
+        for nombre, toma, mul, mas in (("normal", 'Normal', 0.5, 0.5), ("alto", 'Position', 1.0 / (z1 - z0), -z0 / (z1 - z0))):
+            nt.links.new(geo.outputs[toma], suma.inputs[0])
+            suma.inputs[1].default_value = (mul, mul, mul)
+            suma.inputs[2].default_value = (mas, mas, mas)
+            nt.links.new(suma.outputs['Vector'], emite.inputs['Color'])
+            bpy.ops.object.bake(type='EMIT', margin=8, use_clear=True)
+            a = np.array(img.pixels[:], dtype=np.float32).reshape(lado, lado, 4)
+            guia[nombre] = a[:, :, :3] * 2.0 - 1.0 if nombre == "normal" else a[:, :, 2]
+        nt.links.new(bsdf.outputs[0], salida.inputs['Surface'])
+        for nodo in (geo, emite, suma, destino):
+            nt.nodes.remove(nodo)
+        bpy.data.images.remove(img)
     for tipo in ("color", "normal"):
         img = bpy.data.images.new("kit_" + tipo, lado, lado, alpha=False)
         img.colorspace_settings.name = 'sRGB' if tipo == "color" else 'Non-Color'
@@ -103,6 +224,16 @@ def rehacer_textura(o, lado: int, temporal: str) -> None:
             nt.nodes.remove(emite)
         else:
             bpy.ops.object.bake(type='NORMAL', margin=8, use_clear=True)
+        if tipo == "color" and ajuste is not None:
+            # Una imagen de 8 bits guarda sus píxeles en sRGB: a lineal para medir como mide el shader del juego, y de vuelta.
+            px = np.array(img.pixels[:], dtype=np.float32).reshape(lado, lado, 4)
+            c = px[:, :, :3]
+            px[:, :, :3] = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+            px, nota = ajuste(px, guia)
+            c = np.clip(px[:, :, :3], 0.0, 1.0)
+            px[:, :, :3] = np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1.0 / 2.4) - 0.055)
+            img.pixels = px.reshape(-1).tolist()
+            print("COLORES de partida: " + nota)
         img.filepath_raw = "%s_%s.png" % (temporal, tipo)
         img.file_format = 'PNG'
         img.save()
@@ -287,6 +418,60 @@ def modo_hueso(o, c: dict, art: dict) -> None:
     reflejar(o)
 
 
+def cortar_cuello(o, c: dict) -> None:
+    """Quita el busto: corta por la sección más estrecha de la mitad de abajo (el cuello). Deja apuntada la altura del corte."""
+    import bmesh
+    m = np.array([[v.co.x, v.co.y, v.co.z] for v in o.data.vertices])
+    z0, z1 = m[:, 2].min(), m[:, 2].max()
+    alto = z1 - z0
+    anchos = {}
+    for i in range(6, 50):
+        a, b = z0 + alto * i / 100.0, z0 + alto * (i + 1) / 100.0
+        f = m[(m[:, 2] >= a) & (m[:, 2] < b)]
+        if len(f) >= 20:
+            anchos[i] = f[:, 0].max() - f[:, 0].min()
+    i_min = min(anchos, key=anchos.get)
+    mejor = anchos[i_min]
+    # Del punto más estrecho hacia abajo mientras siga siendo cuello (hasta un 12 % más ancho): se conserva el cuello entero, hasta donde
+    # empiezan los hombros. Una cara afilada es tan estrecha bajo la barbilla como el cuello: cortar en el mínimo la dejaba sin cuello.
+    i = i_min
+    while i - 1 in anchos and anchos[i - 1] <= mejor * 1.12:
+        i -= 1
+    z_corte = z0 + alto * (i + 0.5) / 100.0 + alto * float(c.get("corte", 0.0))
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=Vector((0.0, 0.0, z_corte)), plane_no=Vector((0.0, 0.0, 1.0)),
+                           clear_inner=True)
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
+    o["corte_z"] = z_corte
+    print("CUELLO cortado a %.3f de la altura (ancho %.3f)" % ((z_corte - z0) / alto, mejor))
+
+
+def modo_cabeza(o, c: dict, art: dict, cuerpo_pts) -> None:
+    z_anillo = float(c.get("anillo", 1.36))
+    f = cuerpo_pts[np.abs(cuerpo_pts[:, 2] - z_anillo) < 0.008]
+    ax, ay = (f[:, 0].min() + f[:, 0].max()) * 0.5, (f[:, 1].min() + f[:, 1].max()) * 0.5
+    wb, db = f[:, 0].max() - f[:, 0].min(), f[:, 1].max() - f[:, 1].min()
+    e = float(c["escala"])
+    z_c = float(o["corte_z"])
+    m = np.array([[v.co.x, v.co.y, v.co.z] for v in o.data.vertices])
+    alto = m[:, 2].max() - z_c
+    borde = m[m[:, 2] < z_c + alto * 0.025]
+    cx, cy = (borde[:, 0].min() + borde[:, 0].max()) * 0.5, (borde[:, 1].min() + borde[:, 1].max()) * 0.5
+    wh, dh = (borde[:, 0].max() - borde[:, 0].min()) * e, (borde[:, 1].max() - borde[:, 1].min()) * e
+    solape, banda, holgura = float(c.get("solape", 0.012)), float(c.get("banda", 0.05)), float(c.get("holgura", 1.05))
+    fx0, fy0 = wb * holgura / wh, db * holgura / dh
+    for v in o.data.vertices:
+        p = Vector(((v.co.x - cx) * e, (v.co.y - cy) * e + float(c.get("dy", 0.0)), (v.co.z - z_c) * e - solape))
+        t = suave((p.z + solape) / banda)
+        p.x *= fx0 + (1.0 - fx0) * t
+        p.y = (p.y - float(c.get("dy", 0.0)) * (1.0 - t)) * (fy0 + (1.0 - fy0) * t) if t < 1.0 else p.y
+        v.co = Vector((ax + p.x, ay + p.y, z_anillo + p.z))
+    print("CABEZA escala %.4f; cuello de %.3f x %.3f al anillo del cuerpo %.3f x %.3f (centro %.3f, %.3f)" % (e, wh, dh, wb, db, ax, ay))
+
+
 def main() -> None:
     a = sys.argv[sys.argv.index("--") + 1:]
     ruta_pieza, ruta_cuerpo, salida, ruta_kit, nombre = a[0], a[1], a[2], a[3], a[4]
@@ -295,6 +480,8 @@ def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cuerpo = importar(ruta_cuerpo)
     art = articulaciones(cuerpo)
+    malla_cuerpo = max((x for x in cuerpo if x.type == 'MESH'), key=lambda x: len(x.data.vertices))
+    cuerpo_pts = np.array([list(malla_cuerpo.matrix_world @ v.co) for v in malla_cuerpo.data.vertices])
     for o in cuerpo:
         bpy.data.objects.remove(o)
     objs = importar(ruta_pieza)
@@ -312,9 +499,14 @@ def main() -> None:
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.mesh.remove_doubles(threshold=0.00002)
     bpy.ops.object.mode_set(mode='OBJECT')
+    if c["modo"] == "cabeza":
+        cortar_cuello(o, c)
     reducir(o, int(c["tris"]) // (2 if c["modo"] in ("pie", "hueso") else 1))
-    rehacer_textura(o, int(c.get("textura", 1024)), salida[:-4])
-    {"caja": modo_caja, "pie": modo_pie, "hueso": modo_hueso}[c["modo"]](o, c, art)
+    rehacer_textura(o, int(c.get("textura", 1024)), salida[:-4], colores_de_partida if c["modo"] == "cabeza" else None)
+    if c["modo"] == "cabeza":
+        modo_cabeza(o, c, art, cuerpo_pts)
+    else:
+        {"caja": modo_caja, "pie": modo_pie, "hueso": modo_hueso}[c["modo"]](o, c, art)
     o.data.update()
     mn, mx = caja([v.co for v in o.data.vertices])
     print("COLOCADA %s: %d triángulos, caja %s .. %s" % (nombre, len(o.data.polygons), [round(v, 3) for v in mn], [round(v, 3) for v in mx]))

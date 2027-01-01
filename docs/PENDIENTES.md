@@ -291,7 +291,11 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
   polígonos (el kit son 67 000 triángulos, a ojo: túnica 24 000, cinturón 14 000); un poco de piel asoma por el puño de la manga, de lado.
 - [ ] **Sin contestar:** ¿las piezas se mezclan entre oficios o cada oficio es un traje cerrado? Hoy el cantero solo usa las suyas, en ranuras
   nuevas (`piernas`, `pies`, `brazos`, `cinto`); los oficios de antes siguen con el conjunto base.
-- [ ] **Cabezas como pieza.** Pablo: «Integraría distintas caras para dar diversidad». Pedido de arte y plan: `arte/meshy/PROMPTS_CABEZAS_VECINOS.md`.
-  Hacer UNA de prueba antes de pedir las demás (la costura del cuello y el tono de piel están sin probar).
+- [x] **Cabezas como pieza: el sistema.** Hecho con una cabeza de prueba, la 03 de la lámina de doce de Pablo (`arte/meshy/entrada/cabezas_varon/`):
+  se cose al cuello sin costura, cambia de pelo y piel y el sorteo la reparte. `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo F.
+- [ ] **Las otras once cabezas.** El lote de cuatro caras dio UNA sola cabeza (30 créditos): hay que generarlas de una en una, 30 créditos cada una
+  (330 las once; quedan 568). Pendiente de que Pablo diga cuántas y cuáles. Antes de todas, probar una gruesa o con barba (02, 07 u 08) y una cana (09 a 12).
+- [ ] **De las cabezas queda:** que convivan con sombreros y capuchas (hoy quien lleva uno se queda con la cabeza del cuerpo); cabezas de mujer;
+  las canas no cambian con el color de pelo; motas de su color original en el pelo teñido de oscuro; la cara, con luz plana, depende de sombra pintada.
 - [ ] **«Vestir al mouro»** (la nota de más arriba): puede que Pablo se refiriera al varón base del pueblo (los mouros son los elfos) y no al espectro
   enemigo. Preguntado, sin respuesta.

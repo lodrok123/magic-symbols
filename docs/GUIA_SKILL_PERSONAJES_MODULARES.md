@@ -9,7 +9,7 @@ El sistema que alimenta está en `docs/SISTEMA_VECINOS_2027-01-01.md`. Los pedid
 
 ## Qué tiene que saber hacer la skill
 
-Cinco encargos, que son los que llegaron en esta sesión. Cada uno es un procedimiento cerrado con su comprobación.
+Seis encargos, que son los que llegaron en esta sesión. Cada uno es un procedimiento cerrado con su comprobación.
 
 | Encargo | Entra | Sale |
 |---|---|---|
@@ -18,6 +18,7 @@ Cinco encargos, que son los que llegaron en esta sesión. Cada uno es un procedi
 | **C. El armario para otro cuerpo** | un cuerpo con el mismo esqueleto | `ropa_var_<pieza>.glb` de todas las prendas, sin encajar ninguna a mano |
 | **D. Alta en el sistema** | prendas instaladas | pieza en `nucleo/datos/vecinos.json` (ranura, tela teñible, colores por oficio) |
 | **E. Un kit por oficio** | lámina con todas las piezas sueltas de un oficio | todas sus prendas instaladas desde UNA generación |
+| **F. Una cabeza** | imagen de un busto (una cara) | cabeza de recambio que el sorteo reparte y que cambia de pelo y piel |
 
 Cuándo debe saltar: «crea un personaje / un cuerpo / un habitante», «te paso la ropa», «viste a X», «pásale esta prenda al
 varón», «añade esta pieza a los oficios», o una imagen de lámina de personaje o de prendas con intención de meterla en el juego.
@@ -117,6 +118,33 @@ Dos avisos que costaron una vuelta: las ventanas de tinte se miden con la textur
 sRGB, la del cantero teñía el bordado y dejaba la tela), y `nucleo/datos/vecinos.json` se edita como texto, no volcándolo desde un
 programa (pierde su formato de una línea por receta).
 
+## F. Cabezas de recambio (1/1/2027, noche)
+
+Pablo: «generar caras para multiplicar las posibilidades junto al color del pelo». Una cabeza es una pieza más: apaga la del cuerpo y se
+pone en su sitio. Hecha una, la 03 de su lámina de doce (`arte/meshy/entrada/cabezas_varon/`).
+
+1. **Generar: una cabeza por imagen.** El lote NO vale aquí: cuatro caras en una imagen dieron UNA cabeza (Meshy las toma por vistas del
+   mismo personaje). Busto corto con el cuello a la vista, sin `--caras`.
+2. **Colocar:** `colocar_kit.py`, modo `cabeza` (`herramientas/rig/kit_cabezas_varon.json`). Corta el busto por donde acaba el cuello, la
+   escala según su tamaño en la lámina (`escala`), apoya el corte en el anillo del cuello del cuerpo (1,36 m en el varón) y cierra el cuello
+   hasta él. Y lleva la textura a los colores de partida del cuerpo (pelo naranja, su tono de piel), con la sombra de la cara pintada.
+3. **Instalar:** `instalar_prenda.sh cabeza_NN <colocada.glb> rigido_sobre=mixamorig_Head:1.40 material=piel_cara`, con
+   `"sin_empuje": true` en su config. En `ropa.json`, `oculta` = `piel_cabeza` + todas las zonas `pelo_fuera_…` del cuerpo.
+4. **Alta:** `cabezas` en `nucleo/datos/vecinos.json` ({nombre, cuerpo, prenda, peso}); `cabeza_base` es el peso de quedarse con la del
+   cuerpo. Se sortea con dado propio: añadir cabezas no cambia la ropa de nadie.
+
+Por qué cada cosa (todo salió mal una vez):
+- **Colores de partida.** El juego cambia pelo y piel midiendo el texel; el castaño y el moreno de Meshy ni se recoloreaban ni casaban con
+  el cuello. La imagen horneada de 8 bits está en sRGB: hay que pasarla a lineal para medir.
+- **Material `piel…`.** `Pj3D.colorear` solo toca los materiales que empiezan por `piel` o `pelo`, y `Pj3D` les da la luz del cuerpo (plana)
+  y el color ya pedido aunque la cabeza se ponga después.
+- **Sombra pintada.** Con luz plana, una cara esculpida es un óvalo liso: se hornea luz de arriba y oclusión en la piel, sin bajar de 0,7
+  de luz (más oscuro, el shader ya no la tiene por piel y no la tiñe) y desvanecida hacia el cuello para que la costura no se vea.
+- **Corte del cuello.** Una cara afilada es tan estrecha bajo la barbilla como el cuello: se corta donde empiezan los hombros, no en el mínimo.
+
+Límites de hoy: nadie con sombrero o capucha lleva cabeza de recambio (están encajados sobre la cabeza del cuerpo; `Vecinos.cubre_cabeza`);
+solo varón; las canas (pelo sin color) no cambian con el color de pelo del vecino; sin probar una cara gruesa, con barba o de piel oscura.
+
 ## D. Alta en el sistema de vecinos
 
 En `nucleo/datos/vecinos.json`, la pieza: `ranura` (`base`, `falda`, `torso`, `abrigo`, `tocado`), `prenda` (un id, o
@@ -157,7 +185,7 @@ description: Crea cuerpos y prendas para los habitantes de Terra Fina a partir d
   del armario a otro cuerpo y alta en el sistema de vecinos). Úsala cuando Pablo pase una lámina de personaje o de ropa, o
   pida un cuerpo, un atuendo o un oficio nuevo.
 ---
-1. Decidir cuál de los encargos es (A cuerpo, B prenda, C armario, D alta, E kit de oficio en un lote). Pueden ir encadenados.
+1. Decidir cuál de los encargos es (A cuerpo, B prenda, C armario, D alta, E kit de oficio en un lote, F cabeza). Pueden ir encadenados.
 2. Comprobar el entorno (Godot, Blender, acceso a Meshy y saldo).
 3. Seguir el procedimiento del encargo en docs/GUIA_SKILL_PERSONAJES_MODULARES.md, mirando una lámina después de cada paso.
 4. Pasar las pruebas, regenerar el reparto y enseñárselo a Pablo.

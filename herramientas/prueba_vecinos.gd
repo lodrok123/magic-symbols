@@ -9,6 +9,8 @@ extends SceneTree
 ## (5) los vecinos con nombre: lo fijado a mano manda sobre el sorteo.
 ## (6) los errores: un nombre mal escrito en el json se detecta.
 ## (7) una prenda por cuerpo: la misma pieza se pone con un modelo en ella y otro en él, y quien no tiene el suyo no la lleva.
+## (8) las cabezas de recambio: se sortean sin cambiar la ropa de nadie, nunca bajo un sombrero o una capucha, apagan la cabeza del cuerpo y
+##     cambian de pelo y de piel con él.
 
 const N: int = 300
 
@@ -250,3 +252,65 @@ func _probar() -> void:
 	d7["piezas"]["tunica_corta"]["prenda"] = {"mujer": "tunica_verde_int", "ogro": "chaleco_rojo_var", "varon": "no_existe_int"}
 	_ok("7 un cuerpo o una prenda mal escritos en esa tabla se detectan (2 errores)", Vecinos.errores().size() == 2, str(Vecinos.errores()))
 	Vecinos.recargar()
+
+	# (8) cabezas de recambio
+	var ids_cab: Array = Vecinos.cabezas().keys()
+	_ok("8 hay cabezas de recambio y todas tienen modelo", not ids_cab.is_empty() and ids_cab.all(func(c): return Vecinos.cabeza_disponible(String(c))), str(ids_cab))
+	var con_cab: int = 0
+	var cab_mal: Array = []
+	var vistas: Dictionary = {}
+	var f8: Dictionary = {}
+	for id in Vecinos.oficios():
+		for i in N:
+			var f: Dictionary = Vecinos.ficha(String(id), i)
+			var cab: String = String(f.get("cabeza", ""))
+			if cab == "":
+				continue
+			con_cab += 1
+			vistas[cab] = true
+			if String(Vecinos.cabezas()[cab]["cuerpo"]) != String(f["cuerpo"]) or Vecinos.cubre_cabeza(f["piezas"].values()):
+				cab_mal.append(Vecinos.texto(f))
+			elif f8.is_empty() and String(id) == "cantero":
+				f8 = f
+	_ok("8 en %d por oficio salen cabezas, siempre del cuerpo del vecino y nunca bajo un tocado o una capucha" % N, con_cab > 20 and cab_mal.is_empty(),
+		"%d con cabeza; mal: %s" % [con_cab, str(cab_mal.slice(0, 3))])
+	_ok("8 toda cabeza le sale a alguien", vistas.size() == ids_cab.size(), "%s de %s" % [vistas.keys(), ids_cab])
+	# Las cabezas tienen su propio dado: sin ellas, la ropa y los colores de todos son los mismos.
+	var antes8: Array = []
+	for i in 60:
+		var f: Dictionary = Vecinos.ficha("labradora", i)
+		antes8.append([f["piezas"], f["colores"], f["complexion"]["pelo"]])
+	var d8: Dictionary = Vecinos.datos()
+	var guardadas: Dictionary = d8["cabezas"]
+	d8["cabezas"] = {}
+	var iguales: bool = true
+	var alguna: bool = false
+	for i in 60:
+		var f: Dictionary = Vecinos.ficha("labradora", i)
+		iguales = iguales and [f["piezas"], f["colores"], f["complexion"]["pelo"]] == antes8[i]
+		alguna = alguna or String(f["cabeza"]) != ""
+	_ok("8 sin cabezas en el json, la ropa, los colores y el pelo de 60 labradores son los mismos, y nadie lleva cabeza", iguales and not alguna)
+	d8["cabezas"] = {"cabeza_mala": {"cuerpo": "ogro", "prenda": "no_existe_var"}}
+	_ok("8 una cabeza mal escrita se detecta (2 errores)", Vecinos.errores().size() == 2, str(Vecinos.errores()))
+	d8["cabezas"] = guardadas
+	Vecinos.recargar()
+	var pj8: Pj3D = Vecinos.montar(f8)
+	_ok("8 un cantero con cabeza de recambio se monta", pj8 != null and not f8.is_empty(), Vecinos.texto(f8))
+	if pj8 != null:
+		var prenda8: String = String(Vecinos.cabezas()[String(f8["cabeza"])]["prenda"])
+		_ok("8 lleva la cabeza puesta, y la del cuerpo apagada", pj8.ropa_puesta().has(prenda8) and Ropa3D.zonas_tapadas(pj8.get("_modelo")).has("piel_cabeza"),
+			str(pj8.ropa_puesta()))
+		var suyos: Array = (pj8.get("_juguete_de_prenda") as Dictionary).get(prenda8, [])
+		var c8: Dictionary = f8["complexion"]
+		var bien8: bool = not suyos.is_empty()
+		for m in suyos:
+			var sm := m as ShaderMaterial
+			bien8 = bien8 and float(sm.get_shader_parameter("recolor")) > 0.0 and (sm.get_shader_parameter("color_pelo") as Color).is_equal_approx(c8["pelo_color"] as Color) \
+					and float(sm.get_shader_parameter("plano")) == (1.0 if pj8.modo_luz == 0 else 0.0)
+		_ok("8 la cabeza nueva lleva el pelo y la piel del vecino y la misma luz que su cuerpo", bien8, "%d materiales" % suyos.size())
+		# Volver a vestirlo sin cabeza: se quita y vuelve la del cuerpo.
+		var sin: Dictionary = f8.duplicate(true)
+		sin["cabeza"] = ""
+		Vecinos.vestir(pj8, sin)
+		_ok("8 al vestirlo sin ella se quita y vuelve la cabeza del cuerpo", not pj8.ropa_puesta().has(prenda8) and not Ropa3D.zonas_tapadas(pj8.get("_modelo")).has("piel_cabeza"))
+		pj8.free()

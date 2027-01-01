@@ -112,7 +112,45 @@ static func faltan_en(id_oficio: String) -> Array:
 	return res
 
 
-## LA FICHA del vecino `semilla` del oficio `id_oficio`: {oficio, cuerpo, semilla, piezas: {ranura: pieza}, colores: {"pieza.tela": color}, complexion}.
+## CABEZAS DE RECAMBIO (1/1/2027, Pablo: «generar caras para multiplicar las posibilidades junto al color del pelo»): `cabezas` en el json,
+## id -> {nombre, cuerpo, prenda, peso}. Una cabeza es una prenda de ropa.json que apaga la cabeza del cuerpo (`piel_cabeza` y el pelo) y se
+## pone en su sitio; su material se llama `piel…`, así que cambia de pelo y de piel con el resto (Pj3D.colorear).
+static func cabezas() -> Dictionary:
+	return datos().get("cabezas", {})
+
+
+## ¿Está hecha la cabeza `id` (su prenda existe y tiene modelo)?
+static func cabeza_disponible(id: String) -> bool:
+	var prenda: String = String((cabezas().get(id, {}) as Dictionary).get("prenda", ""))
+	return prenda != "" and Ropa3D.existe(prenda) and ResourceLoader.exists(Ropa3D.CARPETA_MODELOS + String(Ropa3D.datos_de(prenda).get("glb", "")) + ".glb")
+
+
+## ¿Alguna de estas piezas cubre la cabeza (un tocado, o una capucha: lo que tapa el tocado)? Los sombreros y las capuchas están encajados sobre
+## la cabeza del cuerpo: con otra cabeza debajo, su pelo los atravesaría. Quien lleva una se queda con la cabeza del cuerpo.
+static func cubre_cabeza(ids: Array) -> bool:
+	for id in ids:
+		var p: Dictionary = pieza(String(id))
+		if String(p.get("ranura", "")) == "tocado" or (p.get("tapa", []) as Array).has("tocado"):
+			return true
+	return false
+
+
+## La cabeza que le toca al vecino `semilla` de un oficio: «» = la del cuerpo. Tiene su propio dado: añadir o quitar cabezas no cambia la ropa
+## ni los colores de nadie. `cabeza_base` en el json = el peso de quedarse con la del cuerpo.
+static func _sortear_cabeza(id_oficio: String, semilla: int, cuerpo: String, ids: Array) -> String:
+	if cubre_cabeza(ids):
+		return ""
+	var dado := RandomNumberGenerator.new()
+	dado.seed = hash("cabeza:%s:%d" % [id_oficio, semilla])
+	var pesos: Dictionary = {"": float(datos().get("cabeza_base", 1.0))}
+	for id in cabezas():
+		if String(cabezas()[id].get("cuerpo", "")) == cuerpo and cabeza_disponible(String(id)):
+			pesos[id] = float(cabezas()[id].get("peso", 1.0))
+	return _sorteo(dado, pesos)
+
+
+## LA FICHA del vecino `semilla` del oficio `id_oficio`: {oficio, cuerpo, semilla, piezas: {ranura: pieza}, colores: {"pieza.tela": color}, complexion,
+## cabeza («» = la del cuerpo)}.
 ## `cuerpo` «» = lo sortea la receta. La misma semilla da siempre la misma ficha. {} si el oficio no existe o no admite ese cuerpo.
 static func ficha(id_oficio: String, semilla: int, cuerpo: String = "") -> Dictionary:
 	var receta: Dictionary = oficio(id_oficio)
@@ -145,6 +183,7 @@ static func ficha(id_oficio: String, semilla: int, cuerpo: String = "") -> Dicti
 		for t in (pieza(elegida).get("tapa", []) as Array):
 			tapadas.append(String(t))
 	_sortear_colores(f, receta, dado)
+	f["cabeza"] = _sortear_cabeza(id_oficio, semilla, cuerpo, f["piezas"].values())
 	f["complexion"] = Complexion.de(cuerpo, hash("vecino:%s:%d" % [id_oficio, semilla]) & 0x7fffffff)
 	return f
 
@@ -175,6 +214,13 @@ static func ficha_de(id_vecino: String) -> Dictionary:
 	for clave in (v.get("colores", {}) as Dictionary):
 		f["colores"][clave] = String(v["colores"][clave])
 	Complexion.fijar(f["complexion"], String(v.get("pelo", "")), String(v.get("piel", "")))
+	# La cabeza escrita a mano manda («» = la del cuerpo); si no dice nada y sus piezas de ahora cubren la cabeza, la del cuerpo.
+	if v.has("cabeza"):
+		var pedida: String = String(v["cabeza"])
+		if pedida == "" or (cabeza_disponible(pedida) and String(cabezas()[pedida].get("cuerpo", "")) == String(f["cuerpo"])):
+			f["cabeza"] = pedida
+	elif cubre_cabeza(f["piezas"].values()):
+		f["cabeza"] = ""
 	return f
 
 
@@ -207,6 +253,9 @@ static func vestir(pj: Pj3D, f: Dictionary) -> Array:
 			continue
 		puestas.append(prenda)
 		pj.tenir_prenda(prenda, telas_de(id, f.get("colores", {})))
+	var cabeza: String = String(f.get("cabeza", ""))
+	if cabeza != "" and cabeza_disponible(cabeza) and pj.poner_ropa(String(cabezas()[cabeza]["prenda"])):
+		puestas.append(String(cabezas()[cabeza]["prenda"]))
 	return puestas
 
 
@@ -239,6 +288,8 @@ static func texto(f: Dictionary) -> String:
 			if String(clave).get_slice(".", 0) == id and String(f["colores"][clave]) != "":
 				tintes.append(String(f["colores"][clave]))
 		partes.append("%s: %s%s" % [r, id, "" if tintes.is_empty() else " (%s)" % ", ".join(tintes)])
+	if String(f.get("cabeza", "")) != "":
+		partes.append("cabeza: %s" % f["cabeza"])
 	var c: Dictionary = f.get("complexion", {})
 	if not c.is_empty():
 		partes.append("pelo %s, piel %s" % [c["pelo"], c["piel"]])
@@ -308,6 +359,14 @@ static func errores() -> Array:
 		for otra in (p.get("no_con", []) as Array):
 			if not piezas().has(otra):
 				res.append("pieza %s: no casa con una pieza desconocida «%s»" % [id, otra])
+	for id in cabezas():
+		var cab: Dictionary = cabezas()[id]
+		if not Complexion.CUERPOS.has(String(cab.get("cuerpo", ""))):
+			res.append("cabeza %s: cuerpo desconocido «%s»" % [id, cab.get("cuerpo", "")])
+		if not cabeza_disponible(String(id)):
+			res.append("cabeza %s: su prenda «%s» no está en ropa.json o le falta el .glb" % [id, cab.get("prenda", "")])
+		elif String(Ropa3D.datos_de(String(cab["prenda"])).get("cuerpo", "")) != Pj3D.cuerpo_de_ropa(String((Complexion.CUERPOS.get(String(cab.get("cuerpo", "")), {}) as Dictionary).get("personaje", ""))):
+			res.append("cabeza %s: su prenda «%s» es de otro cuerpo" % [id, cab["prenda"]])
 	for id in oficios():
 		var receta: Dictionary = oficio(id)
 		var algun_cuerpo: bool = false
@@ -344,6 +403,8 @@ static func errores() -> Array:
 				res.append("vecino %s: «%s» no es una pieza de %s" % [id, p, r])
 		for clave in (v.get("colores", {}) as Dictionary):
 			res.append_array(_errores_de_clave("vecino %s" % id, String(clave), [v["colores"][clave]], tabla))
+		if String(v.get("cabeza", "")) != "" and not cabezas().has(String(v["cabeza"])):
+			res.append("vecino %s: cabeza desconocida «%s»" % [id, v["cabeza"]])
 		if not Complexion.fijar({}, String(v.get("pelo", "")), String(v.get("piel", ""))):
 			res.append("vecino %s: pelo «%s» o piel «%s» desconocidos" % [id, v.get("pelo", ""), v.get("piel", "")])
 	return res

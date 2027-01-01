@@ -1,0 +1,4 @@
+{
+	"_notas": ["1/1/2027. Cabezas de recambio de habitante_varon, de la lámina de Pablo (arte/meshy/entrada/cabezas_varon). `escala` = metros por unidad del modelo de Meshy: alto de la figura en la lámina (px) × 0,001254 m/px ÷ alto del modelo."],
+	"cabeza_03": {"tris": 14000, "modo": "cabeza", "escala": 0.2213, "anillo": 1.36}
+}

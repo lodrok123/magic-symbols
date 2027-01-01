@@ -138,6 +138,15 @@ con correa y martillo, en ranuras propias (`piernas`, `pies`, `brazos`, `cinto`,
 y una sola generación de Meshy. Solo hay versión de varón. La túnica y el bombacho se tiñen (la tela, no el bordado); el cuero no.
 Cómo se hace un kit así: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo E. Lámina: `docs/capturas/vecinos/cantero.png`.
 
+## Cabezas de recambio (1/1/2027, noche)
+
+Además del color de pelo y de piel, un vecino puede llevar otra cabeza: `cabezas` en `vecinos.json`, id -> {nombre, cuerpo, prenda, peso}.
+`cabeza_base` es el peso de quedarse con la del cuerpo. Se sortea aparte de la ropa (`Vecinos._sortear_cabeza`, con su propio dado) y queda
+en la ficha como `cabeza`; un vecino con nombre la fija con `"cabeza": "<id>"` (o `""`). Quien lleva sombrero o capucha se queda con la del
+cuerpo. Hoy hay una, de prueba: `cabeza_03` (cara afilada, pelo ondulado), solo para el varón: le toca a la mitad de los que van sin tocado.
+Cómo se hace una: `docs/GUIA_SKILL_PERSONAJES_MODULARES.md`, encargo F. Lámina: `docs/capturas/vecinos/cabeza_03.png` (arriba la cabeza
+del cuerpo; debajo la nueva en su color, con pelo negro y piel tostada, y rubia).
+
 ## Qué se ha comprobado y qué no
 
 - (1/1/2027, tarde: `prueba_vecinos` 37 de 37 y `prueba_habitantes` 41 de 41, ya con el varón de malla propia y las seis prendas nuevas.)

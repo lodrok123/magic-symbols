@@ -140,6 +140,9 @@ def _capuchas():
     return res
 
 
+# Altura (a escala 1) del anillo del cuello por el que se cose una cabeza de recambio (herramientas/rig/colocar_kit.py, modo "cabeza"): ahí el
+# cuello es una sección limpia de 11 cm, sin pelo ni ropa. De ahí para arriba, la cabeza del cuerpo es `piel_cabeza` + las zonas `pelo_fuera_…`.
+ANILLO_CUELLO = 0.800
 SUBZONAS = ["piel_brazo", "piel_codo", "piel_pies", "piel_muslos", "piel_torso"]
 
 
@@ -214,6 +217,8 @@ def partir_en_zonas(obj, rig):
             escote = x < 0.040 and c.y < 0.0 and c.z > TRONCO["Neck"][2] - 0.040
             if not mano and not escote:
                 zona = zona_de(_subzona(c))
+        if zona == 0 and c.z >= ANILLO_CUELLO:
+            zona = zona_de("piel_cabeza")      # la cabeza del cuerpo sin el pelo que apagan las capuchas: la apaga una cabeza de recambio
         p.material_index = zona
     cuenta = {n: 0 for n in indice}
     nombres = {v: k for k, v in indice.items()}

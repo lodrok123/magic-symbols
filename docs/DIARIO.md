@@ -18031,3 +18031,21 @@ Pablo pasó la lámina del cantero (referencia vestida + piezas sueltas) y decid
 **Sin comprobar:** en un nivel, en movimiento continuo, corriendo; el coste en pantalla (el kit son 67 000 triángulos sin optimizar).
 **Defectos a la vista:** algo de piel asoma por el puño de la manga visto de lado; el cinturón queda algo hundido en la túnica por la espalda; al andar se ve la rodilla entre el bombacho y la bota; la cabeza es la del varón base, no la rizada de la lámina.
 
+### 2027-01-01 (noche, 2) · Claude · Cabezas de recambio para los vecinos: el sistema, con una de prueba
+
+Pablo pasó una lámina de doce caras de varón: «generar caras para multiplicar las posibilidades junto al color del pelo».
+
+- **Meshy, 30 créditos (quedan 568):** un lote con las cuatro primeras caras. Devolvió UNA cabeza (la 03), no cuatro: con caras el lote no vale. `arte/meshy/entrada/cabezas_varon/`.
+- **La 03, instalada** como `cabeza_03_var` y repartida por el sorteo (`cabezas` en `vecinos.json`; `Vecinos.cabezas`, `cubre_cabeza`, `_sortear_cabeza`; la ficha lleva `cabeza`).
+- **`colocar_kit.py`, modo `cabeza`:** corta el busto, cose el cuello al anillo del cuerpo y lleva la textura a los colores de partida del cuerpo, con la sombra de la cara pintada.
+
+**Archivos de otros dueños que he tocado:**
+- `jugador/pj_3d.gd`: `colorear` recuerda lo pedido (`_recolor`) y `_preparar_prenda` da a las piezas con material `piel…`/`pelo…` la luz del cuerpo y ese color. Las prendas de ropa, como antes.
+- `herramientas/montar_ropa_glb.gd`: argumento nuevo `material=<nombre>`. `herramientas/rig/encajar_ropa.py`: opción `sin_empuje`. `herramientas/rig/instalar_prenda.sh`: `rigido_sobre=<hueso>:<altura>`. Sin ellos, todo igual.
+- `tools/autorig_habitante_varon.py` y `arte/modelos/habitante_varon.glb`: zona nueva `piel_cabeza` (del anillo del cuello para arriba). Misma geometría; nadie la apaga salvo una cabeza de recambio.
+- `arte/modelos/ropa.json` (1 entrada), `nucleo/datos/vecinos.json` (`cabezas`, `cabeza_base`), `jugador/vecinos.gd`, `herramientas/prueba_vecinos.gd` (sección 8).
+
+**Comprobado:** `prueba_vecinos` 46/46 (9 nuevas), `habitantes` 41, `vestuario` 24, `jugadora_base` 147, `marimanta` 70, `mixamo_clips` 279, `rigging_postura` 52, `arquero_equipo` 23, sin fallos. Mirado de cerca por cuatro lados, de pie y andando, en su color, moreno y rubio (`docs/capturas/vecinos/cabeza_03.png`), y en el reparto.
+**Sin comprobar:** en un nivel y en movimiento continuo; girando la cabeza (mirar a un lado); otra cara que no sea la 03.
+**Defectos a la vista:** motas naranjas en el pelo cuando se tiñe de oscuro; la nariz y la boca se leen poco de lejos; una mancha oscura pequeña junto a un ojo.
+**Aviso:** las prendas que se ponen DESPUÉS de cargar el personaje se dibujan con luz por píxel aunque el cuerpo vaya en luz plana (ya era así; en la ropa no lo he tocado).

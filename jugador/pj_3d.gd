@@ -592,6 +592,16 @@ func _preparar_prenda(nodo: Node3D) -> void:
 	_dar_forma(nodo)
 	var desde: int = _juguete.size()
 	_preparar_materiales(nodo)
+	# 1/1/2027 (cabezas de recambio): una pieza que es CUERPO (material `piel…` o `pelo…`) se ilumina como el cuerpo. Las prendas que se ponen
+	# después de cargar se quedan con luz por píxel aunque el cuerpo vaya en luz plana: en la ropa no se nota, pero una cara sombreada sobre un
+	# cuello plano se veía más pálida que él, con la costura a la vista.
+	for i in range(desde, _juguete.size()):
+		var control: StandardMaterial3D = _juguete[i][0]
+		if control.resource_name.begins_with("piel") or control.resource_name.begins_with("pelo"):
+			control.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if modo_luz == 0 else BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			if not _recolor.is_empty():
+				MaterialPersonaje3D.recolorear(_juguete[i][1] as ShaderMaterial, _recolor[0] as Color, _recolor[1] as Color)
+	sincronizar_juguete()
 	# Qué materiales de juguete son de esta prenda (para teñirla: `tenir_prenda`). Ropa3D.poner ya le ha puesto `ropa_id` a la malla.
 	for mi in nodo.find_children("*", "MeshInstance3D", true, false):
 		if mi.has_meta("ropa_id"):
@@ -608,10 +618,15 @@ func _dar_forma(nodo: Node3D) -> void:
 		FormaVaron.dar_forma(nodo, _esqueleto())
 
 
+## Lo último que pidió `colorear` ([pelo, piel]): una cabeza de recambio que se ponga después sale ya con esos colores. Vacío = los de la textura.
+var _recolor: Array = []
+
+
 ## COLOR DE PELO Y TONO DE PIEL del cuerpo (1/1/2027, habitantes): `pelo` sustituye al color del pelo de la textura (alfa 0 = el suyo) y `piel` multiplica
 ## la piel (blanco = la suya). Va por texel en el shader de juguete (MaterialPersonaje3D, RECOLOR), solo en las superficies del CUERPO (`piel*`, `pelo*`):
 ## la ropa no se toca. Devuelve cuántas superficies coloreó (0 si el personaje no lleva el material de juguete o su cuerpo no es de superficies con nombre).
 func colorear(pelo: Color, piel: Color) -> int:
+	_recolor = [pelo, piel]
 	var n: int = 0
 	for e in _juguete:
 		var nombre: String = (e[0] as StandardMaterial3D).resource_name

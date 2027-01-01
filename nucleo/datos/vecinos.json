@@ -3,6 +3,11 @@
 
 	"ranuras": ["base", "falda", "torso", "abrigo", "tocado", "piernas", "pies", "brazos", "cinto"],
 
+	"cabeza_base": 1,
+	"cabezas": {
+		"cabeza_03": {"nombre": "Cara afilada, pelo ondulado", "cuerpo": "varon", "prenda": "cabeza_03_var", "peso": 1}
+	},
+
 	"colores": {
 		"rojo": [0.0, 1.0, 1.0],
 		"granate": [0.97, 0.9, 0.8],
