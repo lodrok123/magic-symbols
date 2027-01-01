@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Lámina de figuras para tools/medir_proporciones_razas.py: pinta cada GLB de frente (cámara ortográfica, reposo del esqueleto) y encima las marcas que le pasa generar.py. -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<style>body{margin:0;background:#fff}canvas{display:block}</style></head><body>
+<canvas id="out"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const loader = new GLTFLoader(), cache = {};
+async function cargar(id){ if(!cache[id]) cache[id] = await loader.loadAsync('/repo/arte/modelos/'+id+'.glb'); return cache[id]; }
+const FUENTE = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+// spec: {tileW,tileH,cols,cabecera,pie,titulo,subtitulo,fondo,escala,tiles:[...]}
+// tile: {id, vista, suelo, tope, cx, cabezaEscala, span (unidades del modelo que caben en el alto útil), fondo,
+//        bandas:[{a,b,color}], marcas:[{f,color,dash,ancho,texto,lado}] (f = fracción del alto del GLB), label, sub[], color}
+window.lamina = async function(spec){
+  const S = spec.escala || 2, W = spec.tileW, H = spec.tileH, n = spec.tiles.length, cols = spec.cols || n, rows = Math.ceil(n/cols);
+  const cab = spec.cabecera || 0, pie = spec.pie ?? 46, ANCHO = W*cols, ALTO = cab + (H+pie)*rows;
+  const out = document.getElementById('out'); out.width = ANCHO*S; out.height = ALTO*S;
+  const c = out.getContext('2d'); c.scale(S,S); c.fillStyle = spec.fondo || '#f4f1ea'; c.fillRect(0,0,ANCHO,ALTO);
+  if (spec.titulo){ c.fillStyle='#1b1b1b'; c.font='600 16px '+FUENTE; c.textBaseline='alphabetic'; c.fillText(spec.titulo, 14, 24);
+    if (spec.subtitulo){ c.fillStyle='#555'; c.font='12px '+FUENTE; let y = 42; for (const l of [].concat(spec.subtitulo)){ c.fillText(l, 14, y); y += 16; } } }
+  const gl = document.createElement('canvas'); gl.width = W*S; gl.height = H*S;
+  const r = new THREE.WebGLRenderer({canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true});
+  r.outputColorSpace = THREE.SRGBColorSpace; r.setClearColor(0x000000, 0);
+  for (let i=0;i<n;i++){
+    const t = spec.tiles[i], x0 = (i%cols)*W, y0 = cab + Math.floor(i/cols)*(H+pie);
+    if (t.fondo){ c.fillStyle = t.fondo; c.fillRect(x0, y0, W, H+pie); }
+    const g = await cargar(t.id), esc = new THREE.Scene();
+    esc.add(new THREE.AmbientLight(0xffffff, 2.2)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(0.4,1,1.2); esc.add(d);
+    const m = g.scene; esc.add(m);
+    let hb = null; m.traverse(o => { if (o.isBone && /(^|[:_])Head$/.test(o.name)) hb = o; if (o.isMesh){ o.frustumCulled = false; if (o.material){ o.material.metalness = 0; o.material.roughness = 1; } } });
+    const previa = hb ? hb.scale.clone() : null; if (hb && t.cabezaEscala) hb.scale.multiplyScalar(t.cabezaEscala);   // Pj3D.PROPORCIONES (cabeza)
+    m.updateMatrixWorld(true);
+    const alto = t.tope - t.suelo, mt = 10, mb = 8, upp = (t.span || alto) / (H - mt - mb);
+    const cam = new THREE.OrthographicCamera(-W/2*upp, W/2*upp, t.suelo + (H-mb)*upp, t.suelo - mb*upp, -100, 100);
+    if (t.vista === 'lado'){ cam.position.set(50, 0, t.cx); cam.rotation.y = Math.PI/2; } else cam.position.set(t.cx, 0, 50);
+    cam.updateProjectionMatrix(); r.render(esc, cam);
+    const Y = f => y0 + (H - mb) - f*alto/upp;
+    for (const b of (t.bandas||[])){ c.fillStyle = b.color; c.fillRect(x0, Y(b.b), W, Y(b.a)-Y(b.b)); }
+    c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, Y(0)+0.5); c.lineTo(x0+W, Y(0)+0.5); c.stroke();
+    c.drawImage(gl, x0, y0, W, H);
+    for (const k of (t.marcas||[])){ const y = Y(k.f); c.strokeStyle = k.color; c.lineWidth = k.ancho || 1.4; c.setLineDash(k.dash || []);
+      c.beginPath(); c.moveTo(x0 + (k.x0 ?? 0)*W, y); c.lineTo(x0 + (k.x1 ?? 1)*W, y); c.stroke(); c.setLineDash([]);
+      if (k.texto){ c.font = '600 10.5px '+FUENTE; const der = k.lado !== 'izq'; c.textAlign = der ? 'right' : 'left'; c.textBaseline = k.bajo ? 'top' : 'bottom';
+        const tx = der ? x0+W-5 : x0+5, ty = y + (k.bajo ? 2 : -2); c.lineWidth = 3; c.strokeStyle = 'rgba(244,241,234,0.9)'; c.strokeText(k.texto, tx, ty); c.fillStyle = k.color; c.fillText(k.texto, tx, ty); c.textAlign = 'left'; } }
+    c.textBaseline = 'alphabetic'; c.textAlign = 'center'; c.fillStyle = t.color || '#1b1b1b'; c.font = '600 12.5px '+FUENTE; c.fillText(t.label || t.id, x0+W/2, y0+H+16);
+    c.font = '11px '+FUENTE; let ly = y0+H+31; for (const l of [].concat(t.sub||[])){ c.fillStyle = (l && l.color) || '#555'; c.fillText(l.texto ?? l, x0+W/2, ly); ly += 14; }
+    c.textAlign = 'left'; if (hb && previa) hb.scale.copy(previa); esc.remove(m);
+  }
+  r.dispose(); return [out.width, out.height];
+};
+window.listo = true;
+</script></body></html>

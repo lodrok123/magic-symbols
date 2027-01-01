@@ -2,6 +2,8 @@
 
 - **[La ruta de la demo, vigente (16/12/2026)](RUTA_DEMO.md)**: cueva de Terra Fina → Bosque 01 → Bosque 02 → Monte Sumicio → Guardabosques y cabaña → Cueva del Canouro. Incluye los hechizos de cada nivel, el final, el encargo de Marimanta y la exportación. Los documentos de rutas y kits anteriores llevan el aviso «Superado».
 
+- [Proporciones de sumicios y mouros (1/1/2027)](PROPORCIONES_RAZAS_2027-01-01.md): 26 modelos medidos contra la figura base de su raza y tipo; 7 no cumplen y 6 están en el límite, con una comparativa de cada uno. También la estatura con que salen en el juego. Se repite con `tools/medir_proporciones_razas.py`.
+
 - [Gamefeel del libro de hechizos (29/12/2026)](GAMEFEEL_LIBRO_2026-12-29.md): tinta en el trazo, pluma al escribir, relleno automático sello → glifos, raspador al borrar y color del elemento en los sellos; interruptores, capturas y lo que falta por oír. [Páginas: 4 en la demo y cómo llegar a 16](PAGINAS_LIBRO_ESCALADO_2026-12-29.md): capítulos de 4 ya hechos y cinco alternativas comparadas.
 
 - [Mecanismos y conjuntos con lógica física (8/12/2026)](REVISION_MECANISMOS_2026-12-08.md): contrapeso/reja, depósito/canal/cubo y balanza; [integrados con los assets existentes](INTEGRACION_ASSETS_MECANISMOS_2026-12-08.md), banco F6, 49 comprobaciones y 13 capturas nuevas. Revisión de los montajes antiguos y límites de integración.
