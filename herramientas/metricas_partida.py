@@ -6,6 +6,9 @@ daño recibido y de quién, muertes, enemigos caídos y los ATASCOS (ratos largo
 o la misma receta lanzada muchas veces seguidas sin resultado).
 30/12/2026 (I-7): además, por SALA (zona con nombre del mapa o isla de su plano de letras) el tiempo, el primer intento, los puzles abandonados y los
 reintentos; por nivel los cofres ignorados, los retrocesos y el tiempo con el libro; y una fila por nivel y partida en metricas/historial.csv.
+01/01/2027: las formas salen con su nombre completo (forma base + apoyos: «flecha+rebote+buscar de fuego») y además sumadas por base y por apoyo; el haz sostenido;
+todos los enemigos que caen; y la tabla HECHIZO × ENEMIGO (desde hoy el golpe apunta enemigo y receta; en los registros de antes sale «sin dato»). Las salas cuya plantilla
+no declara soluciones (o cuyo mapa ya no es el de la plantilla) las lee de herramientas/soluciones_zonas.json.
 22/12/2026 (playtest, regla 3): y CÓMO se resolvió cada sala de puzle (evento `puzle_logro`), con una tabla final por nivel. La idea es PROBABLE:
 sale de lo que pasó en los PREVIO_S segundos anteriores, y esos hechos van al lado. Se compara con las «; prueba solucion» de la plantilla de la sala.
 
@@ -27,12 +30,14 @@ CARPETA = os.path.join(os.environ.get("APPDATA", ""), "Godot", "app_userdata", "
 SALIDA = os.path.join(os.path.expanduser("~"), "Documents", "magic-symbols", "metricas")
 ATASCO_S = 60.0          # segundos en poco sitio sin ninguna flag nueva
 ATASCO_RADIO = 5         # casillas
+GIRO_MIN_G = 15          # grados de giro a partir de los que se dice que el haz sostenido «giró»
 REPITE_N = 6             # la misma receta tantas veces...
 REPITE_S = 60.0          # ...en tantos segundos, en la misma zona, sin flag
 PREVIO_S = 15.0          # 22/12/2026: segundos anteriores a un `puzle_logro` que se miran para suponer cómo se resolvió
 MARGEN_S = 0.1           # lo que se apunta en el mismo fotograma que el logro puede ir justo detrás
 CATALOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generador_mapas", "catalogo")
 MAPAS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mundo", "datos_nivel", "mapas")
+SOLUCIONES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "soluciones_zonas.json")
 NIVELES_GD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "nucleo", "niveles.gd")
 VISITA_MIN_S = 4.0       # 30/12/2026: menos que dos muestras de `pos` es rozar el borde de una sala, no volver a ella
 INTENTOS = ("cast", "golpe", "cogible_lanzar", "cogible_soltar", "lanzable", "barril_rueda")
@@ -40,6 +45,15 @@ COLUMNAS = ["partida", "fecha", "commit", "nivel", "segundos", "muertes", "daño
     "abandonadas", "reintentos", "cofres abiertos", "cofres ignorados", "retrocesos"]
 NO_SE = "no se sabe"
 GLIFOS = {"linea_x": "haz", "linea": "haz", "linea_z": "muro"}      # ᛁ es dos glifos según la orientación (Grimorio, 10/12)
+# 01/01/2027: el nombre que se ve en el libro (Sigils.NOMBRE_VISIBLE): en el registro `raido` es «pulso» y `pulso` es «crecer».
+NOMBRE_GLIFO = {**GLIFOS, "raido": "pulso", "pulso": "crecer", "retardo": "carga", "posicion": "posición", "repeticion": "repetición", "retorno": "vuelve"}
+ORDEN_APOYO = ("rebote", "buscar", "pulso", "suelo", "carga", "permanencia", "posición", "repetición", "crecer", "perforar", "vuelve", "altura", "barrera", "flecha", "haz", "muro")
+# Hechizo.TOQUE_ELEMENTOS y Hechizo.GLIFOS_DE_APOYO_TOQUE (31/12/2026): fuego o agua con solo glifos de apoyo es un toque.
+TOQUE_ELEMENTOS = ("fuego", "agua")
+APOYOS_DE_TOQUE = ("carga", "permanencia", "pulso", "rebote", "buscar")
+CAIDAS = {"verraco_derrotado": "Verraco", "gatipedro_capturado": "Gatipedro (capturado)", "coca_calmada": "Coca (calmada)", "compana_rota": "Santa Compaña (rota)"}
+GOLPES = ("golpe_goblin", "golpe_verraco", "golpe_limo", "golpe_cuerpo_recibido")
+SIN_DATO = "sin dato"
 # Señales de `puzle_logro` que cierran una sala. `paso_puzle` es «vas bien»; `cofre_abierto` solo cuenta si nada más la cerró (cofre tras un obstáculo).
 CIERRAN = ("puzle_resuelto", "puerta_abierta", "cofre_aparece")
 ACCIONES = ("empujar", "lanzar cosas", "llevar cosas", "F")      # lo que hace el cuerpo, sin hechizo
@@ -123,7 +137,7 @@ def repeticiones(ev):
     casts = [e for e in ev if e.get("evento") == "cast"]
     flags_t = [e["t"] for e in ev if e.get("evento") == "flag"]
     # Golpear enemigos es combate, no un puzle que no sale: esos ratos no cuentan.
-    combate_t = [e["t"] for e in ev if e.get("evento") in ("golpe_goblin", "limo_golpe", "goblin_muere", "elemental_golpe", "limo_absorbe")]
+    combate_t = [e["t"] for e in ev if e.get("evento") in ("golpe_goblin", "golpe_verraco", "golpe_limo", "limo_golpe", "goblin_muere", "elemental_golpe", "limo_absorbe")]
     res = []
     usados = set()
     for k, c in enumerate(casts):
@@ -148,21 +162,110 @@ def mmss(t):
     return "%d:%02d" % (int(t) // 60, int(t) % 60)
 
 
-def forma_de(glifos):
-    """La forma que manda en un hechizo (haz, muro, flecha, rebote…). Sin glifos, toque."""
-    g = [GLIFOS.get(x, x) for x in glifos or []]
-    if g.count("muro") and g.count("muro") >= g.count("haz") and "suelo" not in g:
-        return "muro"
-    if "haz" in g and "flecha" not in g:
-        return "haz"
-    for f in ("suelo", "rebote", "buscar", "perforar", "retorno", "flecha", "raido"):
-        if f in g:
-            return f
-    return g[0] if g else "toque"
+def partes_forma(glifos, elemento="fuego"):
+    """(forma base, [apoyos]). Base: muro, haz, flecha; sin forma, «toque» (fuego y agua), «piedra» (tierra) o «suelo»; si no, «sin forma»."""
+    g = collections.Counter(NOMBRE_GLIFO.get(x, x) for x in glifos or [])
+    if g["muro"] and g["muro"] >= g["haz"]:
+        base = "muro"
+    elif g["haz"] and not g["flecha"]:
+        base = "haz"
+    elif g["flecha"]:
+        base = "flecha"
+    elif g["muro"]:
+        base = "muro"
+    elif g["haz"]:
+        base = "haz"
+    elif elemento in TOQUE_ELEMENTOS and all(x in APOYOS_DE_TOQUE for x in g):
+        base = "toque"
+    elif g["suelo"]:
+        base = "suelo"
+    elif elemento == "tierra" and set(g) <= {"permanencia"}:
+        base = "piedra"
+    else:
+        base = "toque" if not g else "sin forma"
+    resto = [x for x in g if x != base]
+    return base, sorted(resto, key=lambda x: (ORDEN_APOYO.index(x) if x in ORDEN_APOYO else len(ORDEN_APOYO), x))
+
+
+def forma_de(glifos, elemento="fuego"):
+    """El nombre completo de un hechizo: forma base + apoyos («flecha+rebote+buscar», «haz+rebote», «toque»)."""
+    base, apoyos = partes_forma(glifos, elemento)
+    return "+".join([base] + apoyos)
 
 
 def hechizo(elemento, glifos):
-    return "%s de %s" % (forma_de(glifos), elemento)
+    return "%s de %s" % (forma_de(glifos, elemento), elemento)
+
+
+def totales_de_forma(casts):
+    """(por forma base, por apoyo): cuántos hechizos de cada una. Un hechizo con dos apoyos cuenta en los dos."""
+    base, apoyo = collections.Counter(), collections.Counter()
+    for c in casts:
+        b, a = partes_forma(c.get("glifos"), c.get("elemento", "?"))
+        base[b] += 1
+        apoyo.update(a)
+    return base, apoyo
+
+
+def enemigos_caidos(ev):
+    """Counter de lo que cae: `goblin_muere` (todo `Combate3D`) y lo que muere o se gana por otra vía. El Canouro escribe las dos cosas: cuenta una."""
+    c = collections.Counter(e.get("nombre", "?") for e in ev if e.get("evento") == "goblin_muere")
+    for e in ev:
+        k = e.get("evento")
+        if k in CAIDAS:
+            c[CAIDAS[k] + (" (barda %s)" % e["barda"] if e.get("barda") else "")] += 1
+        elif k == "canouro_vencido" and not any("Canouro" in n for n in c):
+            c["Canouro"] += 1
+    return c
+
+
+def golpes_por_enemigo(ev):
+    """{(enemigo, hechizo): [golpes, daño]}. Los registros de antes del 01/01/2027 no dicen enemigo ni receta: salen como «sin dato»."""
+    out = collections.defaultdict(lambda: [0, 0.0])
+    for e in ev:
+        k = e.get("evento")
+        if k not in GOLPES:
+            continue
+        if k == "golpe_cuerpo_recibido":
+            quien, que = e.get("nombre") or SIN_DATO, "golpe F"
+        else:
+            quien = e.get("enemigo") or SIN_DATO
+            el = e.get("elemento") or "?"
+            if "glifos" not in e:
+                que = "%s (forma sin dato)" % el
+            else:
+                que = hechizo(el, e["glifos"])
+        d = out[quien, que]
+        d[0] += 1
+        d[1] += float(e.get("dano", 0) or 0)
+    return dict(out)
+
+
+def tabla_golpes(golpes):
+    L = ["| Enemigo | Hechizo | Golpes | Daño |", "|---|---|---|---|"]
+    for (quien, que), (n, d) in sorted(golpes.items(), key=lambda kv: (kv[0][0], -kv[1][0], kv[0][1])):
+        L.append("| %s | %s | %d | %d |" % (quien, que, n, round(d)))
+    return L
+
+
+def haz_sostenido(ev):
+    """None si no hay; si no, las cifras del chorro sostenido (`haz_sostenido_*`). `giro_g` solo lo traen los registros desde el 01/01/2027."""
+    empieza = sum(1 for e in ev if e.get("evento") == "haz_sostenido_empieza")
+    fin = [e for e in ev if e.get("evento") == "haz_sostenido_fin"]
+    if not empieza and not fin:
+        return None
+    con_giro = [e for e in fin if "giro_g" in e]
+    return {"veces": max(empieza, len(fin)), "seg": sum(float(e.get("s", 0)) for e in fin),
+        "largo": sum(float(e.get("largo_cas", 0)) for e in fin) / len(fin) if fin else 0.0,
+        "motivos": collections.Counter(e.get("motivo", "?") for e in fin),
+        "dano": sum(float(e.get("dano_sostenido", 0)) for e in fin),
+        "giran": sum(1 for e in con_giro if float(e["giro_g"]) >= GIRO_MIN_G) if con_giro else None, "con_giro": len(con_giro)}
+
+
+def linea_haz(h):
+    giro = "sin dato de giro" if h["giran"] is None else "girando (≥ %d°) %d de %d" % (GIRO_MIN_G, h["giran"], h["con_giro"])
+    return "- Haz sostenido: %d veces · %.1f s en total · %.1f casillas de media al soltar · %s · acaba por %s%s" % (h["veces"], h["seg"], h["largo"], giro,
+        ", ".join("%s %d" % kv for kv in h["motivos"].most_common()) or "?", " · daño sostenido %d" % round(h["dano"]) if h["dano"] else "")
 
 
 def hechos_previos(ev, i):
@@ -253,8 +356,26 @@ def es_de_combate(e):
     return e.get("senal") == "sala_limpia" or re.match(r"(cerrojo|vigia)_|puerta_\d+_\d+$", str(e.get("pieza", ""))) is not None
 
 
-def declaradas_de(sala, carpeta=CATALOGO):
-    """Las soluciones que declara la plantilla de una sala `pz_<plantilla>`, como conjuntos de acciones. None = no se sabe (sin plantilla o sin soluciones)."""
+def suplemento_de(nivel, sala, ruta=SOLUCIONES):
+    """La entrada de soluciones_zonas.json de una sala de un nivel, por su nombre o por cualquiera de sus `otros_nombres` (salas renombradas). None = no hay."""
+    if not nivel or not os.path.isfile(ruta):
+        return None
+    with open(ruta, encoding="utf-8") as f:
+        zonas = json.load(f).get("zonas", {})
+    if nivel + "/" + sala in zonas:
+        return zonas[nivel + "/" + sala]
+    for clave, v in zonas.items():
+        if clave.startswith(nivel + "/") and sala in v.get("otros_nombres", []):
+            return v
+    return None
+
+
+def declaradas_de(sala, carpeta=CATALOGO, nivel="", suplemento=SOLUCIONES):
+    """Las soluciones que declara la plantilla de una sala `pz_<plantilla>`, como conjuntos de acciones. None = no se sabe (sin plantilla o sin soluciones).
+    01/01/2027: lo que diga herramientas/soluciones_zonas.json para `nivel`/`sala` manda sobre la plantilla (el mapa de la ruta se ha cambiado a mano en varias salas)."""
+    extra = suplemento_de(nivel, sala, suplemento)
+    if extra and extra.get("soluciones"):
+        return [set(x) for x in extra["soluciones"]]
     ruta = os.path.join(carpeta, sala[3:] + ".txt")
     if not sala.startswith("pz_") or not os.path.exists(ruta):
         return None
@@ -283,8 +404,8 @@ def declaradas_de(sala, carpeta=CATALOGO):
     return out or None
 
 
-def en_plantilla(acciones, sala, carpeta=CATALOGO):
-    dec = declaradas_de(sala, carpeta)
+def en_plantilla(acciones, sala, carpeta=CATALOGO, nivel=""):
+    dec = declaradas_de(sala, carpeta, nivel)
     if dec is None or not acciones:
         return "no se sabe"
     if any(d == acciones for d in dec):
@@ -314,7 +435,7 @@ def salas_resueltas(ev, carpeta=CATALOGO):
         e = ev[i]
         acciones, mundo, hechos = idea_probable(hechos_previos(ev, i), e.get("pesa"))
         filas.append({"t": e.get("t", 0), "sala": sala, "senal": e.get("senal", "?"), "pieza": e.get("pieza", ""), "acciones": acciones, "mundo": mundo,
-            "idea": " + ".join(sorted(acciones) + sorted(mundo)) or "sin causa apuntada", "hechos": hechos, "dec": en_plantilla(acciones, sala, carpeta)})
+            "idea": " + ".join(sorted(acciones) + sorted(mundo)) or "sin causa apuntada", "hechos": hechos, "dec": en_plantilla(acciones, sala, carpeta, str(e.get("nivel", "")))})
     return filas, combate
 
 
@@ -846,6 +967,13 @@ def resumen_tramo(t):
     formas = collections.Counter(hechizo(e.get("elemento", "?"), e.get("glifos", [])) for e in casts)
     if formas:
         L.append("- Formas usadas · " + " · ".join("%s ×%d" % kv for kv in formas.most_common()))
+        base, apoyo = totales_de_forma(casts)
+        L.append("- Por forma base: " + " · ".join("%s ×%d" % kv for kv in base.most_common()))
+        if apoyo:
+            L.append("- Por apoyo: " + " · ".join("%s ×%d" % kv for kv in apoyo.most_common()))
+    haz = haz_sostenido(ev)
+    if haz:
+        L.append(linea_haz(haz))
     for (obj, elemento, fase), n in sorted(impactos(ev, t["nivel"]).items()):
         L.append("- Sin reacción · %s · %s · %s · %d" % (obj, elemento, fase, n))
     rec = collections.Counter(receta(e) for e in casts)
@@ -873,10 +1001,13 @@ def resumen_tramo(t):
     muertes = [e for e in ev if e.get("evento") == "muerte"]
     if muertes:
         L.append("- Muertes: " + " · ".join("%s en %s (%s)" % (mmss(e["t"]), e.get("celda"), e.get("zona", "")) for e in muertes))
-    caidos = collections.Counter(e.get("nombre", "?") for e in ev if e.get("evento") == "goblin_muere")
+    caidos = enemigos_caidos(ev)
     if caidos:
         L.append("- Enemigos caídos: " + " · ".join("%s ×%d" % kv for kv in caidos.most_common(10)))
     L += lineas_muros_palancas(ev)
+    golpes = golpes_por_enemigo(ev)
+    if golpes:
+        L += ["", "### Hechizo × enemigo (golpes que llegan)", ""] + tabla_golpes(golpes) + [""]
     for a in atascos(ev):
         L.append("- **Atasco**: %s en %s (casilla %s), %s sin conseguir nada" % (mmss(a["t0"]), a["zona"], a["celda"], mmss(a["dura"])))
     for r in repeticiones(ev):
@@ -916,6 +1047,9 @@ def main():
             por_nivel.setdefault(t["nivel"], []).extend(filas)
     niveles = por_niveles(ev)
     L += resumen_por_nivel(niveles)
+    golpes = golpes_por_enemigo(ev)
+    if golpes:
+        L += ["## Hechizo × enemigo, toda la partida", ""] + tabla_golpes(golpes) + [""]
     if por_nivel:
         L += ["## Puzles por nivel", "", "En cada columna, en cuántas salas intervino; entre paréntesis, en cuántas bastó por sí sola. Andar empujando una roca solo se sabe si acaba en una placa.", ""] + tabla_niveles(por_nivel)
     elif not any(e.get("evento") == "puzle_logro" for e in ev):

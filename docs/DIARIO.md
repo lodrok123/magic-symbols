@@ -20763,3 +20763,14 @@ Pablo: «distribuir usos de flecha/haz/muro en bosque 01 con algunos rebotes par
 - **Medido y descartado:** «La ola que vuelve» (Flecha + Muro + Rebote) no abre en el motor: con tres huecos la ola es de una casilla. «La ronda de los faroles» (Haz + Buscar) la abre el Haz solo moviendo el ratón, porque Buscar con Haz no alcanza más que el Haz. «Las zarzas bajo la gotera» (Haz + Rebote) tiene una sola solución y la gota la estropea en 2 de 6. Las dos últimas van en la tanda con la recomendación de rechazar y de cambiar.
 - **Flojo:** las dos recomendadas tienen dos soluciones, no tres, y las dos llevan Flecha. Haz + Rebote sigue estando solo en «Las antorchas de la esquina».
 - **SIN MONTAR Y SIN JUGAR.** Se revisa con `tools\revisar_conceptos_bosques_combinatoria.cmd`.
+
+## 01/01/2027 · Mediciones de la ruta: hechizos y enemigos
+
+Pablo: «Revisar que todas las mediciones del nivel estan actualizadas especialmente las del uso de hechizos y enemigos».
+
+- **Documento:** `docs/MEDICIONES_RUTA_2027-01-01.md`, que se reescribe entero con `python herramientas\mediciones_ruta.py`. Lee enemigos, cofres y salas de los mapas, y el uso de hechizos de las partidas de personas desde el 20/12.
+- **Lo que no se registraba:** el golpe no apuntaba ni el enemigo ni la receta, y el limo y el jabalí no apuntaban nada. Ahora sí (`golpe_goblin`, `golpe_limo`, `golpe_verraco`, y los grados que gira el haz). Solo es registro: no cambia el daño. La tabla de hechizo por enemigo empieza a llenarse en la próxima partida; lo anterior sale «sin dato».
+- **Uso real:** 83 hechizos: Flecha 44, Haz 27, Muro 5, toque 5, Suelo 2. Sin el Canouro, el Haz son 24 de 32. Son muestras muy pequeñas (4 en la cueva, 12 en el Bosque 01) y del Bosque 02 no hay ninguna partida.
+- **Daño medido:** la tabla del 27/12 (flecha de fuego 139) ya no vale: hoy 38,9 a un guerrero de 50. `medir_dano_vivos.gd` daba 0 con el Haz porque lo lanzaba desde el alcance largo; arreglado. El Haz corto no llega al arquero.
+- **Corregido en documentos:** RUTA_DEMO (Bosque 01 con 12 cofres, 65 en total; el Pulso lo da la campana), REPARTO_ENEMIGOS (jabalí en el camposanto) y DANO_Y_TINTA (agua ×1,10).
+- **Pruebas:** 0 fallos en prueba_compila, las de registro y métricas, haz, limo, gólem, jabalí, balance, daño y tinta. De las 25 rápidas fallan dos ya apuntadas en MS-1100. En rojo desde antes: «viaje asentado» en prueba_canouro_ruta (MS-1089).

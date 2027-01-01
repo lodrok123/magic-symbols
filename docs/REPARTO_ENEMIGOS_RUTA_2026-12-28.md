@@ -29,11 +29,11 @@ Una condición manda sobre todo lo demás: **hoy una flecha de fuego mata sola a
 |---|---|---|
 | Limo de tierra | ¿Sabes apuntar? | Cueva |
 | Limo grande (se parte en dos con fuego) | ¿Y si pegar trae más? | Cueva |
-| Loberno | ¿Sabes parar un salto con un muro? | Bosque 01 |
+| Loberno | ¿Sabes parar un salto con un muro? | Bosque 02 |
 | Guerrero | ¿Sabes guardar la distancia? | Bosque 01 |
 | Arquero | ¿A quién atacas primero? | Bosque 01 |
 | Asesino | ¿Usas el fuego para ver? | Bosque 01 |
-| Jabalí de madera | ¿Pones el muro a tiempo? | Bosque 02 |
+| Jabalí de madera | ¿Pones el muro a tiempo? | Bosque 01 |
 | Escudo de madera | ¿Qué glifo le quita la defensa? | Bosque 02 |
 | Canouro | ¿Dominas la luz de la sala? | Su cueva |
 | Limo de fuego | ¿Sabes cambiar de elemento? | Gondemunde |
@@ -58,7 +58,7 @@ Una sola familia, los limos, y cada encuentro sube un peldaño.
 
 | Sitio | Hoy | Propuesta | Qué se aprende |
 |---|---|---|---|
-| O camposanto (opcional) | 1 loberno | Igual | El muro para el salto |
+| O camposanto (opcional) | 1 jabalí con barda de madera (`fr_jabali`) | Igual | El muro en la embestida |
 | Claro de los limos (19–30, 67–74) | 2 de agua y 1 de tierra | Igual, algo más juntos | Repaso: elegir entre flecha y haz |
 | Ante la cortina de zarzas (18, 53) | Nada | **1 guerrero solo** | El primer goblin, y zarzas que arden a su espalda |
 | Sala 7 | Guerrero, arquero y barril | Igual | El orden: a quién primero |

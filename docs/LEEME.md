@@ -320,6 +320,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 - [Capturas de referencia (prueba 3)](capturas/comparativa_vfx/referencia_toy/LEEME.md): su origen.
 - [Tierra: referencias de Pablo](capturas/referencias/tierra_pack/LEEME.md)
 - [Tierra: vídeo de referencia](capturas/referencias/tierra_video_godot/LEEME.md)
+- [MEDICIONES_RUTA_2027-01-01](MEDICIONES_RUTA_2027-01-01.md): enemigos, puzles, cofres y uso de hechizos por nivel de la ruta (lo reescribe `python herramientas\mediciones_ruta.py`).
 
 ---
 

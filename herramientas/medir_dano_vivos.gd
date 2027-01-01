@@ -153,6 +153,7 @@ func _ensayo(elemento: String, rune: RuneData, receta: String, combo: Array, ene
 	for g in combo:
 		lanzador.place_sigil(String(g))
 	var h: Hechizo = Hechizo.construir(rune, _contadores(combo), 1.0, false, combo)
+	h.haz_de_jugadora = true                                    # 01/01/2027: el haz que ella lanza es el corto (`HAZ_CORTO`); sin esto se la ponía a 3,6 casillas y no llegaba nunca
 	var alcance: float = 2.0                                     # muro y suelo: «entre los dos», con él a dos casillas
 	if receta == "toque":
 		alcance = 1.3

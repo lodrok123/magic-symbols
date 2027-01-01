@@ -485,6 +485,9 @@ func _soltar_armadura() -> void:
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if fase == Fase.MUERTO:
 		return
+	if hechizo != null:
+		PlayLog.event("golpe_verraco", {"elemento": hechizo.elemento, "enemigo": "Verraco" + ("" if sin_armadura else " (con barda de %s)" % barda),
+			"glifos": PlayLog.glifos_de(hechizo), "toque": hechizo.toque})
 	if not sin_armadura:
 		var el: String = hechizo.elemento if hechizo != null else ""
 		if el != "" and el == String(DEBILIDAD.get(barda, "")):

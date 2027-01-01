@@ -93,6 +93,7 @@ func _girar_haz(dt: float) -> void:
 		var tope: float = deg_to_rad(Hechizo.HAZ_GIRO_GRADOS_S * dt)
 		var n: Vector2 = b.normalized() if absf(falta) <= tope else a.normalized().rotated(signf(falta) * tope)
 		_haz_sost["dir"] = Vector3(n.x, 0.0, n.y)
+		_haz_sost["giro"] = float(_haz_sost.get("giro", 0.0)) + absf(a.normalized().angle_to(n))     # para el registro: cuánto ha girado en total
 		if not _haz_sost.has("origen_0"):
 			_haz_sost["origen_0"] = _haz_sost["origen"]
 		var origen: Vector3 = _haz_sost["origen_0"]
@@ -339,7 +340,8 @@ func _terminar_haz_sostenido(motivo: String) -> void:
 		_negar(int(hs["pagina"]), AVISO_HAZ_SIN_TINTA, COLOR_AVISO_TINTA, COLOR_BORDE_TINTA)
 	if jugador != null:
 		jugador.call("soltar_haz_sostenido", Hechizo.HAZ_DURA_S)
-	var datos_fin: Dictionary = {"pagina": int(hs["pagina"]) + 1, "largo_cas": snappedf(float(hs["largo"]), 0.01), "s": snappedf(float(hs["t"]), 0.01), "motivo": motivo}
+	var datos_fin: Dictionary = {"pagina": int(hs["pagina"]) + 1, "largo_cas": snappedf(float(hs["largo"]), 0.01), "s": snappedf(float(hs["t"]), 0.01), "motivo": motivo,
+		"giro_g": snappedf(rad_to_deg(float(hs.get("giro", 0.0))), 0.1)}
 	if hs.has("dados"):                             # 27/12 (`HAZ_CORTO`): lo que repartieron los pulsos
 		datos_fin["elemento"] = String((hs["hechizo"] as Hechizo).elemento)
 		datos_fin["dano_sostenido"] = snappedf(float(hs["dano_total"]), 0.1)

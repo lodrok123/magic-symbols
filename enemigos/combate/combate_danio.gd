@@ -322,7 +322,7 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		_sigilo.fin_golpe()                                 # 27/12 R5
 	_impacto_visual(el, mult > 1.0, d)
 	PlayLog.event("golpe_goblin", {"elemento": el, "dano": snappedf(dano, 0.1), "vida": snappedf(health, 0.1),
-		"mult": mult})
+		"mult": mult, "enemigo": nombre, "glifos": PlayLog.glifos_de(hechizo), "toque": hechizo.toque})
 
 ## El aviso R_ROTO lo emite cada vía de daño una sola vez.
 func _mostrar_rotura(era_costra: bool) -> void:

@@ -76,6 +76,15 @@ static func event(tipo: String, datos: Dictionary = {}) -> void:
 	_file.flush()
 
 
+## 01/01/2027: la receta de un hechizo para el registro: los nombres de sus glifos (repetidos si hay varios). La usa quien apunta un golpe, para saber con qué se golpeó.
+static func glifos_de(hechizo: Object) -> Array:
+	var out: Array = []
+	var contadores: Dictionary = hechizo.get("glifos")
+	for g: Variant in contadores:
+		for i: int in int(contadores[g]):
+			out.append(String(g))
+	return out
+
 ## Pide al nivel que escriba su resumen de tiempos (si lo hay).
 static func volcar() -> void:
 	if volcado.is_valid():

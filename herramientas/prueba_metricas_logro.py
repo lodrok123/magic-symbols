@@ -87,7 +87,7 @@ tabla = m.tabla_niveles({"Bosque01": filas})[-1]
 print(tabla)
 ok("| Bosque01 | 6 | 5 | 1 |" in tabla, "tabla del nivel: 6 salas, 5 ideas distintas, 1 fuera de la plantilla")
 ok("flecha 1 (1)" in tabla and "haz 1 (0)" in tabla and "| 3 (1) |" in tabla, "reparto: en cuántas salas intervino cada cosa y en cuántas bastó sola")
-ok(m.declaradas_de("pz_b1_cortina_zarzas") == [{"muro de fuego"}], "lee la plantilla de verdad de la cortina de zarzas")
+ok(m.declaradas_de("pz_b1_cortina_zarzas") == [{"muro de fuego"}, {"haz de fuego"}], "lee la plantilla de verdad de la cortina de zarzas")
 # F al aire o contra una roca que no se mueve no resuelve nada; llevar un barril y usar una pieza sí son pasos declarados.
 def golpe(**r):
     return {"evento": "golpe", "t": 1.0, "enemigos": 0, "escudos": 0, "rompibles": 0, "bloques": 0, "movidos": 0, **r}
@@ -120,5 +120,48 @@ with tempfile.TemporaryDirectory() as d:
             ok("idea PROBABLE" in txt and "| Bosque01 | 6 |" in txt, "el resumen lleva la tabla de salas y la del nivel")
         else:
             ok("Sin `puzle_logro` en este registro" in txt, "el registro viejo dice que no se sabe")
+# 01/01/2027: combinaciones con su nombre, apoyo sin forma = toque, haz sostenido, enemigos que no son Combate3D, hechizo × enemigo y soluciones de fuera de la plantilla.
+for elem, glifos, nombre in (("fuego", ["linea_x", "rebote"], "haz+rebote"), ("fuego", ["flecha", "rebote", "buscar"], "flecha+rebote+buscar"), ("fuego", ["flecha", "raido"], "flecha+pulso"),
+        ("fuego", ["flecha", "pulso"], "flecha+crecer"), ("fuego", ["rebote"], "toque+rebote"), ("agua", ["retardo", "retardo"], "toque+carga"), ("fuego", [], "toque"), ("tierra", [], "piedra"),
+        ("fuego", ["suelo"], "suelo"), ("fuego", ["suelo", "linea_z"], "muro+suelo"), ("fuego", ["linea_x", "linea_x"], "haz"), ("fuego", ["flecha", "linea_z"], "muro+flecha")):
+    ok(m.forma_de(glifos, elem) == nombre, "%s %s sale como «%s» (sale «%s»)" % (elem, glifos, nombre, m.forma_de(glifos, elem)))
+casts = [cast(1.0, "linea_x", "rebote"), cast(2.0, "flecha", "rebote", "buscar"), cast(3.0, "rebote")]
+base, apoyo = m.totales_de_forma(casts)
+ok(base == {"haz": 1, "flecha": 1, "toque": 1} and apoyo == {"rebote": 3, "buscar": 1}, "totales por forma base y por apoyo: %s %s" % (dict(base), dict(apoyo)))
+haz = m.haz_sostenido([{"evento": "haz_sostenido_empieza"}, {"evento": "haz_sostenido_fin", "s": 1.5, "largo_cas": 4.0, "motivo": "suelta", "giro_g": 90.0, "dano_sostenido": 6.0},
+    {"evento": "haz_sostenido_empieza"}, {"evento": "haz_sostenido_fin", "s": 0.5, "largo_cas": 2.0, "motivo": "tinta", "giro_g": 2.0}])
+ok(haz["veces"] == 2 and haz["seg"] == 2.0 and haz["largo"] == 3.0 and haz["giran"] == 1 and haz["motivos"] == {"suelta": 1, "tinta": 1}, "haz sostenido, y cuántos giran: %s" % haz)
+viejo_haz = m.haz_sostenido([{"evento": "haz_sostenido_fin", "s": 1.0, "largo_cas": 3.0, "motivo": "suelta"}])
+ok(viejo_haz["giran"] is None and "sin dato de giro" in m.linea_haz(viejo_haz) and m.haz_sostenido([]) is None, "un registro sin giro no dice que no giró")
+muertos = [{"evento": "goblin_muere", "nombre": "Canouro, Señor de la Niebla"}, {"evento": "canouro_vencido"}, {"evento": "verraco_derrotado", "barda": "madera"},
+    {"evento": "gatipedro_capturado"}, {"evento": "goblin_muere", "nombre": "Lesma de agua"}]
+ok(m.enemigos_caidos(muertos) == {"Canouro, Señor de la Niebla": 1, "Verraco (barda madera)": 1, "Gatipedro (capturado)": 1, "Lesma de agua": 1}, "enemigos caídos, el Canouro una vez: %s" % dict(m.enemigos_caidos(muertos)))
+ok(m.enemigos_caidos([{"evento": "canouro_vencido"}]) == {"Canouro": 1}, "el Canouro sin `goblin_muere` también cuenta")
+golpes = m.golpes_por_enemigo([
+    {"evento": "golpe_goblin", "elemento": "fuego", "dano": 11.2, "enemigo": "Goblin guerrero", "glifos": ["flecha", "rebote"], "toque": False},
+    {"evento": "golpe_goblin", "elemento": "fuego", "dano": 11.2, "enemigo": "Goblin guerrero", "glifos": ["rebote", "flecha"], "toque": False},
+    {"evento": "golpe_goblin", "elemento": "fuego", "dano": 5.0, "enemigo": "Goblin guerrero", "glifos": [], "toque": True},
+    {"evento": "golpe_verraco", "elemento": "fuego", "dano": 0.0, "enemigo": "Verraco (barda madera)", "glifos": ["flecha"], "toque": False},
+    {"evento": "golpe_limo", "elemento": "agua", "enemigo": "Lesma de fuego", "glifos": ["linea_x"]},
+    {"evento": "golpe_cuerpo_recibido", "nombre": "Goblin guerrero", "dano": 3.0},
+    {"evento": "golpe_goblin", "elemento": "fuego", "dano": 7.0}])
+ok(golpes[("Goblin guerrero", "flecha+rebote de fuego")] == [2, 22.4] and golpes[("Goblin guerrero", "toque de fuego")] == [1, 5.0], "hechizo × enemigo: %s" % golpes)
+ok(golpes[("Verraco (barda madera)", "flecha de fuego")][0] == 1 and golpes[("Lesma de fuego", "haz de agua")][0] == 1 and golpes[("Goblin guerrero", "golpe F")] == [1, 3.0], "verraco, limo y golpe F en la tabla")
+ok(golpes[("sin dato", "fuego (forma sin dato)")] == [1, 7.0], "un golpe de un registro viejo se lee y sale como «sin dato»")
+ok("| Goblin guerrero | flecha+rebote de fuego | 2 | 22 |" in m.tabla_golpes(golpes), "la fila de la tabla")
+ok(m.declaradas_de("pz_dos_riegos", nivel="BosqueProto02") == [{"empujar", "toque de fuego"}, {"empujar", "flecha de fuego"}], "en la ruta manda soluciones_zonas sobre la plantilla vieja")
+ok(m.declaradas_de("pz_dos_riegos") == [{"muro de agua"}], "sin nivel, la plantilla")
+with tempfile.TemporaryDirectory() as d:
+    ruta = os.path.join(d, "s.json")
+    with open(ruta, "w", encoding="utf-8") as fd:
+        json.dump({"zonas": {"N/pz_vieja": {"otros_nombres": ["pz_nueva"], "soluciones": [["empujar"]]}}}, fd)
+    ok(m.declaradas_de("pz_nueva", nivel="N", suplemento=ruta) == [{"empujar"}], "una sala renombrada se encuentra por «otros_nombres»")
+# 01/01/2027: medir_niveles conoce todos los enemigos y avisa de los tipos que no sabe.
+import medir_niveles as mn
+conocidos, alias = mn.tipos_conocidos()
+ok(mn.ENEM_PIEZAS <= conocidos | set(alias), "todos los enemigos de medir_niveles son tipos de puzle_datos: sobran %s" % (mn.ENEM_PIEZAS - conocidos - set(alias)))
+piezas = [{"id": i, "tipo": t, "c": (1, 1), "l": ""} for i, t in enumerate(("goblin", "hondero", "jabali_madera", "gatopedro", "cofre", "bicho_nuevo"))]
+ok(mn.avisos_de_tipos(piezas, conocidos, alias) == ["bicho_nuevo"], "avisa solo del tipo desconocido: %s" % mn.avisos_de_tipos(piezas, conocidos, alias))
+ok([t for _x, _y, t in mn.enemigos_de(["zWzA", "..G."], piezas, alias)] == ["guerrero", "arquero", "elemental", "goblin", "hondero", "jabali_madera", "gatopedro"], "letras W, A y G (z es seto) y piezas")
 print("FALLOS: %d" % fallos)
 sys.exit(1 if fallos else 0)

@@ -39,14 +39,14 @@ La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre e
 | Nivel | Sellos | Glifos de partida (`HECHIZOS_RUTA`) | Se gana allí |
 |---|---|---|---|
 | Cueva de Terra Fina | fuego | flecha | **haz**: tintero de la sala «La vena recta» (`haz_tintero`, 36,31); **muro**: cofre legendario de la sala «Las raíces de dos» (`cofre_m1`, 64,10), justo antes del Xigantón. Las dos son paso obligado (28/12). Tercer hueco: lo suelta el Xigantón al caer (28/12) |
-| Bosque 01 | (igual) | haz, muro, raido (los dos primeros, por si se abre el nivel suelto; el pulso no tiene cofre decidido) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`). Opcional (26/12): Las antorchas de la esquina (`cats22`; dos desde el 29/12), bajo «El paso al segundo bosque»; se resuelve con fuego + haz + rebote |
+| Bosque 01 | (igual) | haz, muro (por si se abre el nivel suelto) | **pulso** (`raido`): cofre legendario de «La campana bajo el carballo» (`fr_pulso`, 24,68). **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`). Opcional (26/12): Las antorchas de la esquina (`cats22`; dos desde el 29/12), bajo «El paso al segundo bosque»; se resuelve con fuego + haz + rebote |
 | Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`, casilla 5,26) |
 | Bosque 03 | (igual) | (igual) | **suelo**: cofre legendario de la llegada (`b3_cofre_suelo`, 70,35 de `PuestoLeonardo`); **Carga**: cofre legendario junto a la puerta de la casa (20,11) |
 | Cueva del Canouro | (igual) | (igual) | El **Brazal del Resguardo**, tras vencer al Canouro (`escenas/canouro_desenlace.gd`) |
 | Monte Sumicio | (igual) | (igual) | **agua**: cofre legendario de Marimanta, tras recoger el uniforme |
 | Gondemunde | agua (también en `HECHIZOS_RUTA`, para que no se pueda pisar sin ella) | (igual) | **tierra**: cofre de la cima de la Torre da Hedra |
 
-(20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`.) `raido` no tiene sitio decidido: desde el 28/12 llega con el Bosque 01, no en la cueva. Lo ganado en un cofre se guarda en `global.glifo.*` / `global.sello.*` y vuelve a desbloquearse en los niveles siguientes. En la ruta, la guardia no sube sin el Brazal en la mochila (`Guardia.REQUIERE_BRAZAL_EN_RUTA`).
+(20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`.) El pulso (`raido`) se gana en el Bosque 01, en el cofre `fr_pulso`; no está en la cueva ni en `HECHIZOS_RUTA`. Lo ganado en un cofre se guarda en `global.glifo.*` / `global.sello.*` y vuelve a desbloquearse en los niveles siguientes. En la ruta, la guardia no sube sin el Brazal en la mochila (`Guardia.REQUIERE_BRAZAL_EN_RUTA`).
 
 **Solo fuego hasta el Canouro.** El primer libro tiene capacidad para 4 elementos y ningún tope de glifos conocidos (`Lanzador3D.CAPACIDAD_RUTA_DEMO = [4, 0]`); un hechizo admite 6 glifos como máximo. Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`).
 
@@ -58,12 +58,12 @@ Los puzles que se resuelven antes del Canouro tienen que salir con fuego; lo com
 
 ## Premios: qué hay en cada nivel
 
-Contado en los mapas el 30/12/2026: **64 cofres** (26 comunes, 16 raros, 16 épicos y 6 legendarios). Lo comprueba `herramientas/prueba_reparto_cofres.gd`; si cambia un cofre, cambian la prueba y esta tabla. El criterio de cada calidad está en `DECISIONES_VIGENTES.md` («Recompensas de la ruta»).
+Contado en los mapas el 30/12/2026 y repasado el 01/01/2027: **65 cofres** (26 comunes, 16 raros, 16 épicos y 7 legendarios). Lo comprueba `herramientas/prueba_reparto_cofres.gd`; si cambia un cofre, cambian la prueba y esta tabla. El criterio de cada calidad está en `DECISIONES_VIGENTES.md` («Recompensas de la ruta»).
 
 | Nivel | Cofres | C | R | É | L | Lo que se queda para siempre | Recetas |
 |---|---|---|---|---|---|---|---|
 | Cueva de Terra Fina | 7 | 2 | 1 | 3 | 1 | muro; 2 fragmentos de savia; frasco vacío. Aparte: haz (tintero) y tercer hueco (Xigantón) | Bulbo de luz |
-| Bosque 01 | 11 | 5 | 3 | 2 | 1 | rebote; 1 de savia; 1 de tintero | Bomba de resina, Bomba de humo |
+| Bosque 01 | 12 | 5 | 3 | 2 | 2 | pulso (campana); rebote; 1 de savia; 1 de tintero | Bomba de resina, Bomba de humo |
 | Bosque 02 | 18 | 8 | 5 | 4 | 1 | buscar; 1 de savia; 1 de tintero; atuendo de lobo; núcleo de eco | Cebo de miel, Poción grande |
 | Bosque 03 | 5 | 1 | 1 | 1 | 2 | suelo; Carga; 1 de savia | Bálsamo protector |
 | Gondemunde · Casas | 8 | 6 | 2 | 0 | 0 | | |
@@ -71,7 +71,7 @@ Contado en los mapas el 30/12/2026: **64 cofres** (26 comunes, 16 raros, 16 épi
 | Gondemunde · Torre de Hedra | 2 | 0 | 0 | 1 | 1 | tierra; 1 de savia | |
 | Gondemunde · Ladera | 6 | 3 | 1 | 2 | 0 | gema de baba; 1 de tintero | |
 | Gondemunde · Terrazas | 2 | 1 | 0 | 1 | 0 | | |
-| **Total** | **64** | **26** | **16** | **16** | **6** | 6 de savia (+40 de vida), 3 de tintero (+20 de tinta), 3 gemas | 7 |
+| **Total** | **65** | **26** | **16** | **16** | **7** | 6 de savia (+40 de vida), 3 de tintero (+20 de tinta), 3 gemas | 7 |
 
 Fuera de esa cuenta, porque no están en un mapa sino en un guion:
 

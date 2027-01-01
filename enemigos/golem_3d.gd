@@ -258,7 +258,8 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		_piedra(d)                                   # el viento ya habló en `push` («Ni se inmuta» o resbala)
 	if objetivo == null and jugador != null and not muerto and _ve(RADIO_SOLTAR):
 		objetivo = jugador
-	PlayLog.event("golpe_goblin", {"elemento": hechizo.elemento, "dano": snappedf(dano, 0.1), "vida": snappedf(health, 0.1), "mult": float(dec["mult"]), "golem": g_estado})
+	PlayLog.event("golpe_goblin", {"elemento": hechizo.elemento, "dano": snappedf(dano, 0.1), "vida": snappedf(health, 0.1), "mult": float(dec["mult"]), "golem": g_estado,
+		"enemigo": nombre, "glifos": PlayLog.glifos_de(hechizo), "toque": hechizo.toque})
 
 
 ## 27/12 R1: la llama le llega ×MULT_NUCLEO (`receive_damage`).

@@ -1,6 +1,7 @@
 # Daño y tinta por potencia
 
-> Puesto al día el 27/12/2026 contra el código y DECISIONES_VIGENTES.
+> Puesto al día el 01/01/2027 contra el código y DECISIONES_VIGENTES: E del agua (R3), vida de los enemigos, y §7 con el daño medido. Las tablas de §1 a §3 son
+> cuentas de la fórmula, no medidas.
 
 Decisión de Pablo del 29/10 con sus ajustes posteriores. Todo el cálculo vive en `nucleo/dano.gd` (`class_name Dano`);
 prueba: `herramientas/prueba_dano_tinta.gd`.
@@ -41,8 +42,8 @@ Constantes: `Dano.GLIFOS_MEDIA = 2`, `GLIFOS_ALTA = 4`, `GLIFOS_MEDIA_DANO = 3`,
 
 El **toque básico** (fuego o agua sin glifos) cuesta `Dano.TINTA_TOQUE = 4`.
 
-**Multiplicador elemental E** (`Dano.MULT_ELEMENTO`): fuego ×1,10 · agua ×0,80 · tierra ×1,15 · viento ×0,80 ·
-rayo ×1,00 · hielo ×0,90.
+**Multiplicador elemental E** (`Dano.MULT_ELEMENTO`): fuego ×1,10 · agua ×1,10 · tierra ×1,15 · viento ×0,80 ·
+rayo ×1,00 · hielo ×0,90. (El agua vale ×0,80 en `Dano.MULT_ELEMENTO`, pero desde el 30/12 manda `Balance.AGUA_E` = 1,10 con `AGUA_VALE`.)
 
 La regla de Pablo es que ningún elemento supere a otro en más del 15 % a igual potencia (`Dano.DESVIO_ELEMENTOS_MAX`).
 Con estos valores de partida no se cumple; `prueba_dano_tinta` lo imprime como AVISO.
@@ -50,7 +51,7 @@ Con estos valores de partida no se cumple; `prueba_dano_tinta` lo imprime como A
 | B × E | Ligera | Media | Alta |
 |---|---|---|---|
 | Fuego | 13,2 | 26,4 | 44 |
-| Agua | 9,6 | 19,2 | 32 |
+| Agua | 13,2 | 26,4 | 44 |
 | Tierra | 13,8 | 27,6 | 46 |
 | Viento | 9,6 | 19,2 | 32 |
 | Rayo | 12 | 24 | 40 |
@@ -126,13 +127,20 @@ La barra empieza en 100 (`Tinta.MAXIMA_INICIAL`) y cada reacción devuelve 20 (`
 
 | Enemigo | Vida | DEF | Dónde |
 |---|---|---|---|
-| Goblin guerrero / arquero / asesino | 50 | 2 | `Combate3D.VIDA_MAXIMA`, `Dano.DEF_GOBLIN` |
+| Goblin guerrero / arquero / asesino / loberno | 50 | 2 | `Combate3D.VIDA_MAXIMA`, `Dano.DEF_GOBLIN` |
 | Guerrero con escudo | 50 | 5 | `Escudo3D.equipar` sube la DEF a `Dano.DEF_ESCUDO` |
 | Limo | 30 | 0 | `Limo3D.VIDA` |
 | Chamán | 30 | 0 | `Chaman3D.VIDA` |
 | Gólem de piedra | 70 | 10 | `Golem3D.VIDA`, `Dano.DEF_GOLEM` |
 | Elemental del bosque | 500 | 6 | `Combate3D.ELEM_VIDA`, `Dano.DEF_ELEMENTAL` |
-| Gatopedro | 45 | 0 | `Gatopedro3D.VIDA` |
+| Gatopedro | 45 | 0 | `Gatopedro3D.VIDA` (no muere: se captura) |
+| Goblin hondero | 75 | 2 | `HonderoIA.VIDA` |
+| Druida | 30 | 0 | `Druida3D.VIDA_DRUIDA` |
+| Jabalí (verraco) | 90 | — | `Verraco3D.VIDA`; con la barda puesta no hay daño |
+| Mouro espectro | 45 | 1 | `MouroEspectro3D.VIDA` |
+| Ánima de la Santa Compaña | 25 | 0 | `AnimaCompana3D.VIDA` |
+| Coca | 150 | — | `Coca3D.VIDA` |
+| Canouro de la ruta | 160 | — | `pt_canouro_jefe.gd` (`VIDA`); cambia de fase al 70 % y al 35 % |
 
 `Combate3D.defensa` es un `@export` por instancia.
 
@@ -146,16 +154,20 @@ Las columnas son el nivel de **daño** (glifos ofensivos).
 | Enemigo | Elemento | Ligera (0–2) | Media (3–4) | Alta (5–6) |
 |---|---|---|---|---|
 | **Goblin** (50, DEF 2) | fuego | 11,2 → **5** | 24,4 → **3** | 42 → **2** |
-| | agua / viento | 7,6 → 7 | 17,2 → 3 | 30 → 2 |
+| | agua | 11,2 → 5 | 24,4 → 3 | 42 → 2 |
+| | viento | 7,6 → 7 | 17,2 → 3 | 30 → 2 |
 | | tierra | 11,8 → 5 | 25,6 → **2** | 44 → 2 |
 | **Goblin con escudo** (50, DEF 5) | fuego | 8,2 → 7 | 21,4 → 3 | 39 → 2 |
-| | agua / viento | 4,6 → 11 | 14,2 → 4 | 27 → 2 |
+| | agua | 8,2 → 7 | 21,4 → 3 | 39 → 2 |
+| | viento | 4,6 → 11 | 14,2 → 4 | 27 → 2 |
 | | tierra | 8,8 → 6 | 22,6 → 3 | 41 → 2 |
 | **Limo** y **chamán** (30, DEF 0) | fuego | 13,2 → 3 | 26,4 → 2 | 44 → 1 |
-| | agua / viento | 9,6 → 4 | 19,2 → 2 | 32 → 1 |
+| | agua | 13,2 → 3 | 26,4 → 2 | 44 → 1 |
+| | viento | 9,6 → 4 | 19,2 → 2 | 32 → 1 |
 | | tierra | 13,8 → 3 | 27,6 → 2 | 46 → 1 |
 | **Gólem expuesto** (70, DEF 10, R 1,5) | fuego | 9,8 → 8 | 29,6 → 3 | 56 → 2 |
-| | agua / viento | 4,4 → 16 | 18,8 → 4 | 38 → 2 |
+| | agua | 9,8 → 8 | 29,6 → 3 | 56 → 2 |
+| | viento | 4,4 → 16 | 18,8 → 4 | 38 → 2 |
 | | tierra | 10,7 → 7 | 31,4 → 3 | 59 → 2 |
 
 (El limo no recibe daño de su propio elemento. El gólem de pie no recibe nada.)
@@ -167,7 +179,7 @@ Las columnas son el nivel de **daño** (glifos ofensivos).
 Sin defensa, daño/tinta sería casi plano (1,5 / 1,33 / 1,18) y lo óptimo sería siempre ligera. Con una defensa plana
 cada golpe pierde `DEF` puntos: la ligera (13) pierde un 15 % contra DEF 2 y casi la mitad contra DEF 6 (el elemental);
 la alta (44) apenas nota ese 2 y solo pierde un 14 % contra DEF 6. Contra el gólem (DEF 10, núcleo ×1,5) una ligera de
-agua hace 4,4 y una alta 38. Así la potencia deja de ser «más caro y más grande» y pasa a ser «lo que hace falta contra
+viento hace 4,4 y una alta 38. Así la potencia deja de ser «más caro y más grande» y pasa a ser «lo que hace falta contra
 lo blindado». El suelo del 20 % evita que un hechizo útil quede en 0.
 
 ---
@@ -194,3 +206,29 @@ del rayo y la congelación del hielo son su valor extra, como la quemadura del f
 | Golpe F | `Combate3D.recibir_golpe_cuerpo`, `GolpeCuerpo` |
 | Previsión del indicador | `PrevisionHechizo.prever` |
 | Pruebas | `herramientas/prueba_dano_tinta.gd` |
+
+---
+
+## 7. Daño medido contra enemigos que se mueven (01/01/2027)
+
+Con `herramientas/medir_dano_vivos.gd` en `PruebaArenaCombate`, sin ventana, 6 repeticiones por receta, enemigo y modo, ventana de 6 s, con lo encendido
+de serie ese día (haz de 2 casillas, suelo que avanza, balance R1–R5). Es la media de lo que pierde el enemigo: incluye las quemaduras y la llama, no solo el
+impacto. Modo «vivo» (la IA sigue). «Tres» = tres guerreros juntos, daño sumado. El guerrero tiene 50 de vida.
+
+| Receta | Tinta | Fuego · guerrero | Fuego · arquero | Fuego · tres | Agua · guerrero |
+|---|---|---|---|---|---|
+| Toque | 4 | 39,2 | 0 (no llega) | 73,5 | 11,2 |
+| Flecha | 10 | 38,9 | 41,2 | 36,9 | 11,2 |
+| Haz | 8 | 29,2 | 0 (no llega) | 29,2 | 11,2 |
+| Muro | 8 | 6,7 (le da 2 de 6) | 0 | 34,2 | 5,6 |
+| Suelo | 11 | 25,7 | 0 | 68,5 | 11,2 |
+| Flecha + Carga | 20 | 43,5 | 39,8 | 43,1 | 17,8 |
+| Haz + Carga | 18 | 35,8 | 0 (no llega) | 35,8 | 17,8 |
+| Suelo + Flecha | 23 | 29,2 | 19,5 (4 de 6) | 87,6 | 11,2 |
+
+Con el enemigo ya encima de un Muro o un Suelo (modo «dentro»): fuego 29,2; agua 11,2.
+
+- Ningún lanzamiento ligero mata a un guerrero: con fuego hacen falta 2 flechas, toques o haces; con agua, 5.
+- El haz corto no alcanza al arquero, que se planta a unas 2,6 casillas.
+- **Ya no vale** la tabla del §1.1 de `REPASO_ENEMIGOS_Y_DANO_2026-12-27.md` (flecha de fuego 139): es de antes del tope de la llama (R1).
+- **Sin medir:** tierra, haz que gira mientras se sostiene, combinaciones con Rebote o Buscar, escudos, y el Canouro (`medir_canouro_formas.gd` no se ha pasado).

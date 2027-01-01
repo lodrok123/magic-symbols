@@ -254,6 +254,8 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	if muerto or hechizo == null or en_bloque:
 		return
 	var acc: String = accion_elemento(hechizo.elemento)
+	if acc != "":                                               # los golpes normales ya los apunta `golpe_goblin`
+		PlayLog.event("golpe_limo", {"elemento": hechizo.elemento, "accion": acc, "enemigo": nombre, "glifos": PlayLog.glifos_de(hechizo)})
 	match acc:
 		"":
 			super(hechizo, direccion)
