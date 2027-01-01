@@ -122,6 +122,12 @@ void fragment() {
 ##  - MATCAP: textura de esfera PROCEDURAL (`textura_matcap()`, un lóbulo suave arriba-izquierda; ver su comentario) indexada por la normal en espacio de
 ##    vista. Se suma como emisión proporcional al color (no lava el color) con `matcap_intensidad`: el brillo ancho de plástico de juguete.
 ##  - `plano` = 1 (modo_luz 0 del laboratorio): sin luz, sin matcap, color puro (equivale al UNSHADED de antes).
+##  - RECOLOR (1/1/2027, habitantes): el pelo y la piel de `jugadora_intermedia` van en la MISMA textura y no se separan por superficie: las superficies
+##    `pelo_*` son «lo que tapa cada capucha» (llevan las orejas) y el flequillo va en la superficie `piel`. Teñir por superficie dejaba el flequillo naranja
+##    sobre una melena castaña y las orejas grises. Se separan por COLOR del texel, medido en la textura (en lineal): pelo, saturación 0,88–0,90 y valor
+##    0,5–0,85; piel, saturación 0,40–0,60 y valor > 0,9; blancos (ojo, ropa interior), saturación < 0,2; iris, valor < 0,2. Entre pelo y piel solo hay un
+##    0,7 % de texels (colorete y labios), que se quedan casi como están. El pelo toma `color_pelo` conservando el claroscuro de los mechones (valor / 0,76),
+##    así que vale cualquier color, también más claro que el original (rubio, cano). Lo pone `Pj3D.colorear`; con `recolor` = 0 nada cambia.
 const CODIGO_JUGUETE: String = """
 shader_type spatial;
 render_mode cull_back, specular_disabled, diffuse_lambert;
@@ -137,8 +143,21 @@ global uniform vec4 amb_sombra_pers;   // lo que llega a la sombra del personaje
 uniform float piso_sombra : hint_range(0.0, 1.0) = 0.3;
 uniform float brillo_luz : hint_range(0.3, 1.5) = 0.85;
 uniform float plano = 0.0;
+// 1/1/2027 (habitantes, Complexion): color de pelo y tono de piel POR TEXEL. Apagado (recolor = 0) el shader hace lo de siempre.
+uniform float recolor = 0.0;
+uniform vec4 color_pelo : source_color = vec4(0.0);     // a = cuánto sustituye al color del pelo de la textura (0 = el suyo)
+uniform vec3 tinte_piel : source_color = vec3(1.0);     // multiplica la piel
 void fragment() {
 	vec4 t = tiene_tex ? texture(albedo_tex, UV) : vec4(1.0);
+	if (recolor > 0.0) {
+		float mx = max(t.r, max(t.g, t.b));
+		float mn = min(t.r, min(t.g, t.b));
+		float sat = mx > 0.001 ? (mx - mn) / mx : 0.0;
+		float es_pelo = smoothstep(0.72, 0.82, sat) * smoothstep(0.25, 0.40, mx);
+		float es_piel = smoothstep(0.25, 0.38, sat) * (1.0 - smoothstep(0.62, 0.75, sat)) * smoothstep(0.5, 0.7, mx);
+		t.rgb = mix(t.rgb, color_pelo.rgb * clamp(mx / 0.76, 0.5, 1.3), es_pelo * color_pelo.a * recolor);
+		t.rgb = mix(t.rgb, t.rgb * tinte_piel, es_piel * recolor);
+	}
 	vec3 col = t.rgb * albedo_color.rgb;
 	vec2 mc = NORMAL.xy * vec2(0.5, -0.5) + 0.5;
 	float hl = texture(matcap, mc).r;
@@ -219,6 +238,13 @@ static func copiar_estado(base: StandardMaterial3D, m: ShaderMaterial) -> void:
 	m.set_shader_parameter("emision", base.emission)
 	m.set_shader_parameter("emision_energia", base.emission_energy_multiplier if base.emission_enabled else 0.0)
 	m.set_shader_parameter("plano", 1.0 if base.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED else 0.0)
+
+
+## Color de pelo y tono de piel por texel (ver RECOLOR arriba). `pelo` con alfa 0 deja el pelo de la textura; `piel` blanco deja la piel como está.
+static func recolorear(m: ShaderMaterial, pelo: Color, piel: Color) -> void:
+	m.set_shader_parameter("recolor", 1.0 if (pelo.a > 0.0 or not piel.is_equal_approx(Color.WHITE)) else 0.0)
+	m.set_shader_parameter("color_pelo", pelo)
+	m.set_shader_parameter("tinte_piel", Vector3(piel.r, piel.g, piel.b))
 
 
 ## Hace que un StandardMaterial3D marque la plantilla igual que el material de juguete (ver PLANTILLA). Para lo que el personaje lleva y NO pasa

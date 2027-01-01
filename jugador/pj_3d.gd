@@ -291,7 +291,23 @@ const MODELO_DE: Dictionary = {
 	# Sin entrada aquí el id carga el GLB de su mismo nombre.
 }
 
+## HABITANTES (1/1/2027, Pablo: «dos cuerpos, reutiliza jugadora_intermedia»). Un personaje que lleva el CUERPO de otro: su GLB y TODOS sus ajustes de
+## animación, postura y ropa (las tablas de este archivo se leen con `id`, que al cargar pasa a ser el id del cuerpo), pero no su PAPEL: ni su equipo
+## (Equipo3D.EQUIPO), ni su ropa de serie (ROPA_POR_DEFECTO, ROPA_FIJA), ni su rol visual. Esos se buscan con `personaje`, el id que se pidió a `cargar`.
+## Sin esto, un vecino con el cuerpo de la jugadora nacería con el grimorio al cinto, el atuendo de viaje y la silueta de «tapada» de la jugadora.
+## Para el resto de personajes `personaje` == `id` y nada cambia.
+const CUERPO_DE: Dictionary = {
+	"habitante_mujer": "jugadora_intermedia",
+	"habitante_varon": "jugadora_intermedia",
+}
+## La FORMA que se le da a la malla del cuerpo y de cada prenda al cargarla (personaje -> forma). «varon» = FormaVaron (jugador/forma_varon.gd): la misma
+## deformación del espacio para la piel y para la ropa, así una prenda encajada para la mujer le vale al varón sin volver a encajarla.
+const FORMA_DE: Dictionary = {
+	"habitante_varon": "varon",
+}
+
 var id: String = ""
+var personaje: String = ""                         ## el id pedido a `cargar` (ver CUERPO_DE); igual que `id` salvo en los habitantes
 var proporcion: ProporcionChibi = null
 ## 12/11 (Pablo: «déjala con el modo 0, que se ven los colores más vivos» y, con la lámina de enemigos, «me gusta más con luz plana»): TODOS los personajes
 ## cargan en luz plana (0 = sin sombreado ni rim; 1 = luz suave por píxel). La L del juego que alternaba ya no existe (prueba_test2); el laboratorio y las
@@ -356,6 +372,10 @@ const IDS_JUGADORA: Array = ["woodland_wanderer", "chibi_elf", "chibi_test", "ju
 const ROPA_POR_DEFECTO: Dictionary = {
 	"jugadora_base": ["tunica", "capa_verde", "capucha_verde"],
 	"jugadora_intermedia": ["tunica_campana_int", "capelina_campana_int"],      # 3/12: el atuendo de viaje de la jugadora nueva (túnica de campana y capelina)
+	# 1/1/2027: los habitantes nacen con camisa, pantalón y botas (el cuerpo es un cuerpo en ropa interior). No es ropa FIJA: quien los viste
+	# (su oficio) puede quitársela.
+	"habitante_mujer": ["conjunto_int"],
+	"habitante_varon": ["conjunto_int"],
 }
 ## Ropa FIJA (3/12): prendas que el personaje lleva SIEMPRE debajo de todo y que no cuentan como ropa puesta: ni se quitan (`quitar_ropa`), ni salen en
 ## `ropa_puesta` (no se guardan en la partida ni las toca el Vestuario). La jugadora nueva es un cuerpo descalzo en ropa interior: su camisa, pantalón y botas.
@@ -376,7 +396,8 @@ var _huesos_ahora: Dictionary = {}            ## nombre pedido -> índice de hue
 
 
 func cargar(p_id: String) -> bool:
-	id = p_id
+	personaje = p_id
+	id = String(CUERPO_DE.get(p_id, p_id))
 	var ruta: String = "res://arte/modelos/%s.glb" % glb_de(id)
 	if not ResourceLoader.exists(ruta):
 		push_warning("Pj3D: falta %s. Ejecuta poc_25d\\COPIAR_MODELOS.cmd y abre Godot para que lo importe." % ruta)
@@ -387,6 +408,7 @@ func cargar(p_id: String) -> bool:
 		return false
 	_modelo = escena.instantiate() as Node3D
 	add_child(_modelo)
+	_dar_forma(_modelo)
 	_apoyar_en_el_suelo(_modelo)
 	_preparar_materiales(_modelo)
 	_relajar_manos()     # antes de traducir los clips: ClipsFamilia lee el reposo de los dedos (no tienen pista) y así los deja en todos los clips
@@ -430,17 +452,17 @@ func cargar(p_id: String) -> bool:
 	for rol in (RAIZ_ANULADA.get(id, []) as Array):
 		_anular_raiz(String(rol))
 	_crear_proporcion()
-	_equipo = Equipo3D.equipar(id, _modelo)
+	_equipo = Equipo3D.equipar(personaje, _modelo)
 	_marcar_equipo()
-	for prenda in (ROPA_FIJA.get(id, []) as Array):
+	for prenda in (ROPA_FIJA.get(personaje, []) as Array):
 		poner_ropa(String(prenda))
 	vestir_por_defecto()
 	_crear_sombra()
 	set_rol_visual(_rol_por_defecto())
 	set_modo_luz(modo_luz)
 	jugar("idle")
-	if validar_al_cargar and not _validados.has(id):
-		_validados[id] = true
+	if validar_al_cargar and not _validados.has(personaje):
+		_validados[personaje] = true
 		var avisos: PackedStringArray = validar()
 		for a in avisos:
 			push_warning("Pj3D[%s]: %s" % [id, a])
@@ -514,7 +536,8 @@ static func instante_clip(nombre: String) -> float:
 
 ## Id del GLB que carga un personaje (el suyo, o el del que comparte modelo).
 static func glb_de(p_id: String) -> String:
-	return String(MODELO_DE.get(p_id, p_id))
+	var cuerpo: String = String(CUERPO_DE.get(p_id, p_id))
+	return String(MODELO_DE.get(cuerpo, cuerpo))
 
 
 ## Pone la prenda `prenda_id` (arte/modelos/ropa.json, ver Ropa3D) sobre el cuerpo: sigue el esqueleto y por tanto todas las animaciones. true si quedó puesta.
@@ -525,18 +548,44 @@ func poner_ropa(prenda_id: String) -> bool:
 	# 3/12: cada prenda está encajada para UN cuerpo (ropa.json «cuerpo»; sin él, jugadora_base). La del otro cuerpo no se pone: saldría deformada o invisible.
 	if (String(Ropa3D.datos_de(prenda_id).get("cuerpo", "jugadora_base")) == "jugadora_intermedia") != (glb_de(id) == "jugadora_intermedia"):
 		return false
-	return Ropa3D.poner(_modelo, prenda_id, _preparar_materiales) != null
+	return Ropa3D.poner(_modelo, prenda_id, _preparar_prenda) != null
+
+
+## Lo que Ropa3D.poner hace con cada prenda antes de colgarla: darle la forma del cuerpo (FORMA_DE) y los materiales del personaje.
+func _preparar_prenda(nodo: Node3D) -> void:
+	_dar_forma(nodo)
+	_preparar_materiales(nodo)
+
+
+## Da a las mallas con piel de `nodo` (el modelo recién cargado, o una prenda) la forma del cuerpo de este personaje. Antes de `_preparar_materiales`:
+## la malla nueva trae los materiales de la original y las superficies en el mismo orden.
+func _dar_forma(nodo: Node3D) -> void:
+	if String(FORMA_DE.get(personaje, "")) == "varon":
+		FormaVaron.dar_forma(nodo, _esqueleto())
+
+
+## COLOR DE PELO Y TONO DE PIEL del cuerpo (1/1/2027, habitantes): `pelo` sustituye al color del pelo de la textura (alfa 0 = el suyo) y `piel` multiplica
+## la piel (blanco = la suya). Va por texel en el shader de juguete (MaterialPersonaje3D, RECOLOR), solo en las superficies del CUERPO (`piel*`, `pelo*`):
+## la ropa no se toca. Devuelve cuántas superficies coloreó (0 si el personaje no lleva el material de juguete o su cuerpo no es de superficies con nombre).
+func colorear(pelo: Color, piel: Color) -> int:
+	var n: int = 0
+	for e in _juguete:
+		var nombre: String = (e[0] as StandardMaterial3D).resource_name
+		if nombre.begins_with("piel") or nombre.begins_with("pelo"):
+			MaterialPersonaje3D.recolorear(e[1] as ShaderMaterial, pelo, piel)
+			n += 1
+	return n
 
 
 ## Pone la ropa de serie del personaje (ROPA_POR_DEFECTO). La usa `cargar` y, al leer una partida, quien se quede sin nada puesto (3/12: una partida guardada
 ## con la jugadora anterior trae prendas que el cuerpo nuevo no admite).
 func vestir_por_defecto() -> void:
-	for prenda in (ROPA_POR_DEFECTO.get(id, []) as Array):
+	for prenda in (ROPA_POR_DEFECTO.get(personaje, []) as Array):
 		poner_ropa(String(prenda))
 
 
 func quitar_ropa(prenda_id: String) -> void:
-	if (ROPA_FIJA.get(id, []) as Array).has(prenda_id):
+	if (ROPA_FIJA.get(personaje, []) as Array).has(prenda_id):
 		return
 	if _modelo != null:
 		Ropa3D.quitar(_modelo, prenda_id)
@@ -546,7 +595,7 @@ func quitar_ropa(prenda_id: String) -> void:
 func ropa_puesta() -> Array[String]:
 	var res: Array[String] = []
 	if _modelo != null:
-		var fija: Array = ROPA_FIJA.get(id, [])
+		var fija: Array = ROPA_FIJA.get(personaje, [])
 		for p in Ropa3D.puestas(_modelo):
 			if not fija.has(p):
 				res.append(p)
@@ -591,7 +640,7 @@ func reequipar() -> void:
 	for p in _equipo:
 		if is_instance_valid(p) and p.get_parent() is BoneAttachment3D:
 			p.get_parent().free()
-	_equipo = Equipo3D.equipar(id, _modelo)
+	_equipo = Equipo3D.equipar(personaje, _modelo)
 	_marcar_equipo()
 
 
@@ -712,7 +761,7 @@ func apagar_sombra() -> void:
 ## ¿Cuál es el rol visual de este id? La jugadora por prefijo de id; el resto, NPC (Combate3D lo pasa a «enemigo» al equiparse).
 func _rol_por_defecto() -> String:
 	for p in IDS_JUGADORA:
-		if id.begins_with(String(p)):
+		if personaje.begins_with(String(p)):
 			return "jugadora"
 	return "npc"
 
