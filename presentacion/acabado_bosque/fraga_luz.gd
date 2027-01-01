@@ -53,6 +53,10 @@ const SUELO := """
 		base_f*=mix(vec3(.64,.83,1.08),vec3(1.),sol_fraga);
 		vec3 ribazo_f=mix(vec3(.021,.069,.042),vec3(.113,.198,.039),smoothstep(.26,.65,pincel_f+.34*brocha_f));
 		base_f=mix(base_f,ribazo_f*(.79+.69*sol_f),borde_f*.94);
+		// La senda de los bosques de la ruta con la hierba en focos: tierra algo más clara y cálida (senda_f = 0 en los demás).
+		float senda_m=senda_f*smoothstep(.20,.70,texture(lab_mapa,muestra_f).g+.22*(pincel_f-.5))*(1.-.45*borde_f);
+		base_f=mix(base_f,vec3(.50,.31,.12)*(.80+.40*pincel_f+.32*brocha_f),senda_m*.85);
+		EMISSION+=senda_m*vec3(.085,.053,.020)*(.80+.45*pincel_f+.5*brocha_f);
 		float guijo_f=smoothstep(.89,.97,tinta_f)*trazo_f*paso_f;
 		base_f=mix(base_f,vec3(.23,.18,.12)*(.75+.72*sol_f),guijo_f*.52);
 		if(torcido_f){
@@ -183,13 +187,15 @@ func _aplicar(nivel,entorno) -> void:
 		return
 	var sh := Shader.new()
 	var bloque:=("bool santuario_f=true;" if entorno else RUTA)+SUELO
-	var codigo:=suelo.shader.code.replace("shader_type spatial;","shader_type spatial; uniform float sol_fraga = 0.; uniform bool torcido_f=false;").replace(marca,bloque+marca)
+	var codigo:=suelo.shader.code.replace("shader_type spatial;","shader_type spatial; uniform float sol_fraga = 0.; uniform bool torcido_f=false; uniform float senda_f = 0.;").replace(marca,bloque+marca)
 	if nivel.nivel=="BosqueCabana":
 		codigo=codigo.replace("shader_type spatial;","shader_type spatial; uniform vec2 centro_casa;").replace("ALBEDO = col * brillo",PATIO+"ALBEDO = col * brillo")
 		codigo=codigo.replace("NORMAL_MAP_DEPTH = fuerza *","NORMAL_MAP_DEPTH = mix(1.,.09,suelo_casa) * fuerza *")
 	sh.code=codigo
 	if entorno:entorno.santuario = sh
 	suelo.shader = sh
+	if nivel.has_method("foco_en") and not nivel.focos().is_empty():
+		suelo.set_shader_parameter("senda_f",1.)
 	if nivel.nivel=="BosqueCabana":
 		var hogar=nivel.find_child("*cab_casa",true,false)
 		if hogar:

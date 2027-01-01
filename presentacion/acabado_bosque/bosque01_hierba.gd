@@ -1,15 +1,18 @@
 extends "res://presentacion/camara_perspectiva_3d.gd"
-## 31/12/2026 · LA HIERBA EN FOCOS DEL BOSQUE 01 (Pablo: «vestir la de ahora con las bondades del rehecho»). Solo cuelga de `escenas/PruebaBosque01Prototipo01.tscn`:
-## los demás bosques no cambian. Las líneas `; focos_hierba x,y,radio …` del mapa (en casillas) dicen dónde hay hierba; fuera de ellas, suelo despejado.
+## 31/12/2026 · LA HIERBA EN FOCOS DE LOS BOSQUES (Pablo: «vestir la de ahora con las bondades del rehecho»; 1/1/2027: «en ambos bosques, distribuir la hierba por secciones»). Cuelga de
+## `escenas/PruebaBosque01Prototipo01.tscn` y `escenas/PruebaBosqueProto02.tscn`: los demás bosques no cambian, y un mapa sin la línea sigue como siempre. Las líneas `; focos_hierba x,y,radio …` del mapa (en casillas) dicen dónde hay hierba; fuera de ellas, suelo despejado.
 ## Los focos mandan sobre las briznas, el tinte del suelo y las flores de `Hierba3D` (todo sale del campo de matas) y también sobre las matas cortas y las flores de la
-## capa de riqueza, y sobre las matas y flores del pintado V9 (`presentacion/acabado_bosque/pintado/hierbas.gd` y `flora.gd`, que preguntan `foco_en` y es lo que más se ve).
+## capa de riqueza, sobre las matas y flores del pintado V9 (`presentacion/acabado_bosque/pintado/hierbas.gd` y `flora.gd`, que preguntan `foco_en` y es lo que más se ve)
+## y sobre las flores y helechos del sotobosque (`presentacion/acabado_bosque/sotobosque.gd`).
 ## Rocas, troncos y restos de ruina siguen como siempre. Qué arde o esconde (`v`) no cambia.
 
 const ORILLA: Vector2 = Vector2(0.7, 1.55)       ## el foco va de lleno a nada entre estas fracciones de su radio
+const FOCO_EN_SENDA: float = 0.12
 const RUIDO: float = 0.55                        ## y el ruido fino mueve el contorno, para que no sea un círculo
 
 var _focos: Array[Vector3] = []
 var _focos_leidos: bool = false
+var _focos_por_casilla: Dictionary = {}          ## casilla → los focos que llegan a algún punto de ella (foco_en se pide por cada muestra: sin esto recorría todos)
 
 
 class RiquezaEnFocos extends "res://presentacion/riqueza_suelo_3d.gd":
@@ -37,15 +40,37 @@ func focos() -> Array[Vector3]:
 					var v: PackedFloat64Array = t.split_floats(",")
 					if v.size() == 3:
 						_focos.append(Vector3(v[0], v[1], v[2]))
+		_indexar_focos()
 	return _focos
+
+
+## Más allá de `radio × (ORILLA.y + RUIDO / 2)` un foco vale 0 sea cual sea el ruido: solo se apunta en las casillas que toca.
+func _indexar_focos() -> void:
+	for f in _focos:
+		var centro := Vector2(f.x, f.y)
+		var alcance: float = f.z * (ORILLA.y + RUIDO * 0.5)
+		for y in range(floori(centro.y - alcance), floori(centro.y + alcance) + 1):
+			for x in range(floori(centro.x - alcance), floori(centro.x + alcance) + 1):
+				if centro.distance_to(centro.clamp(Vector2(x, y), Vector2(x + 1, y + 1))) > alcance:
+					continue
+				var k := Vector2i(x, y)
+				if not _focos_por_casilla.has(k):
+					_focos_por_casilla[k] = []
+				_focos_por_casilla[k].append(f)
 
 
 ## Cuánto foco hay en un punto (en casillas): 0 = despejado, 1 = corazón de un foco.
 func foco_en(c: Vector2) -> float:
+	focos()
+	var cerca: Array = _focos_por_casilla.get(Vector2i(floori(c.x), floori(c.y)), [])
+	if cerca.is_empty():
+		return 0.0
 	var fino: float = (_vruido(c / TAM_MATA_FINA, 12) - 0.5) * RUIDO
 	var mejor: float = 0.0
-	for f in focos():
+	for f: Vector3 in cerca:
 		mejor = maxf(mejor, 1.0 - smoothstep(ORILLA.x, ORILLA.y, c.distance_to(Vector2(f.x, f.y)) / f.z + fino))
+	if _letra(Vector2i(floori(c.x), floori(c.y))) == "g":
+		mejor *= FOCO_EN_SENDA               # el centro de la senda queda limpio: los corros le hacen de borde
 	return mejor
 
 

@@ -5,12 +5,26 @@ var st := SurfaceTool.new()
 var up := Vector3.UP
 var tint := 1.0
 
-const FUERA_DE_FOCO := 0.30
+const FUERA_DE_FOCO := 0.04
 
-## 31/12/2026: si el bosque lleva la hierba EN FOCOS (solo el 01 de la ruta: `presentacion/acabado_bosque/bosque01_hierba.gd`), matas y flores salen en los focos y apenas fuera. No gasta `rng`: lo demás queda donde estaba.
+## 31/12/2026: si el bosque lleva la hierba EN FOCOS (los mapas con `; focos_hierba`: `presentacion/acabado_bosque/bosque01_hierba.gd`), matas y flores salen en los focos y apenas fuera. No gasta `rng`: lo demás queda donde estaba.
 func brota(scene, p:Vector3)->bool:
-	if not scene.has_method("foco_en"):return true
+	if not scene.has_method("foco_en") or scene.focos().is_empty():return true
 	return fposmod(sin(p.x*12.9898+p.z*78.233)*43758.5453,1.0)<maxf(scene.foco_en(Vector2(p.x,p.z)/2.3),FUERA_DE_FOCO)
+
+## Con la hierba en focos, cada corro se llena por dentro (fuera casi no queda nada, y sin esto algunos se veían pobres). Deja `rng` como estaba: lo demás no se mueve.
+const CORRO_DESDE := 0.45
+const CORRO_MATAS := 2
+func _corro(scene, p:Vector3, cielo:float)->void:
+	if not scene.has_method("foco_en") or scene.focos().is_empty():return
+	var f:float=scene.foco_en(Vector2(p.x,p.z)/2.3)
+	if f<CORRO_DESDE:return
+	var estado:=rng.state
+	rng.seed=hash(Vector2i(roundi(p.x*100.),roundi(p.z*100.)))
+	if rng.randf()<f*.8:
+		var color:=Color("568040").lerp(Color("c3cd58"),rnd(.1,.83)*cielo)
+		for j in CORRO_MATAS:tuft(p+delta(rnd(.02,.30)),rnd(.17,.36)*lerpf(.7,1.,f),color)
+	rng.state=estado
 
 func rnd(a:float,b:float)->float:
 	return rng.randf_range(a,b)
@@ -171,6 +185,7 @@ func grow(scene,fields:Dictionary,first:Vector2i,paso:int,anchors:Dictionary,win
 					stem7(p.lerp(tip,.54),tip+delta(.12),.012,.003,Color("726042"))
 					for j in 6:leaf(p+delta(.26)+up*.01,delta(.135),.043,Color("c48632"),.018)
 				elif planta and prox.g>.1:tuft(p,.095,color)
+				_corro(scene,p,sky.g)
 	st.set_material(windmat)
 	var mesh7:=MeshInstance3D.new()
 	if hay_hojas:

@@ -294,7 +294,7 @@
 ; 31/12/2026: LA HIERBA EN FOCOS (x,y,radio en casillas; presentacion/acabado_bosque/bosque01_hierba.gd). Bordes, pies de árbol, santuarios y orillas; camino y salas de puzle despejados.
 ; focos_hierba 15,83,1.3 15,88,1.4 19.5,89,1.1 17.5,81.5,1.2 24,81.5,1.1 25.5,89,0.9 33.5,81,1.2 33.5,87,1.4
 ; focos_hierba 21,68.5,1.2 21,74,1.3 30.5,69,1.1 30.5,74.5,1.3 26,68,0.9 25,75,0.9
-; focos_hierba 6,65,1.1 7,59,1.0 5.5,62,0.9 12,57.5,1.0 9,66,1.0 13,64.5,0.8
+; focos_hierba 6,65,1.1 7,59,1.0 5.5,62,0.9 12,57.5,1.0 8.5,60.8,1.1 12.6,63.3,1.0 9,66,1.0 13,64.5,0.8
 ; focos_hierba 25,65.5,0.9 34,65.5,1.0 34,60.5,0.8 15.5,55.5,0.9 21,50.5,0.9 28.5,56,1.0 34,55.5,1.1
 ; focos_hierba 19,45.5,0.9 27.5,46.5,1.1 34.5,46.5,1.2 30.5,50,1.0 34.5,49.5,1.0
 ; focos_hierba 13.5,37.5,1.2 13.5,43.5,1.3 22.5,43,0.9 18,37,0.8 27,37.5,1.0 35.5,42,1.2 37,39,1.0 30,42,0.9
@@ -303,3 +303,16 @@
 ; focos_hierba 15.5,8.5,1.2 23.5,16,1.2 15.5,15.5,1.0 23,8.5,0.9 31,4.5,1.1 36.5,8.5,1.2 36.5,4,1.0
 ; focos_hierba 37.5,10.5,0.9 37.5,15,0.8 26,33.5,0.8 36,33.5,0.9 30,67.5,0.8
 ; focos_hierba 17.5,9.5,1.0 22.5,13.5,0.9 19,15,0.8 22,73,0.9 27,71.5,1.0 25.5,77,0.9
+; 1/1/2027 (Pablo: «que el jugador tenga que buscarlos»): una zona de recolectables por claro, lejos de enemigos y de piezas de puzle; se sortea en cada carga (mundo/recolectables_azar.gd).
+; pieza rec_zona_lugar_laxe_laberinto zona_recolectables 12 30 bioma=bosque min=2 max=2 rebrota=90 sitios=12,30+11,26+14,24+11,28
+; pieza rec_zona_claro_0 zona_recolectables 34 89 bioma=bosque min=2 max=2 rebrota=90 sitios=34,89+27,83+34,86+29,83
+; pieza rec_zona_pz_b1_antorchas_tronco zona_recolectables 35 65 bioma=bosque min=2 max=4 rebrota=90 sitios=35,65+31,60+27,60+32,65+25,65+34,60+28,65+29,60+25,60+30,65
+; pieza rec_zona_pz_braseros_premio zona_recolectables 33 55 bioma=bosque min=2 max=4 rebrota=90 sitios=33,55+28,55+34,51+28,51+31,51+31,55+34,53+28,53+31,53
+; pieza rec_zona_pz_b1_piedra_muro zona_recolectables 15 57 bioma=bosque min=2 max=4 rebrota=90 sitios=15,57+11,65+17,65+7,65+14,65+21,57+21,61+15,61+5,62+5,59
+; pieza rec_zona_pz_b1_tres_braseros zona_recolectables 21 27 bioma=bosque min=2 max=4 rebrota=90 sitios=21,27+25,27+24,34+27,34+27,30+19,31+23,31+23,27+19,27+27,28
+; pieza rec_zona_pz_contrafuego zona_recolectables 25 18 bioma=bosque min=2 max=4 rebrota=90 sitios=25,18+27,21+19,21+19,24+27,24+24,24+22,25+27,19+25,22
+; pieza rec_zona_pz_b1_antorcha_oculta zona_recolectables 8 11 bioma=bosque min=2 max=4 rebrota=90 sitios=8,11+2,20+5,20+8,20+11,11+2,15+3,11+7,15+13,15+11,20
+; pieza rec_zona_pz_b1_doble_rebote zona_recolectables 9 2 bioma=bosque min=2 max=3 rebrota=90 sitios=9,2+12,2+6,2+5,5+11,8+8,9+5,7
+; pieza rec_zona_pz_ds_puente_torcido zona_recolectables 27 45 bioma=bosque min=2 max=3 rebrota=90 sitios=27,45+27,48+35,46+32,48+35,49+29,49+30,47
+; pieza rec_zona_fr_cementerio zona_recolectables 25 89 bioma=bosque min=2 max=4 rebrota=90 sitios=25,89+17,89+21,89+25,80+23,86+23,83+26,86+23,89+19,89+25,82
+; pieza rec_zona_pz_cu_vallecito zona_recolectables 37 40 bioma=bosque min=2 max=4 rebrota=90 sitios=37,40+29,40+25,40+33,40+30,36+27,40+31,40+35,40+37,38+35,38

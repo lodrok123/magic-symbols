@@ -5,11 +5,11 @@ var st := SurfaceTool.new()
 var up := Vector3.UP
 var tint := 1.0
 var moss
-const FUERA_DE_FOCO := 0.30
+const FUERA_DE_FOCO := 0.04
 
-## 31/12/2026: si el bosque lleva la hierba EN FOCOS (solo el 01 de la ruta: `presentacion/acabado_bosque/bosque01_hierba.gd`), matas y flores salen en los focos y apenas fuera. No gasta `rng`: lo demás queda donde estaba.
+## 31/12/2026: si el bosque lleva la hierba EN FOCOS (los mapas con `; focos_hierba`: `presentacion/acabado_bosque/bosque01_hierba.gd`), matas y flores salen en los focos y apenas fuera. No gasta `rng`: lo demás queda donde estaba.
 func brota(scene, p:Vector3)->bool:
-	if not scene.has_method("foco_en"):return true
+	if not scene.has_method("foco_en") or scene.focos().is_empty():return true
 	return fposmod(sin(p.x*12.9898+p.z*78.233)*43758.5453,1.0)<maxf(scene.foco_en(Vector2(p.x,p.z)/2.3),FUERA_DE_FOCO)
 
 func rnd(a:float,b:float)->float:

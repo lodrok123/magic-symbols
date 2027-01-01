@@ -20786,3 +20786,15 @@ Pablo, sobre las cuatro láminas: «si aceptado vamos a preparar la prueba». No
 - **Arreglado para todos:** en la ceremonia del agua, Esc abría la pausa en vez de saltarla. Ahora cuelga del nivel y le llega antes.
 - **Pruebas, 0 fallos:** `prueba_leccion_agua` (84), `prueba_hoja_cosida` (65), `prueba_agua_ceremonia` (40), `prueba_sumicio_agua` (70), `prueba_encargo_marimanta`, `prueba_sumicio_guardias`, `prueba_recorrido_sumicio`, `prueba_corrales_sumicio` y `prueba_compila`. Las tres primeras admiten `-- solo=<parte>` para correr por partes a la vez.
 - **SIN JUGAR ni oír.** Se ve en `tools\probar_leccion_agua.cmd [torre|corral|camino|hoja]`; F6 reinicia, F7 pasa a la siguiente. Flojo: el cerdo se desliza hasta el agua sin que se haya visto andar; en la hoja, el diálogo tapa a Marimanta y el nido se sale de su ficha.
+
+## 01/01/2027 · Bosques 01 y 02: hierba por secciones, camino y recolectables
+
+Pablo: «En ambos bosques, distribuir la hierba por secciones en vez de repartida por todo el escenario», «un camino de tierra con un guiado sutil por el camino principal» y «objetos recolectables, aqui podemos aprovechar y hacerlos procedural para que jugador tenga que buscarlos».
+
+- **Hierba:** el Bosque 02 usa ya las líneas `; focos_hierba` del 01 (162 focos; el 01, 74). En el 01 seguía saliendo un 30 % fuera de los focos: ahora, un 4 % (`FUERA_DE_FOCO`), y los corros son más densos por dentro. El sotobosque sigue también los focos. Un mapa sin esa línea no cambia.
+- **Camino del 02:** tierra seguida de la entrada a la mano roja y a la muralla; los ramales, a una casilla. La senda se pinta más clara y cálida (`senda_f` en `fraga_luz.gd`, solo con focos), sin luces. En tres cruces, un tocón o unas flores al borde del lado bueno.
+- **Recolectables:** zonas `zona_recolectables`: 12 en el 01 (100 sitios, salen de 24 a 42) y 20 en el 02 (171, de 39 a 71). Se sortean en cada carga.
+- **Ojo:** un recolectable para un hechizo. Uno en la línea de tiro del camposanto rompía una prueba; por eso van a 4 casillas o más de enemigos y apartados de las piezas de puzle. No se han comprobado todas las líneas de tiro.
+- **Nombres:** cinco zonas del 02 llevaban el nombre de puzles ya retirados; ahora `pz_poza`, `pz_cornisa`, `pz_corredoira`, `pz_tocones` y `pz_tres_braseros`.
+- **Pruebas:** 0 fallos en `prueba_nivel_ruta` (B1, 53; B2, 75), `prueba_bosques_secciones` (34), `prueba_recolectables_azar` (81), `prueba_reparto_cofres` (54), `prueba_cuestas_bosques` (48) y `prueba_compila`. `prueba_bosque01_prototipo`, 0 fallos y los dos errores ya apuntados de MS-1067. Con 1 fallo de antes: `prueba_camino_transitable` del B1 y `prueba_bosque02_prototipo` (MS-1068).
+- **SIN JUGAR.** Se ve en `tools\probar_bosques_secciones.cmd` (con `2`, el Bosque 02). Capturas de antes y después en `output/bosques_secciones/`. Lo flojo: donde la senda es muy ancha (o posto abandonado) casi todo es tierra y guía menos; los fps, sin medir.
