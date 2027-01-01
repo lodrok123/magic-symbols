@@ -1,6 +1,6 @@
 """GENERA un modelo 3D en Meshy a partir de una o varias imágenes, por su API, y baja el .glb.
 
-    python3 herramientas/rig/meshy_generar.py <salida.glb> <imagen> [<imagen> ...] [--caras N] [--inteligente N] [--pose a-pose] [--sin-textura]
+    python3 herramientas/rig/meshy_generar.py <salida.glb> <imagen> [<imagen> ...] [--caras N] [--inteligente N] [--pose a-pose] [--textura 4k] [--sin-textura]
 
 Una imagen: «image to 3D». De dos a cuatro (frente, lado, espalda): «multi-image to 3D», todas del mismo objeto.
 `--caras N`: Meshy rehace la malla a unos N triángulos (una prenda: 20000). Sin ello baja la malla densa, que es lo que quiere
@@ -15,6 +15,9 @@ lámina: doce cabezas separadas y con volumen (24 cm de fondo), como las de la w
 La clave: en una sesión de la nube la pone el entorno (un «network secret» para api.meshy.ai; el guion no la ve). En un ordenador,
 en la variable MESHY_API_KEY. Cada modelo con textura cuesta 30 créditos de la cuenta (1/1/2027, modelo «latest»).
 
+`--textura 2k|4k|8k` (1/1/2027): el lado de la textura. Sin ello, 2k (2048). **4k cuesta lo mismo que 2k** (30 créditos) y 8k, 35
+(docs.meshy.ai, precios del 1/1/2027). Para un LOTE de muchas piezas es lo que manda: la textura es UNA para todo el lote, y con trece
+piezas a 2k tocan a unos 570 px cada una; a 4k, al doble.
 Imprime el id de la tarea nada más lanzarla: si el guion se corta, `--seguir <id> [--varias]` la retoma sin volver a pagar.
 """
 import base64
@@ -59,7 +62,7 @@ def como_dato(ruta: str) -> str:
 
 def main() -> None:
     a = sys.argv[1:]
-    opciones = {"caras": 0, "inteligente": 0, "pose": "", "textura": True, "seguir": "", "varias": False}
+    opciones = {"caras": 0, "inteligente": 0, "pose": "", "textura": True, "seguir": "", "varias": False, "lado_textura": ""}
     resto = []
     i = 0
     while i < len(a):
@@ -71,6 +74,8 @@ def main() -> None:
             opciones["pose"] = a[i + 1]; i += 2
         elif a[i] == "--seguir":
             opciones["seguir"] = a[i + 1]; i += 2
+        elif a[i] == "--textura":
+            opciones["lado_textura"] = a[i + 1]; i += 2
         elif a[i] == "--sin-textura":
             opciones["textura"] = False; i += 1
         elif a[i] == "--varias":
@@ -95,6 +100,8 @@ def main() -> None:
                            "target_polycount": opciones["inteligente"], "should_remesh": False})
         if opciones["pose"]:
             cuerpo["pose_mode"] = opciones["pose"]
+        if opciones["lado_textura"] and opciones["textura"]:
+            cuerpo["texture_resolution"] = opciones["lado_textura"]
         if varias:
             cuerpo["image_urls"] = [como_dato(r) for r in imagenes]
         else:

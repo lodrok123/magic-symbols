@@ -1,0 +1,1 @@
+cantera_vestido,cazadora_vestido,constructora_sobrevestido,constructora_vestido_lino,custodia_vestido,ganadera_vestido,hilandera_vestido,maestra_tunica,maestra_vestido,minera_vestido,viajera_vestido,herrera_mandil,agricultora_delantal

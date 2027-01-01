@@ -1,0 +1,1 @@
+agricultora_cesta,agricultora_hoz,artista_pandereta,cantera_martillo,herrera_martillo,constructora_planos,constructora_escuadra,ganadera_cayado,hilandera_huso,hilandera_ovillo,maestra_libro,minera_farol,viajera_catalejo

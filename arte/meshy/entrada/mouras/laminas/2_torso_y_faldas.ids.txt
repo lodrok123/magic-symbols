@@ -1,0 +1,1 @@
+agricultora_blusa,artista_blusa,orfebre_blusa,herrera_camisa,artista_corpino,orfebre_corpino,agricultora_falda,artista_falda,herrera_falda,orfebre_falda,cantera_pantalones,minera_pantalones,hilandera_delantal

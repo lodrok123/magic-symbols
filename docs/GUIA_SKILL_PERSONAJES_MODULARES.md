@@ -276,3 +276,20 @@ description: Crea cuerpos y prendas para los habitantes de Terra Fina a partir d
 Para que sea una skill de verdad y no un documento, le faltan dos cosas que conviene hacer al crearla: mover a
 `scripts/` de la skill un lanzador único (`personaje.sh cuerpo|prenda|armario|alta …`) que encadene los pasos de arriba, y tres
 casos de prueba con su lámina esperada (este varón, el mandil y el armario pasado), para saber si un cambio la estropea.
+
+## J. Muchos oficios a la vez: láminas compuestas por tipo (las mouras, 1/1/2027)
+
+Pablo trajo trece oficios con sus seis piezas ya recortadas: «agrupemos lo máximo posible para ahorrar créditos».
+
+1. **Se paga la lámina, no la pieza.** Una generación cuesta 30 créditos con una pieza o con trece. 78 piezas: 6 láminas de trece
+   (180 créditos) en vez de 13 de seis (390).
+2. **Componer:** `arte/meshy/componer_lamina.py <laminas.json>` toma un recorte por pieza, le quita el fondo rellenando desde los bordes
+   (una blusa clara no se confunde con el fondo) y las pega en cuadrícula sobre un fondo liso. Cuadrada (4×4): si Meshy encuadra la
+   imagen en un cuadrado, una lámina apaisada desperdicia la mitad.
+3. **Agrupar por tipo, no por oficio:** las de un tipo se colocan con el mismo modo de `colocar_kit.py`, y lo que no es ropa (los
+   objetos de mano) queda en una lámina que puede esperar.
+4. **Textura a 4K** (`meshy_generar.py --textura 4k`): cuesta lo mismo que a 2K y es lo único que se reparte entre las piezas del lote.
+5. **Los ids los escribe el compositor** (`<lámina>.ids.txt`) contando las cajas como `separar_lamina.py`: un par de botas separadas
+   son dos (`_a`, `_b`); unos zapatos que se solapan en el dibujo, una.
+6. **Trece por lámina es lo probado** (la lámina del bosque, 13; las caras, 12). Antes de gastar en todas, una de prueba.
+

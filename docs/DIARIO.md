@@ -18168,3 +18168,19 @@ lámina de vestidos. También ve generando distintos tonos de piel tomando de ba
   corpiño, túnica de campana, capelina, mandil, pañuelo y mantón). Cargar una silueta por primera vez cuesta medio segundo.
 - **Visto de paso, sin tocar:** el conjunto del varón tiene agujeros en el cuello y el cinturón de la camisa, de cerca.
 
+## 1/1/2027 (noche, 10) — Vestuario de las mouras: láminas compuestas, sin generar
+
+Pablo: «te he preparado conceptos para vestuario de cada profesión. Yo los agruparía en láminas de 6 para ahorrar créditos (agrupemos
+lo máximo posible para ahorrar los créditos)». Un zip con trece oficios de mujer: lámina de concepto, tres vistas y seis piezas sueltas.
+
+- **`arte/meshy/entrada/mouras/`:** los trece conceptos, los 78 recortes y `laminas.json`, que los reparte en **seis láminas de trece,
+  por tipo** (vestidos, torso y faldas, capas y cintos, calzado, piezas puestas, objetos de mano). 180 créditos en vez de 390.
+- **`arte/meshy/componer_lamina.py` (nuevo):** compone las láminas desde los recortes y escribe los ids para partir el lote.
+- **`arte/meshy/separar_lamina.py`:** `cajas_en_orden()` sale de `cajas_lamina()` para que el compositor cuente las cajas igual. Sin
+  cambio de comportamiento; NO vuelto a probar partiendo un lote.
+- **`herramientas/rig/meshy_generar.py`:** `--textura 2k|4k|8k` (`texture_resolution`). 4K cuesta lo mismo que 2K según
+  docs.meshy.ai; SIN PROBAR: todavía no se ha lanzado ninguna generación con ello.
+- **Sin generar:** la generación de prueba (lámina 1, 30 créditos; saldo 428) no se lanzó: falta el permiso de Pablo.
+- **Dudas abiertas:** si trece piezas por lámina aguantan el bordado (por eso la prueba); un lote denso con textura 4K puede pasar de
+  los 100 MB que admite GitHub por archivo (el del cantero, a 2K, pesa 63).
+
