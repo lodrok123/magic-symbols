@@ -169,6 +169,29 @@ const HUELLAS: String = "res://presentacion/muros_piezas_huellas.res"
 
 @export var activo: bool = true
 
+# Los muros que se rompen (01/01): su modelo crece a la altura de la roca de al lado, se vuelve del gris de las piezas y lleva una jamba a cada
+# lado. Solo se toca lo que se ve: ni la casilla, ni la caja de golpe, ni los golpes que aguanta.
+const ROMPIBLE := "muro_agrietado"             ## el modelo de sillares (objetos/muro_agrietado_3d.gd)
+const JAMBA_ASOMA := 0.15                      ## u que la jamba pasa de la cara de la roca, montada sobre el muro
+const JAMBA_SOBRE := 0.12                      ## u que la jamba pasa de la altura del muro
+const CIERRE_DESDE := 1.1                       ## u desde el centro del paso donde arranca la roca que cierra por dentro
+const CIERRE_LARGO := 0.85                      ## u que se mete en la roca
+const CIERRE_HONDO := 0.4                       ## u de grueso, a media hondura del muro
+const CARA_ROCA := 0.02                        ## casillas que las caras de la roca de un paso quedan dentro de la casilla
+const ALTO_MURO_MIN := 1.85
+const ALTO_MURO_MAX := 2.15
+const MURO_TINTE := Color(0.9, 0.935, 0.975)  ## multiplica su textura ya sin color: el gris y la claridad de la roca (medido en la captura)
+## El de la vagoneta recibe de cara la luz de la sala y salía más claro y pardo que su roca: el suyo, más oscuro y frío (medido en la captura).
+const MURO_TINTE_DE: Dictionary = {Vector2i(5, 25): Color(0.645, 0.735, 0.775)}
+const MURO_BORDE := Color(0.55, 0.57, 0.6)   ## el filo de las celdas al deshacerse
+const MURO_COLOR := 0.08                      ## cuánto del color pardo de su textura se queda (como el "calido" de las piezas)
+
+var rompibles: Array[Vector2i] = []             ## casillas con muro que se rompe
+var muros_vestidos: Array = []                  ## [muro, alto a la vista, escala]
+var _negro: ImageTexture = null
+var _grises: Dictionary = {}                    ## textura de los sillares -> su copia gris
+var _mat_cierre: ShaderMaterial = null
+
 var listo: bool = false
 var nuevos: bool = false
 var raiz: Node3D = null                        ## todo lo nuevo cuelga de aquí
@@ -238,6 +261,7 @@ func _ready() -> void:
 	_relleno_de_roca()
 	_apuntar_lo_de_antes(lugar, pas)
 	_tintar_rocas(lugar)
+	_vestir_rompibles(lugar)
 	poner(true)
 	ms_montaje = Time.get_ticks_msec() - t1
 	listo = true
@@ -292,6 +316,7 @@ func cargar_mapa(texto: String = "") -> void:
 	mapa = PackedStringArray()
 	objetos.clear()
 	salas.clear()
+	rompibles.clear()
 	_anillo.clear()
 	_fondo.clear()
 	for linea in (texto if not texto.is_empty() else FileAccess.get_file_as_string(MAPA)).split("\n"):
@@ -309,6 +334,8 @@ func cargar_mapa(texto: String = "") -> void:
 		elif t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and not ENEMIGOS.has(t[2]):
 			var c := Vector2i(int(t[3]), int(t[4]))
 			objetos[c] = t[1]
+			if t[2] == "muro":
+				rompibles.append(c)
 			for extra in t.slice(5):
 				if extra.begins_with("rieles="):
 					var e: PackedStringArray = extra.trim_prefix("rieles=").split("..")
@@ -576,6 +603,7 @@ func _plan(lugar: Node) -> void:
 	_ajustar_antorchas()
 	_retocar()
 	_calzar_hundidos()
+	_jambas()
 
 
 ## Lo que se estrecha arriba, hundido, deja huecos. El rincón se queda sin brazos: su parte alta no llega hasta las paredes vecinas. Detrás de cada uno van dos paredes, una por cara,
@@ -1058,8 +1086,8 @@ func _sobra_de_vista(tope: float, dist: float, tapa: float, azar: float) -> floa
 ##  - suelo solo al sur (pared de fondo): entera, y se hunde con la cámara al norte.
 func bajada(p: Dictionary) -> Dictionary:
 	var r: Dictionary = {"fija": 0.0, "atras": 0.0, "oscuro": 0.0}
-	if es_exenta(p):
-		return r
+	if es_exenta(p) or (p.get("jamba", false) and (p.mira as Vector2i).x != 0):
+		return r                          # las jambas de los lados no se bajan: cierran el muro que se rompe
 	var tapa: float = TAPA_TABIQUE if es_tabique(casilla_de(p)) else TAPA
 	var c: AABB = caja(p.nodo)
 	var tope: float = c.end.y - Terreno3D.alto_suelo
@@ -1235,6 +1263,141 @@ func _material(color: Texture2D, normal: Texture2D) -> ShaderMaterial:
 	for k in MAT_PIEZAS:
 		m.set_shader_parameter(k, MAT_PIEZAS[k])
 	return m
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Los muros que se rompen: encajados en la roca
+# ---------------------------------------------------------------------------------------------------------------------
+
+## Una jamba a cada lado (donde haya roca) de cada muro que se rompe: un pilar de los nuestros que mira al paso, de toda la hondura del muro,
+## que asoma JAMBA_ASOMA sobre él y se queda cuando se rompe.
+func _jambas() -> void:
+	var S: float = Terreno3D.casilla
+	for c in rompibles:
+		var a := Vector2i(1, 0) if es_muro(c + Vector2i(1, 0)) or es_muro(c + Vector2i(-1, 0)) else Vector2i(0, 1)
+		for lado in [a, -a]:
+			if not es_muro(c + lado):
+				continue
+			var mira: Vector2i = -lado
+			var p := _pieza("cv_pilar_roca", (Vector2(c) + Vector2(0.5, 0.5)) * S, mira, ALTO_PASILLO + JAMBA_SOBRE, -0.05)
+			p["jamba"] = true
+			# La cara: desde el borde de la casilla, lo que la roca de al lado entra en ella más lo que la jamba asoma.
+			var cara: Vector2 = (Vector2(c) + Vector2(0.5, 0.5) + Vector2(lado) * (0.5 - CARA_ROCA - JAMBA_ASOMA / S)) * S
+			var pts: PackedVector2Array = puntos(p)
+			var frente: float = -INF
+			for q in pts:
+				frente = maxf(frente, (q - Vector2(p.x, p.z) * S).dot(Vector2(mira)))
+			var centro: Vector2 = cara - Vector2(mira) * frente
+			if mira.x != 0:
+				p.x = centro.x / S
+			else:
+				p.z = centro.y / S
+			puestas.append(p)
+			_apuntar_huella(puestas.size() - 1)
+
+
+## El canto de los sillares y el pie de las jambas son irregulares y entre los dos se colaba la luz: por dentro, a media hondura del muro, un
+## tajo de la roca de fondo que arranca en la cara de la roca de al lado y se mete en ella. Queda detrás de la jamba y no pasa de la altura del muro.
+func _cerrar_canto(c: Vector2i, alto: float) -> void:
+	var S: float = Terreno3D.casilla
+	var a := Vector2i(1, 0) if es_muro(c + Vector2i(1, 0)) or es_muro(c + Vector2i(-1, 0)) else Vector2i(0, 1)
+	for lado in [a, -a]:
+		var nombre: String = "CierreMuro_%d_%d_%d" % [c.x, c.y, raiz.get_child_count()]
+		if not es_muro(c + lado):
+			continue
+		var caja_ := BoxMesh.new()
+		caja_.size = Vector3(CIERRE_LARGO if lado.x != 0 else CIERRE_HONDO, alto + 0.05, CIERRE_LARGO if lado.y != 0 else CIERRE_HONDO)
+		var mi := MeshInstance3D.new()
+		mi.name = nombre
+		mi.mesh = caja_
+		if _mat_cierre == null:
+			_mat_cierre = _material_de_fondo()
+		mi.material_override = _mat_cierre
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.set_layer_mask_value(CAPA_MUROS, true)
+		raiz.add_child(mi)
+		var medio: Vector2 = (Vector2(c) + Vector2(0.5, 0.5)) * S + Vector2(lado) * (CIERRE_DESDE + CIERRE_LARGO * 0.5)
+		mi.position = Vector3(medio.x, Terreno3D.alto_suelo + caja_.size.y * 0.5 - 0.02, medio.y)
+
+
+## La altura de la roca que tiene al lado: la mediana de las paredes y pilares pegados a su casilla.
+func alto_de_vecinas(c: Vector2i) -> float:
+	var altos: Array = []
+	for p in puestas:
+		if p.nodo == null or p.get("jamba", false) or not (p.id in ["cv_pared_recta", "cv_pilar_roca"]):
+			continue
+		if Vector2(float(p.x) - c.x - 0.5, float(p.z) - c.y - 0.5).length() > 1.8:
+			continue
+		altos.append(caja(p.nodo).end.y - Terreno3D.alto_suelo)
+	if altos.is_empty():
+		return ALTO_PASILLO
+	altos.sort()
+	return clampf(altos[altos.size() / 2], ALTO_MURO_MIN, ALTO_MURO_MAX)
+
+
+## El modelo de cada muro que se rompe de este nivel: escala uniforme hasta la altura de la roca (lo que sobra de ancho se mete en ella) y
+## el gris de las piezas, con el pie oscurecido. Todo por cambios: con X vuelve el de antes.
+func _vestir_rompibles(lugar: Node) -> void:
+	muros_vestidos.clear()
+	for n in get_tree().get_nodes_in_group("muro_agrietado3d"):
+		if not lugar.is_ancestor_of(n) or not rompibles.has(n.celda) or n.modelo_id != ROMPIBLE or n._cuerpo == null:
+			continue
+		var cuerpo: Node3D = n._cuerpo
+		var mallas: Array = cuerpo.find_children("*", "MeshInstance3D", true, false)
+		if mallas.is_empty():
+			continue
+		var c: AABB = caja(cuerpo)
+		var alto: float = alto_de_vecinas(n.celda)
+		var k: float = alto / maxf(c.end.y - n.global_position.y, 0.1) * cuerpo.scale.x
+		_cambio(cuerpo, "scale", Vector3.ONE * k)
+		muros_vestidos.append([n, alto, k])
+		if _negro == null:
+			var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+			img.fill(Color.BLACK)
+			_negro = ImageTexture.create_from_image(img)
+		var mi: MeshInstance3D = mallas[0]
+		var abajo: float = mi.get_aabb().position.y
+		var por_u: float = mi.global_transform.basis.get_scale().y / cuerpo.scale.x * k
+		for m in n._mats_modelo:
+			_cambio(m, "shader_parameter/color", MURO_TINTE_DE.get(n.celda, MURO_TINTE))
+			var tex: Texture2D = m.get_shader_parameter("tex_albedo")
+			_cambio(m, "shader_parameter/tex_albedo", _sin_color(tex))
+			_cambio(m, "shader_parameter/disolver_color", MURO_BORDE)       # al deshacerse, polvo de piedra y no brasa naranja
+			_cambio(m, "shader_parameter/disolver_energia", 0.5)
+			_cambio(m, "shader_parameter/contacto_suelo", _negro)
+			_cambio(m, "shader_parameter/contacto_altura", Vector2(abajo, abajo + 0.8 / por_u))
+			_cambio(m, "shader_parameter/fuerza_contacto", 1.0 - float(MAT_PIEZAS["pie"]))
+		_cerrar_canto(n.celda, alto)
+		if not n.roto.is_connected(_cascotes_grises):
+			n.roto.connect(_cascotes_grises.bind(n))
+
+
+## La textura de los sillares casi sin color (la claridad de cada piedra y las juntas oscuras se quedan). Una vez por textura.
+func _sin_color(tex: Texture2D) -> Texture2D:
+	if not _grises.has(tex):
+		var img: Image = tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.clear_mipmaps()
+		img.convert(Image.FORMAT_RGBA8)
+		img.adjust_bcs(1.0, 1.0, MURO_COLOR)
+		img.generate_mipmaps()
+		_grises[tex] = ImageTexture.create_from_image(img)
+	return _grises[tex]
+
+
+## Los cascotes salen del color pardo de siempre (Capacidades3D): los de este muro, del gris de la roca.
+func _cascotes_grises(muro: Node3D) -> void:
+	if not nuevos:
+		return
+	var gris: Color = MAT_PIEZAS["gris_calido"]
+	for rb in get_tree().get_nodes_in_group("cascote"):
+		if (rb as Node3D).global_position.distance_to(muro.global_position) > 2.5:
+			continue
+		for mi in rb.find_children("*", "MeshInstance3D", true, false):
+			var m := (mi as MeshInstance3D).material_override as StandardMaterial3D
+			if m != null:
+				m.albedo_color = gris * (m.albedo_color.v / 0.46) * 0.8
 
 
 # ---------------------------------------------------------------------------------------------------------------------

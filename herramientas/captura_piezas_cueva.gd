@@ -3,6 +3,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   powershell -File tools\gd_claude.ps1 captura_piezas_cueva -Ventana [-Extra "vista=sala_06"]
 ## Opciones tras `--`: `vista=<trozo de nombre>` (se puede repetir) saca solo esas vistas; `coste` mide la gráfica; `base` mide la memoria de vídeo y
 ## lo que tarda en montarse TerrafinaC sin los muros. Sin `vista=` ni `coste`, saca todas las vistas.
+## `rompibles`: los dos muros que se rompen (enteros, a medio golpear, rompiéndose y rotos) y las puertas y la reja (muro_*.jpg, puerta_*.jpg).
 ## `andar [sufijo=antes]` saca las tiras de la jugadora andando (andar_*.jpg) y de la cámara girando (andar_girar_*.jpg), con los muros nuevos.
 ## Salida en output/cueva_vestida/: <vista>_ahora.jpg, <vista>_nuevos.jpg y <vista>_hoja.jpg (antes | nuevos).
 
@@ -61,6 +62,9 @@ func _escenario() -> void:
 	await avanzar(30)
 	print("MEMORIA con muros: vídeo %.1f MB, texturas %.1f MB" % [_mb(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED), _mb(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)])
 	_ocultar_ui(root)
+	if args.has("rompibles"):
+		await _rompibles()
+		return
 	if args.has("andar"):
 		await _andar(args)
 		return
@@ -113,6 +117,63 @@ func _escenario() -> void:
 		_poner_jugadora(Vector2i(73, 8))
 		await avanzar(360)
 		await _par("arena_presentacion", root.get_camera_3d())
+
+
+## Los muros que se rompen, desde los dos lados y girando ±40°: [nombre, casilla del muro, casilla de la jugadora al sur, al norte].
+const ROTOS: Array = [
+	["muro_cats8", Vector2i(21, 23), Vector2i(21, 25), Vector2i(21, 22)],
+	["muro_cats3", Vector2i(5, 25), Vector2i(5, 26), Vector2i(5, 24)],
+]
+const PUERTAS: Array = [["puerta_1", Vector2i(18, 41)], ["puerta_3", Vector2i(48, 25)], ["reja_cats10", Vector2i(40, 21)]]
+## [nombre, dónde está la jugadora (0 sur, 1 norte), giro de la cámara].
+const MIRADAS: Array = [["sur", 0, 0.0], ["sur_izq", 0, -40.0], ["sur_der", 0, 40.0], ["norte", 1, 180.0], ["norte_izq", 1, 140.0], ["norte_der", 1, 220.0]]
+
+
+func _rompibles() -> void:
+	pz.poner(true)
+	for d in PUERTAS:
+		_girar(0.0)
+		_poner_jugadora(d[1])
+		await avanzar(60)
+		_rejilla([await _foto()], 1, d[0])
+	for r in ROTOS:
+		var muro: Node3D = null
+		for n in get_nodes_in_group("muro_agrietado3d"):
+			if n.celda == r[1]:
+				muro = n
+		_ok("está " + String(r[0]), muro != null)
+		if muro == null:
+			continue
+		for m in MIRADAS:
+			_girar(0.0)
+			_poner_jugadora(r[2 + int(m[1])])
+			_girar(fposmod(m[2], 360.0))
+			await avanzar(50)
+			await _par("%s_%s" % [r[0], m[0]], root.get_camera_3d())
+		_girar(0.0)
+		_poner_jugadora(r[2])
+		await avanzar(50)
+		muro.recibidos = maxi(1, muro.golpes / 2)
+		muro._agrietar(float(muro.recibidos) / float(muro.golpes))
+		await avanzar(20)
+		_rejilla([await _foto()], 1, "%s_golpeado" % r[0])
+		muro.romper({"por": "otro"})
+		var fotos: Array = []
+		for i in 4:
+			await avanzar(5)
+			fotos.append(await _foto())
+		_rejilla(fotos, 2, "%s_rompiendose" % r[0])
+		await avanzar(120)
+		for m in MIRADAS:
+			_girar(0.0)
+			_poner_jugadora(r[2 + int(m[1])])
+			_girar(fposmod(m[2], 360.0))
+			await avanzar(50)
+			_rejilla([await _foto()], 1, "%s_roto_%s" % [r[0], m[0]])
+		_girar(0.0)
+		_poner_jugadora(r[1])
+		await avanzar(50)
+		_rejilla([await _foto()], 1, "%s_roto_dentro" % r[0])
 
 
 ## Recorridos de la opción `andar`: [nombre, desde (casilla), hasta (casilla)].

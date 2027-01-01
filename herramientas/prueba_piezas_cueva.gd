@@ -121,6 +121,7 @@ func _escenario() -> void:
 	_ok("al alternar diez veces no crecen los nodos", get_node_count() == antes, "%d -> %d" % [antes, get_node_count()])
 	muros.poner(true)
 	await avanzar(3)
+	_comprobar_rompibles_x(muros)
 
 	if romper:
 		_romper(muros)
@@ -150,13 +151,20 @@ func _escenario() -> void:
 			dentro = muros.invasion(nodo, 1, 3)
 			if dentro > 0.255:
 				en_paso.append(quien + [snappedf(dentro, 0.01)])
+			# Las jambas montan a propósito sobre el muro que se rompe: para ellas su casilla no cuenta como objeto.
+			var guardados: Dictionary = muros.objetos.duplicate()
+			if p.get("jamba", false):
+				for r in muros.rompibles:
+					muros.objetos.erase(r)
 			dentro = muros.invasion(nodo, 2, 3)
+			muros.objetos = guardados
 			if dentro > 0.055:
 				en_objeto.append(quien + [snappedf(dentro, 0.01)])
 	_ok("ninguna pieza nueva tiene cuerpo", con_cuerpo.is_empty(), str(con_cuerpo))
 	_ok("escala uniforme en todas", deformes.is_empty(), str(deformes.slice(0, 5)))
 	await _comprobar_hundido(muros)
 	_comprobar_pasillos(muros)
+	_comprobar_rompibles(muros)
 	_comprobar_rocas_sueltas(muros)
 	_comprobar_roca_de_fondo(muros)
 	_ok("ninguna se mete más de 0,45 u en el suelo", en_sala.is_empty(), str(en_sala.slice(0, 5)))
@@ -359,9 +367,101 @@ func _comprobar_firma(con: Node) -> void:
 	otro.free()
 
 
+## Los muros que se rompen: con X vuelven a su modelo de siempre y su caja de golpe no cambia en ningún modo.
+func _comprobar_rompibles_x(muros: Node) -> void:
+	var cajas: Array = []
+	var volvio: bool = true
+	for modo in [false, true]:
+		muros.poner(modo)
+		var de: Array = []
+		for mv in muros.muros_vestidos:
+			var n: Node3D = mv[0]
+			for f in n.find_children("*", "CollisionShape3D", true, false):
+				de.append([(f as CollisionShape3D).global_transform, ((f as CollisionShape3D).shape as BoxShape3D).size, n.golpes])
+			var cuerpo: Node3D = n._cuerpo
+			var escala: float = cuerpo.scale.x
+			for m in n._mats_modelo:
+				var puesto: bool = m.get_shader_parameter("fuerza_contacto") != null and float(m.get_shader_parameter("fuerza_contacto")) > 0.0
+				volvio = volvio and puesto == modo
+			volvio = volvio and (escala > 1.05) == modo
+		cajas.append(de)
+	_ok("hay dos muros que se rompen vestidos", muros.muros_vestidos.size() == 2, str(muros.muros_vestidos.size()))
+	_ok("con X vuelven a su tamaño y su color, y su caja de golpe es la misma", volvio and cajas[0] == cajas[1] and not cajas[0].is_empty(), "%d cajas" % cajas[0].size())
+
+
+## Enteros: ningún rayo de un lado al otro pasa. Quitados: queda un paso de 1,2 u o más a la altura del cuerpo. Y miden como la roca de al lado.
+func _comprobar_rompibles(muros: Node) -> void:
+	var S: float = Terreno3D.casilla
+	var mallas: Dictionary = {}
+	for mv in muros.muros_vestidos:
+		var n: Node3D = mv[0]
+		var nombre: String = "muro (%d,%d)" % [n.celda.x, n.celda.y]
+		var cuerpo: Node3D = n._cuerpo
+		var caja_muro: AABB = muros.caja(cuerpo)
+		var alto: float = caja_muro.end.y - Terreno3D.alto_suelo
+		var vecinas: float = muros.alto_de_vecinas(n.celda)
+		_ok(nombre + " mide como la roca de al lado (±0,15 u)", absf(alto - vecinas) <= 0.15, "%.2f, la roca %.2f" % [alto, vecinas])
+		var e: Vector3 = cuerpo.scale
+		_ok(nombre + " crece a escala uniforme", is_equal_approx(e.x, e.y) and is_equal_approx(e.x, e.z), str(e))
+		var centro := Vector3((n.celda.x + 0.5) * S, Terreno3D.alto_suelo, (n.celda.y + 0.5) * S)
+		var eje := Vector3(0, 0, 1) if muros.es_muro(n.celda + Vector2i(1, 0)) else Vector3(1, 0, 0)
+		var lado := Vector3(eje.z, 0, eje.x)
+		var hondo: float = absf(caja_muro.size.dot(eje))
+		_ok(nombre + " no se sale de su casilla más de 0,15 u", hondo <= S + 0.3, "%.2f u de hondo, casilla %.2f" % [hondo, S])
+		var roca: Array = []
+		var muro: Array = []
+		var todas: Array = muros.raiz.find_children("*", "MeshInstance3D", true, false)
+		todas.append_array(cuerpo.find_children("*", "MeshInstance3D", true, false))
+		for h in todas:
+			var mi: MeshInstance3D = h
+			if mi.mesh == null:
+				continue
+			var c: AABB = mi.global_transform * mi.mesh.get_aabb()
+			if not c.intersects(AABB(centro - Vector3(S * 2.0, 0.5, S * 2.0), Vector3(S * 4.0, 5.0, S * 4.0))):
+				continue
+			if not mallas.has(mi.mesh):
+				mallas[mi.mesh] = mi.mesh.generate_triangle_mesh()
+			(muro if cuerpo.is_ancestor_of(mi) else roca).append([mi.global_transform.affine_inverse(), mallas[mi.mesh]])
+		var pasan: Array = []
+		var tirados: int = 0
+		var libre: float = 99.0
+		var alturas: Array = [0.2, 0.6, 1.0, 1.4, alto - 0.08]
+		for y in alturas:
+			var tramo: float = 0.0
+			var mayor: float = 0.0
+			var s: float = -S * 0.65
+			while s <= S * 0.65:
+				for giro in [0.0, 30.0, -30.0]:
+					var dir: Vector3 = eje.rotated(Vector3.UP, deg_to_rad(giro))
+					var medio: Vector3 = centro + lado * s + Vector3(0, y, 0)
+					var a: Vector3 = medio - dir * S * 0.85
+					var b: Vector3 = medio + dir * S * 0.85
+					tirados += 1
+					if not _toca_alguna(muro, a, b) and not _toca_alguna(roca, a, b):
+						pasan.append([snappedf(s, 0.01), snappedf(y, 0.01), giro])
+					if giro == 0.0 and y <= 1.4:
+						tramo = tramo + 0.05 if not _toca_alguna(roca, a, b) else 0.0
+						mayor = maxf(mayor, tramo)
+				s += 0.05
+			if y <= 1.4:
+				libre = minf(libre, mayor)
+		_ok(nombre + " entero: ningún rayo pasa de un lado al otro", pasan.is_empty() and tirados > 700, "%d de %d: %s" % [pasan.size(), tirados, pasan.slice(0, 6)])
+		_ok(nombre + " quitado: queda un paso de 1,2 u o más", libre >= 1.2, "%.2f u" % libre)
+
+
+func _toca_alguna(mallas: Array, a: Vector3, b: Vector3) -> bool:
+	for m in mallas:
+		var inv: Transform3D = m[0]
+		if not (m[1] as TriangleMesh).intersect_segment(inv * a, inv * b).is_empty():
+			return true
+	return false
+
+
 ## Estropea a propósito: una pieza metida en el suelo y con cuerpo, otra deformada, un trozo de muro sin piezas, una que no se hunde,
 ## otra con un material que mira dónde está la cámara y una roca de antes con el aplastado puesto.
 func _romper(muros: Node) -> void:
+	for mv in muros.muros_vestidos:                  # el muro que se rompe, otra vez pequeño: se abren las rendijas
+		(mv[0]._cuerpo as Node3D).scale *= 0.6
 	var sueltas: Array = muros.puestas.filter(func(p): return not p.mano)
 	var a: Dictionary = sueltas[0]
 	(a.nodo as Node3D).position += Vector3(a.mira.x, 0, a.mira.y) * 1.8
