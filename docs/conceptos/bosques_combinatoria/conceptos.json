@@ -1,0 +1,52 @@
+{
+ "puzzles": [
+  {
+   "id": "postigos_gemelos",
+   "titulo": "1 · Los postigos gemelos",
+   "nivel": "Bosque 01, junto al petroglifo del oeste",
+   "sala": 0,
+   "receta": "Fuego + Flecha + Muro ×2 · Fuego + Flecha, y después Fuego + Flecha.",
+   "objetivo": "Juntar Flecha y Muro por primera vez: lo que viaja también puede ser ancho.",
+   "antes": "Dos copas detrás de una ventana de ruina con el muro roto. Al lado, una reja con un cofre detrás.",
+   "solucion": "Encender las dos copas antes de que se apague la primera, desde fuera de la ventana.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Nada por construir. Encajarlo en el cofre del petroglifo (18,61), que hoy se abre sin hacer nada.",
+   "huella": "38c18dc39958"
+  },
+  {
+   "id": "luz_prestada",
+   "titulo": "2 · La luz prestada",
+   "nivel": "Bosque 02, en el sitio de los tres braseros del claro",
+   "sala": 0,
+   "receta": "Fuego + Flecha, y después Fuego + Flecha + Rebote + Buscar · Fuego + Flecha + Rebote ×2.",
+   "objetivo": "Combinar Rebote y Buscar, y usar Buscar sabiendo a qué va.",
+   "antes": "Un candil apagado a la vista y, tras la esquina, la luz de un farol que se mueve sin que se le pueda apuntar.",
+   "solucion": "Quitar de en medio lo que distrae a la llama encendiéndolo, y mandar la siguiente contra la pared.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Encajarla en el sitio de los tres braseros y mover su cofre.",
+   "huella": "f0cba8efdc36"
+  },
+  {
+   "id": "zarzas_gotera",
+   "titulo": "3 · Las zarzas bajo la gotera",
+   "nivel": "Bosque 01, sala nueva opcional detrás del Rebote",
+   "sala": 0,
+   "receta": "Fuego + Haz + Rebote.",
+   "objetivo": "Que el Rebote sirva también para el Haz, no solo para la Flecha.",
+   "antes": "Dos zarzas en un nicho en esquina. Sobre la de dentro cae agua.",
+   "solucion": "Meter el haz por la esquina para que ardan las dos a la vez.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Que se vea por qué vuelve a crecer la primera zarza, y otra manera de resolverlo.",
+   "huella": "ba85a53f3b09"
+  },
+  {
+   "id": "ronda_faroles",
+   "titulo": "4 · La ronda de los faroles",
+   "nivel": "Bosque 02, sala nueva",
+   "sala": 0,
+   "receta": "Fuego + Haz + Buscar · Fuego + Flecha + Buscar, y después Fuego + Flecha + Buscar · Fuego + Haz.",
+   "objetivo": "Dar a Buscar un uso que no sea con la Flecha.",
+   "antes": "Dos faroles que se juntan y se separan, y una reja.",
+   "solucion": "Encender los dos en un mismo encuentro.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Un premio y los raíles de los faroles a la vista.",
+   "huella": "71d543dec198"
+  }
+ ]
+}

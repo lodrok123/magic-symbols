@@ -1,0 +1,32 @@
+{
+ "nota": "Recetas medidas o declaradas en el catálogo a 01/01/2027. «sale» y «entra» son PROPUESTA de Claude, sin decidir por Pablo. Medidos y dejados fuera el 01/01/2027: «La ola que vuelve» (no abre en el motor), «La ronda de los faroles» (la abre el haz barriendo con el ratón) y «Las zarzas bajo la gotera» (una sola solución).",
+ "puzles": [
+  {"id": "cats1", "nivel": "Bosque 01", "titulo": "La vereda de las zarzas", "recetas": ["haz"], "recibe": "zarzas", "estorbo": "nada", "gesto": "recorrer"},
+  {"id": "cats3", "nivel": "Bosque 01", "titulo": "Las cuatro antorchas", "recetas": ["haz", "flecha+pulso"], "recibe": "braseros", "estorbo": "hueco", "gesto": "a la vez"},
+  {"id": "cats6", "nivel": "Bosque 01", "titulo": "La cortina de zarzas", "recetas": ["muro", "haz"], "recibe": "zarzas", "estorbo": "nada", "gesto": "a la vez"},
+  {"id": "cats8", "nivel": "Bosque 01", "titulo": "Los tres braseros", "recetas": ["muro", "haz", "flecha+pulso"], "recibe": "braseros", "estorbo": "nada", "gesto": "a la vez"},
+  {"id": "cats9", "nivel": "Bosque 01", "titulo": "Contrafuego", "recetas": ["flecha"], "recibe": "barril", "estorbo": "nada", "gesto": "golpe"},
+  {"id": "cats10", "nivel": "Bosque 01", "titulo": "La laxe del laberinto", "recetas": ["flecha+rebote"], "recibe": "brasero", "estorbo": "murete", "gesto": "golpe"},
+  {"id": "cats11", "nivel": "Bosque 01", "titulo": "La llama que vuelve", "recetas": ["flecha+rebote"], "recibe": "brasero", "estorbo": "murete", "gesto": "golpe", "nota": "Se queda: es la práctica del Rebote que pidió Pablo el 31/12 (MS-1141)."},
+  {"id": "cats12", "nivel": "Bosque 01", "titulo": "Los dos rebotes", "recetas": ["flecha+rebote+rebote"], "recibe": "brasero", "estorbo": "esquina", "gesto": "golpe"},
+  {"id": "cats22", "nivel": "Bosque 01", "titulo": "Las antorchas de la esquina", "recetas": ["haz+rebote", "haz+pulso", "flecha+pulso"], "recibe": "braseros", "estorbo": "esquina", "gesto": "a la vez"},
+  {"id": "torcido", "nivel": "Bosque 01", "titulo": "El puente torcido", "recetas": ["flecha"], "recibe": "cuerda", "estorbo": "distancia", "gesto": "en orden"},
+  {"id": "cats21", "nivel": "Bosque 01", "titulo": "El vallecito", "recetas": ["toque", "flecha"], "recibe": "barril", "estorbo": "cuesta", "gesto": "contar y empujar"},
+  {"id": "postigos", "nivel": "Bosque 01", "titulo": "Los postigos gemelos", "recetas": ["flecha+muro", "flecha"], "recibe": "braseros", "estorbo": "ventana", "gesto": "a la vez", "entra": true},
+
+  {"id": "fr_farol", "nivel": "Bosque 02", "titulo": "El paso de ronda", "recetas": ["flecha+buscar"], "recibe": "farol móvil", "estorbo": "ventana", "gesto": "golpe"},
+  {"id": "cat14", "nivel": "Bosque 02", "titulo": "La esclusa", "recetas": ["flecha+buscar", "muro", "haz"], "recibe": "farol móvil", "estorbo": "agua", "gesto": "golpe"},
+  {"id": "cat6", "nivel": "Bosque 02", "titulo": "El peso tras la ventana", "recetas": ["flecha+rebote", "empujar"], "recibe": "cuerda", "estorbo": "ventana", "gesto": "golpe"},
+  {"id": "cat11", "nivel": "Bosque 02", "titulo": "La gotera", "recetas": ["flecha", "muro"], "recibe": "brasero", "estorbo": "agua", "gesto": "en orden"},
+  {"id": "cat7", "nivel": "Bosque 02", "titulo": "El cofre en la balsa", "recetas": ["flecha", "haz"], "recibe": "tapón", "estorbo": "agua", "gesto": "golpe"},
+  {"id": "cat9", "nivel": "Bosque 02", "titulo": "Los tres braseros del claro", "recetas": ["flecha", "haz", "muro"], "recibe": "braseros", "estorbo": "nada", "gesto": "golpe", "sale": true},
+  {"id": "cat3", "nivel": "Bosque 02", "titulo": "El apostadero", "recetas": ["toque", "flecha", "haz", "muro"], "recibe": "hierba", "estorbo": "nada", "gesto": "golpe"},
+  {"id": "cat5", "nivel": "Bosque 02", "titulo": "La poza", "recetas": ["flecha", "toque", "empujar"], "recibe": "barril", "estorbo": "agua", "gesto": "contar y empujar"},
+  {"id": "cat10", "nivel": "Bosque 02", "titulo": "La corredoira de la pólvora", "recetas": ["toque", "flecha"], "recibe": "barril", "estorbo": "cuesta", "gesto": "contar y empujar", "sale": true},
+  {"id": "cat20", "nivel": "Bosque 02", "titulo": "Desde arriba", "recetas": ["toque", "flecha"], "recibe": "barril", "estorbo": "cuesta", "gesto": "contar y empujar", "sale": true},
+  {"id": "cat13", "nivel": "Bosque 02", "titulo": "El claro de los tocones", "recetas": ["empujar"], "recibe": "placa", "estorbo": "nada", "gesto": "contar y empujar", "sale": true},
+  {"id": "cat12", "nivel": "Bosque 02", "titulo": "La noria muda", "recetas": ["empujar", "pulso"], "recibe": "placa", "estorbo": "cuesta", "gesto": "contar y empujar", "sale": true},
+  {"id": "cat21", "nivel": "Bosque 02", "titulo": "El contrapeso", "recetas": ["empujar", "flecha"], "recibe": "placa", "estorbo": "hueco", "gesto": "en orden"},
+  {"id": "prestada", "nivel": "Bosque 02", "titulo": "La luz prestada", "recetas": ["flecha+rebote+buscar", "flecha+rebote+rebote"], "recibe": "farol móvil", "estorbo": "esquina", "gesto": "en orden", "entra": true}
+ ]
+}

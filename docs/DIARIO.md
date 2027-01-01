@@ -20753,3 +20753,13 @@ Pablo jugó la cueva (run 2027-01-01T01-35-09; lo leído está en MS-1159), preg
 - **A saber:** el quemado también cuenta como golpe de cerca si ella se acerca mientras arde.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_canouro_ruta_fase2` (nueva, 82), `prueba_canouro_ruta_especiales` (182), `prueba_canouro_circular_vfx` (38), `prueba_ruta_demo` (161) y `captura_canouro_ruta_especiales` (41, con fotos miradas). La nueva sale con -1073741819 tras `FALLOS: 0`, el cierre del motor ya conocido. En rojo desde antes: «viaje asentado» (`prueba_canouro_ruta`, MS-1089) y «Tres hechizos preparados» y «Reaparecen las motas» (`prueba_canouro_completo`, MS-1067).
 - **SIN JUGAR (MS-1159).** `tools\probar_ruta_demo.cmd canouro`. Lo flojo: la cámara en el salto de la manada, que arranca lejos de la orilla, y si se nota que responde.
+
+## 01/01/2027 · Bosques 01 y 02: combinatoria de puzles y tanda `bosques_combinatoria`
+
+Pablo: «distribuir usos de flecha/haz/muro en bosque 01 con algunos rebotes para flecha y haz y para bosque 02 meter soluciones compuestas con buscar y jugar con tener combinaciones de rebote + buscar y otros. Haz combinatoria aqui para que ningun puzzle sea parecido».
+
+- **Medida:** `python herramientas\combinatoria_puzles.py` puntúa de 0 a 1 cuánto se parecen dos puzles (receta, lo que recibe el hechizo, estorbo y gesto), con los datos de `docs/conceptos/combinatoria_bosques.json`. Hoy hay 13 parejas a 0,6 o más; con `--propuesta`, 5. El peso de cada parte es criterio de Claude.
+- **Propuesta, sin decidir:** en el Bosque 01 entra «Los postigos gemelos» (Flecha + Muro). En el Bosque 02 entra «La luz prestada» (Flecha + Rebote + Buscar) y salen cat9, cat10, cat12, cat13 y cat20, que es casi lo de MS-1114. De las cinco parejas que quedan, una es la laxe y «La llama que vuelve», que se queda porque es la práctica del Rebote que pidió Pablo; tres son de zarzas y braseros del Bosque 01.
+- **Medido y descartado:** «La ola que vuelve» (Flecha + Muro + Rebote) no abre en el motor: con tres huecos la ola es de una casilla. «La ronda de los faroles» (Haz + Buscar) la abre el Haz solo moviendo el ratón, porque Buscar con Haz no alcanza más que el Haz. «Las zarzas bajo la gotera» (Haz + Rebote) tiene una sola solución y la gota la estropea en 2 de 6. Las dos últimas van en la tanda con la recomendación de rechazar y de cambiar.
+- **Flojo:** las dos recomendadas tienen dos soluciones, no tres, y las dos llevan Flecha. Haz + Rebote sigue estando solo en «Las antorchas de la esquina».
+- **SIN MONTAR Y SIN JUGAR.** Se revisa con `tools\revisar_conceptos_bosques_combinatoria.cmd`.

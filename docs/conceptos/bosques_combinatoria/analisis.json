@@ -1,0 +1,42 @@
+{
+ "fecha": "2027-01-01",
+ "autor": "Claude",
+ "titulo": "Bosques 01 y 02: puzles que no se repiten",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Cuatro ideas para que ningún puzle se parezca a otro. Recomiendo aceptar la 1 y la 2, cambiar la 3 y rechazar la 4. Medido en simulación, sin montar y sin jugar. Plano de arriba en casillas; esquema, no el aspecto final. «La llama que vuelve» no se toca: es la práctica del Rebote que pediste.",
+ "puzles": {
+  "postigos_gemelos": {
+   "existe": "Todo: copas, muro bajo, reja y cofre. La plantilla ya está escrita y pasa sus medidas.",
+   "falta": "Nada por construir. Encajarlo en el cofre del petroglifo (18,61), que hoy se abre sin hacer nada.",
+   "riesgo": "Tiene dos soluciones, no tres, y la segunda son dos Flechas rápidas. Es sencillo, pero es el único del bosque que junta Flecha y Muro.",
+   "mejora": "Se parece en la idea de «a la vez» a los tres braseros; lo nuevo es la ventana, que obliga a que el muro viaje.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "luz_prestada": {
+   "existe": "Todo: candil, farol que se mueve, muro bajo y cofre. Plantilla escrita y medida en varios momentos del farol.",
+   "falta": "Encajarla en el sitio de los tres braseros y mover su cofre.",
+   "riesgo": "Las dos soluciones llevan Flecha y Rebote. Con dos rebotes hay que acertar el momento: medido, sale en tres de cada cuatro. Quien no abrió el cofre del Rebote o el de Buscar no puede, pero es opcional.",
+   "mejora": "Ocupa el lugar de «La luz que dobla la esquina», que se le parece y solo tiene una solución.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "zarzas_gotera": {
+   "existe": "Las zarzas que rebrotan, la gotera y el cofre.",
+   "falta": "Que se vea por qué vuelve a crecer la primera zarza, y otra manera de resolverlo.",
+   "riesgo": "Una sola solución, que es apuntar a la esquina y mantener. Además la gota moja justo a tiempo de estropearlo: medido, sale en 4 de 6 intentos bien hechos, y fallar haciendo lo correcto enseña mal.",
+   "mejora": "Haz + Rebote ya está en «Las antorchas de la esquina». Si te gusta la idea, quitaría la gotera y dejaría la zarza mojada por un charco.",
+   "coste": "medio",
+   "recomendacion": "cambiar"
+  },
+  "ronda_faroles": {
+   "existe": "Los faroles que se mueven y la reja.",
+   "falta": "Un premio y los raíles de los faroles a la vista.",
+   "riesgo": "El Haz sin Buscar, moviendo el ratón, los enciende igual: medido con los faroles quietos. Buscar no hace falta, y era lo único que enseñaba.",
+   "mejora": "Buscar con el Haz solo alcanza 2 casillas, lo mismo que el Haz. Mientras sea así, no da para un puzle propio.",
+   "coste": "medio",
+   "recomendacion": "rechazar"
+  }
+ }
+}

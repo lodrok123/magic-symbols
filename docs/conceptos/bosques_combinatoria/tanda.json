@@ -1,0 +1,497 @@
+{
+ "titulo": "Bosques 01 y 02: puzles que no se repiten",
+ "nota": "Cuatro ideas para que ningún puzle se parezca a otro. Recomiendo aceptar la 1 y la 2, cambiar la 3 y rechazar la 4. Medido en simulación, sin montar y sin jugar. Plano de arriba en casillas; esquema, no el aspecto final. «La llama que vuelve» no se toca: es la práctica del Rebote que pediste.",
+ "fecha": "2027-01-01",
+ "puzles": [
+  {
+   "id": "postigos_gemelos",
+   "titulo": "1 · Los postigos gemelos",
+   "nivel": "Bosque 01, junto al petroglifo del oeste",
+   "etapa": "bosque01",
+   "filas": [
+    "##########",
+    "#..AB.#C##",
+    "#.....#H##",
+    "##mmm##.##",
+    "#..J.....#",
+    "#........#",
+    ".........."
+   ],
+   "leyenda": {
+    "A": {
+     "color": "#8a5a34",
+     "icono": "brasero",
+     "texto": "copas: dura 3 s el fuego",
+     "paso": "no"
+    },
+    "B": {
+     "color": "#8a5a34",
+     "icono": "brasero",
+     "texto": "la otra copa, igual",
+     "paso": "no"
+    },
+    "m": {
+     "color": "#8d8778",
+     "icono": "m",
+     "texto": "muro bajo: el fuego pasa por encima",
+     "paso": "no"
+    },
+    "H": {
+     "color": "#66626e",
+     "icono": "reja",
+     "texto": "reja: abre con los dos fuegos a la vez",
+     "paso": "abrible"
+    }
+   },
+   "textos": [
+    [
+     "Qué enseña",
+     [
+      "Un muro de dos líneas que viaja enciende",
+      "dos cosas juntas de una vez."
+     ]
+    ],
+    [
+     "Lo que no llega",
+     [
+      "Flecha + un solo Muro: enciende una copa.",
+      "Dos flechas con mucha pausa entre ellas."
+     ]
+    ],
+    [
+     "Soluciones",
+     [
+      "· Flecha + 2 Muros: la ola pasa la ventana",
+      "· Dos Flechas, una detrás de otra"
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      3.5,
+      4
+     ],
+     "a": [
+      3.5,
+      1.5
+     ],
+     "color": "naranja",
+     "que": "Flecha + 2 Muros: las dos de un golpe"
+    }
+   ],
+   "objetivo": "Juntar Flecha y Muro por primera vez: lo que viaja también puede ser ancho.",
+   "antes": "Dos copas detrás de una ventana de ruina con el muro roto. Al lado, una reja con un cofre detrás.",
+   "solucion": "Encender las dos copas antes de que se apague la primera, desde fuera de la ventana.",
+   "fallo": "Con una sola Flecha se enciende una copa y a los 3 segundos se apaga: se ve que una no espera a la otra.",
+   "soluciones": [
+    {
+     "sello": "fuego",
+     "glifos": [
+      "flecha",
+      "muro",
+      "muro"
+     ],
+     "como": "la ola entra por la ventana"
+    },
+    {
+     "pasos": [
+      {
+       "sello": "fuego",
+       "glifos": [
+        "flecha"
+       ],
+       "como": "a una copa"
+      },
+      {
+       "sello": "fuego",
+       "glifos": [
+        "flecha"
+       ],
+       "como": "a la otra, antes de 3 s"
+      }
+     ]
+    }
+   ],
+   "analisis": {
+    "existe": "Todo: copas, muro bajo, reja y cofre. La plantilla ya está escrita y pasa sus medidas.",
+    "falta": "Nada por construir. Encajarlo en el cofre del petroglifo (18,61), que hoy se abre sin hacer nada.",
+    "riesgo": "Tiene dos soluciones, no tres, y la segunda son dos Flechas rápidas. Es sencillo, pero es el único del bosque que junta Flecha y Muro.",
+    "mejora": "Se parece en la idea de «a la vez» a los tres braseros; lo nuevo es la ventana, que obliga a que el muro viaje.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "luz_prestada",
+   "titulo": "2 · La luz prestada",
+   "nivel": "Bosque 02, en el sitio de los tres braseros del claro",
+   "etapa": "bosque02",
+   "filas": [
+    "##########",
+    "#........#",
+    "#.A......#",
+    "##m#m#...#",
+    "#....#.T.#",
+    "#...J#####",
+    "#.......C#",
+    ".........."
+   ],
+   "leyenda": {
+    "A": {
+     "color": "#8a5a34",
+     "icono": "brasero",
+     "texto": "candil quieto: atrae a Buscar si está frío",
+     "paso": "no"
+    },
+    "T": {
+     "color": "#c08a3e",
+     "icono": "T",
+     "texto": "farol que va y viene tras la esquina",
+     "paso": "no"
+    },
+    "m": {
+     "color": "#8d8778",
+     "icono": "m",
+     "texto": "muro bajo: el fuego pasa por encima",
+     "paso": "no"
+    }
+   },
+   "textos": [
+    [
+     "Qué enseña",
+     [
+      "Buscar va a lo apagado más cercano.",
+      "Lo que ya arde deja de llamarlo."
+     ]
+    ],
+    [
+     "Lo que no llega",
+     [
+      "Rebote y Buscar con el candil aún frío:",
+      "la llama se va al candil y no al farol."
+     ]
+    ],
+    [
+     "Soluciones",
+     [
+      "· Encender el candil y, después,",
+      "  Flecha + Rebote + Buscar",
+      "· Flecha + 2 Rebotes, a puntería y a tiempo"
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      2,
+      4
+     ],
+     "a": [
+      2,
+      2.5
+     ],
+     "color": "gris",
+     "que": "primero, el candil"
+    },
+    {
+     "de": [
+      4,
+      4.6
+     ],
+     "a": [
+      4,
+      0.6
+     ],
+     "color": "naranja",
+     "que": "después, contra la pared"
+    },
+    {
+     "de": [
+      4,
+      0.6
+     ],
+     "a": [
+      6.8,
+      3.6
+     ],
+     "color": "naranja",
+     "que": "rebota y busca el farol"
+    }
+   ],
+   "objetivo": "Combinar Rebote y Buscar, y usar Buscar sabiendo a qué va.",
+   "antes": "Un candil apagado a la vista y, tras la esquina, la luz de un farol que se mueve sin que se le pueda apuntar.",
+   "solucion": "Quitar de en medio lo que distrae a la llama encendiéndolo, y mandar la siguiente contra la pared.",
+   "fallo": "La llama rebota y se va al candil. Se enciende el que no era, y con eso el camino queda libre: el fallo es media solución.",
+   "soluciones": [
+    {
+     "pasos": [
+      {
+       "sello": "fuego",
+       "glifos": [
+        "flecha"
+       ],
+       "como": "al candil"
+      },
+      {
+       "sello": "fuego",
+       "glifos": [
+        "flecha",
+        "rebote",
+        "buscar"
+       ],
+       "como": "contra la pared del fondo"
+      }
+     ]
+    },
+    {
+     "sello": "fuego",
+     "glifos": [
+      "flecha",
+      "rebote",
+      "rebote"
+     ],
+     "como": "dos choques y el farol en su sitio"
+    }
+   ],
+   "analisis": {
+    "existe": "Todo: candil, farol que se mueve, muro bajo y cofre. Plantilla escrita y medida en varios momentos del farol.",
+    "falta": "Encajarla en el sitio de los tres braseros y mover su cofre.",
+    "riesgo": "Las dos soluciones llevan Flecha y Rebote. Con dos rebotes hay que acertar el momento: medido, sale en tres de cada cuatro. Quien no abrió el cofre del Rebote o el de Buscar no puede, pero es opcional.",
+    "mejora": "Ocupa el lugar de «La luz que dobla la esquina», que se le parece y solo tiene una solución.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "zarzas_gotera",
+   "titulo": "3 · Las zarzas bajo la gotera",
+   "nivel": "Bosque 01, sala nueva opcional detrás del Rebote",
+   "etapa": "bosque01",
+   "filas": [
+    "##########",
+    "#C..##g###",
+    "#..J.zw###",
+    "#...######",
+    "#...######",
+    ".........."
+   ],
+   "leyenda": {
+    "w": {
+     "color": "#3f6d5c",
+     "icono": "w",
+     "texto": "zarza siempre mojada",
+     "paso": "no"
+    },
+    "g": {
+     "color": "#4f86b8",
+     "icono": "agua",
+     "texto": "gotera: cae cada 10 s",
+     "paso": "no"
+    },
+    "z": {
+     "color": "#5d7a3a",
+     "icono": "zarzas",
+     "texto": "zarza seca: rebrota si arde sola",
+     "paso": "no"
+    }
+   },
+   "textos": [
+    [
+     "Qué enseña",
+     [
+      "El Haz atraviesa y seca; la Flecha se para",
+      "en lo primero que toca."
+     ]
+    ],
+    [
+     "Lo que no llega",
+     [
+      "Tres Flechas, con Rebote o sin él.",
+      "El Haz recto, aunque se mantenga."
+     ]
+    ],
+    [
+     "Solución",
+     [
+      "· Haz + Rebote contra la esquina"
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      3,
+      2
+     ],
+     "a": [
+      4.25,
+      2.5
+     ],
+     "color": "naranja",
+     "que": "Haz + Rebote, contra la esquina"
+    },
+    {
+     "de": [
+      4.25,
+      2.5
+     ],
+     "a": [
+      6,
+      1.8
+     ],
+     "color": "naranja",
+     "que": "cruza la primera y seca la de dentro"
+    }
+   ],
+   "objetivo": "Que el Rebote sirva también para el Haz, no solo para la Flecha.",
+   "antes": "Dos zarzas en un nicho en esquina. Sobre la de dentro cae agua.",
+   "solucion": "Meter el haz por la esquina para que ardan las dos a la vez.",
+   "fallo": "Arde la primera, la de dentro solo humea y la primera vuelve a crecer.",
+   "soluciones": [
+    {
+     "sello": "fuego",
+     "glifos": [
+      "haz",
+      "rebote"
+     ],
+     "como": "contra la esquina, medio segundo o más"
+    }
+   ],
+   "analisis": {
+    "existe": "Las zarzas que rebrotan, la gotera y el cofre.",
+    "falta": "Que se vea por qué vuelve a crecer la primera zarza, y otra manera de resolverlo.",
+    "riesgo": "Una sola solución, que es apuntar a la esquina y mantener. Además la gota moja justo a tiempo de estropearlo: medido, sale en 4 de 6 intentos bien hechos, y fallar haciendo lo correcto enseña mal.",
+    "mejora": "Haz + Rebote ya está en «Las antorchas de la esquina». Si te gusta la idea, quitaría la gotera y dejaría la zarza mojada por un charco.",
+    "coste": "medio",
+    "recomendacion": "cambiar"
+   }
+  },
+  {
+   "id": "ronda_faroles",
+   "titulo": "4 · La ronda de los faroles",
+   "nivel": "Bosque 02, sala nueva",
+   "etapa": "bosque02",
+   "filas": [
+    "##########",
+    "#.......H#",
+    "#.S.AB.S.#",
+    "#...J....#",
+    "#........#",
+    ".........."
+   ],
+   "leyenda": {
+    "A": {
+     "color": "#c08a3e",
+     "icono": "T",
+     "texto": "farol que va hacia el oeste y vuelve",
+     "paso": "no"
+    },
+    "B": {
+     "color": "#c08a3e",
+     "icono": "T",
+     "texto": "farol que va hacia el este y vuelve",
+     "paso": "no"
+    },
+    "S": {
+     "color": "#6f675a",
+     "icono": "",
+     "texto": "hasta aquí llega cada farol"
+    },
+    "H": {
+     "color": "#66626e",
+     "icono": "reja",
+     "texto": "reja: abre con los dos fuegos a la vez",
+     "paso": "abrible"
+    }
+   },
+   "textos": [
+    [
+     "Qué enseña",
+     [
+      "Buscar con el Haz salta de un farol al otro",
+      "mientras se mantiene."
+     ]
+    ],
+    [
+     "Lo que no llega",
+     [
+      "El Haz quieto en el centro.",
+      "Una sola Flecha con Buscar."
+     ]
+    ],
+    [
+     "Soluciones",
+     [
+      "· Haz + Buscar, mantenido",
+      "· Dos veces Flecha + Buscar",
+      "· Haz moviendo el ratón de uno a otro"
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      4,
+      3
+     ],
+     "a": [
+      4,
+      2.3
+     ],
+     "color": "naranja",
+     "que": "Haz + Buscar: uno y luego el otro"
+    }
+   ],
+   "objetivo": "Dar a Buscar un uso que no sea con la Flecha.",
+   "antes": "Dos faroles que se juntan y se separan, y una reja.",
+   "solucion": "Encender los dos en un mismo encuentro.",
+   "fallo": "Se enciende uno y se apaga antes de que vuelva el otro.",
+   "soluciones": [
+    {
+     "sello": "fuego",
+     "glifos": [
+      "haz",
+      "buscar"
+     ],
+     "como": "mantenido cuando se juntan"
+    },
+    {
+     "pasos": [
+      {
+       "sello": "fuego",
+       "glifos": [
+        "flecha",
+        "buscar"
+       ],
+       "como": "a uno"
+      },
+      {
+       "sello": "fuego",
+       "glifos": [
+        "flecha",
+        "buscar"
+       ],
+       "como": "al otro"
+      }
+     ]
+    },
+    {
+     "sello": "fuego",
+     "glifos": [
+      "haz"
+     ],
+     "como": "barriendo con el ratón"
+    }
+   ],
+   "analisis": {
+    "existe": "Los faroles que se mueven y la reja.",
+    "falta": "Un premio y los raíles de los faroles a la vista.",
+    "riesgo": "El Haz sin Buscar, moviendo el ratón, los enciende igual: medido con los faroles quietos. Buscar no hace falta, y era lo único que enseñaba.",
+    "mejora": "Buscar con el Haz solo alcanza 2 casillas, lo mismo que el Haz. Mientras sea así, no da para un puzle propio.",
+    "coste": "medio",
+    "recomendacion": "rechazar"
+   }
+  }
+ ]
+}
