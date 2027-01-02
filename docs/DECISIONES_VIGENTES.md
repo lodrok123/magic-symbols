@@ -173,6 +173,7 @@
 - **Mapa** (22/12, aceptado por Pablo): dibujo natural, a tinta y acuarela sobre la hoja del libro, no cuadros. Lo enseña Marimanta con su encargo y desde entonces vale para todos los niveles; antes no se apunta nada (salvo en las ruinas de interior, que van libres desde el 3/12).
 - La página de Equipo es la versión de Pablo (la oscura a pantalla completa), no la metida en el libro (20/12).
 - **Cocina** (1/1/2027, Pablo: «Permitiría cocinar solo en ollas que calientes. Los objetos serían recolectables de cofre por tanto no es necesario que sean 3d se pueden hacer 2d»): solo se cocina junto a una olla que la jugadora ha encendido con fuego; la E la abre. Los ingredientes (patata, zanahoria, carne) salen de cofres y llevan icono dibujado, sin modelo 3D; la carne la suelta además el vakamulo al caer (1/1/2027, Pablo: «Que vuelva a soltarla»). Cinco platos: patata asada +5, carne asada +10, sopa de setas +12, caldo de verduras +15 y guiso de jabalí +20. Los platos hechos se comen desde la Bolsa en cualquier sitio fuera de combate.
+- **Nombres de las curas** (2/1/2027, Pablo: «Solo las pociones / Trago de savia, Frasco de savia y Savia vieja; el oro se queda como está»): las tres pociones de vida se llaman **Trago de savia** (cura 40), **Frasco de savia** (80) y **Savia vieja** (120 y regenera), porque la vida del juego es savia. Los ids no cambian (`pocion`, `pocion_grande`, `pocion_mayor`). El oro sigue siendo «Oro». «Esencia» y «Gema» no se tocan (son del 21/12).
 
 ---
 

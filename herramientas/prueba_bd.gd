@@ -226,7 +226,7 @@ func _compatibilidad() -> void:
 	_ok("4 usos(pocion) da dos frases; seta ninguna", Objetos.usos("pocion").size() == 2 and Objetos.usos("seta").is_empty())
 	_ok("4 calidad y color de siempre", Objetos.calidad("nucleo_eco") == "epico" and Objetos.calidad("seta") == "comun" and Objetos.calidad("no_existe") == "comun"
 		and Objetos.color("pocion").is_equal_approx(Color("#FF594D")) and Objetos.color("no_existe") == Color.WHITE)
-	_ok("4 existe / nombre", Objetos.existe("seta") and not Objetos.existe("no_existe") and Objetos.nombre("pocion") == "Poción de vida" and Objetos.nombre("no_existe") == "no_existe")
+	_ok("4 existe / nombre", Objetos.existe("seta") and not Objetos.existe("no_existe") and Objetos.nombre("pocion") == "Trago de savia" and Objetos.nombre("no_existe") == "no_existe")
 
 
 func _con_usos() -> Array:

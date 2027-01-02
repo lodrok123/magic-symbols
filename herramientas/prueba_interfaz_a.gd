@@ -124,7 +124,7 @@ func _probar() -> void:
 	for u in usos:
 		promete = promete or String(u).to_lower().contains("próximamente")
 	_ok("6 «Usos conocidos» de las bayas ya no promete «próximamente»", not promete, str(usos))
-	_ok("6 y dice en qué receta conocida entran (Poción de vida)", str(usos).contains(Sintesis.nombre_receta("pocion")), str(usos))
+	_ok("6 y dice en qué receta conocida entran (Trago de savia)", str(usos).contains(Sintesis.nombre_receta("pocion")), str(usos))
 	_ok("6 una receta sin descubrir no sale (Antídoto, «al tener los ingredientes»)", not Sintesis.recetas_que_usan("baya").has("antidoto") or Partida.recetas_conocidas.has("antidoto"), str(Sintesis.recetas_que_usan("baya")))
 	m.cerrar()
 

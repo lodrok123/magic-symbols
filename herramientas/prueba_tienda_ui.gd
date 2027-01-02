@@ -40,7 +40,7 @@ func _probar() -> void:
 	_ok("2 ← no baja de 1", ui.cantidad == 1)
 	# Comprar: la poción grande (35) con 50 de oro.
 	_tecla(ui, KEY_ENTER)
-	_ok("3 Enter compra: cobra y mete en la mochila, y lo dice", e.oro == 15 and e.cuenta("pocion_grande") == 1 and ui.mensaje_bien and ui.mensaje.contains("Poción grande"), ui.mensaje)
+	_ok("3 Enter compra: cobra y mete en la mochila, y lo dice", e.oro == 15 and e.cuenta("pocion_grande") == 1 and ui.mensaje_bien and ui.mensaje.contains("Frasco de savia"), ui.mensaje)
 	_tecla(ui, KEY_ENTER)
 	_ok("3 sin oro no compra y dice cuánto falta", e.oro == 15 and e.cuenta("pocion_grande") == 1 and not ui.mensaje_bien and ui.mensaje.contains("20"), ui.mensaje)
 	# Existencias: el tónico (3) no deja pedir más de las que quedan.

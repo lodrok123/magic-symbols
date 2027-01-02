@@ -563,7 +563,7 @@ func _recoger(pj: Pj3D) -> void:
 					b["llena_avisada"] = true
 					Sfx.play_ui("no_puedes", Recolectable3D.DB_MOCHILA_LLENA)
 				continue
-			_decir("Poción (+1)", 1.6)
+			_decir("Trago de savia (+1)", 1.6)
 			Sfx.play_ui("recoger")     # 13/11 (inventario SFX): antes no sonaba
 		else:
 			Estado.i().dar_oro(int(b["n"]))

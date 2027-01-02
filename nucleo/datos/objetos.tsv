@@ -59,9 +59,9 @@ nucleo_eco	Núcleo de eco	mineral	epico	5	resonante,raro	5	ingrediente	-	cueva	c
 geoda_resonante	Geoda resonante	mineral	epico	5	resonante,tierra,raro	4	ingrediente	-	cueva	cristal	#9E5CF2	geoda_resonante	hay	Hueca y cantarina. Mejora al personaje	-
 savia_elemental	Esencia del elemental	planta	epico	5	vital,raro	5	ingrediente	-	bosque	cristal	#7AD96B	savia_elemental	nuevo	La deja el elemental del bosque al caer. Material épico	-
 glifo_resonancia	Glifo de resonancia	glifo	legendario	1	-	0	glifo	glifo=raido	cueva	cristal	#FFD14D	glifo_resonancia	hay	El cofre legendario de C6: escribe ᚱ en el libro	-
-pocion	Poción de vida	consumible	comun	9	-	0	equipar	cura=40	todas	frasco	#FF594D	pocion	hay	Poción menor: cura 40. Equípala y usa Q	Cura 40 de vida al beberla (1,5 s quieto)|Se interrumpe si te golpean
-pocion_grande	Poción grande	consumible	comun	9	-	0	equipar	cura=80	todas	frasco	#FF3333	pocion_grande	nuevo	Poción normal: cura 80. Tarda lo mismo en beberse	-
-pocion_mayor	Poción mayor	consumible	epico	9	-	0	equipar	cura=120;regen=2;dura=10	todas	frasco	#E0143C	pocion_grande	nuevo	Cura 120 y regenera 2 de vida por segundo durante 10 s	-
+pocion	Trago de savia	consumible	comun	9	-	0	equipar	cura=40	todas	frasco	#FF594D	pocion	hay	Un trago: cura 40. Equípalo y usa Q	Cura 40 de vida al beberla (1,5 s quieto)|Se interrumpe si te golpean
+pocion_grande	Frasco de savia	consumible	comun	9	-	0	equipar	cura=80	todas	frasco	#FF3333	pocion_grande	nuevo	Un frasco entero: cura 80. Tarda lo mismo en beberse	-
+pocion_mayor	Savia vieja	consumible	epico	9	-	0	equipar	cura=120;regen=2;dura=10	todas	frasco	#E0143C	pocion_grande	nuevo	Cura 120 y regenera 2 de vida por segundo durante 10 s	-
 tonico_tinta	Tónico de tinta	consumible	comun	9	-	0	equipar	frascos=1	todas	tonico	#4D8CFF	tonico_tinta	hay	Recarga un frasco de tinta vacío	Recarga 1 frasco de reserva de tinta|Solo sirve si falta algún frasco
 balsamo_protector	Bálsamo protector	consumible	comun	9	-	0	equipar	dura=20	todas	tarro	#F2BD47	balsamo_protector	hay	Absorbe el próximo golpe durante 20 s	Absorbe por completo el próximo golpe|Dura 20 s; si nadie te pega, se pierde
 infusion_brezo	Infusión de brezo	consumible	comun	9	-	0	equipar	dura=12;tasa=3	todas	infusion	#A86BDB	infusion_brezo	hay	Regenera 3 de vida por segundo durante 12 s	Regenera 3 de vida por segundo durante 12 s|Un golpe no corta el efecto

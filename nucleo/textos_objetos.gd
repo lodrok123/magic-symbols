@@ -28,7 +28,7 @@ const DESCRIPCION: Dictionary = {
 	"flor_escarcha": "Fría y quebradiza. Aporta tinta y frío.",
 	"petalos": "Pétalos ligeros como el aire. Aportan tinta y viento.",
 	"lavanda": "Huele a calma y calma a las criaturas del bosque. Aporta vitalidad y viento.",
-	"baya": "Bayas dulces y rojas. Aportan vitalidad; van en la Poción de vida y en el Antídoto.",
+	"baya": "Bayas dulces y rojas. Aportan vitalidad; van en el Trago de savia y en el Antídoto.",
 	"helecho": "Hojas frescas. Aportan vitalidad; son la base de la Infusión de brezo.",
 	"flor_silvestre": "Crece por todo el prado. Aporta algo de tinta; va en el Tónico de tinta.",
 	"alga_cueva": "Un alga atrapada en el hielo de la charca. Aporta agua y vitalidad.",
@@ -72,9 +72,9 @@ const DESCRIPCION: Dictionary = {
 	"savia_elemental": "La esencia viva del elemental del bosque, que queda al caer. Material épico.",   # 24/11: antes «Savia del elemental» (se confundía con la savia de Giamonios); su uso está por definir
 	"glifo_resonancia": "Del cofre legendario. Al usarlo escribe el glifo ᚱ «pulso» en el libro: suelta un pulso resonante con el elemento del hechizo.",
 	# --- Consumibles ---
-	"pocion": "Poción menor. Cura 40 de vida al beberla, 1,5 s quieto; un golpe la interrumpe. Equípala y usa Q.",
-	"pocion_grande": "Poción normal. Cura 80 de vida, el doble que la menor, y tarda lo mismo en beberse.",
-	"pocion_mayor": "Poción mayor. Cura 120 de vida y, al terminar de beberla, regenera 2 por segundo durante 10 s.",
+	"pocion": "Un trago de savia. Cura 40 de vida al beberlo, 1,5 s quieto; un golpe lo interrumpe. Equípalo y usa Q.",
+	"pocion_grande": "Un frasco entero de savia. Cura 80 de vida, el doble que el trago, y tarda lo mismo en beberse.",
+	"pocion_mayor": "Savia vieja, espesa y oscura. Cura 120 de vida y, al terminar de beberla, regenera 2 por segundo durante 10 s.",
 	"tonico_tinta": "Recarga un frasco de tinta vacío. Solo sirve si falta algún frasco.",
 	"balsamo_protector": "Absorbe por completo el próximo golpe. Dura 20 s; si nadie te pega, se pierde.",
 	"infusion_brezo": "Regenera 3 de vida por segundo durante 12 s. Un golpe no corta el efecto.",

@@ -61,7 +61,7 @@ static func disponible(id: String, e: Estado = null, receta: String = "") -> int
 	return est.cuenta(id) + (est.en_almacen(id) if usa_cofre(receta) else 0)
 
 
-## El nombre de una receta para mostrarlo («Poción de vida»); el id si la tabla no trae nombre.
+## El nombre de una receta para mostrarlo («Trago de savia»); el id si la tabla no trae nombre.
 static func nombre_receta(id: String) -> String:
 	return String(BD.receta(id).get("nombre", id))
 

@@ -6,7 +6,7 @@ extends RefCounted
 ## Los números de cada efecto NO viven aquí sino en `Objetos.DATOS[id]["efecto"]` (un solo sitio; el texto de `desc` los repite, hay que cambiar los dos).
 ##
 ## LOS CUATRO:
-##   pocion             Poción de vida     cura 40 al terminar de beber (1,5 s quieto, lo hace `Jugador3D.usar_pocion` como siempre; un golpe la interrumpe)
+##   pocion             Trago de savia     cura 40 al terminar de beber (1,5 s quieto, lo hace `Jugador3D.usar_pocion` como siempre; un golpe la interrumpe)
 ##   tonico_tinta       Tónico de tinta    recarga 1 frasco de reserva de tinta vacío (`Tinta.recargar_frasco`); inútil con los frascos llenos
 ##   balsamo_protector  Bálsamo protector  durante 20 s el PRÓXIMO golpe se absorbe entero (`absorber`, lo llama `Jugador3D.recibir_dano`); si no llega, se pierde
 ##   infusion_brezo     Infusión de brezo  regenera 3 de vida por segundo durante 12 s (36 en total), a golpes de `TICK_REGEN_S`; un golpe no la corta

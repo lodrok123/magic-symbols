@@ -1,7 +1,7 @@
 id	nombre	tipo	requiere	ancla	oro	da	donde	se_conoce	nota
-pocion	Poción de vida (menor)	consumible	vital>=3	-	0	pocion:1	alquimista,hoguera	siempre	bayas + helecho + seta
-pocion_grande	Poción grande (normal)	consumible	vital>=6,agua>=2	-	5	pocion_grande:1	alquimista	flag:bosqueproto02.cat5.cofre	
-pocion_mayor	Poción mayor	consumible	vital>=10,agua>=3,tinta>=2	-	0	pocion_mayor:1	alquimista	al tener los ingredientes	10/11: la tercera calidad; panal, flor de luna, musgo, alga
+pocion	Trago de savia	consumible	vital>=3	-	0	pocion:1	alquimista,hoguera	siempre	bayas + helecho + seta
+pocion_grande	Frasco de savia	consumible	vital>=6,agua>=2	-	5	pocion_grande:1	alquimista	flag:bosqueproto02.cat5.cofre	
+pocion_mayor	Savia vieja	consumible	vital>=10,agua>=3,tinta>=2	-	0	pocion_mayor:1	alquimista	al tener los ingredientes	10/11: la tercera calidad; panal, flor de luna, musgo, alga
 infusion_brezo	Infusión de brezo	consumible	vital>=4,viento>=1	helecho	0	infusion_brezo:1	alquimista,hoguera	siempre	el helecho es la base (texto de Objetos)
 balsamo_protector	Bálsamo protector	consumible	tierra>=3,proteccion>=2	-	0	balsamo_protector:1	alquimista,hoguera	flag:bosquecabana.cat14.cofre	colmillo + raíz + corteza
 tonico_tinta	Tónico de tinta	consumible	tinta>=3,agua>=1	-	0	tonico_tinta:1	alquimista,hoguera	siempre	flor de rocío + flor silvestre
