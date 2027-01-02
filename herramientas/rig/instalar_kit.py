@@ -14,6 +14,7 @@ Varias piezas a la vez: lanzar varias órdenes (cada una con sus piezas); NO toc
 Además de lo de `colocar_kit.py`, cada pieza del kit admite:
   "archivo": el .glb de la carpeta de piezas, sin extensión (por omisión, la pieza; un par suelto: "cantera_botas_a")
   "nombre", "capa" (medio), "oculta" ([]): lo que va a `ropa.json`
+  "doble_cara": true: se dibujan las dos caras de la tela (una manga de campana, una capa: lo que deja ver su interior).
   "oculta_pierna": [z0, z1]: además, las zonas de piel de la pierna que caben enteras entre esas alturas (una bota: [0, alto de la caña]).
       Zonas: piel_planta (<0.045), piel_pie (0.045–0.11), piel_tobillo_1/_2 (0.11–0.165–0.22), piel_pantorrilla_1…_4 (0.22–0.28–0.34–0.40–0.46),
       piel_muslo (0.46–0.88). En "oculta", «piel_tobillo» y «piel_pantorrilla» valen por todas sus rebanadas.
@@ -100,6 +101,8 @@ def main() -> None:
         orden = [str(RAIZ / "herramientas/rig/instalar_prenda.sh"), pieza, str(colocada)]
         if c.get("rigido"):
             orden.append("rigido=" + c["rigido"])
+        if c.get("doble_cara"):
+            orden.append("doble_cara")
         r2 = subprocess.run(orden, capture_output=True, text=True, cwd=RAIZ, env=dict(os.environ))
         hecho = [l for l in r2.stdout.splitlines() if l.startswith(("INFORME", "INSTALADA"))]
         print("== %s\n  %s\n  %s" % (pieza, "\n  ".join(notas), "\n  ".join(hecho) if len(hecho) == 2 else "FALLO al instalar:\n" + (r2.stdout + r2.stderr)[-1500:]), flush=True)
@@ -110,7 +113,7 @@ def main() -> None:
         arriba = [q for q in c["tapada_por"] if (RAIZ / ("arte/meshy/entrada/jugadora_intermedia/ropa/%s/%s.json" % (q, q))).exists()]
         if not arriba or not (hechas & ({pieza} | set(arriba))) or not (RAIZ / ("arte/meshy/entrada/jugadora_intermedia/ropa/%s/%s.json" % (pieza, pieza))).exists():
             continue
-        r3 = subprocess.run([str(RAIZ / "herramientas/rig/recortar_tapado.sh"), pieza, ",".join(arriba)] + ["%s=%s" % kv for kv in c.get("tapada", {}).items()],
+        r3 = subprocess.run([str(RAIZ / "herramientas/rig/recortar_tapado.sh"), pieza, ",".join(arriba)] + ["%s=%s" % kv for kv in c.get("tapada", {}).items()] + (["doble_cara"] if c.get("doble_cara") else []),
                             capture_output=True, text=True, cwd=RAIZ, env=dict(os.environ))
         print("  " + (r3.stdout.strip() or "FALLO al recortar %s: %s" % (pieza, r3.stderr[-600:])), flush=True)
 
