@@ -233,5 +233,88 @@
 			-115,
 			65
 		]
+	},
+	"maestra_pano": {
+		"nombre": "Maestra: delantero azul de la figura",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "pano",
+			"sobre": [
+				"maestra_vestido"
+			],
+			"z": [
+				0.075,
+				1.05
+			],
+			"ancho": [
+				0.2,
+				0.1
+			],
+			"x": 0.0,
+			"dibujo": "arte/meshy/entrada/mouras/piezas/maestra/tunica_espalda.png",
+			"bordes": [
+				[
+					85,
+					145,
+					205
+				],
+				[
+					200,
+					120,
+					224
+				],
+				[
+					250,
+					112,
+					232
+				],
+				[
+					297,
+					106,
+					240
+				]
+			],
+			"curva": [
+				0,
+				0
+			],
+			"fuera": 0.004
+		}
+	},
+	"maestra_cinto": {
+		"nombre": "Maestra: cinturón",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "cinto",
+			"sobre": [
+				"maestra_vestido",
+				"maestra_pano"
+			],
+			"z": [
+				1.03,
+				1.075
+			],
+			"centro": [
+				0,
+				-0.03
+			],
+			"dibujo": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
+			"frente": [
+				99,
+				51,
+				106,
+				74
+			],
+			"angulo": 10,
+			"cuero": [
+				99,
+				51,
+				106,
+				74
+			],
+			"fuera": 0.004
+		}
 	}
 }

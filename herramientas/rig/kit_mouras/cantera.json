@@ -14,8 +14,8 @@
 			0.9
 		],
 		"z": [
-			0.56,
-			1.34
+			0.555,
+			1.325
 		],
 		"mangas": true,
 		"encaje": {
@@ -25,26 +25,43 @@
 					"mixamorig_Head"
 				],
 				"a": "mixamorig_Spine2",
-				"z0": 1.26,
-				"z1": 1.34
-			},
-			"quitar_forro": {
-				"z_min": 1.22,
-				"z_max": 1.4,
-				"radial": 0.35,
-				"por_rayo": true,
-				"grosor": 0.12
+				"z0": 1.24,
+				"z1": 1.32
 			}
 		},
-		"recorte": "arte/meshy/entrada/mouras/piezas/cantera/vestido.png",
-		"fondo": 0.5,
+		"recorte": "arte/meshy/entrada/mouras/piezas/cantera/vestido_frente.png",
+		"fondo": 0.54,
 		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/cantera/vestido_espalda.png",
 		"doble_cara": true,
 		"recorte_lados": "vuelta",
 		"centro": [
 			0,
-			-0.03
-		]
+			0.0
+		],
+		"tapada_por": [
+			"cantera_bolsa"
+		],
+		"tapada": {
+			"fuera": 0,
+			"caja": [
+				[
+					-0.073,
+					-0.108,
+					1.237,
+					0.066,
+					0.045,
+					1.335
+				],
+				[
+					-0.022,
+					-0.121,
+					1.226,
+					0.05,
+					-0.03,
+					1.3
+				]
+			]
+		}
 	},
 	"cantera_pantalones": {
 		"nombre": "Cantera: bombachos de lana",
@@ -65,7 +82,7 @@
 			0,
 			0.02
 		],
-		"cortar_sobre": 0.66,
+		"cortar_sobre": 0.65,
 		"encaje": {
 			"margen": 0.012,
 			"pasadas_piel": 3
@@ -78,7 +95,29 @@
 		"oculta_pierna": [
 			0.32,
 			0.88
-		]
+		],
+		"recorte_lados": "vuelta",
+		"tapada": {
+			"fuera": 0,
+			"caja": [
+				[
+					-0.3,
+					-0.3,
+					0.597,
+					0.3,
+					0.03,
+					0.7
+				],
+				[
+					0.06,
+					-0.3,
+					0.58,
+					0.3,
+					0.0,
+					0.7
+				]
+			]
+		}
 	},
 	"cantera_botas": {
 		"nombre": "Cantera: botas de cordones cruzados",
@@ -123,12 +162,12 @@
 		"textura": 512,
 		"modo": "caja",
 		"z": [
-			0.85,
-			1.01
+			0.84,
+			0.99
 		],
 		"centro": [
-			-0.1,
-			-0.155
+			-0.125,
+			-0.145
 		],
 		"rigido": "mixamorig_Hips",
 		"encaje": {
@@ -137,7 +176,7 @@
 		"giro": [
 			0,
 			0,
-			-12
+			-20
 		]
 	}
 }

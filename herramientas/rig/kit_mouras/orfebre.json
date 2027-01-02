@@ -26,9 +26,6 @@
 			-0.045
 		],
 		"recorte": "arte/meshy/entrada/mouras/piezas/orfebre/falda.png",
-		"tapada_por": [
-			"orfebre_delantal"
-		],
 		"vuelo": [
 			0.7,
 			1.12
@@ -40,36 +37,60 @@
 			0.97,
 			1
 		],
-		"recorte_lados": "vuelta"
+		"recorte_lados": "vuelta",
+		"doble_cara": true,
+		"oculta_pierna": [
+			0.34,
+			0.88
+		]
 	},
 	"orfebre_delantal": {
 		"nombre": "Orfebre: delantal de cuero con herramientas",
 		"capa": "exterior",
 		"oculta": [],
-		"tris": 16000,
-		"subdividir": 1,
-		"modo": "caja",
-		"z": [
-			0.645,
-			1.075
-		],
-		"encaje": {
-			"atenuar_piernas": true,
+		"a_mano": {
+			"tipo": "pano",
 			"sobre": [
 				"orfebre_falda"
 			],
-			"sin_brazos": true
-		},
-		"arriba": [
-			0.255,
-			0.215
-		],
-		"centro": [
-			0,
-			-0.045
-		],
-		"recorte": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
-		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/orfebre/delantal_espalda.png"
+			"z": [
+				0.55,
+				1.05
+			],
+			"ancho": [
+				0.2,
+				0.115
+			],
+			"x": 0.0,
+			"dibujo": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
+			"curva": [
+				4,
+				8
+			],
+			"fuera": 0.01,
+			"bordes": [
+				[
+					72,
+					64,
+					186
+				],
+				[
+					130,
+					45,
+					211
+				],
+				[
+					180,
+					36,
+					226
+				],
+				[
+					254,
+					25,
+					240
+				]
+			]
+		}
 	},
 	"orfebre_blusa": {
 		"nombre": "Orfebre: blusa corta bordada",
@@ -99,9 +120,7 @@
 		},
 		"recorte": "arte/meshy/entrada/mouras/piezas/orfebre/blusa.png",
 		"tapada_por": [
-			"orfebre_corpino",
-			"orfebre_falda",
-			"orfebre_delantal"
+			"orfebre_corpino"
 		],
 		"fondo": 0.235,
 		"ancho": 0.65,
@@ -113,7 +132,7 @@
 				0.85,
 				0.128,
 				0.3,
-				1.25
+				1.235
 			]
 		}
 	},
@@ -125,7 +144,7 @@
 		"subdividir": 1,
 		"modo": "caja",
 		"z": [
-			1.055,
+			1.015,
 			1.295
 		],
 		"ancho": 0.28,
@@ -145,10 +164,7 @@
 			}
 		},
 		"recorte": "arte/meshy/entrada/mouras/piezas/orfebre/corpino_frente.png",
-		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/orfebre/corpino_espalda.png",
-		"tapada_por": [
-			"orfebre_delantal"
-		]
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/orfebre/corpino_espalda.png"
 	},
 	"orfebre_zapatos": {
 		"nombre": "Orfebre: zapatos bordados",
@@ -193,5 +209,40 @@
 			0
 		],
 		"ancho": 0.115
+	},
+	"orfebre_cinto": {
+		"nombre": "Orfebre: cinturón de hebilla",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "cinto",
+			"sobre": [
+				"orfebre_falda",
+				"orfebre_delantal"
+			],
+			"z": [
+				1.015,
+				1.073
+			],
+			"centro": [
+				0,
+				-0.03
+			],
+			"dibujo": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
+			"frente": [
+				120,
+				47,
+				162,
+				81
+			],
+			"angulo": 12.5,
+			"cuero": [
+				99,
+				51,
+				106,
+				74
+			],
+			"fuera": 0.009
+		}
 	}
 }

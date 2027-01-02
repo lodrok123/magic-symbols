@@ -636,6 +636,12 @@ func _preparar_prenda(nodo: Node3D) -> void:
 			var suyos: Array = []
 			for i in range(desde, _juguete.size()):
 				suyos.append(_juguete[i][1])
+			# 2/1/2027 (mouras): el brillo blanco del juguete se suma igual a toda superficie; en tela oscura salía gris y en la crema quemaba el
+			# bordado. Una prenda de ropa.json con `brillo` (0..1) se queda con esa parte; sin el campo, todo como siempre.
+			var brillo: float = float(Ropa3D.datos_de(String(mi.get_meta("ropa_id"))).get("brillo", 1.0))
+			if brillo < 1.0:
+				for sm in suyos:
+					(sm as ShaderMaterial).set_shader_parameter("matcap_intensidad", MaterialPersonaje3D.MATCAP_INTENSIDAD * brillo)
 			_juguete_de_prenda[String(mi.get_meta("ropa_id"))] = suyos
 
 

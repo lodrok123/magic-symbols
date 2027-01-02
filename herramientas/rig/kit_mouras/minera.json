@@ -14,8 +14,8 @@
 			0.93
 		],
 		"z": [
-			0.46,
-			1.33
+			0.465,
+			1.3
 		],
 		"mangas": true,
 		"encaje": {
@@ -27,16 +27,63 @@
 				"a": "mixamorig_Spine2",
 				"z0": 1.26,
 				"z1": 1.34
+			},
+			"margen": 0.008,
+			"pasadas_piel": 2,
+			"mangas_brazo": {
+				"eje": [
+					[
+						0.15,
+						0.007,
+						1.182
+					],
+					[
+						0.241,
+						0.003,
+						1.064
+					],
+					[
+						0.333,
+						-0.014,
+						0.945
+					]
+				],
+				"semilla_x": 0.33,
+				"puerta_x": 0.17,
+				"puerta_z": 0.45,
+				"x_min": 0.1
 			}
 		},
-		"recorte": "arte/meshy/entrada/mouras/piezas/minera/vestido.png",
+		"recorte": "arte/meshy/entrada/mouras/piezas/minera/vestido_frente.png",
 		"tapada_por": [
 			"minera_manton"
 		],
 		"centro": [
 			0,
-			-0.03
-		]
+			-0.012
+		],
+		"tapada": {
+			"fuera": 0.03,
+			"anillos": 4,
+			"caja": [
+				[
+					-0.11,
+					-0.3,
+					1.215,
+					0.11,
+					0.3,
+					1.4
+				],
+				[
+					-0.1,
+					-0.3,
+					1.185,
+					0.1,
+					0.0,
+					1.4
+				]
+			]
+		}
 	},
 	"minera_pantalones": {
 		"nombre": "Minera: bombachos pardos",
@@ -49,41 +96,52 @@
 		"subdividir": 1,
 		"modo": "caja",
 		"z": [
-			0.23,
-			1.08
+			0.185,
+			0.895
 		],
 		"arriba": [
-			0.29,
-			0.26
+			0.245,
+			0.24
 		],
 		"centro": [
 			0,
 			0.01
 		],
-		"cortar_sobre": 0.58,
+		"cortar_sobre": 0.62,
 		"encaje": {
-			"margen": 0.012,
-			"pasadas_piel": 3
+			"margen": 0.004,
+			"pasadas_piel": 1
 		},
 		"recorte": "arte/meshy/entrada/mouras/piezas/minera/pantalones.png",
 		"tapada_por": [
 			"minera_botas"
-		]
+		],
+		"recorte_lados": "vuelta",
+		"tapada": {
+			"caja": [
+				-1,
+				-1,
+				0,
+				1,
+				1,
+				0.285
+			]
+		}
 	},
 	"minera_manton": {
 		"nombre": "Minera: mantón ocre de hombros",
 		"capa": "exterior",
 		"oculta": [],
 		"tris": 16000,
-		"subdividir": 1,
+		"subdividir": 2,
 		"modo": "caja",
 		"z": [
-			1.09,
-			1.385
+			1.02,
+			1.36
 		],
 		"centro": [
 			0,
-			-0.02
+			-0.006
 		],
 		"encaje": {
 			"sobre": [
@@ -98,26 +156,84 @@
 				"z1": 1.34
 			}
 		},
-		"recorte": "arte/meshy/entrada/mouras/piezas/minera/manton.png",
-		"ancho": 0.42,
-		"fondo": 0.31
+		"recorte": "arte/meshy/entrada/mouras/piezas/minera/manton_frente.png",
+		"ancho": 0.43,
+		"fondo": 0.34,
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/minera/manton_espalda.png",
+		"tapada_por": [
+			"minera_bandolera"
+		],
+		"tapada": {
+			"fuera": 0,
+			"dentro": 0,
+			"caja": [
+				[
+					-1,
+					-1,
+					0.9,
+					1,
+					-0.02,
+					1.158
+				],
+				[
+					-0.15,
+					-1,
+					0.9,
+					-0.055,
+					-0.02,
+					1.2
+				],
+				[
+					-0.08,
+					-1,
+					0.9,
+					-0.015,
+					-0.02,
+					1.18
+				],
+				[
+					-0.05,
+					-1,
+					0.9,
+					0.05,
+					-0.02,
+					1.168
+				],
+				[
+					0.045,
+					0,
+					0.9,
+					0.14,
+					1,
+					1.135
+				]
+			]
+		},
+		"recorte_lados": "vuelta"
 	},
 	"minera_botas": {
 		"nombre": "Minera: botas de mina",
 		"capa": "piernas",
-		"oculta": [
-			"piel_planta",
-			"piel_pie",
-			"piel_tobillo"
-		],
+		"oculta": [],
 		"tris": 8000,
 		"subdividir": 1,
 		"modo": "pie",
 		"alto": 0.3,
-		"ancho": 0.8,
-		"largo": 0.7,
-		"puntera": -0.03,
-		"uno_del_par": true
+		"ancho": 0.95,
+		"largo": 0.76,
+		"puntera": -0.01,
+		"uno_del_par": true,
+		"oculta_pierna": [
+			0,
+			0.27
+		],
+		"dx": -0.02,
+		"recorte": "arte/meshy/entrada/mouras/piezas/minera/bota_suelta.png",
+		"recorte_espalda": "meshy",
+		"recorte_lados": "meshy",
+		"encaje": {
+			"sin_empuje": true
+		}
 	},
 	"minera_bandolera": {
 		"nombre": "Minera: bandolera",
@@ -127,18 +243,57 @@
 		"textura": 512,
 		"modo": "caja",
 		"z": [
-			0.8,
-			1.11
+			0.805,
+			1.178
 		],
 		"centro": [
-			0.133,
-			-0.159
+			0.06,
+			-0.14
 		],
 		"rigido": "mixamorig_Hips",
 		"encaje": {
 			"sin_empuje": true
 		},
-		"ancho": 0.172,
-		"fondo": 0.169
+		"ancho": 0.235,
+		"fondo": 0.2,
+		"giro": [
+			12,
+			-14,
+			0
+		]
+	},
+	"minera_cinto": {
+		"nombre": "Minera: cinturón de hebilla",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "cinto",
+			"sobre": [
+				"minera_vestido"
+			],
+			"z": [
+				1.012,
+				1.062
+			],
+			"centro": [
+				0,
+				-0.02
+			],
+			"dibujo": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
+			"frente": [
+				120,
+				47,
+				162,
+				81
+			],
+			"angulo": 12.5,
+			"cuero": [
+				99,
+				51,
+				106,
+				74
+			],
+			"fuera": 0.005
+		}
 	}
 }

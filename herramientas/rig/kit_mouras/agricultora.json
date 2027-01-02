@@ -25,49 +25,55 @@
 			-0.03
 		],
 		"recorte": "arte/meshy/entrada/mouras/piezas/agricultora/falda.png",
-		"tapada_por": [
-			"agricultora_delantal"
-		],
 		"vuelo": [
 			1.0,
 			0.9
 		],
-		"tapada": {
-			"fuera": 0.07
-		},
 		"recorte_lados": "vuelta"
 	},
 	"agricultora_delantal": {
 		"nombre": "Agricultora: delantal crema de la espiga",
 		"capa": "exterior",
 		"oculta": [],
-		"tris": 16000,
-		"subdividir": 2,
-		"modo": "caja",
-		"z": [
-			0.47,
-			1.1
-		],
-		"encaje": {
-			"atenuar_piernas": true,
+		"a_mano": {
+			"tipo": "pano",
 			"sobre": [
 				"agricultora_falda"
 			],
-			"margen": 0.02,
-			"pasadas_piel": 3
-		},
-		"solo_frente": 0.3,
-		"centro": [
-			0,
-			-0.2585
-		],
-		"recorte": "arte/meshy/entrada/mouras/piezas/agricultora/delantal_crudo.png",
-		"ancho": 0.56,
-		"fondo": 0.205,
-		"vuelo": [
-			1.05,
-			0.6
-		]
+			"z": [
+				0.42,
+				1.06
+			],
+			"ancho": [
+				0.22,
+				0.11
+			],
+			"x": 0.0,
+			"dibujo": "arte/meshy/entrada/mouras/piezas/agricultora/delantal.png",
+			"esquinas": [
+				[
+					121,
+					66
+				],
+				[
+					225,
+					66
+				],
+				[
+					279,
+					272
+				],
+				[
+					68,
+					272
+				]
+			],
+			"curva": [
+				2,
+				19
+			],
+			"fuera": 0.009
+		}
 	},
 	"agricultora_blusa": {
 		"nombre": "Agricultora: blusa crema bordada",
@@ -124,5 +130,40 @@
 			0,
 			0.11
 		]
+	},
+	"agricultora_cinto": {
+		"nombre": "Agricultora: cinturón de hebilla",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "cinto",
+			"sobre": [
+				"agricultora_falda",
+				"agricultora_delantal"
+			],
+			"z": [
+				1.012,
+				1.07
+			],
+			"centro": [
+				0,
+				-0.03
+			],
+			"dibujo": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
+			"frente": [
+				120,
+				47,
+				162,
+				81
+			],
+			"angulo": 12.5,
+			"cuero": [
+				99,
+				51,
+				106,
+				74
+			],
+			"fuera": 0.008
+		}
 	}
 }

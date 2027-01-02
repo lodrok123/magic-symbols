@@ -1053,4 +1053,5 @@ def main() -> None:
     bpy.ops.export_scene.gltf(filepath=salida, export_format='GLB', use_selection=True, export_apply=True)
 
 
-main()
+if __name__ == "__main__":      # pano_sobre.py toma de aquí `dibujo_de`
+    main()

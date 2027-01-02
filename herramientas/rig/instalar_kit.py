@@ -14,6 +14,7 @@ Varias piezas a la vez: lanzar varias órdenes (cada una con sus piezas); NO toc
 Además de lo de `colocar_kit.py`, cada pieza del kit admite:
   "archivo": el .glb de la carpeta de piezas, sin extensión (por omisión, la pieza; un par suelto: "cantera_botas_a")
   "nombre", "capa" (medio), "oculta" ([]): lo que va a `ropa.json`
+  "a_mano": {...}: la pieza no viene de Meshy; la hace `pano_sobre.py` (delantales y cintos) sobre otra ya instalada. Ver allí sus campos.
   "doble_cara": true: se dibujan las dos caras de la tela (una manga de campana, una capa: lo que deja ver su interior).
   "oculta_pierna": [z0, z1]: además, las zonas de piel de la pierna que caben enteras entre esas alturas (una bota: [0, alto de la caña]).
       Zonas: piel_planta (<0.045), piel_pie (0.045–0.11), piel_tobillo_1/_2 (0.11–0.165–0.22), piel_pantorrilla_1…_4 (0.22–0.28–0.34–0.40–0.46),
@@ -23,6 +24,8 @@ Además de lo de `colocar_kit.py`, cada pieza del kit admite:
   "tapada_por": ["<pieza de arriba>", ...] (2/1/2027): al acabar, a esta pieza se le quita lo que esas tapan (`recortar_tapado.sh`; con
             "tapada": {"fuera": 0.04, "dentro": 0.05, "anillos": 2} se afina;
             "caja": [x0, y0, z0, x1, y1, z1] (o lista de ellas; Z arriba, −Y delante) quita además todo lo que caiga dentro). Se rehace siempre que se instale ella o una de las de arriba.
+  "brillo": 0.2 (2/1/2027): parte que se queda del brillo blanco del material de juguete (1 = el de la jugadora). Es tela: con más, lo
+            oscuro sale gris y el bordado de lo crema se quema. Lo lee `Pj3D._preparar_prenda`.
 `--alta` solo toca las piezas de ESE kit y lo hace con cerrojo: se puede lanzar con otros kits instalándose a la vez.
 Variables: BLENDER_NUBE y GODOT, las de `instalar_prenda.sh`.
 """
@@ -66,7 +69,7 @@ def alta(kit: dict) -> None:
         if pieza.startswith("_") or not (RAIZ / ("arte/modelos/ropa_int_%s.glb" % pieza)).exists():
             continue
         ropa[pieza + "_int"] = {"nombre": c.get("nombre", pieza) + " (jugadora_intermedia)", "glb": "ropa_int_" + pieza,
-                                "capa": c.get("capa", "medio"), "oculta": zonas_ocultas(c), "cuerpo": "jugadora_intermedia"}
+                                "capa": c.get("capa", "medio"), "oculta": zonas_ocultas(c), "cuerpo": "jugadora_intermedia", "brillo": c.get("brillo", 0.2)}
         n += 1
     ruta.write_text(json.dumps(ropa, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
     print("ALTA de %d piezas en arte/modelos/ropa.json" % n)
@@ -86,6 +89,19 @@ def main() -> None:
         entera = RAIZ / ("arte/meshy/entrada/jugadora_intermedia/ropa/%s/%s.entera.json" % (pieza, pieza))
         if entera.exists():
             entera.unlink()     # la copia sin recortar de `recortar_tapado.py`: la pieza se encaja de nuevo
+        if c.get("a_mano"):      # no viene de Meshy: se hace sobre otra prenda ya encajada (pano_sobre.py)
+            r = subprocess.run([str(RAIZ / "herramientas/rig/blender_nube.sh"), "-b", "--factory-startup", "--python-exit-code", "1", "--python",
+                                str(RAIZ / "herramientas/rig/pano_sobre.py"), "--", kit_ruta, pieza], capture_output=True, text=True, cwd=RAIZ)
+            if r.returncode or "HECHA" not in r.stdout:
+                print("FALLO al hacer %s:\n%s" % (pieza, (r.stdout + r.stderr)[-1500:]))
+                continue
+            d = "arte/meshy/entrada/jugadora_intermedia/ropa/" + pieza
+            r2 = subprocess.run([os.environ.get("GODOT", "godot"), "--headless", "--path", ".", "--script", "res://herramientas/montar_ropa_glb.gd", "--", d, pieza,
+                                 "arte/modelos/ropa_int_%s.glb" % pieza, "".join(p.capitalize() for p in pieza.split("_")),
+                                 "base=res://arte/modelos/jugadora_intermedia.glb", "muslos", "espinilla", "doble_cara"], capture_output=True, text=True, cwd=RAIZ)
+            print("== %s\n  %s\n  %s" % (pieza, "\n  ".join(l for l in r.stdout.splitlines() if l.startswith(("PANO", "HECHA"))),
+                                         "MONTADA" if "SCRIPT ERROR" not in r2.stdout + r2.stderr else (r2.stdout + r2.stderr)[-1500:]), flush=True)
+            continue
         r = subprocess.run([str(RAIZ / "herramientas/rig/blender_nube.sh"), "-b", "--factory-startup", "--python",
                             str(RAIZ / "herramientas/rig/colocar_kit.py"), "--", str(piezas_dir / (c.get("archivo", pieza) + ".glb")),
                             str(RAIZ / "arte/modelos/jugadora_intermedia_encaje.glb"), str(colocada), kit_ruta, pieza],
