@@ -146,6 +146,7 @@ void fragment() {
 const CODIGO_CAPA: String = """
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
+uniform bool muro = false;
 uniform float calor : hint_range(0.0, 1.0) = 0.0;
 uniform float grietas : hint_range(0.0, 1.0) = 0.3;
 uniform vec4 fondo_grieta : source_color = vec4(0.10, 0.08, 0.07, 1.0);
@@ -191,14 +192,14 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 vg = voronoi(po / 0.45 + vec3(3.1, 0.0, 7.3));
-	float g1 = (1.0 - smoothstep(0.0, 0.06, vg.z)) * step(vg.x, grietas);
+	vec3 vg = voronoi(po / (muro ? 0.64 : 0.45) + vec3(3.1, 0.0, 7.3));
+	float g1 = (1.0 - smoothstep(0.0, muro ? 0.125 : 0.06, vg.z)) * step(vg.x, grietas);
 	vec3 vf = voronoi(po / 0.2 + vec3(11.0, 5.0, 2.0));
 	float g2 = (1.0 - smoothstep(0.0, 0.05, vf.z)) * step(vf.x, max(grietas - 0.5, 0.0) * 1.5);
 	float grieta = max(g1, g2 * 0.8);
 	float pulso_calor = 0.88 + 0.12 * sin(TIME * 3.0 + po.y * 4.0);
 	ALBEDO = mix(fondo_grieta.rgb, vec3(0.5, 0.06, 0.02), calor);
-	EMISSION = brillo_grieta.rgb * grieta * 0.35 * grietas + mix(vec3(0.85, 0.12, 0.03), vec3(1.0, 0.34, 0.05), grieta) * calor * pulso_calor * (0.8 + 0.8 * grieta);
+	EMISSION = brillo_grieta.rgb * grieta * (muro ? 0.07 : 0.35) * grietas + mix(vec3(0.85, 0.12, 0.03), vec3(1.0, 0.34, 0.05), grieta) * calor * pulso_calor * (0.8 + 0.8 * grieta);
 	ALPHA = max(grieta * 0.9, calor * 0.55);
 }
 """
@@ -454,6 +455,7 @@ func _poner_modelo() -> bool:
 	sh.code = CODIGO_CAPA
 	_capa = ShaderMaterial.new()
 	_capa.shader = sh
+	_capa.set_shader_parameter("muro", modelo_id == MODELO_MURO)
 	_capa.set_shader_parameter("grietas", grietas)
 	for g in n.find_children("*", "GeometryInstance3D", true, false):
 		(g as GeometryInstance3D).material_overlay = _capa
