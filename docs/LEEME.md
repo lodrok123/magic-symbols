@@ -262,6 +262,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 
 ## Sonido
 
+- [REVISION_SFX_2027-01-02](REVISION_SFX_2027-01-02.html): repaso de los 315 sonidos con escucha; 32 puntos por mejorar (S01…S32), el fin de sala el primero.
 - [DECISIONES_SFX_2026-12-06](DECISIONES_SFX_2026-12-06.md): decisiones de SFX del 6/12.
 - [Segunda revisión](DECISIONES_SEGUNDA_REVISION_SFX_2026-12-06.md): sus decisiones.
 - [Tercera revisión](DECISIONES_TERCERA_REVISION_SFX_2026-12-06.md): sus elecciones.
