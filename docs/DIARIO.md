@@ -21037,3 +21037,12 @@ Pablo, a la pregunta «¿Paso a "savia" lo que todavía dice "poción"?»: «Pá
 - **Commit parcial:** `monte_sumicio_visita.gd` llevaba dos trozos sin confirmar de otra sesión (líneas 102 y 189); entra solo la línea de la frase, con parche con contexto.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_sintesis` (136) y `prueba_bd` (55), pasadas sobre la copia de trabajo con los cambios ajenos de `monte_sumicio_visita.gd`, `tiendas.tsv`, `fuentes.tsv` y `prueba_bd.gd`.
 - **SIN JUGAR** y sin captura de estos cuatro textos. Se prueba con lo de MS-1181 (`tools\probar_monte_sumicio.cmd`).
+
+## 02/01/2027 · La ficha de «Savia más dulce» también dice savia (MS-1180)
+
+Pablo, a «¿Cambio también la ficha de la mejora, que es de Pipeline?»: «Cámbiala».
+
+- **Qué cambia:** `presentacion/ui/morral_recetas.gd:266`, la ficha de la mejora en las recetas de la bolsa: «La savia cura 10 puntos más.» (antes «Las pociones curan 10 puntos más.»). Una línea de texto; nada más del archivo.
+- **AVISO PARA PIPELINE:** el archivo es vuestro y lo ha tocado el Juego con permiso expreso de Pablo. El aviso de la entrada anterior queda resuelto.
+- **Pruebas:** 0 fallos en `prueba_compila` y `prueba_mochila_sensacion` (114).
+- **SIN JUGAR** y sin captura. Buscado en `nucleo/`, `presentacion/`, `objetos/`, `escenas/` y los mapas de la ruta: no sale más «poción» en texto para el jugador, salvo el alquimista del nivel antiguo de jugabilidad (fuera de la ruta).

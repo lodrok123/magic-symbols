@@ -263,7 +263,7 @@ func _requisitos() -> void:
 		"mejora:capacidad": desc = "Añade cuatro huecos al zurrón."
 		"mejora:defensa": desc = "Aumenta la defensa en un punto."
 		"mejora:tinta_frasco": desc = "Cada frasco recarga un 10 % más de tinta."
-		"mejora:cura_pocion": desc = "Las pociones curan 10 puntos más."
+		"mejora:cura_pocion": desc = "La savia cura 10 puntos más."
 	if p.motivo in ["gema","tope"]:
 		desc = p.estado
 	texto_breve(desc.split(" Aporta")[0],174)
