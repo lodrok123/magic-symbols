@@ -612,5 +612,24 @@
 				}
 			]
 		}
+	},
+	"segunda_revision": {
+		"_nota": "Cinco revisores nuevos (2/1/2027) sobre los tableros de docs/capturas/vecinos/mouras_revision/pulido/, ANTES del último arreglo (cortes de borde limpio y piezas recolocadas). Detalle en revision_agentes/segunda_ronda/.",
+		"notas": {
+			"agricultora": 5.5,
+			"artista": 4.0,
+			"cantera": 6.0,
+			"cazadora": 6.0,
+			"constructora": 5.0,
+			"custodia": 4.5,
+			"ganadera": 5.0,
+			"herrera": 6.0,
+			"hilandera": 5.0,
+			"maestra": 4.0,
+			"minera": 6.5,
+			"orfebre": 5.5,
+			"viajera": 4.5
+		},
+		"media": 5.19
 	}
 }

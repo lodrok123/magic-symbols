@@ -10,12 +10,12 @@ Los .json son los de `encajar_ropa.py` (`arte/meshy/entrada/<cuerpo>/ropa/<pieza
 Un vértice de la de debajo está TAPADO si, saliendo por su normal, encuentra la de arriba a menos de `fuera` metros y mirando hacia el
 mismo lado (no la pared de enfrente: la manga frente al costado del corpiño); o ASOMA si la encuentra hacia dentro a menos de `dentro`
 (la de debajo ha quedado por fuera). A los tapados se les quitan `anillos` vueltas del borde, para que bajo el canto de la prenda de arriba
-siga habiendo tela. Se borran los triángulos con los tres vértices tapados o asomando.
+siga habiendo tela. Esa zona se alisa y se corta por su línea.
 
 La pieza entera se guarda la primera vez en `<pieza>.entera.json` y siempre se recorta desde ella: se puede repetir con otra prenda encima.
-`caja=[[x0, y0, z0, x1, y1, z1], ...]` (metros, en los ejes del kit: Z arriba, −Y delante) quita ADEMÁS todo triángulo que caiga entero en
-alguna de esas cajas, lo tape quien lo tape: una blusa bajo un corpiño cerrado no necesita torso. `fuera=0` deja solo las cajas.
-Quien vuelva a encajar la pieza debe borrar ese archivo (`instalar_kit.py` lo hace). Solo cambia `idx`; después hay que volver a montar
+`caja=[[x0, y0, z0, x1, y1, z1], ...]` (metros, en los ejes del kit: Z arriba, −Y delante) quita ADEMÁS todo lo que caiga en
+alguna de esas cajas (cortando los triángulos por el canto), lo tape quien lo tape: una blusa bajo un corpiño cerrado no necesita torso. `fuera=0` deja solo las cajas.
+Quien vuelva a encajar la pieza debe borrar ese archivo (`instalar_kit.py` lo hace). Después hay que volver a montar
 el .glb (`recortar_tapado.sh`). La prenda recortada solo vale con la que la tapa: es para conjuntos que van siempre juntos.
 Blender 5.x, modo fondo (por su BVH).
 """
@@ -26,6 +26,50 @@ import sys
 
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+
+
+def cortar(d: dict, idx: list, campo: list) -> list:
+    """Quita de la malla la parte donde `campo` (un valor por vértice) es positivo, PARTIENDO los triángulos que cruzan el cero. Añade a `d`
+    los vértices nuevos (posición, normal, UV y pesos mezclados) y devuelve los índices que quedan."""
+    hechos = {}
+
+    def medio(a: int, b: int) -> int:
+        k = (min(a, b), max(a, b))
+        if k in hechos:
+            return hechos[k]
+        a, b = k
+        t = min(max(campo[a] / (campo[a] - campo[b]), 0.0), 1.0)
+        for que in ("pos", "nor", "uv"):
+            d[que].append([x + (y - x) * t for x, y in zip(d[que][a], d[que][b])])
+        pesos = {}
+        for v, f in ((a, 1.0 - t), (b, t)):
+            for h, w in zip(d["joints"][v], d["weights"][v]):
+                pesos[h] = pesos.get(h, 0.0) + w * f
+        mejores = sorted(pesos.items(), key=lambda q: -q[1])[:4]
+        total = sum(w for _h, w in mejores) or 1.0
+        mejores += [(0, 0.0)] * (4 - len(mejores))
+        d["joints"].append([h for h, _w in mejores])
+        d["weights"].append([w / total for _h, w in mejores])
+        campo.append(0.0)
+        hechos[k] = len(d["pos"]) - 1
+        return hechos[k]
+
+    queda = []
+    for k in range(0, len(idx) - 2, 3):
+        t = idx[k:k + 3]
+        if max(campo[v] for v in t) <= 0.0:
+            queda += t
+            continue
+        poli = []      # el trozo de fuera, recorriendo el triángulo en su orden
+        for n in range(3):
+            a, b = t[n], t[(n + 1) % 3]
+            if campo[a] <= 0.0:
+                poli.append(a)
+            if (campo[a] < 0.0 < campo[b]) or (campo[b] < 0.0 < campo[a]):
+                poli.append(medio(a, b))
+        for n in range(1, len(poli) - 1):
+            queda += [poli[0], poli[n], poli[n + 1]]
+    return queda
 
 
 def main() -> None:
@@ -91,14 +135,13 @@ def main() -> None:
     for _ in range(int(op["anillos"])):     # el borde de lo tapado se conserva: tela bajo el canto de la prenda de arriba
         tap_g = [tap_g[g] and all(tap_g[v] or aso_g[v] for v in vecinos[g]) for g in range(len(clave))]
     fuera_g = [tap_g[g] or aso_g[g] for g in range(len(clave))]
-    # De Godot (Y arriba, +Z delante) a los ejes del kit (Z arriba, −Y delante).
-    en_caja = [[c[0] <= p.x <= c[3] and c[1] <= -p.z <= c[4] and c[2] <= p.y <= c[5] for p in pos] for c in cajas]
-    nuevo = []
-    for k in range(0, len(idx) - 2, 3):
-        if any(e[idx[k]] and e[idx[k + 1]] and e[idx[k + 2]] for e in en_caja):
-            continue
-        if not (fuera_g[grupo[idx[k]]] and fuera_g[grupo[idx[k + 1]]] and fuera_g[grupo[idx[k + 2]]]):
-            nuevo += idx[k:k + 3]
+    # Lo tapado se alisa y se corta por su línea media: borde seguido, no a dientes de sierra (2/1/2027, tras la segunda revisión).
+    tapa = [1.0 if f else 0.0 for f in fuera_g]
+    for _ in range(4):
+        tapa = [0.5 * tapa[g] + 0.5 * sum(tapa[v] for v in vecinos[g]) / max(len(vecinos[g]), 1) for g in range(len(clave))]
+    nuevo = cortar(d, idx, [tapa[g] - 0.5 for g in grupo])
+    for c in cajas:      # de Godot (Y arriba, +Z delante) a los ejes del kit (Z arriba, −Y delante); positivo = dentro de la caja
+        nuevo = cortar(d, nuevo, [min(p[0] - c[0], c[3] - p[0], -p[2] - c[1], c[4] + p[2], p[1] - c[2], c[5] - p[1]) for p in d["pos"]])
     d["idx"] = nuevo
     json.dump(d, open(abajo, "w"))
     print("RECORTADA %s: %d de %d triángulos quitados (tapados por %s)" % (os.path.basename(abajo)[:-5], (len(idx) - len(nuevo)) // 3, len(idx) // 3,

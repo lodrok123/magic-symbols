@@ -240,8 +240,8 @@
 			1.03
 		],
 		"centro": [
-			0.135,
-			-0.175
+			0.12,
+			-0.15
 		],
 		"rigido": "mixamorig_Hips",
 		"encaje": {

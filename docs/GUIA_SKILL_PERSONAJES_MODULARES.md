@@ -302,7 +302,7 @@ Pablo trajo trece oficios con sus seis piezas ya recortadas: «agrupemos lo máx
 8. **Instalar un lote entero:** `herramientas/rig/instalar_kit.py <kit.json> <piezas> <trabajo> <pieza>…` coloca, encaja y monta cada
    pieza; `--alta` al final las apunta en `ropa.json`. Cuatro órdenes a la vez, y **por tandas**: lo de debajo antes que lo que lleva
    `"sobre"` (la blusa antes que el corpiño, la falda antes que el delantal). Las 65 prendas de las mouras: unos 45 minutos.
-9. **Cómo se coloca cada tipo** (`kit_mouras_mujer.json` es el ejemplo; medidas del cuerpo de ella: cintura 1,07, hombro 1,25, cuello 1,31):
+9. **Cómo se coloca cada tipo** (`herramientas/rig/kit_mouras/` es el ejemplo, un archivo por oficio; medidas del cuerpo de ella: cintura 1,07, hombro 1,25, cuello 1,31):
    - vestido, blusa: `caja` de cuello a bajo, a su escala dibujada, con `"mangas": true`. Una blusa se mide CON sus mangas de farol,
      que cuelgan más que el talle: el bajo de la caja va a 0,97, no a la cintura;
    - falda, pantalón, delantal de cintura: `caja` con `"arriba": [0.25, 0.22]` (la cinturilla abraza el talle y lo demás la sigue);
@@ -320,4 +320,11 @@ Pablo trajo trece oficios con sus seis piezas ya recortadas: «agrupemos lo máx
 12. **Lo que no salió:** sobre la silueta GRUESA la ropa de capas se descoloca (el delantal flota, el sobrevestido se abre); un delantal
     sobre una falda plisada deja asomar los pliegues aunque se suba el margen; la espalda rehecha con el frente sirve para un vestido,
     no para una capa con dibujo propio detrás.
+13. **Pulir lo que ya hay, sin créditos** (llevó las mouras de 3,2 a 5,2):
+    - `recorte` y `recorte_espalda`: la textura se vuelve a proyectar desde el dibujo. Solo hay frente y espalda: los costados salen
+      estirados. Para evitarlo hay que pedir también el perfil de cada pieza;
+    - `a_mano` (`pano_sobre.py`): delantales («pano») y cinturones («cinto») caen sobre la prenda ya puesta en vez de atravesarla;
+    - `tapada_por` y `tapada` (`recortar_tapado.py`): se quita lo que otra prenda tapa, con corte limpio; `caja` quita a mano una zona;
+    - `oculta_pierna`: esconde el pie o la pierna del cuerpo bajo la bota; `brillo`: apaga el brillo de juguete en la tela;
+    - mangas anchas y capas grandes no se arreglan así: necesitan malla nueva.
 

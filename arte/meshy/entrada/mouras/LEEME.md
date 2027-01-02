@@ -68,7 +68,7 @@ Lo que hay que saber de este modelo con ropa:
     agricultora (delantal: crema / marrón). Se arregla con `"espalda_del_frente": true`: probado en la hilandera;
   - **frente mal, sin arreglo:** maestra (vestido: debía ser todo crema y salió con paños granates) y minera (le puso la llama de la
     cazadora). Para tenerlos fieles hay que volver a generarlos.
-- **Instalado de prueba:** `custodia_vestido_int` (`herramientas/rig/kit_mouras_mujer.json`, `ropa_intermedia_custodia_vestido.json`),
+- **Instalado de prueba:** `custodia_vestido_int` (`herramientas/rig/kit_mouras/<oficio>.json`, `ropa_intermedia_custodia_vestido.json`),
   visto en el juego sobre el cuerpo de serie, la voluptuosa y la gruesa: `docs/capturas/vecinos/mouras_prueba_t3.png`. Le cuelga una
   tira suelta en el bajo, por detrás, y la manga se arruga sobre la gruesa. Sin dar de alta en ningún oficio.
 
@@ -78,7 +78,7 @@ Pablo: «Ok, créalo y prepara una revisión parecida a los conceptos para valid
 100 créditos (saldo **278**). Las 78 piezas salieron separadas: `lotes/<n>_t3_meshy.glb` y `lotes/<n>_t3_vistas.jpg`.
 
 - **Puestas en el juego: 65 prendas** (`<oficio>_<pieza>_int` en `arte/modelos/ropa.json`), con `herramientas/rig/instalar_kit.py` y
-  `herramientas/rig/kit_mouras_mujer.json`. Van sobre el cuerpo SIN el conjunto de camisa y pantalón (`quitar_ropa("conjunto_int")`).
+  `herramientas/rig/kit_mouras/<oficio>.json`. Van sobre el cuerpo SIN el conjunto de camisa y pantalón (`quitar_ropa("conjunto_int")`).
 - **Sin montar: los 13 objetos de mano** (cesta, hoz, pandereta, martillos, planos, escuadra, cayado, huso, ovillo, libro, farol,
   catalejo). Están generados y partidos; falta decidir cómo se llevan (en la mano, al cinto).
 - **La revisión:** `docs/capturas/vecinos/mouras_revision/<oficio>.jpg` (arriba el concepto, abajo lo mismo en el juego) y
@@ -93,6 +93,12 @@ Pablo: «Ok, créalo y prepara una revisión parecida a los conceptos para valid
 
 Para repetirlo: partir cada lote (`separar_lamina.py --lamina laminas/<n>_blanco.png --ids "$(cat laminas/<n>.ids.txt)"`), juntar las
 piezas en una carpeta y `instalar_kit.py` por tandas (primero lo que no lleva `"sobre"`), luego `--alta` y `godot --import`.
+
+## La ronda de pulido (2/1/2027, sin créditos)
+
+Los trece rehechos desde lo ya generado: recolocados, vueltos a pintar con los recortes de Pablo, y los delantales y cinturones hechos a
+mano (`herramientas/rig/pano_sobre.py`). Segunda revisión independiente: **5,2 de media (era 3,2)**, `revision_agentes/segunda_ronda/RESUMEN.md`.
+Antes | referencia | ahora: `docs/capturas/vecinos/mouras_revision/pulido/antes_y_ahora_{1,2,3}.jpg`. Falta la inspección de Pablo.
 
 ## Lo que se descartó
 

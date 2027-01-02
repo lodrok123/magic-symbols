@@ -162,12 +162,12 @@
 		"textura": 512,
 		"modo": "caja",
 		"z": [
-			0.84,
-			0.99
+			0.865,
+			1.015
 		],
 		"centro": [
-			-0.125,
-			-0.145
+			-0.115,
+			-0.125
 		],
 		"rigido": "mixamorig_Hips",
 		"encaje": {

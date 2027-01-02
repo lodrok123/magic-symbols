@@ -248,13 +248,13 @@
 		],
 		"centro": [
 			0.06,
-			-0.14
+			-0.155
 		],
 		"rigido": "mixamorig_Hips",
 		"encaje": {
 			"sin_empuje": true
 		},
-		"ancho": 0.235,
+		"ancho": 0.205,
 		"fondo": 0.2,
 		"giro": [
 			12,

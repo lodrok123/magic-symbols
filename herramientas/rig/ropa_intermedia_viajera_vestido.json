@@ -3,7 +3,7 @@
 		"viajera_vestido"
 	],
 	"_notas": [
-		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+		"Escrita por herramientas/rig/instalar_kit.py desde viajera.json: la pieza llega ya colocada de colocar_kit.py."
 	],
 	"viajera_vestido": {
 		"tris": 999999,

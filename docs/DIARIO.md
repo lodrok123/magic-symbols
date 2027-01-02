@@ -18256,3 +18256,17 @@ No veo ninguno bien.» Tenía razón, y mi veredicto de la mañana (45 piezas «
   aunque no valen: no están en ningún oficio de `vecinos.json`.
 - **Decide Pablo:** cómo seguir. Propuesta: un oficio de piloto hasta que pase la misma revisión, antes de tocar los trece.
 
+
+## 2/1/2027 (tarde) — Mouras: ronda de pulido de los trece oficios, sin créditos
+
+- **Pedido:** Pablo, una ronda de pulido de todos con las referencias al lado, revisión por agentes y entrega para su última inspección.
+- **Hecho:** los trece recolocados y repintados desde sus recortes; delantales y cinturones hechos a mano (`herramientas/rig/pano_sobre.py`,
+  nuevo); `recortar_tapado.py` corta ahora por línea limpia en vez de borrar triángulos enteros; un kit por oficio en
+  `herramientas/rig/kit_mouras/`.
+- **Resultado:** cinco revisores nuevos, 5,2 de media (era 3,2). Puntuaron antes del último arreglo; no se ha vuelto a puntuar. Ninguno llega a 7.
+- **Archivos de otro dueño tocados:** `jugador/pj_3d.gd` (campo `brillo` de `ropa.json`: baja el brillo del material en esa prenda; sin
+  el campo, igual que antes), `jugador/cabeza_aparte.gd`, `arte/modelos/ropa.json`, `arte/modelos/ropa_int_*` y
+  `arte/modelos/habitante_mujer_cuerpo.jpg`.
+- **Comprobado:** `prueba_vecinos`, `habitantes`, `vestuario`, `jugadora_base` y `material_personaje`, 0 fallos. Vistas quietas, de frente,
+  perfil y espalda. NO vistas andando ni sobre las otras siluetas tras el pulido.
+- **Créditos:** ninguno gastado (saldo 278). **Decide Pablo:** lo apuntado en `docs/PENDIENTES.md`.

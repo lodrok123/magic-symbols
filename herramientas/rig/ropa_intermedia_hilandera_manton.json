@@ -3,7 +3,7 @@
 		"hilandera_manton"
 	],
 	"_notas": [
-		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+		"Escrita por herramientas/rig/instalar_kit.py desde hilandera.json: la pieza llega ya colocada de colocar_kit.py."
 	],
 	"hilandera_manton": {
 		"tris": 999999,
@@ -12,9 +12,8 @@
 		"normal_suave": true,
 		"pasadas_piel": 1,
 		"margen": 0.006,
-		"sobre": [
-			"hilandera_vestido"
-		],
+		"sin_empuje": true,
+		"sin_brazos": true,
 		"cabeza": {
 			"huesos": [
 				"mixamorig_Head"

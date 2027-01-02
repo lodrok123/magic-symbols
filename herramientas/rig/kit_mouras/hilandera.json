@@ -196,8 +196,8 @@
 			}
 		},
 		"recorte": "arte/meshy/entrada/mouras/piezas/hilandera/manton_frente2.png",
-		"ancho": 0.7,
-		"fondo": 0.47,
+		"ancho": 0.62,
+		"fondo": 0.42,
 		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/hilandera/manton_espalda2.png",
 		"recorte_lados": "vuelta",
 		"tapada_por": [
