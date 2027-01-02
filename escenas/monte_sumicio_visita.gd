@@ -99,6 +99,8 @@ func _ready() -> void:
 
 const LeccionExterior = preload("res://escenas/leccion_agua_marimanta.gd")
 var _leccion: LeccionExterior = null
+const EconomiaPrueba = preload("res://nucleo/economia_prueba.gd")
+const EconomiaExterior = preload("res://escenas/economia_sumicio.gd")
 
 
 ## Con Marimanta fuera, la del despacho no está: ni pista ni E.
@@ -184,6 +186,13 @@ func _montar() -> void:
 			else:
 				_entrar(casa, false)
 			break
+	# 2/1/2027: la economía de prueba (olla y setas; las verduras de la tienda van por la flag). Antes que la lección: la rejilla de Marimanta la esquiva.
+	EconomiaPrueba.sincronizar()
+	if EconomiaPrueba.activa:
+		var economia := EconomiaExterior.new()
+		economia.name = "EconomiaSumicio"
+		mundo.add_child(economia)
+		economia.montar(mundo)
 	# 01/01/2027 (MS-1145): las tres paradas exteriores de la lección de agua.
 	if LeccionAgua.activa:
 		_leccion = LeccionExterior.new()

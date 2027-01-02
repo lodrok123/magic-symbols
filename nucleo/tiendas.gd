@@ -8,6 +8,8 @@ extends RefCounted
 ## Aquí solo están las reglas: qué se ofrece, si se puede comprar y la compra. La pantalla es del Pipeline: escucha `tienda_abierta` (la emiten el alquimista y la
 ## librera al hablar con ellos), pinta `oferta(tienda)` y llama a `comprar`. Lo comprado de cada tienda viaja con la partida (`Estado.tiendas_compras`).
 
+const EconomiaPrueba = preload("res://nucleo/economia_prueba.gd")
+
 signal tienda_abierta(tienda: String)
 signal comprado(tienda: String, objeto: String, n: int, precio: int)
 
@@ -141,6 +143,9 @@ static func precio_venta(objeto: String) -> int:
 	var mas_barato: int = -1
 	for t in BD.tiendas():
 		var f: Dictionary = _fila(String(t), objeto)
+		# 2/1/2027: con la economía de prueba apagada, sus filas tampoco cuentan para vender (si no, la patata se pagaría a la mitad).
+		if not EconomiaPrueba.activa and String(f.get("se_desbloquea", "")) == "flag:" + EconomiaPrueba.FLAG:
+			continue
 		if not f.is_empty() and (mas_barato < 0 or int(f["precio"]) < mas_barato):
 			mas_barato = int(f["precio"])
 	if mas_barato > 0:

@@ -17,6 +17,23 @@ func preparar(br: Reactivo3D) -> void:
 	brasero = br
 
 
+## Convierte un brasero ya montado en olla: el cazo de campamento con la lumbre al pie y este componente. La usan los mapas (`modelo=olla`) y
+## la economía de prueba de Monte Sumicio (escenas/economia_sumicio.gd).
+static func vestir(br: Reactivo3D) -> void:
+	var raiz: Node3D = (load("res://arte/piezas/campamento_cazo.tscn") as PackedScene).instantiate() as Node3D
+	var modelo: Node3D = raiz.get_node("modelo") as Node3D      # sin el «cuerpo» de la escena: de la solidez se encarga quien pone el brasero
+	raiz.remove_child(modelo)
+	raiz.free()
+	br.mult_emision = 0.2                                        # como los del pack: que el cazo entero no salga naranja al arder
+	# La llama nace sobre las piedras de la base y lame el culo del cazo, que cuelga del trípode. Sin las lenguas de suelo, que a esa altura quedarían en el aire.
+	br.llama.connect(BraseroPack._al_cambiar_llama.bind(br))
+	br.cambiar_visual(modelo, [0.38, 0.55, 0.18, 1.35])
+	var olla: Node = (load("res://objetos/olla_cocina_3d.gd") as GDScript).new()
+	olla.name = "OllaCocina"
+	olla.call("preparar", br)
+	br.add_child(olla)
+
+
 func _ready() -> void:
 	add_to_group(GRUPO)
 	add_to_group(PistaProximidad.GRUPO)

@@ -80,7 +80,7 @@ func montar(p_visita: Node, p_mundo: Node3D, p_mid: Jugador3D, p_despacho: Node3
 	mundo = p_mundo
 	mid = p_mid
 	_despacho = p_despacho
-	_allanar_para_la_magia()
+	allanar_para_la_magia()
 	_montar_linea()
 	_montar_lumbres()
 	_montar_abrevadero()
@@ -95,7 +95,8 @@ func montar(p_visita: Node, p_mundo: Node3D, p_mid: Jugador3D, p_despacho: Node3
 
 ## El desnivel de Monte Sumicio está hecho de casillas altas, y para un hechizo que vuela una casilla alta es una pared: en el pueblo las flechas y los haces morían al nacer.
 ## Se apunta esa altura como TERRAZA del terreno (lo mismo que hacen las cuestas, `cuestas_3d.gd`): la magia la sigue y solo la para un escalón de verdad, lo bloqueado o un bloque levantado.
-func _allanar_para_la_magia() -> void:
+## Estática porque la economía de prueba la necesita también con la lección apagada (escenas/economia_sumicio.gd).
+static func allanar_para_la_magia() -> void:
 	var suelos := {}
 	for c in Terreno3D.alturas:
 		suelos[c] = int(Terreno3D.alturas[c])
