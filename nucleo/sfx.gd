@@ -200,8 +200,10 @@ static var CATALOGO: Dictionary = {
 	# 29/10 (gamefeel lote 3): la capa de combate (en bucle; la pone Sensacion3D.DirectorSensacion con su propio volumen) y el remate al limpiar la sala.
 	"combate_loop":     {"f": ["combate_loop.wav"],     "db": -17.0, "tono": 0.0},
 	# 22/12 (Pablo eligió la familia B, arpa y flauta): la melodía de sala o de grupo vencido, la corta de puzle y una nota del arpegio por enemigo. `audio/gen_sfx_resolucion.py`. Tono fijo: van afinadas entre sí.
-	"resolucion_sala": {"validado": true, "f": ["resolucion_sala.ogg"], "db": -3.5, "tono": 0.0},
-	"resolucion_puzle": {"validado": true, "f": ["resolucion_puzle.ogg"], "db": -3.5, "tono": 0.0},
+	# 2/1/2027 (Pablo: «un sonido sutil y satisfactorio que anuncie un logro sin sobrecargar»): la resolución de sala y la de puzle son el mismo sonido que `nivel_completado` (kalimba), a su nivel.
+	# Fuera la melodía de arpa y flauta (`resolucion_sala.ogg` y `resolucion_puzle.ogg` siguen en audio/). Las notas por enemigo quedan apagadas: `Logros3D.NOTA_POR_ENEMIGO`.
+	"resolucion_sala": {"validado": true, "f_sn": ["sn_rev_nivel_completado.wav"], "f": ["rev_nivel_completado_respaldo.wav"], "db": 0.0, "tono": 0.0},
+	"resolucion_puzle": {"validado": true, "f_sn": ["sn_rev_nivel_completado.wav"], "f": ["rev_nivel_completado_respaldo.wav"], "db": 0.0, "tono": 0.0},
 	"nota_caida_0": {"validado": true, "f": ["nota_caida_0.ogg"], "db": -3.5, "tono": 0.0},
 	"nota_caida_1": {"validado": true, "f": ["nota_caida_1.ogg"], "db": -3.5, "tono": 0.0},
 	"nota_caida_2": {"validado": true, "f": ["nota_caida_2.ogg"], "db": -3.5, "tono": 0.0},

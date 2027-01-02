@@ -159,7 +159,7 @@
 - Libro verde (el más reciente) por defecto en todo (10/12).
 - Licencias de créditos: todas adquiridas con normalidad (11/12). Hay que citar a Leonardo Calvo (CC BY 4.0).
 - **Volumen de los sonidos** (22/12): en partida mandan los dB del catálogo (`nucleo/sfx.gd`, `nucleo/sfx_3d.gd`), con el mismo refuerzo de cerca para todos (`nucleo/voz_3d.gd`). Un reproductor 3D nuevo se crea con `Sfx.Voz3D`, no con `AudioStreamPlayer3D`.
-- **Sala y puzle resueltos** (22/12, Pablo eligió la B): arpa y flauta. Una nota por enemigo vencido, la melodía con el último de la sala o del grupo y después se abre la reja; los puzles, la versión corta. Un enemigo suelto conserva las cuerdas del 6/12.
+- **Sala y puzle resueltos** (2/1/2027): suenan con el mismo sonido que «nivel completado» (`sn_rev_nivel_completado`, kalimba), tanto si la sala era de puzle como de enemigos. Pablo: «No quiero un sonido fuerte sino un sonido sutil y satisfactorio que anuncie un logro sin sobrecargar. Vencer enemigos no produce un sonido de victoria». Por eso un enemigo que cae no da nota, y uno suelto no suena; la reja se abre después del sonido de la sala.
 - **Sonidos grabados, no por código** (22/12, lámina contestada): trinos «trino que cae», voz «frase corta de actriz», tinta máxima y brasero de la linde con kalimba, arco «madera y aire», aviso con el cuerpo «tela que se tensa», secado «soplo suave», reja «hierro que cae»; aprobados también toque de reacción, aturdido, daño, empujón, consumido por el fuego, golpe sordo y hoja de madera. Se quedan como estaban el chorro de la tinaja y la bisagra del cofre.
 - **Diálogos sin voces** (22/12): de momento, murmullo sutil y cuadros de texto; nada de voces habladas, porque complican el proyecto. Los murmullos de Tipi y Collo están hechos por código: falta que Pablo los escuche.
 - **Recoger tinta** (22/12): no suena en cada gota; un sonido de recoger muy sutil, una vez por tanda.
@@ -180,6 +180,7 @@
 
 | Antes | Ahora | Desde |
 |---|---|---|
+| Sala y puzle resueltos con la melodía de arpa y flauta (la B del 22/12), una nota por enemigo vencido y las cuerdas del 6/12 para el enemigo suelto | El sonido sutil de «nivel completado» para sala y puzle; vencer enemigos no suena | 2/1/2027 |
 | La build de la demo acaba al salir de Gondemunde | La de la primera ronda acaba en Monte Sumicio, al tomar el camino de Gondemunde | 31/12 |
 | Suelo + Flecha deja un reguero quieto (fuego, agua) o un puente quieto (tierra) | Con Flecha el suelo avanza; lo quieto es Suelo + Haz o Muro | 31/12 |
 | El haz sostenido va siempre recto | Gira despacio hacia el ratón | 31/12 |

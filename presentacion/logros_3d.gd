@@ -110,6 +110,10 @@ static var _ms_sala: int = -99999
 
 ## 22/12 (Pablo eligió la B, arpa y flauta): cada enemigo vencido da una nota del arpegio; con el último de una sala o de un grupo, tras un respiro, llega la melodía entera, y la reja
 ## se abre cuando la melodía ya ha resuelto. Un enemigo suelto se queda con las cuerdas de siempre (`sala_limpia`): la melodía es para lo que cuesta. Todo en s reales (hay cámara lenta).
+## 2/1/2027 (Pablo: «Vencer enemigos no produce un sonido de victoria»; quiere «un sonido sutil y satisfactorio que anuncie un logro sin sobrecargar»): la resolución de sala y de puzle
+## es ahora el sonido de `nivel_completado` (lo dice `Sfx.CATALOGO`), y un enemigo vencido ya no da su nota ni, si iba suelto, las cuerdas. true = vuelve lo del 22/12.
+static var NOTA_POR_ENEMIGO: bool = false        ## una nota por enemigo que cae mientras quedan otros
+static var SONIDO_ENEMIGO_SUELTO: bool = false   ## las cuerdas (`sala_limpia`) al caer un enemigo que no cierra sala ni grupo
 static var RESPIRO_SALA: float = 0.45            ## del último enemigo a la melodía
 static var ESPERA_REJA: float = 1.9              ## del último enemigo a que se abra la reja (0 = a la vez)
 const NOTAS_CAIDA: int = 5                       ## nota_caida_0…4; con más enemigos, vuelve a empezar
@@ -129,6 +133,8 @@ static var _ms_puzle: int = -99999
 static func sonar_sala(origen: Node3D, completa: bool = true) -> bool:
 	if origen == null or not is_instance_valid(origen) or not origen.is_inside_tree():
 		return false
+	if not completa and not SONIDO_ENEMIGO_SUELTO:
+		return false                                 # 2/1/2027: un enemigo suelto no suena; tampoco estorba a la sala que se resuelva justo después
 	var ahora: int = Time.get_ticks_msec()
 	if _sala_pendiente:
 		_sala_completa = _sala_completa or completa
@@ -156,7 +162,7 @@ static func _suena_sala(id: int) -> void:
 
 ## Un enemigo cae y aún quedan otros: su nota (la llama `Sensacion3D.muerte`).
 static func nota_caida(origen: Node3D) -> void:
-	if origen == null or not is_instance_valid(origen) or not origen.is_inside_tree():
+	if not NOTA_POR_ENEMIGO or origen == null or not is_instance_valid(origen) or not origen.is_inside_tree():
 		return
 	var ahora: int = Time.get_ticks_msec()
 	if ahora - _ms_nota > OLVIDO_NOTAS_MS:

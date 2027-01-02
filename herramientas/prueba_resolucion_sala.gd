@@ -1,5 +1,7 @@
 extends SceneTree
 ## 22/12/2026 (Pablo eligió la B, arpa y flauta): una nota por enemigo vencido, la melodía con el último, la reja cuando ha resuelto y la corta para los puzles.
+## 2/1/2027 (Pablo): sala y puzle suenan con el sonido sutil de `nivel_completado`, y vencer a un enemigo no suena (ni su nota ni las cuerdas del enemigo suelto). Lo del 22/12 sigue
+## detrás de `Logros3D.NOTA_POR_ENEMIGO` y `SONIDO_ENEMIGO_SUELTO`, y aquí se comprueba de las dos maneras.
 ##   godot --headless --path . --script res://herramientas/prueba_resolucion_sala.gd
 
 const CELDA := Vector2i(3, 3)
@@ -36,10 +38,20 @@ func _initialize() -> void:
 	for n in ["resolucion_sala", "resolucion_puzle", "nota_caida_0", "nota_caida_1", "nota_caida_2", "nota_caida_3", "nota_caida_4"]:
 		_ok("0 «%s» está en el catálogo, importado y con tono fijo" % n, Sfx.CATALOGO.has(n) and load(Sfx.CARPETA + String(Sfx.CATALOGO[n]["f"][0])) is AudioStream and float(Sfx.CATALOGO[n]["tono"]) == 0.0)
 
-	# 1. Notas: en orden, y varios a la vez en arpegio.
+	for n in ["resolucion_sala", "resolucion_puzle"]:
+		_ok("0 «%s» es el mismo sonido que «nivel_completado», a su mismo nivel" % n, Sfx.archivos_de(Sfx.CATALOGO[n]) == Sfx.archivos_de(Sfx.CATALOGO["nivel_completado"]) and Sfx.db_de(n) == Sfx.db_de("nivel_completado"), str(Sfx.archivos_de(Sfx.CATALOGO[n])))
+	_ok("0 de serie, vencer a un enemigo no suena", not Logros3D.NOTA_POR_ENEMIGO and not Logros3D.SONIDO_ENEMIGO_SUELTO)
+
+	# 1. Notas: de serie, ninguna; encendidas, en orden, y varios a la vez en arpegio.
 	_limpio()
 	for i in 5:
 		await process_frame                      # las cargas de arriba dejan un fotograma largo, que haría saltar los tres temporizadores a la vez
+	for i in 3:
+		Logros3D.nota_caida(_mundo)
+	await _s(0.45)
+	_ok("1 de serie, un enemigo que cae no da ninguna nota", Sfx.CONTEO.is_empty(), str(Sfx.CONTEO))
+	_limpio()
+	Logros3D.NOTA_POR_ENEMIGO = true
 	for i in 3:
 		Logros3D.nota_caida(_mundo)
 	_ok("1 la nota no pisa la muerte: tarda un poco", Sfx.CONTEO.is_empty(), str(Sfx.CONTEO))
@@ -47,6 +59,7 @@ func _initialize() -> void:
 	_ok("1 tres a la vez no suenan de golpe", Sfx.veces("nota_caida_0") == 1 and Sfx.veces("nota_caida_2") == 0, str(Sfx.CONTEO))
 	await _s(0.3)
 	_ok("1 y suenan las tres, cada una la suya", Sfx.veces("nota_caida_0") == 1 and Sfx.veces("nota_caida_1") == 1 and Sfx.veces("nota_caida_2") == 1, str(Sfx.CONTEO))
+	Logros3D.NOTA_POR_ENEMIGO = false
 
 	# 2. Sala: respiro, una sola melodía aunque la pidan dos, también a cámara lenta.
 	_limpio()
@@ -62,12 +75,19 @@ func _initialize() -> void:
 	await _s(0.6)
 	_ok("2 ni otra sala ni un puzle la pisan mientras suena", Sfx.veces("resolucion_sala") == 1 and Sfx.veces("resolucion_puzle") == 0, str(Sfx.CONTEO))
 
-	# 3. Un enemigo suelto: las cuerdas, y la reja no espera.
+	# 3. Un enemigo suelto: de serie no suena; encendido, las cuerdas. La reja no espera en ningún caso.
 	_limpio()
+	_ok("3 de serie, un enemigo suelto no pide sonido", not Logros3D.sonar_sala(_mundo, false))
+	_ok("3 ni hace esperar a ninguna reja", Logros3D.espera_reja() == 0.0)
+	await _s(0.6)
+	_ok("3 y no suena nada", Sfx.CONTEO.is_empty(), str(Sfx.CONTEO))
+	_limpio()
+	Logros3D.SONIDO_ENEMIGO_SUELTO = true
 	Logros3D.sonar_sala(_mundo, false)
-	_ok("3 un enemigo suelto no hace esperar a ninguna reja", Logros3D.espera_reja() == 0.0)
+	_ok("3 encendido, tampoco hace esperar a ninguna reja", Logros3D.espera_reja() == 0.0)
 	await _s(0.6)
 	_ok("3 y da las cuerdas, no la melodía", Sfx.veces("sala_limpia") == 1 and Sfx.veces("resolucion_sala") == 0, str(Sfx.CONTEO))
+	Logros3D.SONIDO_ENEMIGO_SUELTO = false
 
 	# 4. Puzle: melodía la primera vez que lo da cada pieza.
 	_limpio()
