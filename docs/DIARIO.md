@@ -21067,3 +21067,10 @@ Pablo: «Quiero que midas el rendimiento de toda la demo hasta el canouro. Solo 
 - **Gráficos:** la cámara salta a la cabeza de la jugadora junto a setos y muros (rayo anti-pared de `camara_perspectiva_3d.gd`, entra en un fotograma); dos bloques grandes aparecen y desaparecen en la arena del Xigantón ([73,8], [79,8]), sin causa; copas que entran de golpe en el Bosque 02 ([83,58], [65,18]); gotas de lluvia pegadas a la cámara (MS-833).
 - **Límites:** recorrido automático, no jugado a mano; los enemigos están quietos en la pasada de imágenes; los saltos pequeños se le escapan al detector; el combate del Xigantón no se midió.
 - **Pruebas:** las pasadas acaban con 0 fallos. `prueba_compila`: 2507 scripts, 0 fallos, pero Godot se cerró con error al salir (-1073741819).
+
+## 02/01/2027 · Economía de prueba: las setas de Monte Sumicio vuelven a salir (MS-1182)
+
+Pablo, a si se cogen una sola vez o vuelven a salir: «Que vuelvan a salir».
+
+- **Qué cambia:** nada en el juego. Ya era así: `escenas/economia_sumicio.gd` las crea en cada carga del nivel y ningún guardado apunta las cogidas. Deja de ser un punto flojo y pasa a decisión: que nadie lo «arregle». Dentro de la misma visita no rebrotan.
+- **Pruebas:** ninguna nueva; mirado en el código. Sin jugar.
