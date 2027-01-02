@@ -21026,3 +21026,14 @@ Pablo, a la duda de MS-1179: «Solo las pociones / Trago de savia, Frasco de sav
 - **Pruebas puestas al día** (comparaban el nombre antiguo, no se afloja nada): `prueba_bd`, `prueba_tienda_ui` y el rótulo de una comprobación de `prueba_interfaz_a`. `prueba_bd.gd` llevaba un cambio sin confirmar de otra sesión en la línea 16: va fuera de este commit.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_bd` (55), `prueba_tienda_ui` (16), `prueba_interfaz_a` (35) y `escenario_consumibles_tanda` (52). En cuarentena, ajenos: `prueba_recetas_lanzables` da 2 (odre, MS-1066) y `escenario_sintesis` da 2 (capa de escarcha y DEF, nada de nombres). Pasadas sobre la copia de trabajo, con cambios sin confirmar de otras sesiones en `tiendas.tsv`, `fuentes.tsv` y `prueba_bd.gd`.
 - **SIN JUGAR.** Visto en captura (`herramientas/captura_menus_actuales.gd` a `output\savia_2027-01-02\`, fuera de git): los nombres caben en la tienda y en la síntesis. Lo flojo: la bolsa ya tiene un contador «Savia 0/3» (los fragmentos que suben la vida) al lado del bolsillo donde va el Trago de savia; el 24/11 ya hubo que renombrar la «Savia del elemental» porque se confundía con la de Giamonios. Hay que verlo jugando.
+
+## 02/01/2027 · Lo que aún decía «poción» pasa a «savia» (MS-1180)
+
+Pablo, a la pregunta «¿Paso a "savia" lo que todavía dice "poción"?»: «Pásalo a savia».
+
+- **Qué cambia:** la mejora del alquimista es **Savia más dulce** (`recetas.tsv`, fila `cura_1`), la estadística es **Cura de la savia** (`mejoras.tsv`, fila `cura_pocion`), el atuendo Rojo teja dice «Tardas un 20 % menos en beber savia» (`nucleo/atuendos.gd`) y la vecina de Monte Sumicio dice «…podrás preparar un trago de savia» (`escenas/monte_sumicio_visita.gd`). Ids, efectos y precios, igual. Dos rótulos de `prueba_sintesis` nombran la mejora con su nombre nuevo; no comparan nada distinto.
+- **AVISO PARA PIPELINE:** `presentacion/ui/morral_recetas.gd:266` sigue diciendo «Las pociones curan 10 puntos más.» en la ficha de esa mejora. Es un archivo de Pipeline y no se ha tocado. Propuesta: «La savia cura 10 puntos más.»
+- **Sin tocar, a propósito:** la frase del alquimista del nivel antiguo de jugabilidad («Una poción y un buen mazo de runas…», fuera de la ruta), los comentarios del código, los ids (`pocion`, `cura_pocion`) y la categoría interna `pociones`.
+- **Commit parcial:** `monte_sumicio_visita.gd` llevaba dos trozos sin confirmar de otra sesión (líneas 102 y 189); entra solo la línea de la frase, con parche con contexto.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_sintesis` (136) y `prueba_bd` (55), pasadas sobre la copia de trabajo con los cambios ajenos de `monte_sumicio_visita.gd`, `tiendas.tsv`, `fuentes.tsv` y `prueba_bd.gd`.
+- **SIN JUGAR** y sin captura de estos cuatro textos. Se prueba con lo de MS-1181 (`tools\probar_monte_sumicio.cmd`).

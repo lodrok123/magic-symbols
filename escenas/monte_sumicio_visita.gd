@@ -448,7 +448,7 @@ func _interactuar_dentro() -> bool:
 				var iria := _interior.get_node("Iria") as VisualSumiciu
 				iria.hablar()
 			var frases := ["Acércate al hogar. Aquí arriba el viento se mete por todas partes.",
-				"Te he dejado una seta asada en el cofre junto al pesebre. Con una baya de la tienda, podrás preparar una poción.",
+				"Te he dejado una seta asada en el cofre junto al pesebre. Con una baya de la tienda, podrás preparar un trago de savia.",
 				"Los animales duermen abajo. Su calor nos llega hasta el Ástrago."]
 			_dialogo.text = "%s · %s" % [VECINOS[i], frases[i]]
 	elif _interior.tienda and Flags.i().tiene(COFRE_UNIFORME) and _puesto(Interior.MESA):

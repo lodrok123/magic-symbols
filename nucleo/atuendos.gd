@@ -13,7 +13,7 @@ extends RefCounted
 const PASIVAS := {
 	"atuendo_verde": {"nombre":"Paso ligero", "cambio":15, "icono":0, "texto":"Atraes el botín desde un %d %% más lejos."},
 	"atuendo_aventurera": {"nombre":"Pulso del bosque", "cambio":15, "icono":1, "texto":"Recuperas el aguante del brazal un %d %% más rápido."},
-	"atuendo_teja": {"nombre":"Manos diestras", "cambio":-20, "icono":2, "texto":"Tardas un %d %% menos en beber pociones."},
+	"atuendo_teja": {"nombre":"Manos diestras", "cambio":-20, "icono":2, "texto":"Tardas un %d %% menos en beber savia."},
 	"atuendo_sumicio": {"nombre":"Afinidad arcana", "cambio":15, "icono":3, "texto":"Las reacciones que dan tinta otorgan un %d %% más."},
 	"atuendo_lobo": {"nombre":"Instinto salvaje", "cambio":-10, "icono":4, "texto":"La voltereta tarda un %d %% menos en recargarse."}
 }

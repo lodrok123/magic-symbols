@@ -453,7 +453,7 @@ func _consumibles() -> void:
 	_ok("8 la poción grande se bebe pidiendo SU id al jugador", c.usar("pocion_grande") and jf.bebidas == ["pocion_grande"])
 	e.items = {"pocion": 1}
 	_ok("8 la poción de siempre se sigue bebiendo sin argumentos", c.usar("pocion") and jf.bebidas == ["pocion_grande", "pocion"])
-	_ok("8 la cura de la tabla + la mejora «Poción más dulce»: 40 → 50, la grande 80 → 90", is_equal_approx(Mejoras.cura_de("pocion"), 40.0) and (func() -> bool:
+	_ok("8 la cura de la tabla + la mejora «Savia más dulce»: 40 → 50, la grande 80 → 90", is_equal_approx(Mejoras.cura_de("pocion"), 40.0) and (func() -> bool:
 		Mejoras.subir("cura_pocion")
 		return is_equal_approx(Mejoras.cura_de("pocion"), 50.0) and is_equal_approx(Mejoras.cura_de("pocion_grande"), 90.0) and is_equal_approx(e.cura_pocion, 50.0)).call())
 	Consumibles.limpiar_protecciones()
@@ -586,7 +586,7 @@ func _hoguera_y_hecho_cuando() -> void:
 	var el: Dictionary = Sintesis.sugerir("pocion")
 	_ok("12 la hoguera hace la poción con bayas y helecho", Sintesis.hacer("pocion", el, "hoguera") and e.cuenta("pocion") == 1 and e.cuenta("baya") + e.cuenta("helecho") == 5, str(e.items))
 	var alquimista: Array[String] = Sintesis.conocidas("alquimista")
-	_ok("12 el alquimista enseña Poción más dulce", alquimista.has("cura_1"))
+	_ok("12 el alquimista enseña Savia más dulce", alquimista.has("cura_1"))
 	e.items["baya"] = 6
 	e.items["seta_humeda"] = 2
 	var el2: Dictionary = Sintesis.sugerir("cura_1")
