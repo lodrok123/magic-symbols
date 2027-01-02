@@ -126,7 +126,9 @@ var _pies_suave := Vector3.ZERO
 var _fraccion_pared: float = 1.0
 ## 01/01/2027: el rayo anti-pared (acercar la cámara si un cuerpo se cruza). La cueva con los muros de piezas lo apaga: sus rocas quedan por
 ## debajo de la línea de visión y los cuerpos de los muros, que siguen como antes, la hacían saltar cerca y lejos. El terreno no cambia.
-var anti_pared: bool = true
+## 02/01/2027 (MS-1184): también en el Bosque 01 (en su escena): ahí solo choca con setos de 1,8 de alto, metía la cámara en la nuca y junto a la campana
+## eso dibujaba el triple. En el Bosque 03 se queda: la cabaña y la torre sí tapan. Se comprueba con `captura_camara_pared barrido=1`.
+@export var anti_pared: bool = true
 var _elev_extra: float = 0.0                 ## grados que sube la cámara de A para ver por encima de un piso o terraza
 const SUBIDA_MAX: float = 40.0
 var _raton_liberado: bool = false

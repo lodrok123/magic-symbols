@@ -582,6 +582,7 @@ func _process(delta: float) -> void:
 			# 20/12: la tabla de formas de las paredes `#` de los hechizos (el primer choque con un muro tardaba 3,7 a 5,9 s en el Bosque 01) se hace AHORA, con el
 			# nivel ya montado entero (como cuando se hacía en el primer choque) y todavía tapado por el velo.
 			FormasHechizo.precalentar()
+			Terreno3D.precalentar_formas()      # 02/01/2027: y la de los objetos que bloquean su casilla (0,65 s en el primer roce)
 			_velo.queue_free()
 			_velo = null
 			_fx.limpiar_restos()      # 7/12: sin esto los cristales de hielo del precalentado se veían en el punto de aparición

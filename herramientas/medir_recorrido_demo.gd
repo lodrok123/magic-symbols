@@ -16,7 +16,9 @@ extends 'res://herramientas/escenario_base.gd'
 ##   ensayo_popin=1        DIAGNÓSTICO (solo modo popin): a mitad del recorrido oculta de golpe durante 1 s los 3 grupos de mallas que más pantalla ocupan.
 ##                         Tiene que salir un sospechoso con esos grupos en `cambios`. Sirve para comprobar que el detector detecta.
 ##
-##   quitar=hierba|pintura|las_dos  DIAGNÓSTICO (modo fps): esa siembra se para tras cargar; comparado con la pasada normal dice si los parones son suyos.
+##   espia=1               (modo fps) en cada congelación de más de 0,4 s dice qué nodos entraron y si se acaba de guardar la partida.
+##   quitar=hierba|pintura|las_dos|rayo  DIAGNÓSTICO (modo fps): esa siembra (o el rayo que acerca la cámara a una pared) se para tras cargar; comparado
+##                         con la pasada normal dice si los parones son suyos. `cam` en los fotogramas lentos: 1 = cámara a su distancia; menos, acercada.
 ##
 ## fps: <dir>/<nombre>_fps.json (un resumen por segundo y cada fotograma de más de 20 ms).
 ## popin: <dir>/<nombre>_popin.json y <dir>/<nombre>_popin/ (antes y después de cada sospechoso, y una foto por parada).
@@ -54,11 +56,17 @@ var _max_casillas: int = 450
 var _paradas: int = 14
 var _tope_s: float = 600.0
 var _ensayo: bool = false
-var _quitar: String = ""                  ## DIAGNÓSTICO: «hierba», «pintura» o «las_dos»: no siembran al andar
+var _quitar: String = ""                  ## DIAGNÓSTICO: «hierba», «pintura» o «las_dos»: no siembran al andar; «rayo»: la cámara no se acerca
 var _nacen_hierba: int = 0                ## bloques de hierba nacidos desde el fotograma anterior…
 var _nacen_pintura: int = 0               ## …y sectores de la pintura del bosque
 var _nh := PackedInt32Array()
 var _np := PackedInt32Array()
+var _espia: bool = false                  ## `espia=1`: en cada congelación de más de 0,4 s dice qué nodos entraron y si se guardó la partida
+var _nuevos := PackedStringArray()
+var _marcas: Array = []
+var _crono: bool = false
+var _cam := PackedFloat32Array()
+var _choques: Dictionary = {}             ## con qué choca el rayo de la cámara -> primera casilla
 
 var _vp: RID
 var _fase: int = F_BASE
@@ -170,6 +178,97 @@ func _escenario() -> void:
 		_escribir_fps(carga_s)
 
 
+## Los archivos de la partida y hace cuántos segundos se escribió el último.
+func _guardados() -> String:
+	var ultimo: int = 0
+	var cual: String = "-"
+	for a in DirAccess.get_files_at(Partida.carpeta):
+		var m: int = FileAccess.get_modified_time(Partida.carpeta + a)
+		if m > ultimo:
+			ultimo = m
+			cual = a
+	return "%s hace %d s" % [cual, int(Time.get_unix_time_from_system()) - ultimo]
+
+
+## `espia=2`: llama ella a cada `_process` del juego para cronometrarlos uno a uno y nombra los que pasan de 100 ms. Solo para buscar una
+## congelación: un nodo que se apague a sí mismo mientras tanto sigue recibiendo llamadas.
+class Cronometro extends Node:
+	var lista: Array[Node] = []
+	var nuevos: Array[Node] = []
+
+	func apuntar(n: Node) -> void:
+		nuevos.append(n)
+
+	func recorrer(n: Node) -> void:
+		nuevos.append(n)
+		for h in n.get_children():
+			recorrer(h)
+
+	func _process(dt: float) -> void:
+		for n in nuevos:
+			if is_instance_valid(n) and n != self and n.get_script() != null and n.has_method("_process"):
+				lista.append(n)
+		nuevos.clear()
+		var quedan: Array[Node] = []
+		for n in lista:
+			if not is_instance_valid(n) or not n.is_inside_tree():
+				continue
+			quedan.append(n)
+			if n.is_processing():
+				n.set_process(false)
+				n.set_meta("espia", true)
+			if not n.has_meta("espia") or not n.can_process():
+				continue
+			var t0: int = Time.get_ticks_usec()
+			n.call("_process", dt)
+			var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0
+			if ms > 100.0 and is_instance_valid(n):
+				print("@@ESPIA proceso %.0f ms · %s · %s" % [ms, (n.get_script() as Script).resource_path, str(n.get_path())])
+		lista = quedan
+
+
+func _marca(que: String) -> void:
+	_marcas.append([que, Time.get_ticks_usec()])
+	if _marcas.size() > 40:
+		_marcas = _marcas.slice(-20)
+
+
+## Los últimos pasos del fotograma y lo que pasó entre cada uno y el siguiente (ms).
+func _tramos() -> String:
+	var t := PackedStringArray()
+	for i in range(maxi(0, _marcas.size() - 16), _marcas.size()):
+		var hasta: int = _marcas[i + 1][1] if i + 1 < _marcas.size() else Time.get_ticks_usec()
+		t.append("%s %.0f" % [_marcas[i][0], float(hasta - int(_marcas[i][1])) / 1000.0])
+	return " > ".join(t)
+
+
+func _apuntar_nuevo(n: Node) -> void:
+	var de: String = "-"
+	var p: Node = n
+	while p != null and de == "-":
+		if p.get_script() != null:
+			de = "%s en %s" % [(p.get_script() as Script).resource_path.get_file(), p.name]
+		p = p.get_parent()
+	var texto: String = str(n.get("text")) if "text" in n else ""
+	_nuevos.append("%s%s de %s" % [n.get_class(), " «%s»" % texto if texto != "" else "", de])
+
+
+## Con qué choca el rayo de la cámara cuando se acerca (el mismo rayo que `camara_perspectiva_3d.gd`).
+func _apuntar_choque() -> void:
+	var cabeza: Vector3 = jugador.position + Vector3(0.0, 1.6 * jugador.scale.y, 0.0)
+	var camara: Camera3D = root.get_camera_3d()
+	var fuera: Vector3 = cabeza + (camara.global_position - cabeza).normalized() * 14.0
+	var q := PhysicsRayQueryParameters3D.create(cabeza, fuera, 1 | Lanzador3D.CAPA_SOLIDO)
+	var g: Dictionary = jugador.get_world_3d().direct_space_state.intersect_ray(q)
+	if g.is_empty():
+		return
+	var n: Node = g["collider"] as Node
+	var clave: String = "%s (forma %d) en %s" % [str(maqueta.get_path_to(n)) if n != null else "?", int(g["shape"]), str(Terreno3D.celda_de(g["position"]))]
+	if not _choques.has(clave):
+		_choques[clave] = true
+		print("@@CHOQUE cámara %.2f · ella en %s · %s · y %.2f" % [_cam[-1], str(celda_jugador()), clave, (g["position"] as Vector3).y])
+
+
 ## Cuenta lo que siembran la hierba y la pintura al andar y, con `quitar`, las para.
 func _vigilar_siembras() -> void:
 	var hierba: Node = maqueta.get("_hierba") as Node
@@ -187,6 +286,8 @@ func _vigilar_siembras() -> void:
 		pintura.child_entered_tree.connect(func(_n: Node) -> void: _nacen_pintura += 1)
 		if _quitar in ["pintura", "las_dos"]:
 			pintura.set_process(false)
+	if _quitar == "rayo":
+		maqueta.set("anti_pared", false)
 	print("@@%s siembras: hierba=%s pintura=%s quitar=%s" % [_etiqueta(), str(hierba != null), str(pintura != null), _quitar])
 
 
@@ -205,6 +306,15 @@ func _leer_argumentos() -> bool:
 			"tope_s": _tope_s = float(v)
 			"ensayo_popin": _ensayo = v != "0"
 			"quitar": _quitar = v
+			"espia":
+				_espia = v != "0"
+				_crono = v == "2"
+				if _espia:
+					root.get_tree().node_added.connect(_apuntar_nuevo)
+					physics_frame.connect(_marca.bind("física"))
+					process_frame.connect(_marca.bind("lógica"))
+					RenderingServer.frame_pre_draw.connect(_marca.bind("dibujo"))
+					RenderingServer.frame_post_draw.connect(_marca.bind("fin dibujo"))
 			_: _aviso("argumento desconocido: %s" % a)
 	if _escena == "" or _dir == "" or not _modo in ["fps", "popin"]:
 		_ok("argumentos: escena=, dir= y modo=fps|popin", false, str(OS.get_cmdline_user_args()))
@@ -337,6 +447,12 @@ func _recorrer() -> void:
 		return
 	var cada_parada: int = maxi(1, int(ceil(float(ruta.size()) / float(maxi(_paradas, 1)))))
 	print("@@%s %d puntos de paso, parada cada %d" % [_etiqueta(), ruta.size(), cada_parada])
+	if _crono:
+		var c := Cronometro.new()
+		c.process_priority = -1000
+		root.add_child(c)
+		c.recorrer(root)
+		node_added.connect(c.apuntar)
 	_reanudar()
 	await _esperar_libre()
 	var teclas: Array = await _calibrar()
@@ -523,10 +639,17 @@ func _apuntar_fps() -> void:
 	var pp: int = _pipes()
 	if jugador != null and is_instance_valid(jugador):
 		_ultima_celda = celda_jugador()
+	if _espia:
+		if ms > 400.0:
+			print("@@ESPIA %.1f s · %.0f ms · %s · guardado: %s · nodos nuevos %d: %s" % [_segundos(), ms, str(_ultima_celda) + " " + FASES[_fase] + " · " + _tramos(), _guardados(), _nuevos.size(), ", ".join(_nuevos.slice(0, 40))])
+		_nuevos.clear()
 	_t.append(_segundos())
 	_ms.append(ms)
 	_nh.append(_nacen_hierba)
 	_np.append(_nacen_pintura)
+	_cam.append(float(maqueta.get("_fraccion_pared")) if "_fraccion_pared" in maqueta else 1.0)
+	if _cam[-1] < 0.9:
+		_apuntar_choque()
 	_nacen_hierba = 0
 	_nacen_pintura = 0
 	_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(_vp))
@@ -573,7 +696,7 @@ static func _orden(valores: Array) -> Array:
 func _fila(i: int) -> Dictionary:
 	return {"t": snappedf(_t[i], 0.001), "ms": snappedf(_ms[i], 0.01), "gpu": snappedf(_gpu[i], 0.01), "cpu_render": snappedf(_cpu[i], 0.01),
 		"proc": snappedf(_proc[i], 0.01), "fis": snappedf(_fis[i], 0.01), "pipes": _pip[i], "draw": _draw[i], "fase": FASES[_fas[i]],
-		"celda": [_cx[i], _cy[i]], "tras_salto": _tras[i] == 1, "hierba": _nh[i], "pintura": _np[i]}
+		"celda": [_cx[i], _cy[i]], "tras_salto": _tras[i] == 1, "hierba": _nh[i], "pintura": _np[i], "cam": snappedf(_cam[i], 0.01)}
 
 
 func _escribir_fps(carga_s: float) -> void:

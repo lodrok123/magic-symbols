@@ -21086,3 +21086,15 @@ Pablo eligió arreglar primero los parones.
 - **GPU:** en esas pasadas salió 1,5-2,5 ms más alta. Comparadas en la misma escena quieta, mallas viejas 7,87 ms y nuevas 7,94: no es de este cambio.
 - **Pruebas:** 0 fallos en `prueba_siembra_bosque` (nueva: saltos, descarte y salir con el hilo en marcha), `prueba_acabado_bosque`, `prueba_bosques_secciones` y `prueba_compila`. El sector (15,16) del Bosque 02 alterna sin ventana entre dos huellas, también con el código anterior; sin buscar.
 - **SIN JUGAR.** Lo que hay que mirar: que no se vean aparecer plantas a lo lejos al correr.
+
+## 02/01/2027 · Bosque 01: fuera las dos congelaciones de la campana (MS-1184, MS-1185)
+
+Pablo: «La campana / Busco por qué el Bosque 01 se congela junto a la campana y lo arreglo».
+
+- **Los 2,8 s a unos 20 fps en [26,74]:** el rayo anti-pared de la cámara A chocaba con los setos y la pegaba a la nuca (fracción 0,05). Desde ahí se dibujaba de 1400 a 4000 llamadas y se compilaban cientos de pipelines. `anti_pared` pasa a ser `@export` y se apaga en `PruebaBosque01Prototipo01.tscn` (la hereda `Bosque01C`).
+- **Por qué solo ahí:** barrido de todo el nivel (`captura_camara_pared barrido=1`, nueve puntos por casilla y cuatro giros). En el Bosque 01 el rayo solo choca con setos de hasta 1,8 de alto y un leño; en el 02, con una tabla; en el 03, con la cabaña y la torre, donde hace falta.
+- **Los 0,67 s en [29,79]:** `FuenteSolidez._formas_de` calculaba las formas de todos los objetos del nivel en el primer roce o al apuntar por primera vez. Ahora `Terreno3D.precalentar_formas()` lo hace antes de quitar el velo de carga, en todos los niveles: la carga del Bosque 01 tarda eso más. Las 60 formas salen idénticas a las calculadas después. Los reintentos de las casillas sin modelo siguen al preguntar: unos 33 ms, tres o cuatro veces por nivel.
+- **Medido, mismo tramo de 180 casillas:** parones de más de 200 ms, 26 al empezar el día, 4 tras la siembra, 0 ahora; fotogramas sueltos de más de 40 ms, 107 tras la siembra y 27 ahora. Peor fotograma 147 ms, al apuntar en [14,33]; sin buscar.
+- **Pruebas:** 0 fallos en `prueba_bosque01_sin_tirones` (nueva), `prueba_compila`, las dos de cámara, `prueba_piezas_cueva`, `prueba_colisiones_forma`, `prueba_movimiento_jugadora`, `prueba_bosques_secciones`, `prueba_solidez_sumicio`, `prueba_choques`, `prueba_apuntado` y `prueba_siembra_bosque`. Ya conocidas: `prueba_bosque01_prototipo` da 1 (MS-1067) y `prueba_colisiones_mapa` no acabó en 400 s (MS-1068).
+- **Herramientas:** `medir_recorrido_demo` gana `espia=1` (en qué parte del fotograma se congela), `espia=2` (qué `_process` es) y `quitar=rayo`.
+- **SIN JUGAR.** Se ve en `tools\probar_bosque01_campana.cmd`.

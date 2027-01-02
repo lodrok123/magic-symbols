@@ -712,6 +712,14 @@ static func activar_fuente_nodos(p_mundo: Node3D) -> int:
 static func activar_fuente_casillas() -> void:
 	fuente = FuenteCasillas.new()
 
+
+## 02/01/2027 (MS-1184): las formas de los objetos que bloquean su casilla (`FuenteSolidez._formas_de`) se calculaban todas juntas la primera vez que la
+## jugadora rozaba uno o apuntaba: 0,65 s de congelación en el Bosque 01. Se llama con el nivel montado y el velo de carga aún puesto. Lo que se bloquee
+## después, o no tuviera modelo todavía, se busca al preguntar, como siempre.
+static func precalentar_formas() -> void:
+	if fuente != null:
+		fuente._resolver_formas()
+
 ## ¿Está el punto sobre agua helada? Quien camina por ahí resbala (Jugador3D).
 static func sobre_hielo(p: Vector3) -> bool:
 	var c: Vector2i = celda_de(p)
