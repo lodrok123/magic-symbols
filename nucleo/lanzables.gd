@@ -54,7 +54,7 @@ static func motivo_no(id: String, e: Estado = null) -> String:
 	# La síntesis puede incorporar un objeto antes que su interacción con el mundo.
 	# No consumirlo mientras esa interacción siga pendiente.
 	if bool(Objetos.efecto(id).get("lanzamiento_pendiente", false)):
-		return "Lanzamiento pendiente de implementar"
+		return "Aún no sabes lanzarlo"
 	return ""
 
 

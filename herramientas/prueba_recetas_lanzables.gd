@@ -72,7 +72,7 @@ func _initialize() -> void:
 			if id in ["piedra_repique","ovillo_raices","semilla_imantada"]:
 				var mundo := Node3D.new()
 				var p: Lanzable3D = Lanzables.lanzar(mundo, null, null, id, Vector3.ZERO, Vector3.ONE)
-				_ok(id + ": lanzamiento pendiente sin gastar el objeto", p == null and e.cuenta(id) == 1 and Lanzables.motivo_no(id) == "Lanzamiento pendiente de implementar")
+				_ok(id + ": lanzamiento pendiente sin gastar el objeto", p == null and e.cuenta(id) == 1 and Lanzables.motivo_no(id) == "Aún no sabes lanzarlo")
 				mundo.free()
 			else:
 				_ok(id + ": conserva su lanzamiento disponible", Lanzables.motivo_no(id).is_empty())

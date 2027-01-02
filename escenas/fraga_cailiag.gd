@@ -162,7 +162,7 @@ func _iniciar() -> void:
 		else:
 			Terreno3D.bloquear_celda_completa(PASO)
 			if Flags.i().tiene(PE):
-				_decir("Lleva el saco a la mano roja, al oeste del portón.")
+				_decir("Lleva el saco a la mano roja.")
 		var puerta: Node = pz.nodo("cat1_porton")
 		if puerta != null and Flags.i().tiene("bosqueproto02.cat1.lugar.porton"):
 			_poner("muralla","permiso")
@@ -177,7 +177,7 @@ func _iniciar() -> void:
 		if mi.estado("fraga_refugio") != "completa":
 			mi.seguir("fraga_refugio")
 			mi.fijar_punto("fraga_refugio",_p(8,35))
-			_decir("BOSQUE 03   ·   El puesto abandonado\nLa humedad cala hasta los huesos. Busca la torre al noroeste.",8)
+			_decir("BOSQUE 03   ·   El puesto abandonado\nLa humedad cala hasta los huesos.",8)
 	for id in RAPS:
 		if RAPS[id][0] == nivel and _tiene("raposa",id):
 			var r: Array = RAPS[id]
@@ -222,7 +222,7 @@ func _vuelta_a_la_muralla() -> void:
 	if goblin_vuelta != null:
 		Escudo3D.de_serie(goblin_vuelta)
 	if manana and f.tiene(HiloDemo.F_GRIMORIO) and not f.tiene(HiloDemo.F_PERMISO):
-		_decir("La Fraga amanece en silencio.\nTipi y Collo siguen en la muralla, al nordeste.",7)
+		_decir("La Fraga amanece en silencio.\nTipi y Collo siguen en la muralla.",7)
 
 func _poner(grupo: String,id: String,valor: Variant = true) -> void:
 	Flags.i().poner("fraga."+grupo+"."+id,valor)
@@ -381,7 +381,7 @@ func _usar(id: String) -> void:
 			_boton("Cocinar y comer el estofado",_cocinar.bind("estofado"))
 			_boton("Salir",_cerrar)
 		"mochila": _decir("Una mochila abierta. Hay pequeñas pisadas alrededor. Rateiros.")
-		"pista","buscar","caza": _decir("Surcos de colmillos y astillas de armadura.\nEsquiva la carga del vakamulo o detenla con Muro.")
+		"pista","buscar","caza": _decir("Surcos de colmillos y astillas de armadura.")
 		"poste": _decir("Oeste · Puesto del guardabosques     /     Norte · Monte Sumicio")
 		"refugio3":
 			Misiones.i().objetivo_hecho("fraga_refugio",0)
@@ -406,7 +406,7 @@ func _usar(id: String) -> void:
 			if salida_puesto:
 				salida_puesto.usar()
 			elif not Flags.i().tiene(PE) or _n("saco") < 1:
-				_decir("Algo golpea los tablones desde dentro. Pregunta a los guardias del portón, al nordeste.",6)
+				_decir("Algo golpea los tablones desde dentro. Pregunta a los guardias del portón.",6)
 			else:
 				_abrir("La mano roja","Mid deja de oír a los pájaros. Recuerda las palabras de Tipi y Collo.\n\n"+RIMA)
 				_boton("Colocar el saco y recitar" if CicloDia3D.es_noche() else "Esperar al anochecer y colocar el saco",_ritual)
@@ -634,7 +634,7 @@ func _ambiente(dt: float,cel: Vector2i) -> void:
 			_decir("«Desde la subida a Sumicio verás una mano roja. Nadie responde ya en el puesto.»",6)
 		if not salida_puesto and cel.distance_to(Vector2i(79,14))<4 and not _tiene("viaje","senal"):
 			_poner("viaje","senal")
-			_decir("Entre los árboles del oeste se ve una mano roja. La muralla queda al norte.",6)
+			_decir("Entre los árboles se ve una mano roja.",6)
 
 func _process(dt: float) -> void:
 	if Niveles.en_curso: return
