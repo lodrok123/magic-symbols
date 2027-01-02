@@ -23,6 +23,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 
 ## La base: juego, forma de trabajar y código
 
+- [Proporciones de sumicios y mouros (1/1/2027)](PROPORCIONES_RAZAS_2027-01-01.md): 26 modelos medidos contra la figura base de su raza y tipo; el canon de los mouros es `jugadora_intermedia`. 11 no cumplen (los ocho mouros chibi entre ellos) y 6 están en el límite, con una comparativa de cada uno. También la estatura con que salen en el juego. Se repite con `tools/medir_proporciones_razas.py`.
 - [DECISIONES_VIGENTES](DECISIONES_VIGENTES.md): lo decidido hoy, por tema, con la tabla «Ya no vale».
 - [DIARIO](DIARIO.md): diario entre contextos; solo se añade al final.
 - [CONTEXTO](CONTEXTO.md): cómo se trabaja y vocabulario.
