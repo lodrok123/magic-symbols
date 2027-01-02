@@ -28,6 +28,7 @@ Antes de colocarla suelda las costuras, la reduce a `tris` triángulos y le hace
             "recorte_espalda": "frente" (por omisión: la espalda repite el frente), "lisa" (la tela dominante del recorte, con el claroscuro de
             Meshy), "meshy" (se queda la de Meshy) o una ruta .png (otro dibujo para la espalda, visto desde atrás).
             "recorte_lados": "lisa": los COSTADOS (lo que mira de lado, donde el dibujo sale estirado en rayas) van en la tela dominante;
+                             "vuelta": el dibujo da la vuelta a la pieza (una cenefa sigue por el costado, sin rayas);
                              "meshy": los costados se quedan con la textura generada (una piel, un cuero que ya salió bien).
             "recorte_tela": "#rrggbb" o [x, z] (un punto del recorte, de 0 a 1, z hacia arriba): el color de la tela LISA para
                              "recorte_espalda"/"recorte_lados" = "lisa". Sin él, la mediana del recorte entero.
@@ -424,6 +425,16 @@ def pintar_con_recorte(px, guia, c: dict):
         t2 = np.clip((0.50 - np.abs(nor[:, :, 1])) / 0.30, 0.0, 1.0)
         lado = (t2 * t2 * (3.0 - 2.0 * t2))[:, :, None]
         nuevo = nuevo * (1.0 - lado) + px[:, :, :3] * lado
+    if c.get("recorte_lados") == "vuelta":                         # el dibujo DA LA VUELTA a la pieza en vez de estirarse en los costados
+        # Cada texel del costado toma el dibujo a la distancia que hay, rodeando la pieza, desde el centro del frente (la sección, como una elipse
+        # de la caja de la pieza); lo que se sale del recorte vuelve hacia dentro, en espejo. Una cenefa del bajo sigue alrededor sin rayas.
+        ancho_p, fondo_p = guia.get("tam", (1.0, 1.0, 1.0))[0], guia.get("tam", (1.0, 1.0, 1.0))[1]
+        ang = np.arctan2((pos[:, :, 0] - 0.5) * ancho_p, (0.5 - pos[:, :, 1]) * fondo_p)
+        u = 0.5 + ang * math.sqrt((ancho_p * ancho_p + fondo_p * fondo_p) / 8.0) / max(ancho_p, 1e-5)
+        u = np.abs(np.mod(u + 1.0, 2.0) - 1.0)                     # espejo en 0 y en 1
+        t2 = np.clip((0.55 - np.abs(nor[:, :, 1])) / 0.30, 0.0, 1.0)
+        lado = (t2 * t2 * (3.0 - 2.0 * t2))[:, :, None]
+        nuevo = nuevo * (1.0 - lado) + muestrear(a, caja_d, u, pos[:, :, 2], sub) * lado
     if c.get("recorte_lados") == "lisa":
         tela = tela_de(a, _dib, c)
         luz = px[:, :, :3].mean(axis=2)
@@ -505,6 +516,7 @@ def rehacer_textura(o, lado: int, temporal: str, ajuste=None) -> None:
             a = np.array(img.pixels[:], dtype=np.float32).reshape(lado, lado, 4)
             guia[nombre] = a[:, :, :3] * 2.0 - 1.0 if nombre == "normal" else a[:, :, :3].copy()
         guia["alto"] = guia["pos"][:, :, 2]
+        guia["tam"] = tuple(tam)
         nt.links.new(bsdf.outputs[0], salida.inputs['Surface'])
         for nodo in (geo, emite, suma, destino):
             nt.nodes.remove(nodo)
