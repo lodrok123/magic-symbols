@@ -1,0 +1,17 @@
+{
+	"_prendas": [
+		"artista_falda"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde artista.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"artista_falda": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"margen": 0.006,
+		"atenuar_piernas": true
+	}
+}

@@ -1,0 +1,237 @@
+{
+	"_notas": [
+		"1/1/2027. Cabezas de recambio de las vecinas (jugadora_intermedia), de la lámina de Pablo (arte/meshy/entrada/cabezas_mujer), generadas por la API con meshy-t3 y partidas con arte/meshy/partir_rejilla.py (4 x 3).",
+		"Las medidas son del cuerpo de ENCAJE (jugadora_intermedia_encaje.glb, 1,70 de alto): el del juego es 5,1 cm más bajo de espinillas, así que el anillo del cuello (1,27 en el juego, jugador/cabeza_aparte.gd) aquí está a 1,321. `cuello` a mano: la melena de ella cae hasta el anillo y no se puede medir solo.",
+		"`barbilla` (fracción de la altura de la pieza) y `cara_x` (unidades del modelo) están leídas a ojo en una vista de frente con regla de cada pieza partida: el corte va 4,5 cm bajo la barbilla. Las cabezas 06, 09 y 11 no están centradas en su pieza porque les cayó un rizo suelto de la vecina (colocar_kit lo tira)."
+	],
+	"cabeza_01": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"barbilla": 0.3,
+		"cuello_ancho": 0.066,
+		"pelo_por_saturacion": true,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_02": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"barbilla": 0.29,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_03": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"barbilla": 0.3,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_04": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"barbilla": 0.28,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_05": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"barbilla": 0.22,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_06": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"barbilla": 0.27,
+		"cara_x": -0.032,
+		"todo_pelo_atras": true,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_07": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"barbilla": 0.21,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_08": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"barbilla": 0.24,
+		"cara_x": -0.003,
+		"cuello_ancho": 0.064,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_09": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"cana": true,
+		"barbilla": 0.28,
+		"cara_x": -0.03,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_10": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"cana": true,
+		"barbilla": 0.22,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_11": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"cana": true,
+		"barbilla": 0.31,
+		"cara_x": -0.029,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	},
+	"cabeza_12": {
+		"tris": 14000,
+		"modo": "cabeza",
+		"melena": true,
+		"escala": 1.65,
+		"anillo": 1.321,
+		"cuello": [
+			0.085,
+			0.055,
+			0.0,
+			0.004
+		],
+		"cana": true,
+		"barbilla": 0.31,
+		"cara_x": -0.003,
+		"cuello_ancho": 0.06,
+		"saturacion_piel": [
+			0.4,
+			0.6
+		]
+	}
+}

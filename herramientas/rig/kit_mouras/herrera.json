@@ -1,0 +1,213 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"herrera_falda": {
+		"nombre": "Herrera: falda teja plisada",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.24,
+			1.015
+		],
+		"encaje": {
+			"atenuar_piernas": true,
+			"pasadas_piel": 2
+		},
+		"arriba": [
+			0.262,
+			0.24
+		],
+		"centro": [
+			0,
+			-0.032
+		],
+		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/falda.png",
+		"tapada_por": [
+			"herrera_mandil"
+		],
+		"vuelo": [
+			0.95,
+			0.79
+		],
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/herrera/falda_espalda.png",
+		"recorte_lados": "vuelta",
+		"oculta_pierna": [
+			0.28,
+			0.88
+		],
+		"tapada": {
+			"fuera": 0.06,
+			"dentro": 0.03,
+			"anillos": 2,
+			"caja": [
+				-0.14,
+				-0.35,
+				0.55,
+				0.14,
+				-0.1,
+				1.03
+			]
+		}
+	},
+	"herrera_mandil": {
+		"nombre": "Herrera: mandil de cuero con peto",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.505,
+			1.3
+		],
+		"centro": [
+			0,
+			-0.138
+		],
+		"encaje": {
+			"atenuar_piernas": true,
+			"sin_brazos": true,
+			"sin_empuje": true
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/mandil_limpio.png",
+		"ancho": 0.565,
+		"solo_frente": 0.62,
+		"fondo": 0.3,
+		"recorte_lados": "vuelta"
+	},
+	"herrera_camisa": {
+		"nombre": "Herrera: camisa teja remangada",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.945,
+			1.345
+		],
+		"mangas": true,
+		"centro": [
+			0,
+			-0.035
+		],
+		"encaje": {
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			},
+			"margen": 0.008,
+			"pasadas_piel": 2,
+			"margen_zonas": [
+				{
+					"x_min": 0.2,
+					"z_min": 0.9,
+					"z_max": 1.12,
+					"margen": 0.016
+				}
+			],
+			"mangas_brazo": {
+				"eje": [
+					[
+						0.15,
+						0.007,
+						1.182
+					],
+					[
+						0.241,
+						0.003,
+						1.064
+					],
+					[
+						0.333,
+						-0.014,
+						0.945
+					]
+				],
+				"semilla_x": 0.25,
+				"puerta_x": 0.15,
+				"puerta_z": 0.45,
+				"x_min": 0.1
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/camisa_cuello.png",
+		"tapada_por": [
+			"herrera_mandil",
+			"herrera_falda"
+		],
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/herrera/camisa_espalda.png",
+		"ancho": 0.6,
+		"fondo": 0.285,
+		"tapada": {
+			"fuera": 0,
+			"caja": [
+				[
+					-0.16,
+					-0.3,
+					0.8,
+					0.16,
+					0.3,
+					1.005
+				],
+				[
+					-0.115,
+					-0.3,
+					0.8,
+					0.115,
+					-0.05,
+					1.13
+				]
+			]
+		}
+	},
+	"herrera_botas": {
+		"nombre": "Herrera: botas de fragua",
+		"capa": "piernas",
+		"oculta": [],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.3,
+		"ancho": 0.88,
+		"largo": 0.8,
+		"puntera": -0.01,
+		"archivo": "herrera_botas_a",
+		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/botas_una.png",
+		"recorte_espalda": "lisa",
+		"recorte_lados": "lisa",
+		"oculta_pierna": [
+			0,
+			0.28
+		],
+		"encaje": {
+			"sin_empuje": true
+		}
+	},
+	"herrera_brazales": {
+		"nombre": "Herrera: brazales de fragua",
+		"capa": "exterior",
+		"oculta": [],
+		"archivo": "herrera_brazales_a",
+		"tris": 4000,
+		"subdividir": 1,
+		"textura": 512,
+		"modo": "hueso",
+		"de": "ForeArm",
+		"a": "Hand",
+		"tramo": [
+			0.25,
+			0.95
+		],
+		"radio": 1.25,
+		"ancha_hacia_a": false,
+		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/brazales_uno.png"
+	}
+}

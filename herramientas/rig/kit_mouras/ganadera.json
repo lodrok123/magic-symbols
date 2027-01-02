@@ -1,0 +1,295 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"ganadera_vestido": {
+		"nombre": "Ganadera: vestido teja",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.87
+		],
+		"z": [
+			0.15,
+			1.33
+		],
+		"mangas": true,
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_LeftToe_End",
+					"mixamorig_LeftToeBase",
+					"mixamorig_LeftFoot",
+					"mixamorig_LeftLeg",
+					"mixamorig_LeftUpLeg",
+					"mixamorig_RightToe_End",
+					"mixamorig_RightToeBase",
+					"mixamorig_RightFoot",
+					"mixamorig_RightLeg",
+					"mixamorig_RightUpLeg"
+				],
+				"a": "mixamorig_Hips",
+				"z0": -0.6,
+				"z1": 1.3
+			},
+			"margen": 0.008,
+			"pasadas_piel": 2,
+			"mangas_brazo": {
+				"eje": [
+					[
+						0.15,
+						0.007,
+						1.182
+					],
+					[
+						0.241,
+						0.003,
+						1.064
+					],
+					[
+						0.333,
+						-0.014,
+						0.945
+					]
+				],
+				"semilla_x": 0.345,
+				"puerta_x": 0.23,
+				"puerta_z": 0.45,
+				"x_min": 0.1
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/ganadera/vestido_vuelta.png",
+		"tapada_por": [
+			"ganadera_panuelo",
+			"ganadera_capa_lana"
+		],
+		"recorte_lados": "vuelta",
+		"giro": [
+			-4,
+			0,
+			0
+		],
+		"fondo": 0.7,
+		"centro": [
+			0,
+			-0.045
+		],
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/ganadera/vestido_espalda.png",
+		"textura": 2048,
+		"tapada": {
+			"fuera": 0,
+			"caja": [
+				[
+					-0.32,
+					-0.03,
+					1.15,
+					0.32,
+					0.3,
+					1.5
+				],
+				[
+					-0.2,
+					-0.4,
+					1.235,
+					0.2,
+					0.3,
+					1.5
+				],
+				[
+					-0.16,
+					-0.4,
+					0.8,
+					0.05,
+					-0.03,
+					0.98
+				],
+				[
+					-0.16,
+					0.05,
+					0.74,
+					0.1,
+					0.4,
+					1.0
+				]
+			]
+		}
+	},
+	"ganadera_panuelo": {
+		"nombre": "Ganadera: pañuelo de cuadros a la cadera",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.44,
+			1.06
+		],
+		"encaje": {
+			"atenuar_piernas": true,
+			"sobre": [
+				"ganadera_vestido"
+			],
+			"margen": 0.013,
+			"pasadas_piel": 2,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_LeftToe_End",
+					"mixamorig_LeftToeBase",
+					"mixamorig_LeftFoot",
+					"mixamorig_LeftLeg",
+					"mixamorig_LeftUpLeg",
+					"mixamorig_RightToe_End",
+					"mixamorig_RightToeBase",
+					"mixamorig_RightFoot",
+					"mixamorig_RightLeg",
+					"mixamorig_RightUpLeg"
+				],
+				"a": "mixamorig_Hips",
+				"z0": -0.6,
+				"z1": 1.3
+			},
+			"sin_brazos": true
+		},
+		"arriba": [
+			0.285,
+			0.265
+		],
+		"centro": [
+			0,
+			-0.015
+		],
+		"recorte": "arte/meshy/entrada/mouras/piezas/ganadera/panuelo.png",
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/ganadera/panuelo_espalda.png",
+		"vuelo": [
+			1.03,
+			1.2
+		]
+	},
+	"ganadera_capa_lana": {
+		"nombre": "Ganadera: esclavina de lana con esquila",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			1.02,
+			1.36
+		],
+		"centro": [
+			0,
+			0.0
+		],
+		"encaje": {
+			"sobre": [
+				"ganadera_vestido"
+			],
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head",
+					"mixamorig_Neck",
+					"mixamorig_Hips",
+					"mixamorig_Spine",
+					"mixamorig_Spine1"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.4,
+				"z1": 1.5
+			},
+			"sin_brazos": true
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/ganadera/capa_lana_esquila.png",
+		"ancho": 0.53,
+		"fondo": 0.4,
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/ganadera/capa_lana_espalda.png",
+		"recorte_lados": "lisa",
+		"recorte_tela": "#cdaa86"
+	},
+	"ganadera_botas": {
+		"nombre": "Ganadera: botines de cordones",
+		"capa": "piernas",
+		"oculta": [],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.235,
+		"ancho": 0.92,
+		"largo": 0.72,
+		"puntera": 0.02,
+		"archivo": "ganadera_botas_a",
+		"oculta_pierna": [
+			0,
+			0.28
+		]
+	},
+	"ganadera_bolsa": {
+		"nombre": "Ganadera: bolsa de cinto",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 6000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			0.84,
+			1.03
+		],
+		"centro": [
+			0.12,
+			-0.15
+		],
+		"rigido": "mixamorig_Hips",
+		"encaje": {
+			"sin_empuje": true
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/ganadera/bolsa.png",
+		"recorte_espalda": "lisa",
+		"recorte_lados": "lisa",
+		"fondo": 0.12,
+		"giro": [
+			-9,
+			0,
+			0
+		]
+	},
+	"ganadera_cinto": {
+		"nombre": "Ganadera: cinturón de hebilla",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "cinto",
+			"sobre": [
+				"ganadera_vestido",
+				"ganadera_panuelo"
+			],
+			"z": [
+				1.025,
+				1.08
+			],
+			"centro": [
+				0,
+				-0.03
+			],
+			"dibujo": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
+			"frente": [
+				120,
+				47,
+				162,
+				81
+			],
+			"angulo": 12.5,
+			"cuero": [
+				99,
+				51,
+				106,
+				74
+			],
+			"fuera": 0.008
+		}
+	}
+}

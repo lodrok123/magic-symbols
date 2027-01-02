@@ -252,6 +252,11 @@ func _initialize() -> void:
 		quit(1)
 		return
 	mat.resource_name = "ropa"
+	# 1/1/2027 (cabezas de recambio): `material=<nombre>` da otro nombre al material. Pj3D.colorear solo recolorea los que empiezan por `piel` o
+	# `pelo`: una cabeza es cuerpo, no ropa, y tiene que cambiar de pelo y de piel con el resto.
+	for x in a:
+		if String(x).begins_with("material="):
+			mat.resource_name = String(x).substr(9)
 	mat.albedo_texture = _textura("%s/ropa_basecolor.png" % carpeta)
 	mat.normal_enabled = true
 	mat.normal_texture = _textura("%s/ropa_normal.png" % carpeta)

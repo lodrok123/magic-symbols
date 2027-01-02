@@ -1,0 +1,182 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"cantera_vestido": {
+		"nombre": "Cantera: vestido cruzado de lana ocre",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.9
+		],
+		"z": [
+			0.555,
+			1.325
+		],
+		"mangas": true,
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.24,
+				"z1": 1.32
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/cantera/vestido_frente.png",
+		"fondo": 0.54,
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/cantera/vestido_espalda.png",
+		"doble_cara": true,
+		"recorte_lados": "vuelta",
+		"centro": [
+			0,
+			0.0
+		],
+		"tapada_por": [
+			"cantera_bolsa"
+		],
+		"tapada": {
+			"fuera": 0,
+			"caja": [
+				[
+					-0.073,
+					-0.108,
+					1.237,
+					0.066,
+					0.045,
+					1.335
+				],
+				[
+					-0.022,
+					-0.121,
+					1.226,
+					0.05,
+					-0.03,
+					1.3
+				]
+			]
+		}
+	},
+	"cantera_pantalones": {
+		"nombre": "Cantera: bombachos de lana",
+		"capa": "piernas",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.32,
+			1.08
+		],
+		"arriba": [
+			0.26,
+			0.26
+		],
+		"centro": [
+			0,
+			0.02
+		],
+		"cortar_sobre": 0.65,
+		"encaje": {
+			"margen": 0.012,
+			"pasadas_piel": 3
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/cantera/pantalones.png",
+		"tapada_por": [
+			"cantera_botas",
+			"cantera_vestido"
+		],
+		"oculta_pierna": [
+			0.32,
+			0.88
+		],
+		"recorte_lados": "vuelta",
+		"tapada": {
+			"fuera": 0,
+			"caja": [
+				[
+					-0.3,
+					-0.3,
+					0.597,
+					0.3,
+					0.03,
+					0.7
+				],
+				[
+					0.06,
+					-0.3,
+					0.58,
+					0.3,
+					0.0,
+					0.7
+				]
+			]
+		}
+	},
+	"cantera_botas": {
+		"nombre": "Cantera: botas de cordones cruzados",
+		"capa": "piernas",
+		"oculta": [],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.36,
+		"ancho": 0.9,
+		"largo": 0.8,
+		"puntera": 0.02,
+		"archivo": "cantera_botas_a",
+		"oculta_pierna": [
+			0,
+			0.34
+		]
+	},
+	"cantera_brazales": {
+		"nombre": "Cantera: brazales de la espiral",
+		"capa": "exterior",
+		"oculta": [],
+		"archivo": "cantera_brazales_a",
+		"tris": 4000,
+		"subdividir": 1,
+		"textura": 512,
+		"modo": "hueso",
+		"de": "ForeArm",
+		"a": "Hand",
+		"tramo": [
+			0.15,
+			0.95
+		],
+		"radio": 1.0,
+		"ancha_hacia_a": false
+	},
+	"cantera_bolsa": {
+		"nombre": "Cantera: bolsa de cinto",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 6000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			0.865,
+			1.015
+		],
+		"centro": [
+			-0.115,
+			-0.125
+		],
+		"rigido": "mixamorig_Hips",
+		"encaje": {
+			"sin_empuje": true
+		},
+		"giro": [
+			0,
+			0,
+			-20
+		]
+	}
+}

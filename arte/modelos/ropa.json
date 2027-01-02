@@ -155,7 +155,16 @@
 		"glb": "ropa_int_conjunto",
 		"capa": "medio",
 		"oculta": [
-			"piel_cuerpo"
+			"piel_cuerpo",
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2",
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_muslo"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -273,5 +282,1504 @@
 			"piernas",
 			"botas"
 		]
+	},
+	"corpino_int": {
+		"nombre": "Corpiño con cordones (jugadora_intermedia)",
+		"glb": "ropa_int_corpino",
+		"capa": "medio",
+		"oculta": [
+			"camisa_torso",
+			"camisa_costado",
+			"cintura_tapada"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"mandil_int": {
+		"nombre": "Mandil de trabajo (jugadora_intermedia)",
+		"glb": "ropa_int_mandil",
+		"capa": "medio",
+		"oculta": [
+			"camisa_torso",
+			"cintura_tapada",
+			"pantalon_cadera",
+			"pantalon_muslo"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"falda_larga_int": {
+		"nombre": "Falda larga con enagua (jugadora_intermedia)",
+		"glb": "ropa_int_falda_larga",
+		"capa": "medio",
+		"oculta": [
+			"cintura_tapada",
+			"pantalon_cadera",
+			"pantalon_muslo",
+			"pierna_baja"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"manton_int": {
+		"nombre": "Mantón con broche (jugadora_intermedia)",
+		"glb": "ropa_int_manton",
+		"capa": "exterior",
+		"oculta": [
+			"camisa_pecho",
+			"camisa_pecho_escote",
+			"escote_tapado",
+			"camisa_tirantes",
+			"camisa_tirantes_escote"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"panuelo_int": {
+		"nombre": "Pañuelo a la cabeza (jugadora_intermedia)",
+		"glb": "ropa_int_panuelo",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"sombrero_paja_int": {
+		"nombre": "Sombrero de paja (jugadora_intermedia)",
+		"glb": "ropa_int_sombrero_paja",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"conjunto_var": {
+		"nombre": "Conjunto base: camisa, pantalón y botas (jugadora_intermedia)",
+		"glb": "ropa_var_conjunto",
+		"capa": "medio",
+		"oculta": [
+			"piel_cuerpo",
+			"piel_brazo",
+			"piel_codo",
+			"piel_pies",
+			"piel_muslos",
+			"piel_torso"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"chaleco_rojo_var": {
+		"nombre": "Chaleco de cuero con zurrón (jugadora_intermedia)",
+		"glb": "ropa_var_chaleco_rojo",
+		"capa": "medio",
+		"oculta": [
+			"camisa_torso",
+			"camisa_costado",
+			"camisa_pecho",
+			"camisa_tirantes",
+			"escote_tapado",
+			"cuello_tapado",
+			"cintura_tapada"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"tunica_verde_var": {
+		"nombre": "Túnica verde (jugadora_intermedia)",
+		"glb": "ropa_var_tunica_verde",
+		"capa": "medio",
+		"oculta": [
+			"camisa_torso",
+			"pantalon_cadera",
+			"tunica_tapa_sisa",
+			"cintura_tapada"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"tunica_campana_var": {
+		"nombre": "Túnica oliva de mangas de campana (jugadora_intermedia)",
+		"glb": "ropa_var_tunica_campana",
+		"capa": "medio",
+		"oculta": [
+			"camisa_torso",
+			"camisa_tirantes",
+			"camisa_costado",
+			"camisa_hombros",
+			"camisa_brazo",
+			"camisa_cuello",
+			"camisa_pecho",
+			"cuello_tapado",
+			"camisa_tirantes_escote",
+			"camisa_pecho_escote"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"capelina_campana_var": {
+		"nombre": "Capelina oliva con capucha (jugadora_intermedia)",
+		"glb": "ropa_var_capelina_campana",
+		"capa": "exterior",
+		"oculta": [
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"capucha_verde_var": {
+		"nombre": "Capucha verde con ribete dorado (jugadora_intermedia)",
+		"glb": "ropa_var_capucha_verde",
+		"capa": "exterior",
+		"oculta": [
+			"camisa_cuello",
+			"cuello_tapado",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"capa_larga_var": {
+		"nombre": "Capa roja con esclavina y capucha (jugadora_intermedia)",
+		"glb": "ropa_var_capa_larga",
+		"capa": "exterior",
+		"oculta": [
+			"camisa_cuello",
+			"capa_delante",
+			"cuello_tapado",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"capa_roja_v2_var": {
+		"nombre": "Capa roja nueva: capucha redonda, esclavina en campana (jugadora_intermedia)",
+		"glb": "ropa_var_capa_roja_v2",
+		"capa": "exterior",
+		"oculta": [
+			"camisa_cuello",
+			"capa_delante",
+			"cuello_tapado",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"mandil_var": {
+		"nombre": "Mandil de trabajo (jugadora_intermedia)",
+		"glb": "ropa_var_mandil",
+		"capa": "medio",
+		"oculta": [
+			"camisa_torso",
+			"cintura_tapada",
+			"pantalon_cadera",
+			"pantalon_muslo"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"sombrero_paja_var": {
+		"nombre": "Sombrero de paja (jugadora_intermedia)",
+		"glb": "ropa_var_sombrero_paja",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_pantalon_var": {
+		"nombre": "Cantero: bombacho (habitante_varon)",
+		"glb": "ropa_var_cantero_pantalon",
+		"capa": "medio",
+		"oculta": [
+			"piel_muslos"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_botas_var": {
+		"nombre": "Cantero: botas de cordones (habitante_varon)",
+		"glb": "ropa_var_cantero_botas",
+		"capa": "medio",
+		"oculta": [
+			"piel_pies"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_brazales_var": {
+		"nombre": "Cantero: brazales de cuero (habitante_varon)",
+		"glb": "ropa_var_cantero_brazales",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_tunica_var": {
+		"nombre": "Cantero: túnica cruzada con camisa (habitante_varon)",
+		"glb": "ropa_var_cantero_tunica",
+		"capa": "medio",
+		"oculta": [
+			"piel_torso",
+			"piel_brazo",
+			"piel_codo"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cantero_cinturon_var": {
+		"nombre": "Cantero: cinturón triple con correa y martillo (habitante_varon)",
+		"glb": "ropa_var_cantero_cinturon",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_03_var": {
+		"nombre": "Cabeza 03: afilada, pelo ondulado (habitante_varon)",
+		"glb": "ropa_var_cabeza_03",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_01_var": {
+		"nombre": "Cabeza 01: joven de flequillo (habitante_varon)",
+		"glb": "ropa_var_cabeza_01",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_02_var": {
+		"nombre": "Cabeza 02: redonda y risueña (habitante_varon)",
+		"glb": "ropa_var_cabeza_02",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_04_var": {
+		"nombre": "Cabeza 04: morena de mandíbula ancha (habitante_varon)",
+		"glb": "ropa_var_cabeza_04",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_05_var": {
+		"nombre": "Cabeza 05: ceñuda de cuello grueso (habitante_varon)",
+		"glb": "ropa_var_cabeza_05",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_06_var": {
+		"nombre": "Cabeza 06: enjuta con barba de días (habitante_varon)",
+		"glb": "ropa_var_cabeza_06",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_07_var": {
+		"nombre": "Cabeza 07: gruesa con bigote (habitante_varon)",
+		"glb": "ropa_var_cabeza_07",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_08_var": {
+		"nombre": "Cabeza 08: morena con barba recortada (habitante_varon)",
+		"glb": "ropa_var_cabeza_08",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_09_var": {
+		"nombre": "Cabeza 09: cana y afilada (habitante_varon)",
+		"glb": "ropa_var_cabeza_09",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_10_var": {
+		"nombre": "Cabeza 10: cana, gruesa, de bigote blanco (habitante_varon)",
+		"glb": "ropa_var_cabeza_10",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_11_var": {
+		"nombre": "Cabeza 11: cana y morena, barba blanca (habitante_varon)",
+		"glb": "ropa_var_cabeza_11",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_12_var": {
+		"nombre": "Cabeza 12: anciano de barba larga (habitante_varon)",
+		"glb": "ropa_var_cabeza_12",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "habitante_varon"
+	},
+	"cabeza_01_int": {
+		"nombre": "Cabeza de mujer 01: joven de dos trenzas (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_01",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_02_int": {
+		"nombre": "Cabeza de mujer 02: redonda de moño alto (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_02",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_03_int": {
+		"nombre": "Cabeza de mujer 03: afilada de melena lisa (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_03",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_04_int": {
+		"nombre": "Cabeza de mujer 04: morena de dos moños (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_04",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_05_int": {
+		"nombre": "Cabeza de mujer 05: de melena corta ondulada (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_05",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_06_int": {
+		"nombre": "Cabeza de mujer 06: enjuta de trenza recogida (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_06",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_07_int": {
+		"nombre": "Cabeza de mujer 07: gruesa de rizos (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_07",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_08_int": {
+		"nombre": "Cabeza de mujer 08: de trenza al hombro (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_08",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_09_int": {
+		"nombre": "Cabeza de mujer 09: mayor de media melena (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_09",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_10_int": {
+		"nombre": "Cabeza de mujer 10: mayor, gruesa, de moños (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_10",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_11_int": {
+		"nombre": "Cabeza de mujer 11: mayor de trenzas recogidas (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_11",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cabeza_12_int": {
+		"nombre": "Cabeza de mujer 12: mayor de melena larga (jugadora_intermedia)",
+		"glb": "ropa_int_cabeza_12",
+		"capa": "medio",
+		"oculta": [
+			"piel_cabeza",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capucha_verde"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"custodia_vestido_int": {
+		"nombre": "Custodia: vestido largo granate (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_vestido",
+		"capa": "medio",
+		"oculta": [
+			"piel_tobillo_2",
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2",
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_muslo"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cantera_vestido_int": {
+		"nombre": "Cantera: vestido cruzado de lana ocre (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cazadora_vestido_int": {
+		"nombre": "Cazadora: vestido verde de la llama (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"constructora_sobrevestido_int": {
+		"nombre": "Constructora: sobrevestido ocre de greca (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_sobrevestido",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"constructora_vestido_lino_int": {
+		"nombre": "Constructora: vestido de lino (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_vestido_lino",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"ganadera_vestido_int": {
+		"nombre": "Ganadera: vestido teja (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"hilandera_vestido_int": {
+		"nombre": "Hilandera: vestido morado bordado (jugadora_intermedia)",
+		"glb": "ropa_int_hilandera_vestido",
+		"capa": "medio",
+		"oculta": [
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2",
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_muslo"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"maestra_tunica_int": {
+		"nombre": "Maestra: túnica azul abierta (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_tunica",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"maestra_vestido_int": {
+		"nombre": "Maestra: vestido crema (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"minera_vestido_int": {
+		"nombre": "Minera: vestido pardo de cenefa (jugadora_intermedia)",
+		"glb": "ropa_int_minera_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"viajera_vestido_int": {
+		"nombre": "Viajera: vestido azul con cinto (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_vestido",
+		"capa": "medio",
+		"oculta": [
+			"piel_pantorrilla_4",
+			"piel_muslo"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"agricultora_falda_int": {
+		"nombre": "Agricultora: falda verde de vuelo (jugadora_intermedia)",
+		"glb": "ropa_int_agricultora_falda",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"artista_falda_int": {
+		"nombre": "Artista: falda granate de volantes (jugadora_intermedia)",
+		"glb": "ropa_int_artista_falda",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"herrera_falda_int": {
+		"nombre": "Herrera: falda teja plisada (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_falda",
+		"capa": "medio",
+		"oculta": [
+			"piel_pantorrilla_2",
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_muslo"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"orfebre_falda_int": {
+		"nombre": "Orfebre: falda verde azulada (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_falda",
+		"capa": "medio",
+		"oculta": [
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_muslo"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cantera_pantalones_int": {
+		"nombre": "Cantera: bombachos de lana (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_pantalones",
+		"capa": "piernas",
+		"oculta": [
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_muslo"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"minera_pantalones_int": {
+		"nombre": "Minera: bombachos pardos (jugadora_intermedia)",
+		"glb": "ropa_int_minera_pantalones",
+		"capa": "piernas",
+		"oculta": [
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2",
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_muslo"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"agricultora_delantal_int": {
+		"nombre": "Agricultora: delantal crema de la espiga (jugadora_intermedia)",
+		"glb": "ropa_int_agricultora_delantal",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"hilandera_delantal_int": {
+		"nombre": "Hilandera: delantal crema con lazos (jugadora_intermedia)",
+		"glb": "ropa_int_hilandera_delantal",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"herrera_mandil_int": {
+		"nombre": "Herrera: mandil de cuero con peto (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_mandil",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"orfebre_delantal_int": {
+		"nombre": "Orfebre: delantal de cuero con herramientas (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_delantal",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"ganadera_panuelo_int": {
+		"nombre": "Ganadera: pañuelo de cuadros a la cadera (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_panuelo",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"agricultora_blusa_int": {
+		"nombre": "Agricultora: blusa crema bordada (jugadora_intermedia)",
+		"glb": "ropa_int_agricultora_blusa",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"artista_blusa_int": {
+		"nombre": "Artista: blusa corta de mangas de farol (jugadora_intermedia)",
+		"glb": "ropa_int_artista_blusa",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"orfebre_blusa_int": {
+		"nombre": "Orfebre: blusa corta bordada (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_blusa",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"herrera_camisa_int": {
+		"nombre": "Herrera: camisa teja remangada (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_camisa",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"artista_corpino_int": {
+		"nombre": "Artista: corpiño granate (jugadora_intermedia)",
+		"glb": "ropa_int_artista_corpino",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"orfebre_corpino_int": {
+		"nombre": "Orfebre: corpiño verde oscuro (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_corpino",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cazadora_capa_int": {
+		"nombre": "Cazadora: esclavina de piel con capucha (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_capa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"custodia_capa_int": {
+		"nombre": "Custodia: capa verde del árbol (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_capa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"ganadera_capa_lana_int": {
+		"nombre": "Ganadera: esclavina de lana con esquila (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_capa_lana",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"viajera_capa_int": {
+		"nombre": "Viajera: capa azul de viaje (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_capa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"hilandera_manton_int": {
+		"nombre": "Hilandera: mantón morado de flecos (jugadora_intermedia)",
+		"glb": "ropa_int_hilandera_manton",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"minera_manton_int": {
+		"nombre": "Minera: mantón ocre de hombros (jugadora_intermedia)",
+		"glb": "ropa_int_minera_manton",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"maestra_estola_int": {
+		"nombre": "Maestra: estola dorada (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_estola",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"artista_fajin_int": {
+		"nombre": "Artista: fajín granate anudado (jugadora_intermedia)",
+		"glb": "ropa_int_artista_fajin",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"constructora_fajin_int": {
+		"nombre": "Constructora: fajín rojo de flecos (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_fajin",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cazadora_cinturon_int": {
+		"nombre": "Cazadora: cinturón con faltriquera (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_cinturon",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"custodia_cinturon_int": {
+		"nombre": "Custodia: cinturón doble (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_cinturon",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cantera_botas_int": {
+		"nombre": "Cantera: botas de cordones cruzados (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_botas",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cazadora_botas_int": {
+		"nombre": "Cazadora: botas altas de vuelta (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_botas",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2",
+			"piel_pantorrilla_3"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"constructora_botas_int": {
+		"nombre": "Constructora: botines de trabajo (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_botas",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"ganadera_botas_int": {
+		"nombre": "Ganadera: botines de cordones (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_botas",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"herrera_botas_int": {
+		"nombre": "Herrera: botas de fragua (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_botas",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"minera_botas_int": {
+		"nombre": "Minera: botas de mina (jugadora_intermedia)",
+		"glb": "ropa_int_minera_botas",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"viajera_botas_int": {
+		"nombre": "Viajera: botas altas de camino (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_botas",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"agricultora_zapatos_int": {
+		"nombre": "Agricultora: zapatos bordados (jugadora_intermedia)",
+		"glb": "ropa_int_agricultora_zapatos",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"artista_zapatos_int": {
+		"nombre": "Artista: zapatos de tacón (jugadora_intermedia)",
+		"glb": "ropa_int_artista_zapatos",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"hilandera_zapatos_int": {
+		"nombre": "Hilandera: zapatos bordados (jugadora_intermedia)",
+		"glb": "ropa_int_hilandera_zapatos",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"maestra_zapatos_int": {
+		"nombre": "Maestra: zapatos de la espiral (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_zapatos",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"orfebre_zapatos_int": {
+		"nombre": "Orfebre: zapatos bordados (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_zapatos",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie"
+		],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cantera_brazales_int": {
+		"nombre": "Cantera: brazales de la espiral (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_brazales",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cazadora_brazales_int": {
+		"nombre": "Cazadora: brazales de la hoja (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_brazales",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"herrera_brazales_int": {
+		"nombre": "Herrera: brazales de fragua (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_brazales",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"custodia_anilla_int": {
+		"nombre": "Custodia: anillas doradas de muñeca (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_anilla",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cantera_bolsa_int": {
+		"nombre": "Cantera: bolsa de cinto (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_bolsa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"ganadera_bolsa_int": {
+		"nombre": "Ganadera: bolsa de cinto (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_bolsa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"viajera_bolsa_int": {
+		"nombre": "Viajera: estuche de mapas (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_bolsa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"minera_bandolera_int": {
+		"nombre": "Minera: bandolera (jugadora_intermedia)",
+		"glb": "ropa_int_minera_bandolera",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"viajera_mochila_int": {
+		"nombre": "Viajera: mochila con manta (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_mochila",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"cazadora_carcaj_int": {
+		"nombre": "Cazadora: carcaj (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_carcaj",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"custodia_broche_int": {
+		"nombre": "Custodia: broche de la piedra verde (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_broche",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"custodia_xiganton_int": {
+		"nombre": "Custodia: xigantón de madera (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_xiganton",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"orfebre_peineta_int": {
+		"nombre": "Orfebre: peineta dorada (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_peineta",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"maestra_horquilla_int": {
+		"nombre": "Maestra: horquilla de hojas (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_horquilla",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"constructora_enagua_int": {
+		"nombre": "Constructora: enagua de lino (el bajo del vestido) (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_enagua",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"agricultora_cinto_int": {
+		"nombre": "Agricultora: cinturón de hebilla (jugadora_intermedia)",
+		"glb": "ropa_int_agricultora_cinto",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"orfebre_cinto_int": {
+		"nombre": "Orfebre: cinturón de hebilla (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_cinto",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"ganadera_cinto_int": {
+		"nombre": "Ganadera: cinturón de hebilla (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_cinto",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"minera_cinto_int": {
+		"nombre": "Minera: cinturón de hebilla (jugadora_intermedia)",
+		"glb": "ropa_int_minera_cinto",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"maestra_pano_int": {
+		"nombre": "Maestra: delantero azul de la figura (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_pano",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
+	},
+	"maestra_cinto_int": {
+		"nombre": "Maestra: cinturón (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_cinto",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia",
+		"brillo": 0.2
 	}
 }

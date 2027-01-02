@@ -1,0 +1,320 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"maestra_tunica": {
+		"nombre": "Maestra: túnica azul abierta",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.72
+		],
+		"z": [
+			0.02,
+			1.36
+		],
+		"mangas": true,
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			},
+			"mangas_brazo": {
+				"eje": [
+					[
+						0.15,
+						0.007,
+						1.182
+					],
+					[
+						0.241,
+						0.003,
+						1.064
+					],
+					[
+						0.333,
+						-0.014,
+						0.945
+					]
+				],
+				"semilla_x": 0.415,
+				"puerta_x": 0.23,
+				"puerta_z": 0.45,
+				"x_min": 0.1
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/maestra/tunica.png",
+		"fondo": 0.78,
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/maestra/tunica_espalda.png",
+		"tapada_por": [
+			"maestra_estola"
+		],
+		"recorte_lados": "vuelta",
+		"doble_cara": true
+	},
+	"maestra_vestido": {
+		"nombre": "Maestra: vestido crema",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.68
+		],
+		"z": [
+			0.06,
+			1.32
+		],
+		"mangas": true,
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			},
+			"margen": 0.008,
+			"pasadas_piel": 2,
+			"mangas_brazo": {
+				"eje": [
+					[
+						0.15,
+						0.007,
+						1.182
+					],
+					[
+						0.241,
+						0.003,
+						1.064
+					],
+					[
+						0.333,
+						-0.014,
+						0.945
+					]
+				],
+				"semilla_x": 0.33,
+				"puerta_x": 0.23,
+				"puerta_z": 0.45,
+				"x_min": 0.1
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/maestra/vestido.png",
+		"tapada_por": [
+			"maestra_tunica"
+		],
+		"fondo": 0.38,
+		"centro": [
+			0,
+			-0.04
+		],
+		"tapada": {
+			"fuera": 0.06,
+			"dentro": 0.1,
+			"anillos": 2,
+			"caja": [
+				[
+					-1,
+					0.0,
+					0,
+					1,
+					1,
+					1.5
+				],
+				[
+					-1,
+					-1,
+					1.06,
+					-0.12,
+					1,
+					1.5
+				],
+				[
+					0.12,
+					-1,
+					1.06,
+					1,
+					1,
+					1.5
+				]
+			]
+		}
+	},
+	"maestra_estola": {
+		"nombre": "Maestra: estola dorada",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.28,
+			1.38
+		],
+		"ancho": 0.34,
+		"centro": [
+			0,
+			-0.11
+		],
+		"encaje": {
+			"sin_empuje": true,
+			"sin_brazos": true,
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/maestra/estola.png",
+		"giro": [
+			-4,
+			0,
+			0
+		],
+		"fondo": 0.26
+	},
+	"maestra_zapatos": {
+		"nombre": "Maestra: zapatos de la espiral",
+		"capa": "piernas",
+		"oculta": [],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.12,
+		"ancho": 1.25,
+		"largo": 1.0,
+		"puntera": 0.02,
+		"uno_del_par": true,
+		"largo_pie": 0.29,
+		"oculta_pierna": [
+			0,
+			0.11
+		]
+	},
+	"maestra_horquilla": {
+		"nombre": "Maestra: horquilla de hojas",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 2000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			1.52,
+			1.595
+		],
+		"centro": [
+			0.118,
+			-0.05
+		],
+		"rigido": "mixamorig_Head",
+		"encaje": {
+			"sin_empuje": true
+		},
+		"giro": [
+			0,
+			-115,
+			65
+		]
+	},
+	"maestra_pano": {
+		"nombre": "Maestra: delantero azul de la figura",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "pano",
+			"sobre": [
+				"maestra_vestido"
+			],
+			"z": [
+				0.075,
+				1.05
+			],
+			"ancho": [
+				0.2,
+				0.1
+			],
+			"x": 0.0,
+			"dibujo": "arte/meshy/entrada/mouras/piezas/maestra/tunica_espalda.png",
+			"bordes": [
+				[
+					85,
+					145,
+					205
+				],
+				[
+					200,
+					120,
+					224
+				],
+				[
+					250,
+					112,
+					232
+				],
+				[
+					297,
+					106,
+					240
+				]
+			],
+			"curva": [
+				0,
+				0
+			],
+			"fuera": 0.004
+		}
+	},
+	"maestra_cinto": {
+		"nombre": "Maestra: cinturón",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "cinto",
+			"sobre": [
+				"maestra_vestido",
+				"maestra_pano"
+			],
+			"z": [
+				1.03,
+				1.075
+			],
+			"centro": [
+				0,
+				-0.03
+			],
+			"dibujo": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
+			"frente": [
+				99,
+				51,
+				106,
+				74
+			],
+			"angulo": 10,
+			"cuero": [
+				99,
+				51,
+				106,
+				74
+			],
+			"fuera": 0.004
+		}
+	}
+}

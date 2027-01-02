@@ -23,6 +23,9 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 
 ## La base: juego, forma de trabajar y código
 
+- [Vecinos y mouras: lo pendiente (2/1/2027)](PENDIENTES_VECINOS_2027-01-02.md): lo hecho y lo que falta de cuerpos, cabezas, siluetas y vestuario.
+- [Vecinos por piezas (1/1/2027)](SISTEMA_VECINOS_2027-01-01.md): piezas, colores, oficios y vecinos en `nucleo/datos/vecinos.json`; `Vecinos.ficha(oficio, semilla)` sortea y `Vecinos.montar` devuelve el personaje. Cinco oficios y 42 vecinos de muestra con las ocho prendas de la jugadora, teñidas. Ocho piezas pendientes, pedidas prenda a prenda en [`arte/meshy/PROMPTS_ROPA_OFICIOS.md`](../arte/meshy/PROMPTS_ROPA_OFICIOS.md).
+- [Los cuerpos de los habitantes de Terra Fina (1/1/2027)](CUERPOS_HABITANTES_2027-01-01.md): el de mujer es `jugadora_intermedia`; el de varón derivado de ella no convence (Pablo: «se nota que está modificada») y queda provisional: se pide entero a Meshy (`arte/meshy/PROMPTS_HABITANTE_VARON.md`). Se quedan la varianza por semilla y el color de pelo y piel en el shader.
 - [Proporciones de sumicios y mouros (1/1/2027)](PROPORCIONES_RAZAS_2027-01-01.md): 26 modelos medidos contra la figura base de su raza y tipo; el canon de los mouros es `jugadora_intermedia`. 11 no cumplen (los ocho mouros chibi entre ellos) y 6 están en el límite, con una comparativa de cada uno. También la estatura con que salen en el juego. Se repite con `tools/medir_proporciones_razas.py`.
 - [DECISIONES_VIGENTES](DECISIONES_VIGENTES.md): lo decidido hoy, por tema, con la tabla «Ya no vale».
 - [DIARIO](DIARIO.md): diario entre contextos; solo se añade al final.

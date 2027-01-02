@@ -28,9 +28,11 @@ static var validar_al_cargar: bool = true
 static var _validados: Dictionary = {}
 
 func cargar(p_id: String) -> bool:
-	id = p_id
+	personaje = p_id
+	id = String(CUERPO_DE.get(p_id, p_id))
+	malla = malla_de(p_id)
 	_atuendo_vigente = false
-	var ruta: String = "res://arte/modelos/%s.glb" % glb_de(id)
+	var ruta: String = "res://arte/modelos/%s.glb" % malla
 	if not ResourceLoader.exists(ruta):
 		push_warning("Pj3D: falta %s. Ejecuta poc_25d\\COPIAR_MODELOS.cmd y abre Godot para que lo importe." % ruta)
 		return false
@@ -40,6 +42,7 @@ func cargar(p_id: String) -> bool:
 		return false
 	_modelo = escena.instantiate() as Node3D
 	add_child(_modelo)
+	_dar_forma(_modelo)
 	_apoyar_en_el_suelo(_modelo)
 	_preparar_materiales(_modelo)
 	set_brillo_ojos()
@@ -86,27 +89,27 @@ func cargar(p_id: String) -> bool:
 	for rol in (RAIZ_ANULADA.get(id, []) as Array):
 		_anular_raiz(String(rol))
 	_crear_proporcion()
-	if id == "jugadora_intermedia":
+	if personaje == "jugadora_intermedia":
 		var sk_pelo := _esqueleto()
 		var pelo := preload("res://jugador/pelo_suelto_3d.gd").new()
 		pelo.name = "PeloSuelto"
 		sk_pelo.add_child(pelo)
 		pelo.preparar(sk_pelo, casteo_libro_activo)
-	_equipo = Equipo3D.equipar(id, _modelo)
+	_equipo = Equipo3D.equipar(personaje, _modelo)
 	_marcar_equipo()
 	if CON_PUNO.has(id):
 		_poner_punos()
 	if id == "jugadora_base":
 		_ajustar_resguardo(true)
-	for prenda in (ROPA_FIJA.get(id, []) as Array):
+	for prenda in (ROPA_FIJA.get(personaje, []) as Array):
 		poner_ropa(String(prenda))
 	vestir_por_defecto()
 	_crear_sombra()
 	set_rol_visual(_rol_por_defecto())
 	set_modo_luz(modo_luz)
 	jugar("idle")
-	if validar_al_cargar and not _validados.has(id):
-		_validados[id] = true
+	if validar_al_cargar and not _validados.has(personaje):
+		_validados[personaje] = true
 		var avisos: PackedStringArray = validar()
 		for a in avisos:
 			push_warning("Pj3D[%s]: %s" % [id, a])

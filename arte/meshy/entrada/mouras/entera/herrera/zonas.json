@@ -1,0 +1,6 @@
+{
+	"_nota": "Reparto de triángulos de la herrera vestida (herramientas/rig/decimar_por_zonas.py). Alturas y anchos en fracción del alto.",
+	"H_CUELLO_ARRIBA": 0.80, "H_CUELLO_ABAJO": 0.775, "H_HOMBRO": 0.765, "H_INGLE": 0.42, "H_TOBILLO": 0.15,
+	"X_BRAZO": 0.125, "X_CODO": 0.15, "X_MUNECA": 0.225, "X_MANO_BAJA": 9.0, "H_CARA_ARRIBA": 0.93,
+	"PRESUPUESTO": {"cara": 8000, "pelo_orejas": 10000, "manos": 4000, "cuello": 700, "pies": 5000, "antebrazos": 2500, "brazos": 3000, "piernas": 8000, "tronco": 5000}
+}

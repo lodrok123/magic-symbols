@@ -1,0 +1,47 @@
+{
+	"_prendas": [
+		"falda_larga"
+	],
+	"_notas": [
+		"1/1/2027 (Pablo: lámina de ropa de los oficios, generada en Meshy por la API). El .glb de Meshy viene con la dimensión mayor en ±0,952: los nudos del perfil van en esas unidades, no en ±0,5 como los de diciembre."
+	],
+	"falda_larga": {
+		"tris": 20000,
+		"parte": "todo",
+		"perfil": [
+			[
+				-0.952,
+				0.14,
+				[
+					0.44,
+					0.44,
+					0.44
+				],
+				-0.01
+			],
+			[
+				0.952,
+				1.07,
+				[
+					0.36,
+					0.36,
+					0.36
+				],
+				-0.05
+			]
+		],
+		"sobre": [
+			"conjunto"
+		],
+		"destino": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"margen": -1.0,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"atenuar_piernas": true,
+		"sin_brazos": true
+	}
+}

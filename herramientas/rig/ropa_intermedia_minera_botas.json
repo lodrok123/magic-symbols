@@ -1,0 +1,17 @@
+{
+	"_prendas": [
+		"minera_botas"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde minera.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"minera_botas": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"margen": 0.006,
+		"sin_empuje": true
+	}
+}

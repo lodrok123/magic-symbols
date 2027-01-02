@@ -1,0 +1,326 @@
+{
+	"_leeme": "Piezas, oficios y vecinos de Terra Fina. Lo lee jugador/vecinos.gd; se explica en docs/SISTEMA_VECINOS_2027-01-01.md. Lo comprueba herramientas/prueba_vecinos.gd.",
+
+	"ranuras": ["base", "falda", "torso", "abrigo", "tocado", "piernas", "pies", "brazos", "cinto"],
+
+	"cabeza_base": 1,
+	"_siluetas": "Por cuerpo, los personajes con otra SILUETA del mismo cuerpo (Pj3D.FORMA_DE, nucleo/datos/siluetas.json) y su peso en el sorteo; «» = la de serie. Tienen su propio dado: no cambian la ropa, los colores ni la cabeza de nadie. La gruesa no está aquí: solo le toca a quien lleva una cara gruesa («personaje» en su cabeza), que manda sobre este sorteo.",
+	"siluetas": {
+		"mujer": {"": 4, "habitante_mujer_voluptuosa": 2, "habitante_mujer_rellena": 2, "habitante_mujer_robusta": 1.5, "habitante_mujer_delgada": 1.5}
+	},
+	"cabezas": {
+		"cabeza_01": {"nombre": "Joven de flequillo", "cuerpo": "varon", "prenda": "cabeza_01_var", "peso": 1},
+		"cabeza_02": {"nombre": "Redonda y risueña", "cuerpo": "varon", "prenda": "cabeza_02_var", "peso": 1, "personaje": "habitante_grueso"},
+		"cabeza_03": {"nombre": "Afilada, pelo ondulado", "cuerpo": "varon", "prenda": "cabeza_03_var", "peso": 1},
+		"cabeza_04": {"nombre": "Morena de mandíbula ancha", "cuerpo": "varon", "prenda": "cabeza_04_var", "peso": 1},
+		"cabeza_05": {"nombre": "Ceñuda de cuello grueso", "cuerpo": "varon", "prenda": "cabeza_05_var", "peso": 1, "personaje": "habitante_grueso"},
+		"cabeza_06": {"nombre": "Enjuta con barba de días", "cuerpo": "varon", "prenda": "cabeza_06_var", "peso": 1},
+		"cabeza_07": {"nombre": "Gruesa con bigote", "cuerpo": "varon", "prenda": "cabeza_07_var", "peso": 1, "personaje": "habitante_grueso"},
+		"cabeza_08": {"nombre": "Morena con barba recortada", "cuerpo": "varon", "prenda": "cabeza_08_var", "peso": 1},
+		"cabeza_09": {"nombre": "Cana y afilada", "cuerpo": "varon", "prenda": "cabeza_09_var", "peso": 1},
+		"cabeza_10": {"nombre": "Cana, gruesa, de bigote blanco", "cuerpo": "varon", "prenda": "cabeza_10_var", "peso": 1, "personaje": "habitante_grueso"},
+		"cabeza_11": {"nombre": "Cana y morena, barba blanca", "cuerpo": "varon", "prenda": "cabeza_11_var", "peso": 1},
+		"cabeza_12": {"nombre": "Anciano de barba larga", "cuerpo": "varon", "prenda": "cabeza_12_var", "peso": 1},
+		"cabeza_m01": {"nombre": "Joven de dos trenzas", "cuerpo": "mujer", "prenda": "cabeza_01_int", "peso": 1},
+		"cabeza_m02": {"nombre": "Redonda de moño alto", "cuerpo": "mujer", "prenda": "cabeza_02_int", "peso": 1, "personaje": "habitante_mujer_gruesa"},
+		"cabeza_m03": {"nombre": "Afilada de melena lisa", "cuerpo": "mujer", "prenda": "cabeza_03_int", "peso": 1},
+		"cabeza_m04": {"nombre": "De dos moños", "cuerpo": "mujer", "prenda": "cabeza_04_int", "peso": 1},
+		"cabeza_m05": {"nombre": "De melena corta ondulada", "cuerpo": "mujer", "prenda": "cabeza_05_int", "peso": 1},
+		"cabeza_m06": {"nombre": "Enjuta de trenza recogida", "cuerpo": "mujer", "prenda": "cabeza_06_int", "peso": 1},
+		"cabeza_m07": {"nombre": "Gruesa de rizos", "cuerpo": "mujer", "prenda": "cabeza_07_int", "peso": 1, "personaje": "habitante_mujer_gruesa"},
+		"cabeza_m08": {"nombre": "De trenza al hombro y mechón cano", "cuerpo": "mujer", "prenda": "cabeza_08_int", "peso": 1},
+		"cabeza_m09": {"nombre": "Mayor de media melena cana", "cuerpo": "mujer", "prenda": "cabeza_09_int", "peso": 1},
+		"cabeza_m10": {"nombre": "Mayor, gruesa, de moños canos", "cuerpo": "mujer", "prenda": "cabeza_10_int", "peso": 1, "personaje": "habitante_mujer_gruesa"},
+		"cabeza_m11": {"nombre": "Mayor de trenzas canas recogidas", "cuerpo": "mujer", "prenda": "cabeza_11_int", "peso": 1},
+		"cabeza_m12": {"nombre": "Mayor de melena cana larga", "cuerpo": "mujer", "prenda": "cabeza_12_int", "peso": 1}
+	},
+
+	"colores": {
+		"rojo": [0.0, 1.0, 1.0],
+		"granate": [0.97, 0.9, 0.8],
+		"azul": [0.6, 0.75, 1.1],
+		"verde": [0.33, 0.8, 1.0],
+		"oliva": [0.22, 0.8, 1.0],
+		"ocre": [0.1, 0.8, 1.6],
+		"pardo": [0.07, 0.8, 0.75],
+		"gris": [0.6, 0.12, 1.2],
+		"morado": [0.78, 0.6, 1.0]
+	},
+
+	"piezas": {
+		"conjunto": {
+			"nombre": "Camisa, pantalón y botas",
+			"ranura": "base",
+			"prenda": {"mujer": "conjunto_int", "varon": "conjunto_var"},
+			"telas": {
+				"pantalon": {"tono": 0.17, "ancho": 0.05, "valor": [0.0, 0.3]},
+				"camisa": {"tono": 0.08, "ancho": 0.05, "valor": [0.35, 1.0]}
+			}
+		},
+		"tunica_campana": {
+			"nombre": "Túnica de mangas de campana",
+			"ranura": "torso",
+			"prenda": {"mujer": "tunica_campana_int", "varon": "tunica_campana_var"},
+			"telas": {"tela": {"tono": 0.19, "ancho": 0.06, "valor": [0.0, 0.12], "luz": 1.8}}
+		},
+		"tunica_corta": {
+			"nombre": "Túnica corta sin mangas",
+			"ranura": "torso",
+			"cuerpos": ["mujer"],
+			"prenda": "tunica_verde_int",
+			"telas": {"tela": {"tono": 0.33, "ancho": 0.07, "valor": [0.0, 0.25]}}
+		},
+		"chaleco_cuero": {
+			"nombre": "Chaleco de cuero con zurrón",
+			"ranura": "torso",
+			"prenda": {"mujer": "chaleco_rojo_int", "varon": "chaleco_rojo_var"},
+			"telas": {"tela": {"tono": 0.0, "ancho": 0.04, "valor": [0.0, 1.0]}}
+		},
+		"capelina": {
+			"nombre": "Capelina con capucha",
+			"ranura": "abrigo",
+			"tapa": ["tocado"],
+			"prenda": {"mujer": "capelina_campana_int", "varon": "capelina_campana_var"},
+			"telas": {"tela": {"tono": 0.25, "ancho": 0.06, "valor": [0.0, 0.15], "luz": 1.5}}
+		},
+		"capucha": {
+			"nombre": "Capucha con cuello",
+			"ranura": "abrigo",
+			"tapa": ["tocado"],
+			"prenda": {"mujer": "capucha_verde_int", "varon": "capucha_verde_var"},
+			"telas": {"tela": {"tono": 0.25, "ancho": 0.06, "valor": [0.0, 0.2]}}
+		},
+		"capa_esclavina": {
+			"nombre": "Capa con esclavina y capucha",
+			"ranura": "abrigo",
+			"tapa": ["tocado"],
+			"prenda": {"mujer": "capa_larga_int", "varon": "capa_larga_var"},
+			"telas": {"tela": {"tono": 0.0, "ancho": 0.04, "valor": [0.0, 1.0]}}
+		},
+		"capa_campana": {
+			"nombre": "Capa larga de vuelo con capucha",
+			"ranura": "abrigo",
+			"tapa": ["tocado"],
+			"prenda": {"mujer": "capa_roja_v2_int", "varon": "capa_roja_v2_var"},
+			"telas": {"tela": {"tono": 0.0, "ancho": 0.04, "valor": [0.0, 1.0]}}
+		},
+
+		"falda_larga": {
+			"nombre": "Falda larga con enagua",
+			"ranura": "falda",
+			"cuerpos": ["mujer"],
+			"prenda": "falda_larga_int",
+			"telas": {"tela": {"tono": 0.975, "ancho": 0.03, "valor": [0.0, 1.0]}}
+		},
+		"corpino": {
+			"nombre": "Corpiño con cordones",
+			"ranura": "torso",
+			"cuerpos": ["mujer"],
+			"prenda": "corpino_int",
+			"telas": {"tela": {"tono": 0.62, "ancho": 0.05, "valor": [0.0, 1.0], "luz": 1.3}}
+		},
+		"mandil": {
+			"nombre": "Mandil de trabajo",
+			"ranura": "torso",
+			"no_con": ["falda_larga"],
+			"prenda": {"mujer": "mandil_int", "varon": "mandil_var"},
+			"telas": {"tela": {"tono": 0.1, "ancho": 0.025, "valor": [0.5, 1.0]}}
+		},
+		"manton": {
+			"nombre": "Mantón con broche",
+			"ranura": "abrigo",
+			"cuerpos": ["mujer"],
+			"prenda": "manton_int",
+			"telas": {"tela": {"tono": 0.975, "ancho": 0.03, "valor": [0.0, 1.0]}}
+		},
+		"panuelo": {
+			"nombre": "Pañuelo atado a la cabeza",
+			"ranura": "tocado",
+			"cuerpos": ["mujer"],
+			"prenda": "panuelo_int",
+			"telas": {"tela": {"tono": 0.62, "ancho": 0.05, "valor": [0.0, 1.0], "luz": 1.3}}
+		},
+		"sombrero_paja": {
+			"nombre": "Sombrero de paja",
+			"ranura": "tocado",
+			"prenda": {"mujer": "sombrero_paja_int", "varon": "sombrero_paja_var"},
+			"telas": {"cinta": {"tono": 0.0, "ancho": 0.045, "valor": [0.0, 0.6]}}
+		},
+		"tunica_cantero": {
+			"nombre": "Túnica cruzada de cantero (con su camisa)",
+			"ranura": "torso",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_tunica_var"},
+			"telas": {"tela": {"tono": 0.038, "ancho": 0.018, "valor": [0.0, 0.36]}}
+		},
+		"bombacho_cantero": {
+			"nombre": "Bombacho de cantero",
+			"ranura": "piernas",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_pantalon_var"},
+			"telas": {"tela": {"tono": 0.05, "ancho": 0.03, "valor": [0.0, 1.0]}}
+		},
+		"botas_cantero": {
+			"nombre": "Botas de cordones",
+			"ranura": "pies",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_botas_var"},
+			"telas": {"cuero": {"tono": 0.04, "ancho": 0.03, "valor": [0.0, 0.5]}}
+		},
+		"brazales_cantero": {
+			"nombre": "Brazales de cuero",
+			"ranura": "brazos",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_brazales_var"},
+			"telas": {"cuero": {"tono": 0.04, "ancho": 0.03, "valor": [0.0, 0.5]}}
+		},
+		"cinturon_cantero": {
+			"nombre": "Cinturón triple con correa y martillo",
+			"ranura": "cinto",
+			"cuerpos": ["varon"],
+			"prenda": {"varon": "cantero_cinturon_var"},
+			"telas": {"cuero": {"tono": 0.04, "ancho": 0.03, "valor": [0.0, 0.5]}}
+		},
+		"chaleco_bordado": {"nombre": "Chaleco abierto con ribete bordado", "ranura": "torso", "pendiente": true},
+		"turbante": {"nombre": "Turbante de tela", "ranura": "tocado", "pendiente": true}
+	},
+
+	"oficios": {
+		"labradora": {
+			"nombre": "Gente del campo",
+			"cuerpos": {"mujer": 1, "varon": 1},
+			"piezas": {
+				"base": {"conjunto": 1},
+				"falda": {"": 1, "falda_larga": 2},
+				"torso": {"": 2, "tunica_corta": 3, "chaleco_cuero": 1, "mandil": 3},
+				"abrigo": {"": 6, "capucha": 1},
+				"tocado": {"": 1, "sombrero_paja": 3, "panuelo": 2}
+			},
+			"colores": {
+				"conjunto.pantalon": {"": 2, "pardo": 3, "gris": 1},
+				"conjunto.camisa": {"": 3, "ocre": 1, "gris": 1},
+				"tunica_corta.tela": {"": 1, "pardo": 2, "oliva": 2, "ocre": 1},
+				"chaleco_cuero.tela": {"": 1, "pardo": 2},
+				"capucha.tela": {"": 1, "pardo": 2, "gris": 1},
+				"falda_larga.tela": {"pardo": 3, "oliva": 2, "azul": 1, "": 1},
+				"mandil.tela": {"": 3, "gris": 1, "oliva": 1},
+				"panuelo.tela": {"": 1, "rojo": 2, "ocre": 1, "verde": 1},
+				"sombrero_paja.cinta": {"": 2, "azul": 1, "verde": 1, "pardo": 1}
+			}
+		},
+		"hilandera": {
+			"nombre": "Hilandera",
+			"cuerpos": {"mujer": 5, "varon": 1},
+			"piezas": {
+				"base": {"conjunto": 1},
+				"falda": {"": 1, "falda_larga": 4},
+				"torso": {"tunica_corta": 3, "tunica_campana": 2, "corpino": 4},
+				"abrigo": {"": 2, "capelina": 1, "manton": 4},
+				"tocado": {"": 3, "panuelo": 2}
+			},
+			"colores": {
+				"conjunto.pantalon": {"pardo": 2, "morado": 1, "gris": 1},
+				"conjunto.camisa": {"": 3, "gris": 1},
+				"tunica_corta.tela": {"granate": 3, "morado": 2, "azul": 1},
+				"tunica_campana.tela": {"granate": 2, "morado": 2, "pardo": 1},
+				"capelina.tela": {"granate": 2, "pardo": 1, "gris": 1},
+				"falda_larga.tela": {"": 2, "morado": 2, "pardo": 2, "azul": 1},
+				"corpino.tela": {"": 3, "morado": 2, "granate": 2, "verde": 1},
+				"manton.tela": {"": 3, "morado": 1, "pardo": 2, "azul": 1},
+				"panuelo.tela": {"": 2, "granate": 2, "gris": 1}
+			}
+		},
+		"calderero": {
+			"nombre": "Calderero",
+			"cuerpos": {"mujer": 1, "varon": 5},
+			"piezas": {
+				"base": {"conjunto": 1},
+				"torso": {"chaleco_cuero": 1, "chaleco_bordado": 6},
+				"abrigo": {"": 1},
+				"tocado": {"turbante": 5, "": 1}
+			},
+			"colores": {
+				"conjunto.pantalon": {"morado": 2, "gris": 2, "pardo": 1},
+				"conjunto.camisa": {"": 4, "ocre": 1},
+				"chaleco_cuero.tela": {"granate": 3, "": 1}
+			}
+		},
+		"estudiante": {
+			"nombre": "Estudiante del templo",
+			"cuerpos": {"mujer": 1, "varon": 1},
+			"piezas": {
+				"base": {"conjunto": 1},
+				"torso": {"tunica_campana": 3, "tunica_corta": 1},
+				"abrigo": {"capelina": 4, "capa_esclavina": 1, "capucha": 1},
+				"tocado": {"": 1}
+			},
+			"colores": {
+				"conjunto.pantalon": {"": 2, "pardo": 1},
+				"tunica_campana.tela": {"": 3, "azul": 1},
+				"tunica_corta.tela": {"": 3, "azul": 1},
+				"capelina.tela": {"": 3, "azul": 1},
+				"capa_esclavina.tela": {"verde": 3, "azul": 1},
+				"capucha.tela": {"": 3, "azul": 1}
+			}
+		},
+		"viajera": {
+			"nombre": "Gente de paso",
+			"cuerpos": {"mujer": 1, "varon": 1},
+			"piezas": {
+				"base": {"conjunto": 1},
+				"torso": {"": 1, "chaleco_cuero": 2, "tunica_corta": 1},
+				"abrigo": {"capa_campana": 2, "capa_esclavina": 2, "capucha": 1},
+				"tocado": {"": 1}
+			},
+			"colores": {
+				"conjunto.pantalon": {"": 1, "gris": 2, "pardo": 1, "azul": 1},
+				"chaleco_cuero.tela": {"": 1, "azul": 1, "verde": 1},
+				"tunica_corta.tela": {"": 1, "azul": 1, "ocre": 1, "gris": 1},
+				"capa_campana.tela": {"azul": 2, "gris": 2, "pardo": 2, "ocre": 1, "morado": 1},
+				"capa_esclavina.tela": {"azul": 2, "gris": 2, "pardo": 2, "verde": 1},
+				"capucha.tela": {"gris": 1, "pardo": 1, "azul": 1}
+			}
+		},
+		"cantero": {
+			"nombre": "Cantero",
+			"cuerpos": {"varon": 1},
+			"piezas": {
+				"piernas": {"bombacho_cantero": 1},
+				"pies": {"botas_cantero": 1},
+				"torso": {"tunica_cantero": 1},
+				"brazos": {"brazales_cantero": 3, "": 1},
+				"cinto": {"cinturon_cantero": 4, "": 1}
+			},
+			"colores": {
+				"tunica_cantero.tela": {"": 3, "verde": 1, "azul": 1, "granate": 1, "oliva": 1},
+				"bombacho_cantero.tela": {"": 3, "pardo": 1, "oliva": 1},
+				"botas_cantero.cuero": {"": 1},
+				"brazales_cantero.cuero": {"": 1},
+				"cinturon_cantero.cuero": {"": 1}
+			}
+		}
+	},
+
+	"vecinos": {
+		"estudiante_del_puente": {
+			"nombre": "La estudiante del puente",
+			"oficio": "estudiante",
+			"cuerpo": "mujer",
+			"semilla": 1,
+			"piezas": {"torso": "tunica_campana", "abrigo": "capelina"},
+			"colores": {"tunica_campana.tela": "", "capelina.tela": ""},
+			"pelo": "castano_oscuro"
+		},
+		"hilandera_del_castano": {
+			"nombre": "La hilandera del castaño",
+			"oficio": "hilandera",
+			"cuerpo": "mujer",
+			"semilla": 2,
+			"piezas": {"falda": "falda_larga", "torso": "corpino", "abrigo": "manton", "tocado": ""},
+			"colores": {"falda_larga.tela": "pardo", "corpino.tela": "", "manton.tela": "", "conjunto.camisa": ""},
+			"pelo": "cano",
+			"piel": "triguena",
+			"cabeza": "cabeza_m09"
+		}
+	}
+}

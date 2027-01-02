@@ -1,0 +1,15 @@
+{
+	"_prendas": [
+		"cabeza_09"
+	],
+	"_notas": [
+		"1/1/2027. Cabeza de recambio sobre jugadora_intermedia (las vecinas). Llega ya colocada de herramientas/rig/colocar_kit.py (kit_cabezas_mujer.json): no se saca de la piel (va en el sitio de la cabeza del cuerpo, que se apaga)."
+	],
+	"cabeza_09": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"sin_empuje": true,
+		"margen": 0.0
+	}
+}

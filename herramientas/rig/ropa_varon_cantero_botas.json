@@ -1,0 +1,16 @@
+{
+	"_prendas": [
+		"cantero_botas"
+	],
+	"_notas": [
+		"1/1/2027. Pieza del kit del cantero sobre habitante_varon. Llega ya colocada de herramientas/rig/colocar_kit.py (kit_cantero_varon.json): aquí solo se saca de la piel y se le pasan los pesos."
+	],
+	"cantero_botas": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 2,
+		"margen": 0.006
+	}
+}

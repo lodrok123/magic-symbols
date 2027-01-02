@@ -1,0 +1,28 @@
+{
+	"_prendas": [
+		"custodia_capa"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde custodia.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"custodia_capa": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 3,
+		"margen": 0.012,
+		"atenuar_piernas": true,
+		"sobre": [
+			"custodia_vestido"
+		],
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.26,
+			"z1": 1.34
+		}
+	}
+}

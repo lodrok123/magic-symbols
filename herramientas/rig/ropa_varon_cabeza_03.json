@@ -1,0 +1,15 @@
+{
+	"_prendas": [
+		"cabeza_03"
+	],
+	"_notas": [
+		"1/1/2027. Cabeza de recambio sobre habitante_varon. Llega ya colocada de herramientas/rig/colocar_kit.py (kit_cabezas_varon.json): no se saca de la piel (va en el sitio de la cabeza del cuerpo, que se apaga)."
+	],
+	"cabeza_03": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"sin_empuje": true,
+		"margen": 0.0
+	}
+}

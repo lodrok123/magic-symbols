@@ -1,0 +1,48 @@
+{
+	"_prendas": [
+		"minera_vestido"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde minera.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"minera_vestido": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 2,
+		"margen": 0.008,
+		"atenuar_piernas": true,
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.26,
+			"z1": 1.34
+		},
+		"mangas_brazo": {
+			"eje": [
+				[
+					0.15,
+					0.007,
+					1.182
+				],
+				[
+					0.241,
+					0.003,
+					1.064
+				],
+				[
+					0.333,
+					-0.014,
+					0.945
+				]
+			],
+			"semilla_x": 0.33,
+			"puerta_x": 0.17,
+			"puerta_z": 0.45,
+			"x_min": 0.1
+		}
+	}
+}

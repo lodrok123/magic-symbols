@@ -1,0 +1,22 @@
+{
+	"_notas": [
+		"Las 78 piezas de los trece oficios de las mouras (conceptos de Pablo, 1/1/2027), agrupadas POR TIPO en seis láminas de trece: una generación de Meshy por lámina. Las compone arte/meshy/componer_lamina.py.",
+		"Por tipo y no por oficio: las piezas de una lámina se colocan con el mismo modo de colocar_kit y, si hay que esperar con los objetos de mano, son las dos últimas.",
+		"Trece por lámina es lo probado: la lámina del bosque tenía 13 piezas y la de caras, 12 (cada cabeza quedó con unos 590 px de textura). Con más, lo que se pierde es textura por pieza, no polígonos."
+	],
+	"origen": "piezas",
+	"salida": "laminas",
+	"columnas": 4,
+	"celda": 364,
+	"aumento": 2,
+	"fondo": [254, 244, 236],
+	"tolerancia": 12,
+	"laminas": {
+		"1_vestidos": ["cantera/vestido", "cazadora/vestido", "constructora/sobrevestido", "constructora/vestido_lino", "custodia/vestido", "ganadera/vestido", "hilandera/vestido", "maestra/tunica", "maestra/vestido", "minera/vestido", "viajera/vestido", "herrera/mandil", "agricultora/delantal"],
+		"2_torso_y_faldas": ["agricultora/blusa", "artista/blusa", "orfebre/blusa", "herrera/camisa", "artista/corpino", "orfebre/corpino", "agricultora/falda", "artista/falda", "herrera/falda", "orfebre/falda", "cantera/pantalones", "minera/pantalones", "hilandera/delantal"],
+		"3_capas_y_cintos": ["cazadora/capa", "custodia/capa", "ganadera/capa_lana", "viajera/capa", "hilandera/manton", "minera/manton", "ganadera/panuelo", "maestra/estola", "artista/fajin", "constructora/fajin", "cazadora/cinturon", "custodia/cinturon", "orfebre/delantal"],
+		"4_calzado": ["cantera/botas", "cazadora/botas", "constructora/botas", "ganadera/botas", "herrera/botas", "minera/botas", "viajera/botas", "agricultora/zapatos", "artista/zapatos", "hilandera/zapatos", "maestra/zapatos", "orfebre/zapatos", "cantera/brazales"],
+		"5_puestos": ["cazadora/brazales", "herrera/brazales", "cantera/bolsa", "ganadera/bolsa", "viajera/bolsa", "minera/bandolera", "viajera/mochila", "cazadora/carcaj", "custodia/broche", "custodia/anilla", "orfebre/peineta", "maestra/horquilla", "custodia/xiganton"],
+		"6_objetos": ["agricultora/cesta", "agricultora/hoz", "artista/pandereta", "cantera/martillo", "herrera/martillo", "constructora/planos", "constructora/escuadra", "ganadera/cayado", "hilandera/huso", "hilandera/ovillo", "maestra/libro", "minera/farol", "viajera/catalejo"]
+	}
+}

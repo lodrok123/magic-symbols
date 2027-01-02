@@ -97,6 +97,7 @@ func _fuente_empuje(ruta: String, nombre: String) -> Animation:
 	if ClipsFamilia.tiene_fuente(glb_de(id)):
 		var sk: Skeleton3D = _esqueleto()
 		# El vuelo se escala con la relación de ALTURAS DE MODELO (no la de cadera: las piernas del asesino son más largas en proporción), para que suba lo mismo en proporción.
+		ClipsFamilia.variante = _variante_clips()
 		return ClipsFamilia.traducir_clip(glb_de(id), ruta, nombre, _modelo, sk, alto_modelo() / ALTO_MODELO_GOBLIN_FUENTE) if sk != null else null
 	return _animacion_fuente(ruta, nombre)
 

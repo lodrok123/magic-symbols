@@ -89,6 +89,14 @@ def matriz_nodo(n):
 
 
 def cajas_lamina(ruta, ids):
+    ordenadas = cajas_en_orden(ruta)
+    assert len(ordenadas) == len(ids), f"la lámina tiene {len(ordenadas)} piezas y se dieron {len(ids)} ids"
+    return np.array(ordenadas, dtype=np.float64)
+
+
+def cajas_en_orden(ruta):
+    """Las cajas (x0, y0, x1, y1) de las piezas de una lámina sobre blanco, en orden de lectura. La usa también
+    componer_lamina.py para escribir los ids tal como los va a contar esta partición (un par de botas son dos cajas)."""
     a = np.array(Image.open(ruta).convert("RGB")).astype(int)
     fondo = (a.min(axis=2) > 238) & ((a.max(axis=2) - a.min(axis=2)) < 12)
     obj = ndimage.binary_fill_holes(ndimage.binary_closing(~fondo, iterations=4))
@@ -109,9 +117,7 @@ def cajas_lamina(ruta, ids):
             filas[-1]["y1"] = max(filas[-1]["y1"], c[3])
         else:
             filas.append({"y0": c[1], "y1": c[3], "cajas": [c]})
-    ordenadas = [c for f in filas for c in sorted(f["cajas"], key=lambda c: c[0])]
-    assert len(ordenadas) == len(ids), f"la lámina tiene {len(ordenadas)} piezas y se dieron {len(ids)} ids"
-    return np.array(ordenadas, dtype=np.float64)
+    return [c for f in filas for c in sorted(f["cajas"], key=lambda c: c[0])]
 
 
 def separar(ruta_glb, salida, ruta_lamina, biblioteca=False, ids=None, nombre="bosque"):

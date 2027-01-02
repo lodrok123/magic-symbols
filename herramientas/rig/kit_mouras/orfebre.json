@@ -1,0 +1,248 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"orfebre_falda": {
+		"nombre": "Orfebre: falda verde azulada",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.15,
+			1.075
+		],
+		"encaje": {
+			"atenuar_piernas": true,
+			"sin_brazos": true
+		},
+		"arriba": [
+			0.23,
+			0.195
+		],
+		"centro": [
+			0,
+			-0.045
+		],
+		"recorte": "arte/meshy/entrada/mouras/piezas/orfebre/falda.png",
+		"vuelo": [
+			0.7,
+			1.12
+		],
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/orfebre/falda_espalda.png",
+		"recorte_caja": [
+			0.03,
+			0,
+			0.97,
+			1
+		],
+		"recorte_lados": "vuelta",
+		"doble_cara": true,
+		"oculta_pierna": [
+			0.34,
+			0.88
+		]
+	},
+	"orfebre_delantal": {
+		"nombre": "Orfebre: delantal de cuero con herramientas",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "pano",
+			"sobre": [
+				"orfebre_falda"
+			],
+			"z": [
+				0.55,
+				1.05
+			],
+			"ancho": [
+				0.2,
+				0.115
+			],
+			"x": 0.0,
+			"dibujo": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
+			"curva": [
+				4,
+				8
+			],
+			"fuera": 0.01,
+			"bordes": [
+				[
+					72,
+					64,
+					186
+				],
+				[
+					130,
+					45,
+					211
+				],
+				[
+					180,
+					36,
+					226
+				],
+				[
+					254,
+					25,
+					240
+				]
+			]
+		}
+	},
+	"orfebre_blusa": {
+		"nombre": "Orfebre: blusa corta bordada",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.925,
+			1.305
+		],
+		"mangas": true,
+		"centro": [
+			0,
+			-0.035
+		],
+		"encaje": {
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/orfebre/blusa.png",
+		"tapada_por": [
+			"orfebre_corpino"
+		],
+		"fondo": 0.235,
+		"ancho": 0.65,
+		"tapada": {
+			"fuera": 0,
+			"caja": [
+				-0.128,
+				-0.3,
+				0.85,
+				0.128,
+				0.3,
+				1.235
+			]
+		}
+	},
+	"orfebre_corpino": {
+		"nombre": "Orfebre: corpiño verde oscuro",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			1.015,
+			1.295
+		],
+		"ancho": 0.28,
+		"fondo": 0.215,
+		"centro": [
+			0,
+			-0.036
+		],
+		"encaje": {
+			"sin_brazos": true,
+			"sobre": [
+				"orfebre_blusa"
+			],
+			"quitar_forro": {
+				"z_max": 2.0,
+				"grosor": 0.05
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/orfebre/corpino_frente.png",
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/orfebre/corpino_espalda.png"
+	},
+	"orfebre_zapatos": {
+		"nombre": "Orfebre: zapatos bordados",
+		"capa": "piernas",
+		"oculta": [],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.135,
+		"ancho": 1.6,
+		"largo": 1.0,
+		"puntera": 0.015,
+		"uno_del_par": true,
+		"largo_pie": 0.285,
+		"oculta_pierna": [
+			0,
+			0.11
+		]
+	},
+	"orfebre_peineta": {
+		"nombre": "Orfebre: peineta dorada",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 3000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			1.525,
+			1.612
+		],
+		"centro": [
+			0,
+			-0.035
+		],
+		"rigido": "mixamorig_Head",
+		"encaje": {
+			"sin_empuje": true
+		},
+		"giro": [
+			-30,
+			0,
+			0
+		],
+		"ancho": 0.115
+	},
+	"orfebre_cinto": {
+		"nombre": "Orfebre: cinturón de hebilla",
+		"capa": "exterior",
+		"oculta": [],
+		"a_mano": {
+			"tipo": "cinto",
+			"sobre": [
+				"orfebre_falda",
+				"orfebre_delantal"
+			],
+			"z": [
+				1.015,
+				1.073
+			],
+			"centro": [
+				0,
+				-0.03
+			],
+			"dibujo": "arte/meshy/entrada/mouras/piezas/orfebre/delantal.png",
+			"frente": [
+				120,
+				47,
+				162,
+				81
+			],
+			"angulo": 12.5,
+			"cuero": [
+				99,
+				51,
+				106,
+				74
+			],
+			"fuera": 0.009
+		}
+	}
+}

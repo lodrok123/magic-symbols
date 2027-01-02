@@ -1,0 +1,31 @@
+# hilandera
+**Nota global (0-10):** 3 — Se reconoce solo por la paleta (morado, oro, delantal crema). Lo primero que chirría es el delantal: enorme, blanco brillante, atado a la altura del pecho y atravesado por tres paños de la falda. Lo segundo, el mantón reducido a una esclavina.
+
+## Secciones
+- **cuello y hombros** — Referencia: cuellecito crema con abertura; mantón grueso que cubre hombros y brazos hasta el codo, cruzado con broche de nudo. Juego: masa beige brillante alrededor del cuello con la piel recortada en dientes de sierra; mantón corto que no cubre los hombros, con mancha azul marino en el hombro izquierdo. Fallos: mantón pequeño y alto (GRAVE, TAMAÑO/POSICIÓN); hueco y borde dentado en el cuello (GRAVE, ENCAJE); mancha azul (MEDIO, TEXTURA); cuello crema del vestido irreconocible (MEDIO, PIEZA).
+- **mangas y brazos** — Referencia: manga morada abullonada, medio tapada por el mantón, con puño crema acanalado. Juego: manga entera a la vista, globo malva-rosado lavado con vetas blancas verticales; puños blanco-grisáceos informes que sobresalen como pelusa. Fallos: tono y dibujo de la manga distintos del resto del vestido (GRAVE, TEXTURA); puños sin forma ni color (MEDIO, PIEZA); la manga parte el mantón en dos (GRAVE, ENCAJE).
+- **torso** — Referencia: corpiño morado con guía vertical de hojas doradas entre broche y cintura. Juego: franja mínima, pálida y borrosa, entre el fleco y el delantal. Fallos: corpiño tapado por el delantal subido (GRAVE, TAMAÑO/POSICIÓN); bordado desvaído (MEDIO, TEXTURA).
+- **cintura y cinto** — Referencia: cinturilla crema ceñida en la cintura, sin lazos visibles de frente. Juego: cinturilla bajo el pecho, más ancha que el torso, flotando, con dos lazadas colgando como asas. Fallos: delantal demasiado alto y ancho (GRAVE, TAMAÑO/POSICIÓN); lazadas sobredimensionadas (MEDIO, PIEZA); no hay cintura (LEVE, CUERPO).
+- **falda o piernas** — Referencia: falda de campana con pliegues regulares; delantal estrecho y mate encima, con ramo dorado, recuadro y fleco. Juego: tres paños de la falda atraviesan el delantal y cortan su ramo; el fleco no se ve; el delantal ocupa casi todo el frente. Fallos: falda que perfora el delantal (GRAVE, ENCAJE); delantal blanco con brillo de satén y reflejo dorado (GRAVE, TEXTURA, parece material y no pintura); ramo gigante y sin recuadro (MEDIO, TAMAÑO/POSICIÓN).
+- **bajo y calzado** — Referencia: cenefa de hojas oro intenso, doble volante morado, zapato corto y redondo. Juego: cenefa amarillo pálido y borrosa, un solo bajo con canto blanquecino, zapatillas largas y planas. Fallos: falta el segundo volante (MEDIO, PIEZA); canto blanco (MEDIO, TEXTURA); zapatos largos, con piel asomando por suela y talón (GRAVE, ENCAJE y TAMAÑO/POSICIÓN); pies muy separados y tobillos visibles (LEVE, CUERPO).
+- **espalda (entera)** — Referencia: gran triángulo de mantón hasta la cadera con rama central, doble cenefa y fleco denso; falda lisa con cenefa. Juego: babero en escudo hasta media espalda, con franjas horizontales, volutas abstractas y un parche de cuadros verdes; unas diez borlas finas; falda con una guía vertical que no existe en el concepto, ruido pixelado, motas negras y el bajo derecho roto. Fallos: espalda del mantón que no es la del concepto (GRAVE, PIEZA); parche de tartán (GRAVE, TEXTURA); tamaño (GRAVE, TAMAÑO/POSICIÓN); ruido y desgarro en la falda (GRAVE, TEXTURA y ENCAJE).
+- **perfil y volumen** — Referencia: bulto compacto, delantal plano, mantón cayendo por detrás hasta la cadera. Juego: delantal en cono rígido hacia delante, manga enorme, falda barrida hacia atrás como cola, con un paño marrón-naranja entre pliegues. Fallos: silueta descompensada (GRAVE, ENCAJE); paño marrón (MEDIO, TEXTURA); figura más alta y delgada (LEVE, CUERPO).
+- **textura y color (nitidez, dibujo, tono)** — Referencia: brocado morado uniforme, oro saturado, crema cálido mate. Juego: tres morados distintos (falda, manga, mantón), oro amarillento, crema quemado a blanco, pixelado visible por detrás. Fallos: incoherencia de tono entre piezas (GRAVE, TEXTURA); baja resolución (MEDIO, TEXTURA).
+- **accesorios** — Broche: presente y reconocible, algo pequeño y plano (LEVE, PIEZA). Huso y ovillo: solo como pieza, ver tabla.
+
+## Pieza a pieza
+| pieza | fidelidad al recorte | puesta en el juego | lo peor |
+|---|---|---|---|
+| vestido | 5 — frente con buena forma, pero ciruela oscuro rayado y cuello y puños grises; espalda marrón, incoherente | 4 | Mangas y espalda con otra tela, y perfora el delantal. |
+| manton | 4 — frente reconocible (nudo, fleco) con bandas de cuadros; espalda sin triángulo ni rama, incoherente | 2 | Queda como esclavina con parches azul y tartán. |
+| delantal | 6 — forma y ramo correctos, pero gris, con volante plisado en vez de fleco y lazadas enormes; espalda coherente, aunque parece casi un tubo (no se puede confirmar) | 2 | Gigante, brillante, a la altura del pecho y atravesado por la falda. |
+| zapatos | 6 — zapatilla con banda bordada, más oscura, con parches cuadrados grises en la puntera; espalda coherente | 4 | Largos como aletas y con piel por debajo. |
+| huso | 4 — madera marrón mate en vez de oro pulido, más grueso y sin gancho; espalda coherente | no montado | Ha perdido el dorado. |
+| ovillo | 6 — forma correcta, pero gris desaturado, facetado y con bandas; espalda coherente | no montado | Color apagado y silueta poligonal. |
+
+## Los cinco arreglos que más mejorarían este personaje
+1. Delantal: bajarlo a la cintura, estrecharlo a media falda, separarlo por delante de la falda y quitarle el brillo — RECOLOCAR/REENCAJAR/RETEXTURIZAR.
+2. Mantón: volver a generarlo con la espalda triangular, rama central y fleco denso, y escalarlo para que cubra hombros y brazos hasta el codo — REHACER.
+3. Vestido: unificar el morado de falda, mangas y espalda; quitar el paño marrón, el ruido, la guía vertical trasera y el canto blanco; puños y cuello en crema — RETEXTURIZAR (REHACER si la espalda marrón viene del modelo).
+4. Cuello y sisas: cerrar el hueco del cuello y que la manga no parta el mantón — REENCAJAR.
+5. Zapatos: acortarlos y tapar la piel de suela y talón; de paso, dorar el huso y calentar el crema del ovillo — RECOLOCAR/REENCAJAR/RETEXTURIZAR.

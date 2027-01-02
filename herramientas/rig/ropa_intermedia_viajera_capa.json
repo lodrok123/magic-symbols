@@ -1,0 +1,30 @@
+{
+	"_prendas": [
+		"viajera_capa"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde viajera.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"viajera_capa": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"margen": 0.006,
+		"atenuar_piernas": true,
+		"sobre": [
+			"viajera_vestido"
+		],
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.4,
+			"z1": 1.45
+		},
+		"sin_brazos": true,
+		"profundidad_max": 0.0
+	}
+}

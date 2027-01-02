@@ -1,0 +1,21 @@
+{
+	"_prendas": [
+		"hilandera_delantal"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde hilandera.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"hilandera_delantal": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 3,
+		"margen": 0.016,
+		"atenuar_piernas": true,
+		"sobre": [
+			"hilandera_vestido"
+		],
+		"sin_brazos": true
+	}
+}

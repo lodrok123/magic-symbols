@@ -1,0 +1,28 @@
+{
+	"_prendas": [
+		"cantero_tunica"
+	],
+	"_notas": [
+		"1/1/2027. Pieza del kit del cantero sobre habitante_varon. Llega ya colocada de herramientas/rig/colocar_kit.py (kit_cantero_varon.json): aquí solo se saca de la piel y se le pasan los pesos."
+	],
+	"cantero_tunica": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 2,
+		"margen": 0.008,
+		"sobre": [
+			"cantero_pantalon"
+		],
+		"atenuar_piernas": true,
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.33,
+			"z1": 1.4
+		}
+	}
+}

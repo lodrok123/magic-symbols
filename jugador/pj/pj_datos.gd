@@ -259,7 +259,62 @@ const CENTRO_Z: Dictionary = {"loberno_fraga": 0.0}        ## el punto del model
 ## Ojo: el destello de golpe de Combate3D guarda la emisión y la repone al acabar; si la mirada cambia en medio del destello, volver a llamar al terminar.
 const BRILLO_OJOS: Dictionary = {"loberno_fraga": [Color(1.0, 0.76, 0.16), 1.4]}
 
+## HABITANTES (1/1/2027, Pablo: «dos cuerpos, reutiliza jugadora_intermedia»). Un personaje que lleva el CUERPO de otro: su GLB y TODOS sus ajustes de
+## animación, postura y ropa (las tablas de este archivo se leen con `id`, que al cargar pasa a ser el id del cuerpo), pero no su PAPEL: ni su equipo
+## (Equipo3D.EQUIPO), ni su ropa de serie (ROPA_POR_DEFECTO, ROPA_FIJA), ni su rol visual. Esos se buscan con `personaje`, el id que se pidió a `cargar`.
+## Sin esto, un vecino con el cuerpo de la jugadora nacería con el grimorio al cinto, el atuendo de viaje y la silueta de «tapada» de la jugadora.
+## Para el resto de personajes `personaje` == `id` y nada cambia.
+const CUERPO_DE: Dictionary = {
+	"habitante_mujer": "jugadora_intermedia",
+	"habitante_varon": "jugadora_intermedia",
+	"habitante_grueso": "jugadora_intermedia",      # 1/1/2027: el varón grueso (FORMA_DE); lleva la malla y el armario de habitante_varon
+	# 1/1/2027: las siluetas de ella (FORMA_DE): el mismo .glb y el mismo armario que habitante_mujer.
+	"habitante_mujer_voluptuosa": "jugadora_intermedia",
+	"habitante_mujer_rellena": "jugadora_intermedia",
+	"habitante_mujer_gruesa": "jugadora_intermedia",
+	"habitante_mujer_robusta": "jugadora_intermedia",
+	"habitante_mujer_delgada": "jugadora_intermedia",
+	# 2/1/2027 (piloto de las mouras, Pablo: «vamos a generar una herrera de prueba»): una vecina generada YA VESTIDA, cuerpo, cabeza y ropa en una malla
+	# (tools/autorig_vestida.py). No lleva armario.
+	"moura_herrera": "jugadora_intermedia",
+}
+## MALLA PROPIA (1/1/2027, Pablo: «te quiero dar un modelo varón»): un personaje que lleva el cuerpo de otro en TODO (CUERPO_DE: sus tablas de animación,
+## postura y manos, que son del esqueleto y los dos lo comparten hueso a hueso) menos en la malla: carga su propio .glb. El habitante varón es el cuerpo de
+## Meshy riggeado por tools/autorig_habitante_varon.py: mismos 65 huesos que jugadora_intermedia, otras proporciones (tronco más largo, piernas más cortas,
+## hombros más anchos, cabeza más pequeña). Consecuencias, las tres en este archivo:
+##  · los clips se traducen a SU esqueleto (otra altura de cadera y otro largo de hueso): ClipsFamilia los guarda aparte (`variante`);
+##  · su ropa es la encajada a su malla (`cuerpo` en ropa.json = el id de la malla; herramientas/pasar_ropa_a_cuerpo.gd la saca de la de ella);
+##  · ya no se le da forma por código (FORMA_DE).
+const MALLA_DE: Dictionary = {
+	"habitante_varon": "habitante_varon",
+	"habitante_grueso": "habitante_varon",
+	"moura_herrera": "moura_herrera",
+}
+## La FORMA que se le da a la malla del cuerpo y de cada prenda al cargarla (personaje -> forma). «varon» = FormaVaron (jugador/forma_varon.gd): la misma
+## deformación del espacio para la piel y para la ropa. Fue el varón provisional, derivado del cuerpo de ella; Pablo rechazó su silueta («se nota que está
+## modificada») y desde el 1/1/2027 el varón tiene malla propia (MALLA_DE).
+## Una SILUETA de nucleo/datos/siluetas.json («grueso», «mujer_voluptuosa»...) = Silueta (jugador/silueta.gd; 1/1/2027, Pablo: «un modelo de
+## personaje más obeso para la cara gorda», «¿por Blender?», «varios cuerpos distintos de mujer: más voluptuosa, más gorda...»): el cuerpo y cada
+## prenda suya, deformados al cargar con la misma cuenta. No hay .glb ni armario que mantener por silueta.
+## Varias formas se encadenan con «+», en ese orden.
+## «cabeza_aparte» = CabezaAparte (jugador/cabeza_aparte.gd; 1/1/2027, cabezas de recambio de las vecinas): no cambia la forma; parte la superficie
+## `piel` del cuerpo de ella por el anillo del cuello, para que una cabeza de recambio pueda apagar `piel_cabeza` como en el varón. Solo en las
+## vecinas: la jugadora lleva el mismo .glb sin partir.
+const FORMA_DE: Dictionary = {
+	"habitante_grueso": "grueso",
+	"habitante_mujer": "cabeza_aparte",
+	"habitante_mujer_voluptuosa": "cabeza_aparte+mujer_voluptuosa",
+	"habitante_mujer_rellena": "cabeza_aparte+mujer_rellena",
+	"habitante_mujer_gruesa": "cabeza_aparte+mujer_gruesa",
+	"habitante_mujer_robusta": "cabeza_aparte+mujer_robusta",
+	"habitante_mujer_delgada": "cabeza_aparte+mujer_delgada",
+}
+
 var id: String = ""
+
+var personaje: String = ""                         ## el id pedido a `cargar` (ver CUERPO_DE); igual que `id` salvo en los habitantes
+
+var malla: String = ""                             ## el .glb cargado (sin extensión): el de `id`, o el propio del personaje (MALLA_DE)
 
 var proporcion: ProporcionChibi = null
 
@@ -306,6 +361,27 @@ var rol_visual: String = "npc"                     ## «jugadora» | «npc» | �
 
 var _caja_vacia: bool = true
 
-## Id del GLB que carga un personaje (el suyo, o el del que comparte modelo).
+## Id del GLB de cuyas TABLAS vive un personaje (el suyo, o el del que comparte modelo). La malla que de verdad se carga es `malla_de`.
 static func glb_de(p_id: String) -> String:
-	return String(MODELO_DE.get(p_id, p_id))
+	var cuerpo: String = String(CUERPO_DE.get(p_id, p_id))
+	return String(MODELO_DE.get(cuerpo, cuerpo))
+
+
+## El .glb (sin extensión) que carga un personaje: su malla propia si la tiene y está instalada (MALLA_DE), y si no el de su cuerpo.
+static func malla_de(p_id: String) -> String:
+	var propia: String = String(MALLA_DE.get(p_id, ""))
+	if propia != "" and ResourceLoader.exists("res://arte/modelos/%s.glb" % propia):
+		return propia
+	return glb_de(p_id)
+
+
+## Para qué cuerpo tiene que estar encajada una prenda para ponérsela a `p_id` (`cuerpo` en ropa.json): el de su malla si las prendas se encajan a ella
+## (jugadora_intermedia y las mallas propias), y si no jugadora_base, que es el de todas las prendas antiguas.
+static func cuerpo_de_ropa(p_id: String) -> String:
+	var m: String = malla_de(p_id)
+	return m if m == "jugadora_intermedia" or MALLA_DE.values().has(m) else "jugadora_base"
+
+
+## Con qué apellido guarda ClipsFamilia los clips traducidos a este esqueleto: vacío, o el de la malla propia (mismos huesos, otras medidas).
+func _variante_clips() -> String:
+	return "" if malla == glb_de(id) else "|" + malla

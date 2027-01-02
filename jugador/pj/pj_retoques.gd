@@ -7,6 +7,7 @@ func _poner_clips_de_familia(glb_id: String) -> AnimationPlayer:
 	var sks: Array[Node] = _modelo.find_children("*", "Skeleton3D", true, false)
 	if sks.is_empty():
 		return null
+	ClipsFamilia.variante = _variante_clips()
 	var clips: Dictionary = {}
 	if glb_id == AnimacionesChaman.GLB:
 		# Chamán goblin: los clips de Marimanta y del goblin guerrero traducidos a su esqueleto (ClipsFamilia) y los dos del ritual, generados por código.
@@ -50,6 +51,7 @@ func _poner_clips_extra(ap: AnimationPlayer) -> void:
 	var sks: Array[Node] = _modelo.find_children("*", "Skeleton3D", true, false)
 	if sks.is_empty():
 		return
+	ClipsFamilia.variante = _variante_clips()
 	var clips: Dictionary = ClipsFamilia.extras_para(glb_de(id), _modelo, sks[0] as Skeleton3D, ap)
 	var lib: AnimationLibrary = ap.get_animation_library("")
 	if lib == null:

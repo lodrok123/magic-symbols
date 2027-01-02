@@ -23,6 +23,8 @@ static var material_juguete: bool = true
 
 var _juguete: Array = []                           ## [material de control, ShaderMaterial, último estado copiado] por superficie opaca
 
+var _juguete_de_prenda: Dictionary = {}            ## id de prenda puesta -> sus ShaderMaterial de juguete (ver `tenir_prenda`)
+
 const ROUGHNESS_JUGUETE: float = 0.72              ## media-alta: un brillo ancho y suave, no un espejo (metalness sigue en 0)
 
 const RIM_POTENCIA: float = 7.0                    ## cuánto se pega el brillo a la arista (más = más fino). 21/10 (Pablo): con 1,8 / 1,1 rodeaba al personaje como un halo
@@ -88,7 +90,7 @@ func apagar_sombra() -> void:
 ## ¿Cuál es el rol visual de este id? La jugadora por prefijo de id; el resto, NPC (Combate3D lo pasa a «enemigo» al equiparse).
 func _rol_por_defecto() -> String:
 	for p in IDS_JUGADORA:
-		if id.begins_with(String(p)):
+		if personaje.begins_with(String(p)):
 			return "jugadora"
 	return "npc"
 
@@ -146,7 +148,9 @@ func _acumular_caja(n: Node, acum: Transform3D) -> void:
 
 ## Copia los materiales (sin metal: sin reflejos se ve negro) para poder alternar luz plana y suave.
 func _preparar_materiales(modelo: Node3D) -> void:
-	var pintada := glb_de(id) == "jugadora_intermedia"
+	# El acabado pintado es de la jugadora. Los vecinos con su cuerpo (CUERPO_DE) van sin él: se separa el pelo de la piel por el color original
+	# de la textura, y el recolor de `colorear` lo cambia antes.
+	var pintada := personaje == id and glb_de(id) == "jugadora_intermedia"
 	var mallas: Array[Node] = modelo.find_children("*", "MeshInstance3D", true, false)
 	for n in mallas:
 		var mi: MeshInstance3D = n as MeshInstance3D

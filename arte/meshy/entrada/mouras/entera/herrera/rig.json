@@ -1,0 +1,12 @@
+{
+	"_nota": "Articulaciones de la herrera vestida, medidas sobre su malla (tools/autorig_vestida.py). Alto 1,0, pies en z = 0.",
+	"nombre": "MouraHerrera", "material": "moura_herrera", "textura": 4096,
+	"tronco": {"Hips": [0, 0.005, 0.555], "Spine": [0, 0.000, 0.595], "Spine1": [0, 0.002, 0.645], "Spine2": [0, 0.006, 0.695], "Neck": [0, 0.012, 0.775], "Head": [0, 0.014, 0.812], "HeadTop_End": [0, 0.010, 1.0]},
+	"extremidades": {"Shoulder": [0.030, 0.008, 0.745], "Arm": [0.080, 0.008, 0.738], "ForeArm": [0.150, 0.008, 0.645], "Hand": [0.232, -0.002, 0.540],
+		"UpLeg": [0.052, 0.004, 0.520], "Leg": [0.075, 0.000, 0.290], "Foot": [0.090, 0.012, 0.055], "ToeBase": [0.093, -0.062, 0.018], "Toe_End": [0.093, -0.100, 0.014]},
+	"mano_a_corazon": [0.055, -0.006, -0.080],
+	"umbral_cabeza": [0.792, 0.815],
+	"axila": [0.080, 0.662], "abre": 0.55,
+	"falda": {"cintura": 0.565, "bajo": 0.155, "pierna": 0.45, "espinilla": 0.2, "reparto": 0.07, "bota": 0.055, "bota_alto": 0.2},
+	"rigidas": []
+}

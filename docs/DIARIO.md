@@ -21125,3 +21125,345 @@ Pablo: «Quiero que analices el agua cuando fluye cascadas o fuentes y que anali
 - **Comprobado:** `prueba_agua_cascada_eow.gd` (actualizada: hielo, corte y arranque, caída de 10 casillas, meseta en L) 0 fallos; `prueba_agua_eow`, `_esquinas`, `_filtro`, `_labio_cauce`, `_atajos_lectura` y `escenario_agua_vertices` 0 fallos; `escenario_cueva_completa` y `prueba_agua_toy` dan los mismos 7 fallos con y sin el cambio (no son del agua). La cascada de C2 se ve igual en capturas salvo la bruma.
 - **Pendiente de los ojos de Pablo** (aquí no hay tarjeta gráfica: colores y brillos no son los del juego): la bruma y la espuma en la Cueva; si molestan, `bruma_caida = false` en `_levantar_terraza`.
 - **No hecho, a decidir:** sonido de cascada (no lo hay: el río suena por cercanía a la jugadora y `agua_cae` quedó como «muy molesto»), el rostro de la cueva no suena, el surtidor no tiene chorro visible, y con la charca del PIE helada el agua de arriba se amontona (es de la simulación).
+
+## 1/1/2027 · Cuerpos de los habitantes de Terra Fina: mujer, varón y varianza (Pablo, chat)
+Pablo: «Dos cuerpos, reutiliza jugadora_intermedia y añade cierta varianza sutil para dar diversidad. Crea un modelo masculino como base si lo ves irreconocible como varón creamos el modelo por Meshy». Documento: `docs/CUERPOS_HABITANTES_2027-01-01.md`.
+- **Veredicto:** el cuerpo de varón sale de la malla de la jugadora y sirve; la **cabeza no** (cara pintada y media melena: se lee como una chica). Hay que pedir a Meshy un varón del que se usará la cabeza; el pedido está en el documento.
+- **Nuevo:** `jugador/forma_varon.gd` (la forma, aplicada igual al cuerpo y a cada prenda), `jugador/complexion.gd` (cuerpos, varianza por semilla, colores; `Complexion.crear("varon", 7)`), `herramientas/prueba_habitantes.gd` (43 comprobaciones) y `herramientas/captura_habitantes.gd` (láminas en `docs/capturas/habitantes/`).
+- **Toca archivos del Juego y de Pipeline (avisado aquí):** `jugador/pj_3d.gd` distingue `personaje` (quién es) de `id` (qué cuerpo lleva) con las tablas `CUERPO_DE` y `FORMA_DE`; ids nuevos `habitante_mujer` y `habitante_varon`; el equipo, la ropa fija, la ropa de serie y el rol se miran por `personaje`. Para la jugadora y los demás personajes `personaje == id` y nada cambia. Método nuevo `colorear(pelo, piel)`. `presentacion/material_personaje_3d.gd`: el shader de juguete gana tres uniforms (`recolor`, `color_pelo`, `tinte_piel`), apagados por defecto.
+- **Pruebas de antes:** diez pasan sin fallos con el código nuevo (lista en el documento). En la sesión en la nube fallan `ropa_capa`, `rig_chaman`, `lab_jugadora`, `movimiento_jugadora` y `partida`, y fallan igual con el código anterior (comparadas línea a línea); no se han investigado.
+- **Falta:** la cabeza de Meshy, las capas de oficio y de habitante, y colocar a alguien en un nivel.
+
+## 1/1/2027 · El varón derivado no convence: cuerpo entero a Meshy (Pablo, chat)
+Pablo, al ver la lámina: «no me convence la silueta. Se nota que está modificada». Corrige el veredicto de la entrada anterior, que daba el cuerpo por bueno.
+- **Por qué se nota:** la deformación cambia anchos por alturas, pero las piernas (muslo curvo, rodillas hacia dentro), los hombros caídos y el tronco sin espalda siguen siendo los de ella. Arreglarlo pide mover articulaciones, y entonces ya no le valen ni los clips ni la ropa.
+- **Pedido:** `arte/meshy/PROMPTS_HABITANTE_VARON.md`: cuerpo base de varón entero, descalzo y en ropa interior, hermano de `jugadora_intermedia` (misma proporción, altura, pose y colores de partida), con lo que hay que revisar antes de pasarlo a 3D.
+- **En el juego:** `habitante_varon` y `FormaVaron` quedan como **provisionales**, marcados en el código. No hay ningún varón colocado en ningún nivel.
+- **Se queda:** el cuerpo de mujer, `Complexion`, el color por shader y `personaje` / `id` en `Pj3D`.
+- **Pendiente cuando llegue el GLB:** rig con el esqueleto de ella (Blender), cambiar `CUERPO_DE`, y la ropa: pasarla de un cuerpo a otro midiendo los dos (sin probar) o encajarla prenda a prenda.
+
+## 1/1/2027 · Vecinos por piezas: catálogo, recetas de oficio y ensamblador (Pablo, chat)
+Pablo: «quiero hacer un sistema modular por tanto creemos un sistema que nos permita crear varios personajes juntando las piezas». Documento: `docs/SISTEMA_VECINOS_2027-01-01.md`.
+- **Nuevo:** `nucleo/datos/vecinos.json` (ranuras, colores, piezas, oficios, vecinos con nombre), `jugador/vecinos.gd` (`Vecinos.ficha(oficio, semilla)`, `ficha_de(vecino)`, `montar(ficha)`, `pendientes()`, `errores()`), `herramientas/prueba_vecinos.gd` (31 comprobaciones) y `herramientas/captura_vecinos.gd` (láminas en `docs/capturas/vecinos/`).
+- **Sin arte nuevo:** cinco oficios con las ocho prendas de `jugadora_intermedia`, teñidas. Ocho piezas más están apuntadas como pendientes; el pedido, con las reglas para que una pieza sea combinable, en `arte/meshy/PROMPTS_KIT_VECINOS.md` (sustituye a `PROMPTS_CALDERERO.md`: el calderero pasa a ser una combinación del kit).
+- **Toca archivos del Juego y de Pipeline (avisado aquí):** `jugador/pj_3d.gd` gana `tenir_prenda(prenda, telas)` y apunta qué materiales son de cada prenda. `presentacion/material_personaje_3d.gd`: el shader de juguete gana el tinte por ventana de tono y valor (uniforms `tenir`, `tela1`, `tinte1`, `tela2`, `tinte2`), apagado por defecto. La lámina de la jugadora en pose fija es idéntica píxel a píxel con el shader de antes y con el nuevo.
+- **Para quien encaje ropa nueva (Pipeline):** una pieza se tiñe bien si su tela principal es de un solo tono y los ribetes de otro bien distinto. Al instalarla, medir el tono de la tela en la textura y apuntarlo en `vecinos.json`.
+- **Falta:** cabezas como pieza, el cuerpo de varón, herramientas en la mano y colocar vecinos en un nivel.
+
+## 1/1/2027 · Blender en la nube y una prenda por cuerpo, para la ropa de los vecinos (Pablo, chat)
+Pablo: «vamos también a crear distintos vestuarios y ropas para probar el sistema modular… te quiero dar un modelo varón… también usaremos el de la jugadora para atuendos femeninos».
+- **`herramientas/rig/blender_nube.sh`:** hace de `blender -b -P guion.py -- …` con el módulo `bpy` de pip (5.3.1), para las sesiones sin Blender instalado. Probado rehaciendo el cuerpo de la jugadora (`decimar_por_zonas` + `autorig_jugadora_intermedia`: 66 huesos y 17 superficies iguales; 25.906 vértices frente a 25.908) y el chaleco (`encajar_ropa` + `montar_ropa_glb`: sus mismos 11.413 vértices). Nada de eso se ha guardado: era para saber que la cadena funciona aquí.
+- **Una prenda por cuerpo:** en `nucleo/datos/vecinos.json`, `prenda` puede ser `{cuerpo: id}`; `Vecinos.prenda_de(pieza, cuerpo)`. A quien no tiene la suya, la pieza no le sale. `prueba_vecinos`: 36 de 36.
+- **Cómo se entrega el varón y qué se hace con él:** `arte/meshy/PROMPTS_HABITANTE_VARON.md` §3 y §4. Sobre qué cuerpo va cada pieza pendiente: `arte/meshy/PROMPTS_KIT_VECINOS.md`.
+
+## 1/1/2027 · Pedido de la ropa de los oficios, prenda a prenda (Pablo, chat)
+Pablo: «vamos a preparar algunas ropas para poner. Básate en los oficios ya establecidos».
+- **`arte/meshy/PROMPTS_ROPA_OFICIOS.md`:** las ocho piezas pendientes con su imagen puesta, su imagen sola y el texto de Meshy, como la ropa de la jugadora (`jugadora_intermedia_vestuario_v1/prompts.txt`). Seis sobre ella (`corpino`, `falda_larga`, `manton`, `panuelo`, `mandil`, `sombrero_paja`) y dos sobre el varón (`turbante`, `chaleco_bordado`), que esperan a su imagen base. Los GLB, a `arte/meshy/entrada/vecinos_ropa/`.
+- **La falda tiene ranura propia** (`falda`, entre `base` y `torso`) en `nucleo/datos/vecinos.json`: estaba en `base`, y ahí habría sustituido a la camisa y las botas. Va sobre el pantalón y se combina con cualquier torso. Al haber una ranura más, a los vecinos de muestra les salen otras prendas y colores (son las mismas personas); láminas de `docs/capturas/vecinos/` rehechas. No había ninguno colocado en un nivel.
+
+
+### 2027-01-01 (tarde) · Claude · El varón de Meshy y la ropa de los oficios, de la lámina al reparto
+
+Pablo pasó dos láminas (un varón en tres vistas y seis prendas) y pidió: «Mejor genéralos en Meshy», «anota para otro encargo para vestir al mouro» y «si todo sale bien crea una guía para crear una skill de todo el proceso».
+
+- **Meshy por API** (`herramientas/rig/meshy_generar.py`): el cuerpo del varón (multi-imagen, pose A) y seis prendas. 210 créditos; quedan 628. La clave es un secreto de red del entorno «magic-symbols» (no está en el repo ni en variables).
+- **Seis prendas para ella** (`falda_larga_int`, `corpino_int`, `mandil_int`, `manton_int`, `panuelo_int`, `sombrero_paja_int`): config `herramientas/rig/ropa_intermedia_<pieza>.json`, `.glb` en `arte/modelos/ropa_int_<pieza>.glb`. `herramientas/rig/instalar_prenda.sh` encaja y monta de una vez (con él el chaleco rojo sale idéntico al instalado).
+- **El varón** (`arte/modelos/habitante_varon.glb`): `herramientas/rig/medir_articulaciones.py` (nuevo) saca sus articulaciones de las de ella; `tools/autorig_habitante_varon.py` (nuevo) lo riggea con los mismos 65 huesos y parte el cuerpo en zonas, incluido el pelo que sobresale de cada capucha (`arte/modelos/habitante_varon_zonas.json`).
+- **Su armario** (`arte/modelos/ropa_var_<pieza>.glb`, diez prendas): `herramientas/pasar_ropa_a_cuerpo.gd` y `herramientas/rig/pasar_armario.sh` (nuevos) pasan una prenda encajada a ella al cuerpo de él por el esqueleto, a la misma distancia de la piel. Ninguna se encajó a mano.
+- **Vecinos**: las seis piezas dejan de estar pendientes, con su tela teñible y sus colores por oficio; cada pieza dice qué prenda es para cada cuerpo; `no_con` (mandil y falda larga no salen juntos); `CUERPOS_EN_ESPERA` vacío: el sorteo ya da varones.
+
+**Archivos de otros dueños que he tocado (avisar si molesta):**
+- `jugador/pj_3d.gd`: `MALLA_DE` (personaje con malla propia y las tablas de otro), `malla`, `malla_de`, `cuerpo_de_ropa` (una prenda solo se pone al cuerpo para el que está encajada: antes «intermedia o no», ahora por id de malla), `FORMA_DE` vacío, `ROPA_POR_DEFECTO` del varón.
+- `jugador/clips_familia.gd`: `variante`, un apellido en las claves de las cachés para que dos mallas con los mismos huesos y otras medidas no compartan clips traducidos. Vacío para todos los demás: sus claves no cambian.
+- `jugador/complexion.gd`: las medidas de partida del varón vuelven a 1,0 (ya no hay que fingir los hombros).
+- `arte/modelos/ropa.json`: 16 entradas nuevas (6 `_int`, 10 `_var`). Reescrito con el mismo formato.
+- `herramientas/rig/zonas_intermedia_conjunto.json` y `arte/modelos/ropa_int_conjunto.glb`: el conjunto gana dos zonas (`pantalon_muslo`, `pierna_baja`) para que una falda o un mandil apaguen el pantalón que tapan. Mismos triángulos. La jugadora se ve igual (2 píxeles de diferencia en su lámina de pose fija).
+- `herramientas/prueba_habitantes.gd`: las secciones 3 y 4 comprobaban el varón derivado (FormaVaron); ahora comprueban el de malla propia. `jugador/forma_varon.gd` se queda sin usar.
+
+**Comprobado:** `prueba_vecinos` 37/37, `prueba_habitantes` 41/41; `vestuario`, `jugadora_base`, `marimanta`, `mixamo_clips`, `rigging_postura` y `arquero_equipo` sin fallos. Láminas miradas: las seis prendas en ella, el rig del varón en poses de prueba, él desnudo de pie y andando, sus diez prendas, y el reparto (`docs/capturas/vecinos/reparto.png`).
+**Sin comprobar:** nada de esto dentro de un nivel ni en movimiento continuo (solo poses fijas); correr, rodar o lanzar con el varón; qué cuesta tener muchos en pantalla.
+**Defectos a la vista:** el mandil de él deja asomar pantalón en una esquina del bajo; el cuello de su camisa sube hacia la barbilla; algo de camisa en el hombro del chaleco; el pañuelo de ella deja fuera el pelo de la nuca.
+**Pendiente:** el encargo del mouro (`docs/PENDIENTES.md`, al final); `chaleco_bordado` y `turbante` (sin imagen); convertir `docs/GUIA_SKILL_PERSONAJES_MODULARES.md` en skill.
+
+### 2027-01-01 (noche) · Claude · El cantero: primer kit por oficio, de un solo lote de Meshy
+
+Pablo pasó la lámina del cantero (referencia vestida + piezas sueltas) y decidió: «no es necesario integrar la ropa de mid, vamos a crear módulos por profesiones», «integraría distintas caras para dar diversidad» y «genera por lotes… con muchos polígonos… y después quitamos nosotros los polígonos optimizando».
+
+- **Un lote, 30 créditos:** las seis piezas en un modelo denso (1,7 M de triángulos), `arte/meshy/entrada/cantero/`. Partido con `arte/meshy/separar_lamina.py`, que ya existía. Quedan 598 créditos.
+- **`herramientas/rig/colocar_kit.py`** (nuevo) y `herramientas/rig/kit_cantero_varon.json`: suelda, reduce, hornea una textura propia por pieza y la coloca sobre el cuerpo (por caja, por pie o a lo largo de un hueso).
+- **Cinco prendas nuevas del varón:** `cantero_{pantalon,botas,brazales,tunica,cinturon}_var` (`arte/modelos/ropa_var_cantero_*.glb`). El oficio `cantero` en `nucleo/datos/vecinos.json`, con cuatro ranuras nuevas al final (`piernas`, `pies`, `brazos`, `cinto`) y sin conjunto base.
+- **Pedido de cabezas:** `arte/meshy/PROMPTS_CABEZAS_VECINOS.md` (sin hacer nada más).
+
+**Archivos de otros dueños que he tocado:**
+- `herramientas/rig/encajar_ropa.py`: una opción nueva, `ya_colocada` (la prenda llega en su sitio y no se coloca). Sin ella, todo igual.
+- `herramientas/rig/instalar_prenda.sh`: `CUERPO=habitante_varon` la encaja sobre el varón. Sin la variable, como antes.
+- `tools/autorig_habitante_varon.py` y `arte/modelos/habitante_varon.glb`: `piel_cuerpo` partida en trozos (`piel_torso`, `piel_brazo`, `piel_codo`, `piel_muslos`, `piel_pies`) para que cada pieza apague solo lo que tapa. `conjunto_var` los apaga todos: los vecinos de antes se ven igual. Misma geometría.
+- `arte/modelos/ropa.json` (5 entradas) y `nucleo/datos/vecinos.json` (ranuras, 5 piezas, 1 oficio).
+
+**Comprobado:** `prueba_vecinos` 37/37, `prueba_habitantes` 41/41, `vestuario` y `jugadora_base` sin fallos. Mirado: cada pieza suelta por cinco lados, el cantero de pie y andando de cerca (`docs/capturas/vecinos/cantero.png`) y su fila en el reparto con los tintes.
+**Sin comprobar:** en un nivel, en movimiento continuo, corriendo; el coste en pantalla (el kit son 67 000 triángulos sin optimizar).
+**Defectos a la vista:** algo de piel asoma por el puño de la manga visto de lado; el cinturón queda algo hundido en la túnica por la espalda; al andar se ve la rodilla entre el bombacho y la bota; la cabeza es la del varón base, no la rizada de la lámina.
+
+### 2027-01-01 (noche, 2) · Claude · Cabezas de recambio para los vecinos: el sistema, con una de prueba
+
+Pablo pasó una lámina de doce caras de varón: «generar caras para multiplicar las posibilidades junto al color del pelo».
+
+- **Meshy, 30 créditos (quedan 568):** un lote con las cuatro primeras caras. Devolvió UNA cabeza (la 03), no cuatro: con caras el lote no vale. `arte/meshy/entrada/cabezas_varon/`.
+- **La 03, instalada** como `cabeza_03_var` y repartida por el sorteo (`cabezas` en `vecinos.json`; `Vecinos.cabezas`, `cubre_cabeza`, `_sortear_cabeza`; la ficha lleva `cabeza`).
+- **`colocar_kit.py`, modo `cabeza`:** corta el busto, cose el cuello al anillo del cuerpo y lleva la textura a los colores de partida del cuerpo, con la sombra de la cara pintada.
+
+**Archivos de otros dueños que he tocado:**
+- `jugador/pj_3d.gd`: `colorear` recuerda lo pedido (`_recolor`) y `_preparar_prenda` da a las piezas con material `piel…`/`pelo…` la luz del cuerpo y ese color. Las prendas de ropa, como antes.
+- `herramientas/montar_ropa_glb.gd`: argumento nuevo `material=<nombre>`. `herramientas/rig/encajar_ropa.py`: opción `sin_empuje`. `herramientas/rig/instalar_prenda.sh`: `rigido_sobre=<hueso>:<altura>`. Sin ellos, todo igual.
+- `tools/autorig_habitante_varon.py` y `arte/modelos/habitante_varon.glb`: zona nueva `piel_cabeza` (del anillo del cuello para arriba). Misma geometría; nadie la apaga salvo una cabeza de recambio.
+- `arte/modelos/ropa.json` (1 entrada), `nucleo/datos/vecinos.json` (`cabezas`, `cabeza_base`), `jugador/vecinos.gd`, `herramientas/prueba_vecinos.gd` (sección 8).
+
+**Comprobado:** `prueba_vecinos` 46/46 (9 nuevas), `habitantes` 41, `vestuario` 24, `jugadora_base` 147, `marimanta` 70, `mixamo_clips` 279, `rigging_postura` 52, `arquero_equipo` 23, sin fallos. Mirado de cerca por cuatro lados, de pie y andando, en su color, moreno y rubio (`docs/capturas/vecinos/cabeza_03.png`), y en el reparto.
+**Sin comprobar:** en un nivel y en movimiento continuo; girando la cabeza (mirar a un lado); otra cara que no sea la 03.
+**Defectos a la vista:** motas naranjas en el pelo cuando se tiñe de oscuro; la nariz y la boca se leen poco de lejos; una mancha oscura pequeña junto a un ojo.
+**Aviso:** las prendas que se ponen DESPUÉS de cargar el personaje se dibujan con luz por píxel aunque el cuerpo vaya en luz plana (ya era así; en la ropa no lo he tocado).
+
+### 2027-01-01 (noche, 3) · Claude · Segunda cabeza; el lote de caras no funciona
+
+Pablo: «Genera el resto» y, al ver que iba a lanzar once generaciones, «No hagas 11 individualmente» (no se lanzó ninguna).
+
+- **Segundo lote, 30 créditos (quedan 538):** las caras 04, 07, 08 y 12 en fila sobre una peana. Meshy volvió a dar UNA cabeza, mezcla de varias. Instalada como `cabeza_bigote_var` y dada de alta (`cabeza_bigote`).
+- `colocar_kit.py`: `alto_cabeza` y `corte_en` para una cabeza sin lámina con que medirla; lo mucho más oscuro que la piel (pupila, pestañas) ya no se repinta como piel.
+- `arte/modelos/ropa.json` (1 entrada) y `nucleo/datos/vecinos.json` (1 cabeza).
+
+**Comprobado:** `prueba_vecinos` 46/46; la cabeza mirada por cuatro lados, de pie y andando, en su color y morena. **Defectos:** casi no se le ve el blanco de los ojos; la piel de la cara sale algo granulada.
+
+### 2027-01-01 (noche, 4) · Claude · Lote de pelo y barbas sueltos: tampoco
+
+Pablo: «genéralos por lote. Si funciona bien integra el resto en otra peana común y genéralos todos por 30».
+
+- `arte/meshy/recortar_pelo_lamina.py` (nuevo): recorta por color el pelo, la barba y el bigote de cada cara de la lámina y compone un lote.
+- **Tercer lote, 30 créditos (quedan 508):** ocho piezas sueltas. Meshy devolvió un solo objeto, una cabeza gris sin cara con pelo, cejas y bigote. No funcionó, así que no se lanzó el segundo lote. `arte/meshy/entrada/cabezas_varon/piezas/`.
+- Nada cambia en el juego: siguen las dos cabezas de recambio de antes.
+
+## 1/1/2027 (noche, 5) — Las doce cabezas del varón, del modelo de Pablo
+
+Pablo: «por smart topology y 25k me permite hacer los 12, revísalos para ver si tienen la calidad que esperamos».
+
+- **Me había equivocado:** dije dos veces que un lote de caras no podía funcionar en Meshy. Su modelo (web de Meshy, topología inteligente,
+  25 000 caras) trae las doce separadas, enteras y fieles a la lámina. Corregido en la guía, el LEEME de la carpeta, los prompts y pendientes.
+- **Revisión:** 53 224 triángulos en total, de 2 995 a 5 804 por cabeza, una textura de 2048 px para las doce (unos 590 px por cabeza).
+  En el juego, su 03 de 3 700 triángulos no se distingue de la 03 densa de 14 000: la piel va con luz plana y sombra pintada.
+- `arte/meshy/partir_rejilla.py` (nuevo): parte un modelo de varios objetos en rejilla; tira los trozos que no son de ninguno (venía una barra suelta).
+- `herramientas/rig/colocar_kit.py` (mío), modo `cabeza`: sombreado suave; `"cana": true` (pelo gris separado de la piel por saturación);
+  lo que sale piel pero está rodeado de pelo en la cabeza pasa a pelo (mechas claras, nuca); el corte del cuello ya no falla con mallas de pocas caras.
+- **Instaladas las doce** (`cabeza_01_var` a `cabeza_12_var`, `kit_cabezas_varon.json`, todas a escala 1,65 y con `corte_en` a mano) y dadas
+  de alta en `vecinos.json`. **Quitadas** las dos de prueba: `cabeza_bigote` (mezcla de varias caras) y la 03 densa (la sustituye la 03 nueva).
+- Toco `arte/modelos/ropa.json` y `nucleo/datos/vecinos.json` (de otros dueños): las altas y la baja de arriba.
+- **Queda a la vista:** mechas de color carne en el pelo de la 04 teñido de oscuro; las canas no cambian de color; un borde gris algo
+  recto en la nuca de la 09. Sin gastar créditos: siguen 508 por mi cuenta.
+
+## 1/1/2027 (noche, 6) — Meshy por la API como lo hace Pablo, y el cuerpo grueso
+
+Pablo: «Investiga si sería posible hacerlo como yo lo he hecho para ver si pudieras hacerlo desde la API», «Crea también un modelo de
+personaje más obeso para la cara gorda» y «¿Podemos crear la variante gorda por Blender?».
+
+- **API:** «Smart Topology» es otro modelo de generación (`meshy-t2.5`, 100 a 30 000 caras), no un ajuste. Mis lotes fundidos fueron con
+  `latest` (visto en el historial de tareas). `herramientas/rig/meshy_generar.py` (mío) gana `--inteligente N`. La API acepta la petición y
+  valida el tope (comprobado con imagen vacía: ni genera ni cobra). 15 créditos con textura. Sin lanzar ninguna de verdad.
+  Fuentes: la documentación de Meshy (`docs.meshy.ai`, que Pablo permitió en el entorno) y su CLI oficial. Saldo real: 463.
+- **Cuerpo grueso, sin Meshy:** `jugador/forma_gruesa.gd` (nuevo, mío) engorda al cargar el cuerpo del varón y cada prenda suya.
+  `herramientas/rig/engordar_glb.py` (nuevo, mío) hace lo mismo sobre un .glb para verlo en Blender.
+- Toco `jugador/pj_3d.gd` (de otro dueño): `habitante_grueso` en `CUERPO_DE`, `MALLA_DE`, `FORMA_DE`, `ROPA_POR_DEFECTO` y la rama «grueso» de `_dar_forma`.
+- `jugador/vecinos.gd`: `_cuerpo_de_la_cabeza` (una cabeza puede pedir personaje), `texto` lo marca, `errores` lo valida.
+  `nucleo/datos/vecinos.json`: las cabezas 02, 05, 07 y 10 piden `habitante_grueso`.
+- **Comprobado:** `prueba_vecinos` 56/56 (10 nuevas: la sección 9), `habitantes` 41, `vestuario` 24, `jugadora_base` 147, `marimanta` 70,
+  `mixamo_clips` 279, `rigging_postura` 52, `arquero_equipo` 23, sin fallos. Las pruebas cazaron que el talón bajaba del suelo; arreglado.
+  Mirado en lámina, de pie y andando. Sin mirar: en un nivel, otros clips (correr, sentarse), las capas con muelles sobre el grueso.
+
+## 1/1/2027 (noche, 7) — La lámina de caras de mujer: el cuerpo listo, el modelo no
+
+Pablo: «He preparado otra lámina de caras, esta vez para el modelo femenino».
+
+- **Generación por la API, fallida (15 créditos; quedan 448).** Pedida con `meshy-t2.5`: doce cabezas separadas pero planas, relieve de
+  4 cm. Error mío al elegir modelo: el de Pablo es `meshy-t3` (su .fbx es de caras cuadradas; 25 000 es el tope de t3). La noche anterior
+  escribí que la topología inteligente costaba 15 créditos con `meshy-t2.5`: vale 20 con el bueno. `meshy_generar.py --inteligente` pasa a
+  `meshy-t3`. La repetición (20 créditos) queda sin lanzar, a la espera de Pablo.
+- **El cuerpo de ella admite cabezas de recambio:** `jugador/cabeza_aparte.gd` (nuevo, mío) parte `piel` por el cuello al cargar una vecina.
+  La jugadora y su .glb, sin tocar.
+- Toco `jugador/pj_3d.gd` (de otro dueño): `habitante_mujer` en `FORMA_DE` y la rama «cabeza_aparte» de `_dar_forma`.
+- **Comprobado:** `prueba_vecinos` 61/61 (5 nuevas: la sección 10), `habitantes` 41, `vestuario` 24, `jugadora_base` 147, `marimanta` 70,
+  `mixamo_clips` 279, `rigging_postura` 52, `arquero_equipo` 23, sin fallos. Mirado: la vecina con la cabeza apagada queda con el cuello limpio
+  y, sin apagar, igual que antes. Sin mirar: ninguna cabeza de mujer puesta (no hay modelo).
+
+## 1/1/2027 (noche, 8) — Las doce cabezas de las vecinas
+
+Sigue el encargo de Pablo: «He preparado otra lámina de caras, esta vez para el modelo femenino».
+
+- **Generación por la API con `meshy-t3`, buena (20 créditos; quedan 428, leído de Meshy).** Pablo dio permiso para esa orden, una vez.
+  Doce cabezas separadas y con volumen: `arte/meshy/entrada/cabezas_mujer/lote_12/doce_cabezas_mujer_meshy.glb`. En total la lámina
+  ha costado 35 créditos (15 de la prueba fallida con `meshy-t2.5`).
+- **Instaladas las doce** sobre jugadora_intermedia: `arte/modelos/ropa_int_cabeza_01…12.glb`, `cabeza_NN_int` en `arte/modelos/ropa.json`
+  (carpeta de OTRO dueño: solo se añaden las doce entradas y sus modelos), `cabeza_m01…m12` en `nucleo/datos/vecinos.json`.
+  La hilandera del castaño lleva la suya escrita (`cabeza_m09`, cana de media melena).
+- **`herramientas/rig/colocar_kit.py`** (mío), para cabezas con melena: `melena` + `barbilla`/`cara_x`/`cuello_ancho` (el cuello se mide por
+  delante con rayos; buscar la barbilla sola falló), `cuello` (el del cuerpo, a mano), mechones sueltos de la cabeza vecina fuera,
+  la nuca oscura subida a la luz del pelo, `pelo_por_saturacion`, `todo_pelo_atras`, `saturacion_piel`. Las reglas de color nuevas
+  también valdrían para las del varón si se reinstalan; NO se han reinstalado, siguen como estaban.
+- **Comprobado:** `prueba_vecinos` 67 bien, 0 fallos (sección 11 nueva: doce cabezas de mujer con modelo, apagan `piel_cabeza` y las
+  quince zonas de pelo, una vecina se monta con la suya y vuelve a la del cuerpo); `habitantes` 41/0, `vestuario` 24/0,
+  `jugadora_base` 147/0, `marimanta` 70/0, `mixamo_clips` 279/0, `rigging_postura` 52/0, `arquero_equipo` 23/0.
+  A la vista: `docs/capturas/vecinos/cabezas_mujer.png` (las doce con su color y teñidas) y `reparto.png`.
+- **Dos pruebas antiguas cambiadas:** «5 y se monta» (la hilandera ahora lleva cabeza) y «8 una cabeza mal escrita» (cuenta solo los
+  avisos de la cabeza mala).
+- **Sin comprobar:** las cabezas en movimiento (andar, girar la cabeza) y dentro de una escena del juego. Solo están vistas quietas.
+- **Queda a la vista** (detalle en `arte/meshy/entrada/cabezas_mujer/LEEME.md`): más pequeñas que la cabeza de serie de ella; pelo largo
+  cortado al hombro; mechas de color carne al teñir de oscuro la 01, la 04, la 06 y la 08; las gruesas sin cuerpo grueso.
+
+## 1/1/2027 (noche, 9) — Siluetas de mujer y paleta de piel
+
+Pablo: «por Blender, usando a la jugadora, crea varios cuerpos distintos de mujer: más voluptuosa, más gorda, etc. Voy a crear una
+lámina de vestidos. También ve generando distintos tonos de piel tomando de base los tonos de las cabezas».
+
+- **`jugador/silueta.gd` (`Silueta`) sustituye a `jugador/forma_gruesa.gd` (`FormaGruesa`, borrado).** La misma cuenta, ahora con los
+  números en `nucleo/datos/siluetas.json`, que lee también `herramientas/rig/engordar_glb.py` (antes los llevaban repetidos los dos).
+  Comprobado que el varón grueso no cambia: el .glb que saca el guion nuevo es idéntico, byte a byte, al del guion de antes.
+- **Cinco siluetas del cuerpo de ella:** voluptuosa, rellena, gruesa, robusta y delgada. Nuevo respecto al varón: el eje del tronco
+  sigue la columna (medida: 3 cm adelantada en la cintura) y un bulto puede ser negativo (la cintura de la voluptuosa).
+- **`jugador/pj_3d.gd` (de OTRO dueño):** cinco personajes `habitante_mujer_<silueta>` en `CUERPO_DE`, `FORMA_DE` y `ROPA_POR_DEFECTO`;
+  `_dar_forma` encadena formas con «+» («cabeza_aparte+mujer_gruesa») y pasa a `Silueta` lo que no sea «varon» ni «cabeza_aparte».
+- **`Vecinos`:** `siluetas` en `vecinos.json` con su propio dado; las tres caras gruesas de mujer piden `habitante_mujer_gruesa`;
+  `"silueta"` a mano en un vecino con nombre; `errores()` las valida.
+- **Piel:** `Complexion.PIELES` pasa de cinco a diez tonos. Seis medidos en las dos láminas de caras (22 caras; dos ancianos son casi
+  todo barba), tres más oscuros siguiendo su deriva. CAMBIA la piel de los vecinos ya sorteados, y «morena» y «oscura» son más oscuras.
+- **Las doce cabezas del varón, reinstaladas** con `saturacion_piel` en su kit: con los tonos oscuros la cara salía a manchas. Al
+  reinstalar les han entrado también las reglas de color nuevas de `colocar_kit.py`; vistas las doce, con su color y teñidas.
+- **Comprobado:** `prueba_vecinos` 88 bien, 0 fallos (secciones 12 y 13 nuevas; la 9 pasa a `Silueta`); `habitantes` 41/0, `vestuario` 24/0,
+  `jugadora_base` 147/0, `marimanta` 70/0, `mixamo_clips` 279/0, `rigging_postura` 52/0, `arquero_equipo` 23/0. A la vista:
+  `docs/capturas/vecinos/siluetas.png` (las seis, en ropa interior y vestidas), `pieles.png` y `reparto.png`.
+- **Una prueba antigua cambiada:** «4 es un habitante» aceptaba solo `habitante_mujer`; ahora, cualquier silueta suya.
+- **Sin comprobar:** las siluetas andando y en una escena; las capas, capuchas y sombreros sobre la gruesa (vistos conjunto, falda,
+  corpiño, túnica de campana, capelina, mandil, pañuelo y mantón). Cargar una silueta por primera vez cuesta medio segundo.
+- **Visto de paso, sin tocar:** el conjunto del varón tiene agujeros en el cuello y el cinturón de la camisa, de cerca.
+
+## 1/1/2027 (noche, 10) — Vestuario de las mouras: láminas compuestas, sin generar
+
+Pablo: «te he preparado conceptos para vestuario de cada profesión. Yo los agruparía en láminas de 6 para ahorrar créditos (agrupemos
+lo máximo posible para ahorrar los créditos)». Un zip con trece oficios de mujer: lámina de concepto, tres vistas y seis piezas sueltas.
+
+- **`arte/meshy/entrada/mouras/`:** los trece conceptos, los 78 recortes y `laminas.json`, que los reparte en **seis láminas de trece,
+  por tipo** (vestidos, torso y faldas, capas y cintos, calzado, piezas puestas, objetos de mano). 180 créditos en vez de 390.
+- **`arte/meshy/componer_lamina.py` (nuevo):** compone las láminas desde los recortes y escribe los ids para partir el lote.
+- **`arte/meshy/separar_lamina.py`:** `cajas_en_orden()` sale de `cajas_lamina()` para que el compositor cuente las cajas igual. Sin
+  cambio de comportamiento; NO vuelto a probar partiendo un lote.
+- **`herramientas/rig/meshy_generar.py`:** `--textura 2k|4k|8k` (`texture_resolution`). 4K cuesta lo mismo que 2K según
+  docs.meshy.ai; SIN PROBAR: todavía no se ha lanzado ninguna generación con ello.
+- **Sin generar:** la generación de prueba (lámina 1, 30 créditos; saldo 428) no se lanzó: falta el permiso de Pablo.
+- **Dudas abiertas:** si trece piezas por lámina aguantan el bordado (por eso la prueba); un lote denso con textura 4K puede pasar de
+  los 100 MB que admite GitHub por archivo (el del cantero, a 2K, pesa 63).
+
+## 1/1/2027 (noche, 11) — La prueba de las mouras: trece vestidos fundidos en uno (30 créditos perdidos)
+
+Con permiso de Pablo para esa orden, lámina 1 (trece vestidos) con el modelo denso y textura 4K. Saldo: 428 → **398**.
+
+- **Resultado: un solo vestido, inventado** (`arte/meshy/entrada/mouras/lotes/1_vestidos_meshy.glb`, un trozo de 1,43 M de triángulos;
+  vistas en `1_vestidos_vistas.png`). Ninguno de los trece de Pablo.
+- **Fallo mío, evitable:** que el modelo denso funde los objetos parecidos estaba escrito en `cabezas_varon/LEEME.md` desde esta mañana,
+  y agrupé por tipo, que es juntar lo parecido. La propuesta de Pablo (seis por lámina, por oficio) era la que repetía lo que funcionó
+  con el cantero. Corregido en el encargo J de la guía y en el `LEEME.md` de las mouras.
+- **Sí probado:** `--textura 4k` da textura de 4096 por los mismos 30 créditos.
+- **Sin gastar más.** Dos salidas apuntadas en el `LEEME.md` (otro modelo, `meshy-t3`, 20 créditos por lámina; o el denso por oficio,
+  `laminas_por_oficio.json`, 390 créditos). Decide Pablo.
+
+## 2/1/2027 (madrugada) — Mouras: con `meshy-t3` los trece vestidos salen separados
+
+Pablo: «Sí, ok, hazlo» (la prueba de 20 créditos con el modelo de las caras). Saldo: 398 → **378**.
+
+- **Resultado:** trece vestidos separados, huecos y con volumen (`arte/meshy/entrada/mouras/lotes/1_vestidos_t3_meshy.glb`, vistas en
+  `1_vestidos_t3_vistas.jpg`). Siete bien del todo, cuatro con la espalda de otro color (arreglable), dos con el frente mezclado
+  (vestido de la maestra y de la minera: habría que repetirlos).
+- **`herramientas/rig/colocar_kit.py`:** `"subdividir"`, `"espalda_del_frente"`, `"vuelo"` y `"bajo"` en `mangas`. Añadidos; lo de antes no
+  cambia si no se piden, pero NO he vuelto a pasar el cantero ni las cabezas por él.
+- **Un vestido instalado de prueba:** `custodia_vestido_int` (`arte/modelos/ropa_int_custodia_vestido.glb`, carpeta de OTRO dueño;
+  `arte/modelos/ropa.json`; `herramientas/rig/kit_mouras_mujer.json`). Visto en el juego, quieto, sobre el cuerpo de serie, la voluptuosa
+  (con mantón) y la gruesa: `docs/capturas/vecinos/mouras_prueba_t3.png`. Defectos vistos: una tira suelta en el bajo por detrás y la
+  manga arrugada sobre la gruesa. No está en ningún oficio de `vecinos.json`. Sin ver andando.
+- **El arreglo de la espalda**, probado en el vestido de la hilandera solo colocado (sin instalar): queda morado por detrás, con el
+  bordado del frente repetido y alguna raya naranja en el costado.
+- **Comprobado:** `prueba_vecinos` 88/0, `habitantes` 41/0, `vestuario` 24/0, `jugadora_base` 147/0.
+- **Sin lanzar:** las láminas 2 a 6 (100 créditos). Decide Pablo.
+
+
+
+## 2/1/2027 (mañana) — Mouras: las 78 piezas generadas, 65 prendas puestas y la revisión por oficio
+
+Pablo: «Ok, créalo y prepara una revisión parecida a los conceptos para validar la tarea». Láminas 2 a 6 con `meshy-t3`: 100 créditos.
+Saldo: 378 → **278**.
+
+- **Generado:** `arte/meshy/entrada/mouras/lotes/{2_torso_y_faldas,3_capas_y_cintos,4_calzado,5_puestos,6_objetos}_t3_meshy.glb` y sus
+  `_vistas.jpg`. Todas las piezas separadas (13, 13, 17, 15 y 13 mallas; seis pares partidos en `_a` y `_b`).
+- **Puesto en el juego:** 65 prendas `<oficio>_<pieza>_int`. Todo menos los 13 objetos de mano, que quedan generados y sin montar.
+- **Herramientas:** `herramientas/rig/instalar_kit.py` (nuevo: coloca, encaja, monta y da de alta un kit entero);
+  `herramientas/rig/colocar_kit.py` con `"arriba"`, `"giro"`, `"solo_frente"`, `"cortar_sobre"`, `"uno_del_par"` y `"largo_pie"`. Probé
+  y QUITÉ un ajuste del vestido por la cintura (medía mal el talle con mangas): los vestidos van a su escala dibujada, de cuello a bajo.
+  Lo de antes no cambia si no se piden, pero sigo SIN volver a pasar el cantero ni las cabezas por `colocar_kit.py`.
+- **Archivos de OTRO dueño tocados:** `arte/modelos/ropa.json` (65 altas) y `arte/modelos/ropa_int_<oficio>_<pieza>.glb` con sus texturas
+  (nuevos; `custodia_vestido` se reescribió). `jugador/` no se tocó.
+- **La revisión:** `docs/capturas/vecinos/mouras_revision/` (trece láminas: arriba el concepto, abajo el juego con la cabeza, el pelo y la
+  piel del concepto; y `00_todas.jpg`). Veredicto por pieza en `arte/meshy/entrada/mouras/revision.json`: 45 bien, 7 con arreglo, 11 con
+  defecto a la vista, 2 a repetir, 13 sin montar.
+- **Visto y no resuelto:** sobre la silueta gruesa la ropa de capas se descoloca (se fotografió a constructora, hilandera y orfebre
+  sobre el cuerpo de serie); los delantales dejan asomar la falda plisada; los bombachos dejan ver piel tras la rodilla.
+- **Comprobado:** `prueba_vecinos`, `habitantes`, `vestuario` y `jugadora_base`, 0 fallos. Las trece mouras vistas en el juego de frente, perfil y espalda, en reposo.
+- **Sin comprobar:** nada andando; ninguna otra silueta; los oficios no están en `vecinos.json`.
+
+## 2/1/2027 (mediodía) — Mouras: la revisión por secciones dice que ninguno pasa
+
+Pablo: «Revisa los modelos uno a uno con varios agentes de revisión y con la referencia ve sección por sección revisando el modelo.
+No veo ninguno bien.» Tenía razón, y mi veredicto de la mañana (45 piezas «puestas sin más») estaba mal: lo di mirando miniaturas.
+
+- **Hecho:** fotos del juego al doble de tamaño; 104 tableros de referencia | juego (`docs/capturas/vecinos/mouras_revision/secciones/`);
+  trece revisores independientes, uno por oficio, diez secciones y tabla pieza a pieza. Informes en
+  `arte/meshy/entrada/mouras/revision_agentes/` (`RESUMEN.md` los junta); `revision.json` pasa a llevar sus notas.
+- **Resultado:** nota media 3,2 sobre 10 (ninguno pasa de 4). Fidelidad de las piezas generadas 5,8; puestas en el juego 3,3.
+  Comprobé con mis ojos dos de lo más repetido (botas de la cantera, capas invertidas de la constructora): es cierto.
+- **Causas:** mías (calzado escalado al pie del cuerpo y sin ocultar el pie; orden de capas; delantales atravesados; capas pequeñas;
+  rígidos fuera de escala), de la generación (trece piezas parecidas por lámina: 22 espaldas incoherentes, 12 piezas irreconocibles,
+  dibujo borroso) y del planteamiento (las figuras llevan piezas sin recorte; el cuerpo del juego no es el de las figuras).
+- **Sin tocar:** ninguna prenda; no se ha gastado ningún crédito (saldo 278). Las 65 prendas siguen dadas de alta en `ropa.json`
+  aunque no valen: no están en ningún oficio de `vecinos.json`.
+- **Decide Pablo:** cómo seguir. Propuesta: un oficio de piloto hasta que pase la misma revisión, antes de tocar los trece.
+
+
+## 2/1/2027 (tarde) — Mouras: ronda de pulido de los trece oficios, sin créditos
+
+- **Pedido:** Pablo, una ronda de pulido de todos con las referencias al lado, revisión por agentes y entrega para su última inspección.
+- **Hecho:** los trece recolocados y repintados desde sus recortes; delantales y cinturones hechos a mano (`herramientas/rig/pano_sobre.py`,
+  nuevo); `recortar_tapado.py` corta ahora por línea limpia en vez de borrar triángulos enteros; un kit por oficio en
+  `herramientas/rig/kit_mouras/`.
+- **Resultado:** cinco revisores nuevos, 5,2 de media (era 3,2). Puntuaron antes del último arreglo; no se ha vuelto a puntuar. Ninguno llega a 7.
+- **Archivos de otro dueño tocados:** `jugador/pj_3d.gd` (campo `brillo` de `ropa.json`: baja el brillo del material en esa prenda; sin
+  el campo, igual que antes), `jugador/cabeza_aparte.gd`, `arte/modelos/ropa.json`, `arte/modelos/ropa_int_*` y
+  `arte/modelos/habitante_mujer_cuerpo.jpg`.
+- **Comprobado:** `prueba_vecinos`, `habitantes`, `vestuario`, `jugadora_base` y `material_personaje`, 0 fallos. Vistas quietas, de frente,
+  perfil y espalda. NO vistas andando ni sobre las otras siluetas tras el pulido.
+- **Créditos:** ninguno gastado (saldo 278). **Decide Pablo:** lo apuntado en `docs/PENDIENTES.md`.
+
+## 2/1/2027 (tarde, 2) — Mouras: Pablo rechaza el pulido; por qué, y el piloto que se le propone
+
+- **Pablo:** «La ropa sigue sin estar integrada. También hemos perdido detalle en los personajes».
+- **Detalle:** cierto, y lo causó el pulido. Las prendas se repintaron con recortes de unos 320 px en lugar de la textura de Meshy: la nitidez
+  del frente baja en doce de los trece oficios (parte de la de antes era dibujo ajeno). Comparación: `docs/capturas/vecinos/mouras_revision/pulido/detalle_perdido.jpg`
+  (referencia | antes | ahora). Además, el tinte aplana el pelo y las cabezas son las genéricas, no las de cada lámina.
+- **Integración:** seis piezas sueltas, dibujadas con los brazos abiertos, encajadas a otro cuerpo de otras proporciones. No lo arregla más encaje.
+- **Preparado, sin gastar:** frente, perfil y espalda de la herrera vestida en `arte/meshy/entrada/mouras/entera/herrera/`. Falta su sí.
+
+## 2/1/2027 (tarde, 3) — La herrera de prueba, generada ENTERA y vestida: en el juego y andando
+
+- **Pablo:** «Vamos a generar una herrera de prueba». 30 créditos (saldo 248): multi-imagen con sus tres vistas, pose A, textura 4K
+  (tarea `01a2d67d-1dbc-72eb-b362-80870980ac2e`). Original en `arte/meshy/entrada/mouras/entera/herrera/herrera_meshy.glb` (texturas pasadas a JPEG 95).
+- **Cadena:** `herramientas/rig/decimar_por_zonas.py` (1,48 M → 50 252 triángulos; reparto en `zonas.json`) → `herramientas/rig/hornear_textura.py` (nuevo: UV
+  limpias y color copiado del denso; sin él la cenefa salía con púas) → `tools/autorig_vestida.py` (nuevo: reparte la falda entre cadera, muslos y
+  espinillas; medidas en `rig.json`) → `arte/modelos/moura_herrera.glb`. Ver: `herramientas/captura_vestida.gd`.
+- **Resultado:** `docs/capturas/vecinos/vestidas/herrera.jpg` (lámina | entera | por prendas) y `herrera_andando.gif`. Cara, pelo y ropa son los de la lámina.
+- **Diferencias vistas:** el cuero sale más oscuro y la piel más clara que en la lámina; quieta, el clip separa los pies y estira la cenefa en el centro.
+  Con los brazos del todo en alto la manga se afina. El martillo va fundido con el mandil.
+- **Archivo de otro dueño:** `jugador/pj_3d.gd`, el id `moura_herrera` en `CUERPO_DE` y `MALLA_DE`. OJO: `moura_viajera` ya existe y es OTRO personaje.
+- **Comprobado:** `prueba_vecinos`, `habitantes`, `vestuario`, `jugadora_base`, `material_personaje`: 0 fallos. Vista quieta y andando (16 cuadros).
+  NO vista corriendo ni en una escena. No tiene oficio en `vecinos.json` ni cambio de cabeza, pelo o piel.
+- **Decide Pablo:** si se sigue así con las otras doce (360 créditos; hay 248: ocho ahora).

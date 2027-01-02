@@ -7,6 +7,16 @@ extends "res://jugador/pj/pj_cuerpo.gd"
 const ROPA_POR_DEFECTO: Dictionary = {
 	"jugadora_base": ["tunica", "capa_verde", "capucha_verde"],
 	"jugadora_intermedia": ["aventurera_int"],
+	# 1/1/2027: los habitantes nacen con camisa, pantalón y botas (el cuerpo es un cuerpo en ropa interior). No es ropa FIJA: quien los viste
+	# (su oficio) puede quitársela.
+	"habitante_mujer": ["conjunto_int"],
+	"habitante_varon": ["conjunto_var"],
+	"habitante_grueso": ["conjunto_var"],
+	"habitante_mujer_voluptuosa": ["conjunto_int"],
+	"habitante_mujer_rellena": ["conjunto_int"],
+	"habitante_mujer_gruesa": ["conjunto_int"],
+	"habitante_mujer_robusta": ["conjunto_int"],
+	"habitante_mujer_delgada": ["conjunto_int"],
 }
 
 ## Ropa FIJA (3/12): prendas que el personaje lleva SIEMPRE debajo de todo y que no cuentan como ropa puesta: ni se quitan (`quitar_ropa`), ni salen en
@@ -23,9 +33,10 @@ func poner_ropa(prenda_id: String) -> bool:
 	if _modelo == null:
 		return false
 	# 3/12: cada prenda está encajada para UN cuerpo (ropa.json «cuerpo»; sin él, jugadora_base). La del otro cuerpo no se pone: saldría deformada o invisible.
-	if (String(Ropa3D.datos_de(prenda_id).get("cuerpo", "jugadora_base")) == "jugadora_intermedia") != (glb_de(id) == "jugadora_intermedia"):
+	# 1/1/2027: y ya son tres cuerpos (el habitante varón tiene malla propia): la prenda tiene que ser del cuerpo de ESTE personaje.
+	if String(Ropa3D.datos_de(prenda_id).get("cuerpo", "jugadora_base")) != cuerpo_de_ropa(personaje):
 		return false
-	var puesta := Ropa3D.poner(_modelo, prenda_id, _preparar_materiales) != null
+	var puesta := Ropa3D.poner(_modelo, prenda_id, _preparar_prenda) != null
 	if puesta and prenda_id in ["aventurera_int", "teja_int", "loberno_int", "tunica_campana_int", "chaleco_rojo_int"]:
 		_ajustar_resguardo(true)
 	if puesta:
@@ -33,14 +44,81 @@ func poner_ropa(prenda_id: String) -> bool:
 		_actualizar_pelo_suelto()
 	return puesta
 
+## Lo que Ropa3D.poner hace con cada prenda antes de colgarla: darle la forma del cuerpo (FORMA_DE) y los materiales del personaje.
+func _preparar_prenda(nodo: Node3D) -> void:
+	_dar_forma(nodo)
+	var desde: int = _juguete.size()
+	_preparar_materiales(nodo)
+	# 1/1/2027 (cabezas de recambio): una pieza que es CUERPO (material `piel…` o `pelo…`) se ilumina como el cuerpo. Las prendas que se ponen
+	# después de cargar se quedan con luz por píxel aunque el cuerpo vaya en luz plana: en la ropa no se nota, pero una cara sombreada sobre un
+	# cuello plano se veía más pálida que él, con la costura a la vista.
+	for i in range(desde, _juguete.size()):
+		var control: StandardMaterial3D = _juguete[i][0]
+		if control.resource_name.begins_with("piel") or control.resource_name.begins_with("pelo"):
+			control.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if modo_luz == 0 else BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			if not _recolor.is_empty():
+				MaterialPersonaje3D.recolorear(_juguete[i][1] as ShaderMaterial, _recolor[0] as Color, _recolor[1] as Color)
+	sincronizar_juguete()
+	# Qué materiales de juguete son de esta prenda (para teñirla: `tenir_prenda`). Ropa3D.poner ya le ha puesto `ropa_id` a la malla.
+	for mi in nodo.find_children("*", "MeshInstance3D", true, false):
+		if mi.has_meta("ropa_id"):
+			var suyos: Array = []
+			for i in range(desde, _juguete.size()):
+				suyos.append(_juguete[i][1])
+			# 2/1/2027 (mouras): el brillo blanco del juguete se suma igual a toda superficie; en tela oscura salía gris y en la crema quemaba el
+			# bordado. Una prenda de ropa.json con `brillo` (0..1) se queda con esa parte; sin el campo, todo como siempre.
+			var brillo: float = float(Ropa3D.datos_de(String(mi.get_meta("ropa_id"))).get("brillo", 1.0))
+			if brillo < 1.0:
+				for sm in suyos:
+					(sm as ShaderMaterial).set_shader_parameter("matcap_intensidad", MaterialPersonaje3D.MATCAP_INTENSIDAD * brillo)
+			_juguete_de_prenda[String(mi.get_meta("ropa_id"))] = suyos
+
+## Da a las mallas con piel de `nodo` (el modelo recién cargado, o una prenda) la forma del cuerpo de este personaje. Antes de `_preparar_materiales`:
+## la malla nueva trae los materiales de la original y las superficies en el mismo orden.
+func _dar_forma(nodo: Node3D) -> void:
+	for forma in String(FORMA_DE.get(personaje, "")).split("+", false):
+		if forma == "varon":
+			FormaVaron.dar_forma(nodo, _esqueleto())
+		elif forma == "cabeza_aparte":
+			CabezaAparte.partir(nodo)
+		else:
+			Silueta.dar_forma(nodo, _esqueleto(), forma)
+
+## Lo último que pidió `colorear` ([pelo, piel]): una cabeza de recambio que se ponga después sale ya con esos colores. Vacío = los de la textura.
+var _recolor: Array = []
+
+## COLOR DE PELO Y TONO DE PIEL del cuerpo (1/1/2027, habitantes): `pelo` sustituye al color del pelo de la textura (alfa 0 = el suyo) y `piel` multiplica
+## la piel (blanco = la suya). Va por texel en el shader de juguete (MaterialPersonaje3D, RECOLOR), solo en las superficies del CUERPO (`piel*`, `pelo*`):
+## la ropa no se toca. Devuelve cuántas superficies coloreó (0 si el personaje no lleva el material de juguete o su cuerpo no es de superficies con nombre).
+func colorear(pelo: Color, piel: Color) -> int:
+	_recolor = [pelo, piel]
+	var n: int = 0
+	for e in _juguete:
+		var nombre: String = (e[0] as StandardMaterial3D).resource_name
+		if nombre.begins_with("piel") or nombre.begins_with("pelo"):
+			MaterialPersonaje3D.recolorear(e[1] as ShaderMaterial, pelo, piel)
+			n += 1
+	return n
+
+## TIÑE LA TELA de una prenda puesta (1/1/2027, piezas de los habitantes): la misma túnica en verde, granate o azul sin otra textura. `telas` son hasta dos
+## ventanas de color con su cambio (MaterialPersonaje3D.tenir); vacío la deja como viene. Devuelve cuántas superficies tiñó (0 si no la lleva puesta).
+## Hay que llamarlo después de `poner_ropa`: una prenda que se quita y se vuelve a poner estrena materiales.
+func tenir_prenda(prenda_id: String, telas: Array) -> int:
+	if _modelo == null or Ropa3D.puesta(_modelo, prenda_id) == null:
+		return 0
+	var suyos: Array = _juguete_de_prenda.get(prenda_id, [])
+	for m in suyos:
+		MaterialPersonaje3D.tenir(m as ShaderMaterial, telas)
+	return suyos.size()
+
 ## Pone la ropa de serie del personaje (ROPA_POR_DEFECTO). La usa `cargar` y, al leer una partida, quien se quede sin nada puesto (3/12: una partida guardada
 ## con la jugadora anterior trae prendas que el cuerpo nuevo no admite).
 func vestir_por_defecto() -> void:
-	for prenda in (ROPA_POR_DEFECTO.get(id, []) as Array):
+	for prenda in (ROPA_POR_DEFECTO.get(personaje, []) as Array):
 		poner_ropa(String(prenda))
 
 func quitar_ropa(prenda_id: String) -> void:
-	if (ROPA_FIJA.get(id, []) as Array).has(prenda_id):
+	if (ROPA_FIJA.get(personaje, []) as Array).has(prenda_id):
 		return
 	if _modelo != null:
 		Ropa3D.quitar(_modelo, prenda_id)
@@ -73,7 +151,7 @@ func atuendo_actual() -> String:
 func ropa_puesta() -> Array[String]:
 	var res: Array[String] = []
 	if _modelo != null:
-		var fija: Array = ROPA_FIJA.get(id, [])
+		var fija: Array = ROPA_FIJA.get(personaje, [])
 		for p in Ropa3D.puestas(_modelo):
 			if not fija.has(p):
 				res.append(p)
@@ -118,7 +196,7 @@ func reequipar() -> void:
 				anclaje.queue_free()
 			else:
 				anclaje.free()
-	_equipo = Equipo3D.equipar(id, _modelo)
+	_equipo = Equipo3D.equipar(personaje, _modelo)
 	_marcar_equipo()
 	if id in ["jugadora_intermedia","jugadora_base"]:
 		_ajustar_resguardo(true)

@@ -391,7 +391,11 @@ const ALINEAR_REPOSO: Dictionary = {
 ## false = retarget de antes sin alinear (para medir el antes y el después en las pruebas; hay que vaciar la caché con `vaciar_cache()`).
 static var alinear_activo: bool = true
 
-static var _cache: Dictionary = {}     ## id del GLB destino -> {nombre de clip: Animation}
+## 1/1/2027 (habitante varón, Pj3D.MALLA_DE): dos mallas con los MISMOS huesos y las mismas fuentes de clips pero otras medidas (altura de cadera, largo de
+## hueso) no pueden compartir los clips ya traducidos. Quien pide clips para una malla propia pone aquí su apellido («|habitante_varon») justo antes de pedir,
+## y todo lo que se guarda va con él. Vacío para todos los demás: sus claves no cambian.
+static var variante: String = ""
+static var _cache: Dictionary = {}     ## id del GLB destino (+ variante) -> {nombre de clip: Animation}
 static var _cache_clip: Dictionary = {}    ## id|ruta|clip -> Animation traducida suelta (ver `traducir_clip`)
 
 
@@ -417,7 +421,7 @@ static func tiene_extras(glb_id: String) -> bool:
 ## Los clips de más (EXTRAS) de un modelo que ya trae los suyos, traducidos a su esqueleto `sk_d`. Mismas reglas que `clips_para`, y los clips que la fuente marca como «plantar»
 ## apoyan la suela más baja a la altura que tiene el Idle PROPIO del modelo (`ap`), no a la del reposo del esqueleto: la elfa jugadora pisa 2 % del alto por debajo de su reposo.
 static func extras_para(glb_id: String, modelo_d: Node3D, sk_d: Skeleton3D, ap: AnimationPlayer = null) -> Dictionary:
-	var clave: String = "extras|" + glb_id
+	var clave: String = "extras|" + glb_id + variante
 	if _cache.has(clave):
 		return _cache[clave]
 	var res: Dictionary = {}
@@ -464,13 +468,13 @@ static func _suela_de_clip(sk: Skeleton3D, an: Animation) -> float:
 ## Los clips de la familia ya traducidos al esqueleto `sk_d` del modelo `modelo_d` (raíz de la escena del GLB `glb_id`). Las pistas llevan la ruta
 ## del esqueleto relativa a `modelo_d`, así que el AnimationPlayer ha de colgar de `modelo_d` (root_node = ".."). Vacío si algo falla.
 static func clips_para(glb_id: String, modelo_d: Node3D, sk_d: Skeleton3D) -> Dictionary:
-	if _cache.has(glb_id):
-		return _cache[glb_id]
+	if _cache.has(glb_id + variante):
+		return _cache[glb_id + variante]
 	var res: Dictionary = {}
 	for f in (FUENTES.get(glb_id, []) as Array):
 		_traer_de(f as Dictionary, modelo_d, sk_d, res, alinear_de(glb_id))
 	if not res.is_empty():
-		_cache[glb_id] = res
+		_cache[glb_id + variante] = res
 	return res
 
 
@@ -478,7 +482,7 @@ static func clips_para(glb_id: String, modelo_d: Node3D, sk_d: Skeleton3D) -> Di
 ## de `clips_para`: quien lo use (Pj3D._construir_clip) reescribe la cadera con sus propias alturas y solo toma de aquí la traslación RELATIVA y los giros.
 ## `escala_cadera` > 0 sustituye la relación de alturas de cadera por esa escala (para vuelos y caídas, que deben ser del mismo tamaño RELATIVO al modelo entero).
 static func traducir_clip(glb_id: String, ruta: String, clip: String, modelo_d: Node3D, sk_d: Skeleton3D, escala_cadera: float = 0.0) -> Animation:
-	var clave: String = glb_id + "|" + ruta + "|" + clip
+	var clave: String = glb_id + variante + "|" + ruta + "|" + clip
 	if _cache_clip.has(clave):
 		return _cache_clip[clave] as Animation
 	var res: Animation = null

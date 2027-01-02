@@ -122,6 +122,16 @@ void fragment() {
 ##  - MATCAP: textura de esfera PROCEDURAL (`textura_matcap()`, un lóbulo suave arriba-izquierda; ver su comentario) indexada por la normal en espacio de
 ##    vista. Se suma como emisión proporcional al color (no lava el color) con `matcap_intensidad`: el brillo ancho de plástico de juguete.
 ##  - `plano` = 1 (modo_luz 0 del laboratorio): sin luz directa, sin matcap, color puro salvo en la jugadora pintada (equivale al UNSHADED de antes).
+##  - RECOLOR (1/1/2027, habitantes): el pelo y la piel de `jugadora_intermedia` van en la MISMA textura y no se separan por superficie: las superficies
+##    `pelo_*` son «lo que tapa cada capucha» (llevan las orejas) y el flequillo va en la superficie `piel`. Teñir por superficie dejaba el flequillo naranja
+##    sobre una melena castaña y las orejas grises. Se separan por COLOR del texel, medido en la textura (en lineal): pelo, saturación 0,88–0,90 y valor
+##    0,5–0,85; piel, saturación 0,40–0,60 y valor > 0,9; blancos (ojo, ropa interior), saturación < 0,2; iris, valor < 0,2. Entre pelo y piel solo hay un
+##    0,7 % de texels (colorete y labios), que se quedan casi como están. El pelo toma `color_pelo` conservando el claroscuro de los mechones (valor / 0,76),
+##    así que vale cualquier color, también más claro que el original (rubio, cano). Lo pone `Pj3D.colorear`; con `recolor` = 0 nada cambia.
+##  - TEÑIR (1/1/2027, piezas de los habitantes): la misma prenda en varios colores sin otra textura. Un giro de tono a toda la prenda cambiaría también
+##    los ribetes dorados, el cuero y la camisa de debajo; por eso se tiñe una VENTANA: los texels cuyo tono y valor caen en la de la tela (medida en la
+##    textura de cada prenda: la túnica oliva es tono 0,21–0,29 y valor < 0,06; su ribete dorado, tono 0,04–0,12 y valor > 0,35). Dos ventanas por material
+##    (el conjunto lleva camisa y pantalón en la misma textura). Lo pone `Pj3D.tenir_prenda`; con `tenir` = 0 nada cambia.
 const CODIGO_JUGUETE: String = """
 shader_type spatial;
 render_mode cull_back, specular_disabled, diffuse_lambert;
@@ -137,6 +147,38 @@ global uniform vec4 amb_sombra_pers;   // lo que llega a la sombra del personaje
 uniform float piso_sombra : hint_range(0.0, 1.0) = 0.3;
 uniform float brillo_luz : hint_range(0.3, 1.5) = 0.85;
 uniform float plano = 0.0;
+// 1/1/2027 (habitantes, Complexion): color de pelo y tono de piel POR TEXEL. Apagado (recolor = 0) el shader hace lo de siempre.
+uniform float recolor = 0.0;
+uniform vec4 color_pelo : source_color = vec4(0.0);     // a = cuánto sustituye al color del pelo de la textura (0 = el suyo)
+uniform vec3 tinte_piel : source_color = vec3(1.0);     // multiplica la piel
+// 1/1/2027 (habitantes, piezas): TEÑIR LA TELA de una prenda. Dos ventanas (tela 1 y tela 2); cada una elige texels por tono y valor y les gira el tono
+// y les escala la saturación y el valor. Apagado (tenir = 0) nada cambia.
+uniform float tenir = 0.0;
+uniform vec4 tela1 = vec4(0.0, 0.0, 0.0, 1.0);          // tono central, medio ancho de tono, valor mínimo, valor máximo
+uniform vec3 tinte1 = vec3(0.0, 1.0, 1.0);              // giro de tono (vueltas), × saturación, × valor
+uniform vec4 tela2 = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec3 tinte2 = vec3(0.0, 1.0, 1.0);
+vec3 a_tsv(vec3 c) {
+	vec4 k = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, k.wz), vec4(c.gb, k.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
+}
+vec3 de_tsv(vec3 c) {
+	vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
+}
+// Cuánto es de la tela un texel (0..1): dentro de la ventana de tono (con un borde suave del 40 % del medio ancho) y de la de valor. Los grises no tienen tono:
+// solo entran si la ventana los abarca todos (medio ancho >= 0,5).
+float es_tela(vec3 tsv, vec4 tela) {
+	if (tela.y <= 0.0) {
+		return 0.0;
+	}
+	float dt = abs(fract(tsv.x - tela.x + 0.5) - 0.5);
+	float en_tono = tela.y >= 0.5 ? 1.0 : (1.0 - smoothstep(tela.y, tela.y * 1.4, dt)) * smoothstep(0.08, 0.2, tsv.y);
+	return en_tono * smoothstep(tela.z * 0.8, tela.z + 0.0001, tsv.z) * (1.0 - smoothstep(tela.w, tela.w * 1.25 + 0.0001, tsv.z));
+}
 uniform bool jugadora_pintada = false;
 uniform bool piel_suave = false;
 uniform bool tela_canesu = false;
@@ -335,6 +377,23 @@ vec3 pintar_druida(vec3 col, vec4 t, vec3 tinte) {
 
 void fragment() {
 	vec4 t = tiene_tex ? texture(albedo_tex, UV) : vec4(1.0);
+	if (recolor > 0.0) {
+		float mx = max(t.r, max(t.g, t.b));
+		float mn = min(t.r, min(t.g, t.b));
+		float sat = mx > 0.001 ? (mx - mn) / mx : 0.0;
+		float es_pelo = smoothstep(0.72, 0.82, sat) * smoothstep(0.25, 0.40, mx);
+		float es_piel = smoothstep(0.25, 0.38, sat) * (1.0 - smoothstep(0.62, 0.75, sat)) * smoothstep(0.5, 0.7, mx);
+		t.rgb = mix(t.rgb, color_pelo.rgb * clamp(mx / 0.76, 0.5, 1.3), es_pelo * color_pelo.a * recolor);
+		t.rgb = mix(t.rgb, t.rgb * tinte_piel, es_piel * recolor);
+	}
+	if (tenir > 0.0) {
+		vec3 tsv = a_tsv(t.rgb);
+		float w1 = es_tela(tsv, tela1);
+		float w2 = es_tela(tsv, tela2) * (1.0 - w1);
+		vec3 c1 = de_tsv(vec3(tsv.x + tinte1.x, clamp(tsv.y * tinte1.y, 0.0, 1.0), tsv.z * tinte1.z));
+		vec3 c2 = de_tsv(vec3(tsv.x + tinte2.x, clamp(tsv.y * tinte2.y, 0.0, 1.0), tsv.z * tinte2.z));
+		t.rgb = mix(mix(t.rgb, c1, w1 * tenir), c2, w2 * tenir);
+	}
 	vec3 col = t.rgb * albedo_color.rgb;
 	if (sumicio != 0 && tiene_tex) {
 		col = pintar_sumicio(col, t, UV, normalize(mat3(INV_VIEW_MATRIX)*NORMAL));
@@ -448,6 +507,24 @@ static func copiar_estado(base: StandardMaterial3D, m: ShaderMaterial) -> void:
 	m.set_shader_parameter("emision", base.emission)
 	m.set_shader_parameter("emision_energia", base.emission_energy_multiplier if base.emission_enabled else 0.0)
 	m.set_shader_parameter("plano", 1.0 if base.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED else 0.0)
+
+
+## Color de pelo y tono de piel por texel (ver RECOLOR arriba). `pelo` con alfa 0 deja el pelo de la textura; `piel` blanco deja la piel como está.
+static func recolorear(m: ShaderMaterial, pelo: Color, piel: Color) -> void:
+	m.set_shader_parameter("recolor", 1.0 if (pelo.a > 0.0 or not piel.is_equal_approx(Color.WHITE)) else 0.0)
+	m.set_shader_parameter("color_pelo", pelo)
+	m.set_shader_parameter("tinte_piel", Vector3(piel.r, piel.g, piel.b))
+
+
+## Tiñe la tela de una prenda (ver TEÑIR arriba). `telas`: hasta dos {"tono": centro 0..1, "ancho": medio ancho de tono, "valor": [mín, máx],
+## "giro": vueltas de tono, "sat": × saturación, "val": × valor}. Vacío = sin teñir.
+static func tenir(m: ShaderMaterial, telas: Array) -> void:
+	m.set_shader_parameter("tenir", 0.0 if telas.is_empty() else 1.0)
+	for i in 2:
+		var t: Dictionary = telas[i] if i < telas.size() else {}
+		var valor: Array = t.get("valor", [0.0, 1.0])
+		m.set_shader_parameter("tela%d" % (i + 1), Vector4(float(t.get("tono", 0.0)), float(t.get("ancho", 0.0)), float(valor[0]), float(valor[1])))
+		m.set_shader_parameter("tinte%d" % (i + 1), Vector3(float(t.get("giro", 0.0)), float(t.get("sat", 1.0)), float(t.get("val", 1.0))))
 
 
 ## Hace que un StandardMaterial3D marque la plantilla igual que el material de juguete (ver PLANTILLA). Para lo que el personaje lleva y NO pasa
