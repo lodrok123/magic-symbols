@@ -1,0 +1,110 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"agricultora_falda": {
+		"nombre": "Agricultora: falda verde de vuelo",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.17,
+			1.1
+		],
+		"encaje": {
+			"atenuar_piernas": true
+		},
+		"arriba": [
+			0.25,
+			0.22
+		],
+		"centro": [
+			0,
+			-0.035
+		],
+		"recorte": "arte/meshy/entrada/mouras/piezas/agricultora/falda.png",
+		"tapada_por": [
+			"agricultora_delantal"
+		]
+	},
+	"agricultora_delantal": {
+		"nombre": "Agricultora: delantal crema de la espiga",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 2,
+		"modo": "caja",
+		"z": [
+			0.3,
+			1.1
+		],
+		"encaje": {
+			"atenuar_piernas": true,
+			"sobre": [
+				"agricultora_falda"
+			],
+			"margen": 0.02,
+			"pasadas_piel": 3
+		},
+		"solo_frente": 0.5,
+		"arriba": [
+			0.27,
+			0.12
+		],
+		"centro": [
+			0,
+			-0.1
+		],
+		"vuelo": [
+			1.08,
+			1.5
+		],
+		"recorte": "arte/meshy/entrada/mouras/piezas/agricultora/delantal.png"
+	},
+	"agricultora_blusa": {
+		"nombre": "Agricultora: blusa crema bordada",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.97,
+			1.35
+		],
+		"mangas": true,
+		"centro": [
+			0,
+			-0.035
+		],
+		"encaje": {
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/agricultora/blusa.png"
+	},
+	"agricultora_zapatos": {
+		"nombre": "Agricultora: zapatos bordados",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta"
+		],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.15,
+		"ancho": 1.65,
+		"largo": 1.0,
+		"puntera": 0.02,
+		"uno_del_par": true,
+		"largo_pie": 0.315
+	}
+}

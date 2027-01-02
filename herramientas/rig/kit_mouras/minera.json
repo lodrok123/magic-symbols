@@ -1,0 +1,141 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"minera_vestido": {
+		"nombre": "Minera: vestido pardo de cenefa",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.82
+		],
+		"z": [
+			0.5,
+			1.32
+		],
+		"mangas": true,
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/minera/vestido.png",
+		"tapada_por": [
+			"minera_manton"
+		]
+	},
+	"minera_pantalones": {
+		"nombre": "Minera: bombachos pardos",
+		"capa": "piernas",
+		"oculta": [
+			"piel_pantorrilla",
+			"piel_muslo"
+		],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.23,
+			1.08
+		],
+		"arriba": [
+			0.25,
+			0.22
+		],
+		"centro": [
+			0,
+			-0.035
+		],
+		"cortar_sobre": 0.58,
+		"encaje": {
+			"margen": 0.012,
+			"pasadas_piel": 3
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/minera/pantalones.png",
+		"tapada_por": [
+			"minera_botas"
+		]
+	},
+	"minera_manton": {
+		"nombre": "Minera: mantón gris al cuello",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			1.17,
+			1.39
+		],
+		"centro": [
+			0,
+			0.0
+		],
+		"encaje": {
+			"sobre": [
+				"minera_vestido"
+			],
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/minera/manton.png"
+	},
+	"minera_botas": {
+		"nombre": "Minera: botas de mina",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo"
+		],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.34,
+		"ancho": 1.0,
+		"largo": 1.0,
+		"puntera": 0.02,
+		"uno_del_par": true
+	},
+	"minera_bandolera": {
+		"nombre": "Minera: bandolera",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 6000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			0.84,
+			1.29
+		],
+		"centro": [
+			0.17,
+			-0.02
+		],
+		"rigido": "mixamorig_Spine1",
+		"encaje": {
+			"sin_empuje": true
+		},
+		"giro": [
+			0,
+			0,
+			90
+		]
+	}
+}

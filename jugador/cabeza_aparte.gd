@@ -11,6 +11,10 @@ extends RefCounted
 ## Basta la altura: en `piel`, entre el cuello de la camisa (1,255) y el borde de la melena por la nuca (1,28) solo está el cuello, y por
 ## encima todo es cabeza (medido sobre el .glb el 1/1/2027). El pelo que sobresale de las capuchas ya va en sus zonas `pelo_fuera_…`.
 ##
+## 2/1/2027 (vestuario de las mouras, ronda de pulido): de paso se parten las PIERNAS por alturas (ZONAS_PIERNA), para que un calzado
+## apague el pie que lleva dentro («oculta» en ropa.json: `piel_planta`, `piel_pie`, `piel_tobillo`, `piel_pantorrilla`, `piel_muslo`).
+## Sin eso el pie atravesaba suelas y cordones: la ropa de serie nunca tuvo ese problema porque el conjunto apaga el cuerpo entero.
+##
 ## Se hace en `Pj3D._dar_forma` (FORMA_DE = «cabeza_aparte»), antes de preparar los materiales: la superficie nueva recibe los suyos como
 ## cualquier otra `piel…`. Una vez por malla y sesión.
 
@@ -18,6 +22,12 @@ const META: String = "cabeza_aparte"
 const ZONA: String = "piel_cabeza"
 const DE: String = "piel"                      ## la superficie que se parte
 const ANILLO_CUELLO: float = 1.27              ## altura del corte en jugadora_intermedia (malla en reposo, metros)
+
+## Zonas de las piernas: [nombre, altura desde, altura hasta] en la malla en reposo (metros). Solo lo que está entre las piernas
+## (|x| < PIERNAS_X: las manos cuelgan más afuera). La planta es la suela del pie y los dedos por debajo; el muslo llega hasta la ingle.
+const ZONAS_PIERNA: Array = [["piel_planta", -1.0, 0.045], ["piel_pie", 0.045, 0.11], ["piel_tobillo", 0.11, 0.22],
+		["piel_pantorrilla", 0.22, 0.46], ["piel_muslo", 0.46, 0.88]]
+const PIERNAS_X: float = 0.26
 
 static var _hechas: Dictionary = {}
 
@@ -78,9 +88,22 @@ static func malla(origen: Mesh, anillo: float = ANILLO_CUELLO) -> Mesh:
 	var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	var abajo := PackedInt32Array()
 	var arriba := PackedInt32Array()
+	var piernas: Array = []
+	for z in ZONAS_PIERNA:
+		piernas.append(PackedInt32Array())
 	for t in range(0, ind.size() - 2, 3):
-		if (pos[ind[t]].y + pos[ind[t + 1]].y + pos[ind[t + 2]].y) / 3.0 >= anillo:
+		var c: Vector3 = (pos[ind[t]] + pos[ind[t + 1]] + pos[ind[t + 2]]) / 3.0
+		if c.y >= anillo:
 			arriba.append_array(ind.slice(t, t + 3))
+			continue
+		var zona: int = -1
+		if absf(c.x) < PIERNAS_X:
+			for k in ZONAS_PIERNA.size():
+				if c.y >= float(ZONAS_PIERNA[k][1]) and c.y < float(ZONAS_PIERNA[k][2]):
+					zona = k
+					break
+		if zona >= 0:
+			(piernas[zona] as PackedInt32Array).append_array(ind.slice(t, t + 3))
 		else:
 			abajo.append_array(ind.slice(t, t + 3))
 	if abajo.is_empty() or arriba.is_empty():
@@ -92,14 +115,22 @@ static func malla(origen: Mesh, anillo: float = ANILLO_CUELLO) -> Mesh:
 		res.surface_set_name(s, _nombre(origen, s))
 		res.surface_set_material(s, origen.surface_get_material(s))
 	var f: int = (origen as ArrayMesh).surface_get_format(cual) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if origen is ArrayMesh else 0
-	res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _trozo(a, arriba), [], {}, f)
-	var ultima: int = res.get_surface_count() - 1
-	res.surface_set_name(ultima, ZONA)
-	var mat: Material = origen.surface_get_material(cual)
-	if mat != null:
-		mat = mat.duplicate()
-		mat.resource_name = ZONA
-	res.surface_set_material(ultima, mat)
+	# Las zonas nuevas, cada una con una copia del material de `piel` que se llama como ella. La cabeza, la última (como desde el 1/1/2027).
+	var zonas: Array = []
+	for k in ZONAS_PIERNA.size():
+		zonas.append([String(ZONAS_PIERNA[k][0]), piernas[k]])
+	zonas.append([ZONA, arriba])
+	for z in zonas:
+		if (z[1] as PackedInt32Array).is_empty():
+			continue
+		res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _trozo(a, z[1]), [], {}, f)
+		var ultima: int = res.get_surface_count() - 1
+		res.surface_set_name(ultima, String(z[0]))
+		var mat: Material = origen.surface_get_material(cual)
+		if mat != null:
+			mat = mat.duplicate()
+			mat.resource_name = String(z[0])
+		res.surface_set_material(ultima, mat)
 	return res
 
 

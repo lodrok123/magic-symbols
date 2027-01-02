@@ -16,6 +16,9 @@ Además de lo de `colocar_kit.py`, cada pieza del kit admite:
   "nombre", "capa" (medio), "oculta" ([]): lo que va a `ropa.json`
   "rigido": hueso al que va entera (una peineta: mixamorig_Head)
   "encaje": lo que cambia de la config de `encajar_ropa.py` (p. ej. {"sobre": ["herrera_falda"], "sin_brazos": true})
+  "tapada_por": ["<pieza de arriba>", ...] (2/1/2027): al acabar, a esta pieza se le quita lo que esas tapan (`recortar_tapado.sh`; con
+            "tapada": {"fuera": 0.04, "dentro": 0.05, "anillos": 2} se afina). Se rehace siempre que se instale ella o una de las de arriba.
+`--alta` solo toca las piezas de ESE kit y lo hace con cerrojo: se puede lanzar con otros kits instalándose a la vez.
 Variables: BLENDER_NUBE y GODOT, las de `instalar_prenda.sh`.
 """
 import json
@@ -29,7 +32,11 @@ ENCAJE = {"tris": 999999, "parte": "todo", "ya_colocada": True, "normal_suave": 
 
 
 def alta(kit: dict) -> None:
+    import fcntl
     ruta = RAIZ / "arte/modelos/ropa.json"
+    import tempfile
+    cerrojo = open(os.path.join(tempfile.gettempdir(), "ropa_json.cerrojo"), "w")
+    fcntl.flock(cerrojo, fcntl.LOCK_EX)
     ropa = json.loads(ruta.read_text(encoding="utf-8"))
     n = 0
     for pieza, c in kit.items():
@@ -53,11 +60,14 @@ def main() -> None:
     for pieza in sys.argv[4:]:
         c = kit[pieza]
         colocada = trabajo / (pieza + ".glb")
+        entera = RAIZ / ("arte/meshy/entrada/jugadora_intermedia/ropa/%s/%s.entera.json" % (pieza, pieza))
+        if entera.exists():
+            entera.unlink()     # la copia sin recortar de `recortar_tapado.py`: la pieza se encaja de nuevo
         r = subprocess.run([str(RAIZ / "herramientas/rig/blender_nube.sh"), "-b", "--factory-startup", "--python",
                             str(RAIZ / "herramientas/rig/colocar_kit.py"), "--", str(piezas_dir / (c.get("archivo", pieza) + ".glb")),
                             str(RAIZ / "arte/modelos/jugadora_intermedia_encaje.glb"), str(colocada), kit_ruta, pieza],
                            capture_output=True, text=True, cwd=RAIZ)
-        notas = [l for l in r.stdout.splitlines() if l.split(" ")[0] in ("CAJA", "TALLE", "FALDA", "MANGA", "COLOCADA", "SUBDIVIDIDA:", "COLORES", "PIE", "HUESO")]
+        notas = [l for l in r.stdout.splitlines() if l.split(" ")[0] in ("CAJA", "MANGA", "COLOCADA", "SUBDIVIDIDA:", "COLORES", "PIE", "HUESO")]
         if not any(l.startswith("COLOCADA") for l in notas):
             print("FALLO al colocar %s:\n%s" % (pieza, (r.stdout + r.stderr)[-1500:]))
             continue
@@ -72,6 +82,16 @@ def main() -> None:
         r2 = subprocess.run(orden, capture_output=True, text=True, cwd=RAIZ, env=dict(os.environ))
         hecho = [l for l in r2.stdout.splitlines() if l.startswith(("INFORME", "INSTALADA"))]
         print("== %s\n  %s\n  %s" % (pieza, "\n  ".join(notas), "\n  ".join(hecho) if len(hecho) == 2 else "FALLO al instalar:\n" + (r2.stdout + r2.stderr)[-1500:]), flush=True)
+    hechas = set(sys.argv[4:])
+    for pieza, c in kit.items():
+        if pieza.startswith("_") or not c.get("tapada_por"):
+            continue
+        arriba = [q for q in c["tapada_por"] if (RAIZ / ("arte/meshy/entrada/jugadora_intermedia/ropa/%s/%s.json" % (q, q))).exists()]
+        if not arriba or not (hechas & ({pieza} | set(arriba))) or not (RAIZ / ("arte/meshy/entrada/jugadora_intermedia/ropa/%s/%s.json" % (pieza, pieza))).exists():
+            continue
+        r3 = subprocess.run([str(RAIZ / "herramientas/rig/recortar_tapado.sh"), pieza, ",".join(arriba)] + ["%s=%s" % kv for kv in c.get("tapada", {}).items()],
+                            capture_output=True, text=True, cwd=RAIZ, env=dict(os.environ))
+        print("  " + (r3.stdout.strip() or "FALLO al recortar %s: %s" % (pieza, r3.stderr[-600:])), flush=True)
 
 
 if __name__ == "__main__":

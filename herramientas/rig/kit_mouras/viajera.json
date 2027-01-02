@@ -1,0 +1,131 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"viajera_vestido": {
+		"nombre": "Viajera: vestido azul con cinto",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.82
+		],
+		"z": [
+			0.36,
+			1.33
+		],
+		"mangas": true,
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/viajera/vestido.png",
+		"tapada_por": [
+			"viajera_capa"
+		]
+	},
+	"viajera_capa": {
+		"nombre": "Viajera: capa azul de viaje",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.45,
+			1.4
+		],
+		"centro": [
+			0,
+			0.0
+		],
+		"encaje": {
+			"atenuar_piernas": true,
+			"sobre": [
+				"viajera_vestido"
+			],
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/viajera/capa.png"
+	},
+	"viajera_botas": {
+		"nombre": "Viajera: botas altas de camino",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo",
+			"piel_pantorrilla"
+		],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.43,
+		"ancho": 1.0,
+		"largo": 1.0,
+		"puntera": 0.02,
+		"uno_del_par": true
+	},
+	"viajera_bolsa": {
+		"nombre": "Viajera: estuche de mapas",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 6000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			0.66,
+			0.98
+		],
+		"centro": [
+			-0.16,
+			-0.15
+		],
+		"rigido": "mixamorig_Hips",
+		"encaje": {
+			"sin_empuje": true
+		}
+	},
+	"viajera_mochila": {
+		"nombre": "Viajera: mochila con manta",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 6000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			0.98,
+			1.38
+		],
+		"centro": [
+			0,
+			0.2
+		],
+		"rigido": "mixamorig_Spine2",
+		"encaje": {
+			"sin_empuje": true
+		},
+		"giro": [
+			0,
+			0,
+			180
+		]
+	}
+}

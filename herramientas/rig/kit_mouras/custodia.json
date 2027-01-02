@@ -1,0 +1,154 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"custodia_vestido": {
+		"nombre": "Custodia: vestido largo granate",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.82
+		],
+		"z": [
+			0.04,
+			1.33
+		],
+		"mangas": true,
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/custodia/vestido.png",
+		"tapada_por": [
+			"custodia_capa"
+		]
+	},
+	"custodia_capa": {
+		"nombre": "Custodia: capa verde del árbol",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.42,
+			1.38
+		],
+		"centro": [
+			0,
+			0.0
+		],
+		"encaje": {
+			"atenuar_piernas": true,
+			"sobre": [
+				"custodia_vestido"
+			],
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/custodia/capa.png"
+	},
+	"custodia_cinturon": {
+		"nombre": "Custodia: cinturón doble",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.99,
+			1.09
+		],
+		"de": [
+			0.4,
+			1.0
+		],
+		"ancho": 0.3,
+		"fondo": 0.27,
+		"centro": [
+			0,
+			-0.035
+		],
+		"encaje": {
+			"sin_brazos": true,
+			"sobre": [
+				"custodia_vestido"
+			]
+		}
+	},
+	"custodia_anilla": {
+		"nombre": "Custodia: anillas doradas de muñeca",
+		"capa": "exterior",
+		"oculta": [],
+		"archivo": "custodia_anilla",
+		"tris": 4000,
+		"subdividir": 1,
+		"textura": 512,
+		"modo": "hueso",
+		"de": "ForeArm",
+		"a": "Hand",
+		"tramo": [
+			0.7,
+			0.97
+		],
+		"radio": 1.0,
+		"ancha_hacia_a": false
+	},
+	"custodia_broche": {
+		"nombre": "Custodia: broche de la piedra verde",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 2000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			1.215,
+			1.285
+		],
+		"centro": [
+			0.085,
+			-0.15
+		],
+		"rigido": "mixamorig_Spine2",
+		"encaje": {
+			"sin_empuje": true
+		}
+	},
+	"custodia_xiganton": {
+		"nombre": "Custodia: xigantón de madera",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 6000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			0.72,
+			0.98
+		],
+		"centro": [
+			0.11,
+			-0.19
+		],
+		"rigido": "mixamorig_Hips",
+		"encaje": {
+			"sin_empuje": true
+		}
+	}
+}

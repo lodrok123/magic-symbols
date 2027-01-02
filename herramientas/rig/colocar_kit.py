@@ -23,6 +23,13 @@ Antes de colocarla suelda las costuras, la reduce a `tris` triángulos y le hace
             "vuelo": [z, factor]: estrecha (o abre) la falda en X e Y, desde nada a la altura z hasta `factor` en el bajo.
   "espalda_del_frente": true (2/1/2027): la espalda toma la tela del frente (ver `espalda_del_frente`), para los vestidos de un lote a los que
             Meshy les pintó la espalda con la tela de otra pieza.
+  "recorte": "<ruta.png>" (2/1/2027, ronda de pulido de las mouras): la pieza se PINTA con el dibujo de la referencia (el recorte del que salió),
+            proyectado de frente: ver `pintar_con_recorte`. Con trece piezas por lámina Meshy mezcló telas y emborronó el dibujo; la forma sí vale.
+            "recorte_espalda": "frente" (por omisión: la espalda repite el frente), "lisa" (la tela dominante del recorte, con el claroscuro de
+            Meshy), "meshy" (se queda la de Meshy) o una ruta .png (otro dibujo para la espalda, visto desde atrás).
+            "recorte_lados": "lisa": los COSTADOS (lo que mira de lado, donde el dibujo sale estirado en rayas) van en la tela dominante.
+            "recorte_caja": [x0, z0, x1, z1] (fracciones de la caja del dibujo, 0 0 1 1 = entera) si la malla no ocupa todo el dibujo.
+            No sirve con "giro" ni "uno_del_par" (la pieza ya no está como en el dibujo).
   "subdividir": n (cualquier modo; 2/1/2027, piezas de `meshy-t3`, que llegan con 2 000 a 6 000 triángulos): antes de nada, pasa los
             triángulos a cuadrados y subdivide n veces. La silueta deja de verse a facetas; el color no cambia.
   "giro": [x, y, z] (grados, cualquier modo; antes de colocar): una mochila mira hacia atrás, una bandolera hacia el costado.
@@ -307,6 +314,102 @@ def espalda_del_frente(px, guia, n: int = 320):
     peso = (t * t * (3.0 - 2.0 * t)) * valido
     px[:, :, :3] = px[:, :, :3] * (1.0 - peso[:, :, None]) + rej[iz, ix] * peso[:, :, None]
     return px, "espalda con la tela del frente en el %d %% de la pieza" % round(100.0 * float(peso.sum()) / max(1.0, float(valido.sum())))
+
+
+def dibujo_de(ruta: str, margen: int = 2):
+    """El dibujo de un recorte de la referencia, listo para proyectar: (colores en lineal, fila 0 abajo; caja [x0, y0, x1, y1] del dibujo).
+    El fondo es lo crema que toca el borde; se rellena con el color del dibujo más cercano, para que un texel que cae un poco fuera de la
+    silueta (la malla no es exactamente el dibujo) no salga blanco."""
+    img = bpy.data.images.load(ruta)
+    w, h = img.size
+    a = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, :3].copy()
+    bpy.data.images.remove(img)
+    crema = np.abs(a - a[1, 1]).sum(axis=2) < 0.16
+    fondo = np.zeros((h, w), dtype=bool)
+    fondo[0, :], fondo[-1, :], fondo[:, 0], fondo[:, -1] = crema[0, :], crema[-1, :], crema[:, 0], crema[:, -1]
+    for _ in range(w + h):
+        n = fondo.copy()
+        n[1:, :] |= fondo[:-1, :]
+        n[:-1, :] |= fondo[1:, :]
+        n[:, 1:] |= fondo[:, :-1]
+        n[:, :-1] |= fondo[:, 1:]
+        n &= crema
+        if (n == fondo).all():
+            break
+        fondo = n
+    dib = ~fondo
+    ys, xs = np.where(dib)
+    caja_d = [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())]
+    llena = dib.copy()
+    for _ in range(margen):       # el filo del dibujo está mezclado con el fondo: no se usa
+        m = llena.copy()
+        m[1:, :] &= llena[:-1, :]
+        m[:-1, :] &= llena[1:, :]
+        m[:, 1:] &= llena[:, :-1]
+        m[:, :-1] &= llena[:, 1:]
+        llena = m
+    a = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    for _ in range(w + h):
+        if llena.all():
+            break
+        suma = np.zeros_like(a)
+        cuantas = np.zeros((h, w), dtype=np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            suma += np.roll(a * llena[:, :, None], (dy, dx), axis=(0, 1))
+            cuantas += np.roll(llena, (dy, dx), axis=(0, 1))
+        nuevas = (~llena) & (cuantas > 0)
+        a[nuevas] = suma[nuevas] / cuantas[nuevas][:, None]
+        llena |= nuevas
+    return a, caja_d, dib
+
+
+def muestrear(a, caja_d, u, v, sub=(0.0, 0.0, 1.0, 1.0)):
+    """El color del dibujo en (u, v) de la caja de la pieza (0..1), con interpolación bilineal."""
+    h, w = a.shape[:2]
+    x0, y0, x1, y1 = caja_d
+    fx = np.clip(x0 + (sub[0] + u * (sub[2] - sub[0])) * (x1 - x0), 0, w - 1.001)
+    fy = np.clip(y0 + (sub[1] + v * (sub[3] - sub[1])) * (y1 - y0), 0, h - 1.001)
+    ix, iy = fx.astype(int), fy.astype(int)
+    tx, ty = (fx - ix)[:, :, None], (fy - iy)[:, :, None]
+    return (a[iy, ix] * (1 - tx) + a[iy, ix + 1] * tx) * (1 - ty) + (a[iy + 1, ix] * (1 - tx) + a[iy + 1, ix + 1] * tx) * ty
+
+
+def pintar_con_recorte(px, guia, c: dict):
+    """La pieza, PINTADA CON EL DIBUJO DE LA REFERENCIA (2/1/2027, Pablo: «lo segundo es arreglable por Blender»). Meshy da bien la forma pero,
+    con trece piezas parecidas en una lámina, les mezcla las telas y emborrona el dibujo. Cada texel toma el color del recorte en su misma X y
+    su misma altura (la caja de la pieza sobre la caja del dibujo): lo que mira al frente queda como el dibujo; los costados, estirados.
+    La espalda, según `recorte_espalda`. `px` en lineal; la pieza como llega de Meshy (el frente mira a −Y)."""
+    nor, pos = guia["normal"], guia["pos"]
+    valido = np.abs(np.linalg.norm(nor, axis=2) - 1.0) < 0.25
+    a, caja_d, _dib = dibujo_de(c["recorte"])
+    sub = tuple(c.get("recorte_caja", (0.0, 0.0, 1.0, 1.0)))
+    frente = muestrear(a, caja_d, pos[:, :, 0], pos[:, :, 2], sub)
+    modo = c.get("recorte_espalda", "frente")
+    t = np.clip((nor[:, :, 1] + 0.10) / 0.40, 0.0, 1.0)          # 0 = mira al frente o de lado, 1 = mira atrás
+    atras = (t * t * (3.0 - 2.0 * t))[:, :, None]
+    if modo == "frente":
+        nuevo = frente
+    elif modo == "meshy":
+        nuevo = frente * (1.0 - atras) + px[:, :, :3] * atras
+    elif modo == "lisa":
+        tela = np.median(a[_dib].reshape(-1, 3), axis=0)
+        luz = px[:, :, :3].mean(axis=2)
+        media = float(np.median(luz[valido & (atras[:, :, 0] > 0.5)])) if (valido & (atras[:, :, 0] > 0.5)).any() else 1.0
+        lisa = tela[None, None, :] * np.clip(luz / max(media, 1e-4), 0.6, 1.4)[:, :, None]
+        nuevo = frente * (1.0 - atras) + lisa * atras
+    else:                                                          # otro dibujo, visto desde atrás: la X va al revés
+        b, caja_b, _d = dibujo_de(modo)
+        espalda = muestrear(b, caja_b, 1.0 - pos[:, :, 0], pos[:, :, 2])
+        nuevo = frente * (1.0 - atras) + espalda * atras
+    if c.get("recorte_lados") == "lisa":
+        tela = np.median(a[_dib].reshape(-1, 3), axis=0)
+        luz = px[:, :, :3].mean(axis=2)
+        t2 = np.clip((0.50 - np.abs(nor[:, :, 1])) / 0.30, 0.0, 1.0)      # 1 = mira de lado
+        lado = (t2 * t2 * (3.0 - 2.0 * t2))[:, :, None]
+        media = float(np.median(luz[valido & (lado[:, :, 0] > 0.5)])) if (valido & (lado[:, :, 0] > 0.5)).any() else 1.0
+        nuevo = nuevo * (1.0 - lado) + (tela[None, None, :] * np.clip(luz / max(media, 1e-4), 0.6, 1.4)[:, :, None]) * lado
+    px[:, :, :3] = np.where(valido[:, :, None], nuevo, px[:, :, :3])
+    return px, "pintada con el recorte %s (espalda: %s)" % (c["recorte"].split("/")[-1], modo if modo in ("frente", "meshy", "lisa") else "otro dibujo")
 
 
 def rehacer_textura(o, lado: int, temporal: str, ajuste=None) -> None:
@@ -891,6 +994,8 @@ def main() -> None:
     if c["modo"] == "cabeza":
         ajuste = lambda px, guia: colores_de_partida(px, guia, bool(c.get("cana", False)), bool(c.get("pelo_por_saturacion", False)),
                                                      bool(c.get("todo_pelo_atras", False)), c.get("saturacion_piel"))
+    elif c.get("recorte"):
+        ajuste = lambda px, guia: pintar_con_recorte(px, guia, c)
     elif c.get("espalda_del_frente"):
         ajuste = espalda_del_frente
     rehacer_textura(o, int(c.get("textura", 1024)), salida[:-4], ajuste)

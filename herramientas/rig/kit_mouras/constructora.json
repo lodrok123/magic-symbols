@@ -1,0 +1,113 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"constructora_sobrevestido": {
+		"nombre": "Constructora: sobrevestido ocre de greca",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.82
+		],
+		"z": [
+			0.42,
+			1.3
+		],
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			},
+			"sobre": [
+				"constructora_vestido_lino"
+			]
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/constructora/sobrevestido.png"
+	},
+	"constructora_vestido_lino": {
+		"nombre": "Constructora: vestido de lino",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.82
+		],
+		"z": [
+			0.28,
+			1.32
+		],
+		"mangas": true,
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/constructora/vestido_lino.png",
+		"tapada_por": [
+			"constructora_sobrevestido"
+		]
+	},
+	"constructora_fajin": {
+		"nombre": "Constructora: fajín rojo de flecos",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.98,
+			1.1
+		],
+		"de": [
+			0.62,
+			1.0
+		],
+		"ancho": 0.32,
+		"fondo": 0.29,
+		"centro": [
+			0,
+			-0.035
+		],
+		"encaje": {
+			"sin_brazos": true,
+			"sobre": [
+				"constructora_sobrevestido"
+			]
+		}
+	},
+	"constructora_botas": {
+		"nombre": "Constructora: botines de trabajo",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo"
+		],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.25,
+		"ancho": 1.0,
+		"largo": 1.0,
+		"puntera": 0.02,
+		"uno_del_par": true
+	}
+}

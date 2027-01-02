@@ -1,0 +1,121 @@
+{
+	"_notas": [
+		"Ronda de pulido del 2/1/2027: un kit por oficio (antes kit_mouras_mujer.json). Piezas de arte/meshy/entrada/mouras, sobre jugadora_intermedia (1,70 de alto; cintura 1,07, hombro 1,25, cuello 1,31). Lo instala herramientas/rig/instalar_kit.py; los campos, en su cabecera y en la de colocar_kit.py."
+	],
+	"cantera_vestido": {
+		"nombre": "Cantera: vestido cruzado de lana ocre",
+		"capa": "medio",
+		"oculta": [],
+		"tris": 20000,
+		"subdividir": 1,
+		"modo": "caja",
+		"vuelo": [
+			1.0,
+			0.82
+		],
+		"z": [
+			0.47,
+			1.34
+		],
+		"mangas": true,
+		"encaje": {
+			"atenuar_piernas": true,
+			"cabeza": {
+				"huesos": [
+					"mixamorig_Head"
+				],
+				"a": "mixamorig_Spine2",
+				"z0": 1.26,
+				"z1": 1.34
+			}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/cantera/vestido.png"
+	},
+	"cantera_pantalones": {
+		"nombre": "Cantera: bombachos de lana",
+		"capa": "piernas",
+		"oculta": [
+			"piel_pantorrilla",
+			"piel_muslo"
+		],
+		"tris": 16000,
+		"subdividir": 1,
+		"modo": "caja",
+		"z": [
+			0.24,
+			1.08
+		],
+		"arriba": [
+			0.25,
+			0.22
+		],
+		"centro": [
+			0,
+			-0.035
+		],
+		"cortar_sobre": 0.56,
+		"encaje": {
+			"margen": 0.012,
+			"pasadas_piel": 3
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/cantera/pantalones.png",
+		"tapada_por": [
+			"cantera_botas"
+		]
+	},
+	"cantera_botas": {
+		"nombre": "Cantera: botas de cordones cruzados",
+		"capa": "piernas",
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo"
+		],
+		"tris": 8000,
+		"subdividir": 1,
+		"modo": "pie",
+		"alto": 0.38,
+		"ancho": 1.0,
+		"largo": 1.0,
+		"puntera": 0.02,
+		"archivo": "cantera_botas_a"
+	},
+	"cantera_brazales": {
+		"nombre": "Cantera: brazales de la espiral",
+		"capa": "exterior",
+		"oculta": [],
+		"archivo": "cantera_brazales_a",
+		"tris": 4000,
+		"subdividir": 1,
+		"textura": 512,
+		"modo": "hueso",
+		"de": "ForeArm",
+		"a": "Hand",
+		"tramo": [
+			0.25,
+			0.95
+		],
+		"radio": 1.25,
+		"ancha_hacia_a": false
+	},
+	"cantera_bolsa": {
+		"nombre": "Cantera: bolsa de cinto",
+		"capa": "exterior",
+		"oculta": [],
+		"tris": 6000,
+		"textura": 512,
+		"modo": "caja",
+		"z": [
+			0.8,
+			0.99
+		],
+		"centro": [
+			-0.15,
+			-0.13
+		],
+		"rigido": "mixamorig_Hips",
+		"encaje": {
+			"sin_empuje": true
+		}
+	}
+}

@@ -1,0 +1,96 @@
+"""RECORTA de una prenda lo que otra prenda TAPA (2/1/2027, ronda de pulido de las mouras).
+
+    blender -b -P herramientas/rig/recortar_tapado.py -- <abajo.json> <arriba.json> [<arriba.json> ...] [fuera=0.04] [dentro=0.05] [anillos=2]
+
+Dos prendas encajadas una sobre otra (blusa y corpiño, falda y delantal, vestido y capa) se atraviesan: las dos copian los pesos del
+cuerpo, pero cada una se mueve con los suyos y los pliegues de la de debajo asoman. Empujar más la de arriba la hincha. Lo que hacen los
+juegos: a la de debajo se le quitan los triángulos que la de arriba tapa.
+
+Los .json son los de `encajar_ropa.py` (`arte/meshy/entrada/<cuerpo>/ropa/<pieza>/<pieza>.json`: pos, nor, idx... en el espacio de Godot).
+Un vértice de la de debajo está TAPADO si, saliendo por su normal, encuentra la de arriba a menos de `fuera` metros y mirando hacia el
+mismo lado (no la pared de enfrente: la manga frente al costado del corpiño); o ASOMA si la encuentra hacia dentro a menos de `dentro`
+(la de debajo ha quedado por fuera). A los tapados se les quitan `anillos` vueltas del borde, para que bajo el canto de la prenda de arriba
+siga habiendo tela. Se borran los triángulos con los tres vértices tapados o asomando.
+
+La pieza entera se guarda la primera vez en `<pieza>.entera.json` y siempre se recorta desde ella: se puede repetir con otra prenda encima.
+Quien vuelva a encajar la pieza debe borrar ese archivo (`instalar_kit.py` lo hace). Solo cambia `idx`; después hay que volver a montar
+el .glb (`recortar_tapado.sh`). La prenda recortada solo vale con la que la tapa: es para conjuntos que van siempre juntos.
+Blender 5.x, modo fondo (por su BVH).
+"""
+import json
+import os
+import shutil
+import sys
+
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+
+def main() -> None:
+    a = sys.argv[sys.argv.index("--") + 1:]
+    rutas = [x for x in a if "=" not in x]
+    op = {"fuera": 0.04, "dentro": 0.05, "anillos": 2}
+    op.update({x.split("=")[0]: float(x.split("=")[1]) for x in a if "=" in x})
+    abajo = rutas[0]
+    entera = abajo[:-5] + ".entera.json"
+    if not os.path.exists(entera):
+        shutil.copyfile(abajo, entera)
+    d = json.load(open(entera))
+    pos = [Vector(p) for p in d["pos"]]
+    nor = [Vector(n) for n in d["nor"]]
+    idx = d["idx"]
+    vs, ts, ns = [], [], []
+    for r in rutas[1:]:
+        u = json.load(open(r[:-5] + ".entera.json" if os.path.exists(r[:-5] + ".entera.json") else r))
+        base = len(vs)
+        vs += [Vector(p) for p in u["pos"]]
+        ns += [Vector(n) for n in u["nor"]]
+        ts += [(base + u["idx"][k], base + u["idx"][k + 1], base + u["idx"][k + 2]) for k in range(0, len(u["idx"]) - 2, 3)]
+    arbol = BVHTree.FromPolygons(vs, ts)
+
+    def mira_igual(cara: int, n: Vector) -> bool:
+        t = ts[cara]
+        return (ns[t[0]] + ns[t[1]] + ns[t[2]]).normalized().dot(n) > 0.3
+
+    tapado = [False] * len(pos)
+    asoma = [False] * len(pos)
+    for i, p in enumerate(pos):
+        n = nor[i]
+        if n.length < 0.5:
+            continue
+        loc, _n, cara, _dist = arbol.ray_cast(p + n * 0.001, n, op["fuera"])
+        if loc is not None and mira_igual(cara, n):
+            tapado[i] = True
+            continue
+        loc, _n, cara, _dist = arbol.ray_cast(p - n * 0.001, -n, op["dentro"])
+        if loc is not None and mira_igual(cara, n):
+            asoma[i] = True
+    # Los vértices vienen partidos por las costuras de UV: la vecindad se mira por posición.
+    clave = {}
+    grupo = []
+    for p in pos:
+        grupo.append(clave.setdefault((round(p.x, 5), round(p.y, 5), round(p.z, 5)), len(clave)))
+    vecinos = [set() for _ in range(len(clave))]
+    for k in range(0, len(idx) - 2, 3):
+        g = [grupo[idx[k]], grupo[idx[k + 1]], grupo[idx[k + 2]]]
+        for x in g:
+            vecinos[x].update(g)
+    tap_g = [False] * len(clave)
+    aso_g = [False] * len(clave)
+    for i in range(len(pos)):
+        tap_g[grupo[i]] = tap_g[grupo[i]] or tapado[i]
+        aso_g[grupo[i]] = aso_g[grupo[i]] or asoma[i]
+    for _ in range(int(op["anillos"])):     # el borde de lo tapado se conserva: tela bajo el canto de la prenda de arriba
+        tap_g = [tap_g[g] and all(tap_g[v] or aso_g[v] for v in vecinos[g]) for g in range(len(clave))]
+    fuera_g = [tap_g[g] or aso_g[g] for g in range(len(clave))]
+    nuevo = []
+    for k in range(0, len(idx) - 2, 3):
+        if not (fuera_g[grupo[idx[k]]] and fuera_g[grupo[idx[k + 1]]] and fuera_g[grupo[idx[k + 2]]]):
+            nuevo += idx[k:k + 3]
+    d["idx"] = nuevo
+    json.dump(d, open(abajo, "w"))
+    print("RECORTADA %s: %d de %d triángulos quitados (tapados por %s)" % (os.path.basename(abajo)[:-5], (len(idx) - len(nuevo)) // 3, len(idx) // 3,
+                                                                           ", ".join(os.path.basename(r)[:-5] for r in rutas[1:])))
+
+
+main()
