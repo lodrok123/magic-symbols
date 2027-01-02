@@ -98,7 +98,16 @@
 		"glb": "ropa_int_conjunto",
 		"capa": "medio",
 		"oculta": [
-			"piel_cuerpo"
+			"piel_cuerpo",
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2",
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_muslo"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -1052,7 +1061,15 @@
 		"nombre": "Custodia: vestido largo granate (jugadora_intermedia)",
 		"glb": "ropa_int_custodia_vestido",
 		"capa": "medio",
-		"oculta": [],
+		"oculta": [
+			"piel_muslo",
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2",
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_tobillo_1",
+			"piel_tobillo_2"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"cantera_vestido_int": {
@@ -1072,7 +1089,7 @@
 	"constructora_sobrevestido_int": {
 		"nombre": "Constructora: sobrevestido ocre de greca (jugadora_intermedia)",
 		"glb": "ropa_int_constructora_sobrevestido",
-		"capa": "medio",
+		"capa": "exterior",
 		"oculta": [],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -1157,7 +1174,11 @@
 		"nombre": "Cantera: bombachos de lana (jugadora_intermedia)",
 		"glb": "ropa_int_cantera_pantalones",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_pantorrilla_3",
+			"piel_pantorrilla_4",
+			"piel_muslo"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"minera_pantalones_int": {
@@ -1325,21 +1346,41 @@
 		"nombre": "Cantera: botas de cordones cruzados (jugadora_intermedia)",
 		"glb": "ropa_int_cantera_botas",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"cazadora_botas_int": {
 		"nombre": "Cazadora: botas altas de vuelta (jugadora_intermedia)",
 		"glb": "ropa_int_cazadora_botas",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1",
+			"piel_pantorrilla_2",
+			"piel_pantorrilla_3"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"constructora_botas_int": {
 		"nombre": "Constructora: botines de trabajo (jugadora_intermedia)",
 		"glb": "ropa_int_constructora_botas",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"ganadera_botas_int": {
@@ -1374,14 +1415,19 @@
 		"nombre": "Agricultora: zapatos bordados (jugadora_intermedia)",
 		"glb": "ropa_int_agricultora_zapatos",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_planta",
+			"piel_pie"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"artista_zapatos_int": {
 		"nombre": "Artista: zapatos de tacón (jugadora_intermedia)",
 		"glb": "ropa_int_artista_zapatos",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_planta"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"hilandera_zapatos_int": {
@@ -1395,14 +1441,20 @@
 		"nombre": "Maestra: zapatos de la espiral (jugadora_intermedia)",
 		"glb": "ropa_int_maestra_zapatos",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_planta",
+			"piel_pie"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"orfebre_zapatos_int": {
 		"nombre": "Orfebre: zapatos bordados (jugadora_intermedia)",
 		"glb": "ropa_int_orfebre_zapatos",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_planta",
+			"piel_pie"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"cantera_brazales_int": {
@@ -1500,6 +1552,13 @@
 		"nombre": "Maestra: horquilla de hojas (jugadora_intermedia)",
 		"glb": "ropa_int_maestra_horquilla",
 		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"constructora_enagua_int": {
+		"nombre": "Constructora: enagua de lino (el bajo del vestido) (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_enagua",
+		"capa": "medio",
 		"oculta": [],
 		"cuerpo": "jugadora_intermedia"
 	}

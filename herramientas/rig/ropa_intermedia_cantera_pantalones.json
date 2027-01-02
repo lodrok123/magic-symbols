@@ -3,7 +3,7 @@
 		"cantera_pantalones"
 	],
 	"_notas": [
-		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+		"Escrita por herramientas/rig/instalar_kit.py desde cantera.json: la pieza llega ya colocada de colocar_kit.py."
 	],
 	"cantera_pantalones": {
 		"tris": 999999,

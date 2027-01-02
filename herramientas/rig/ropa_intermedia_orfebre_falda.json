@@ -3,7 +3,7 @@
 		"orfebre_falda"
 	],
 	"_notas": [
-		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+		"Escrita por herramientas/rig/instalar_kit.py desde orfebre.json: la pieza llega ya colocada de colocar_kit.py."
 	],
 	"orfebre_falda": {
 		"tris": 999999,
@@ -12,6 +12,7 @@
 		"normal_suave": true,
 		"pasadas_piel": 1,
 		"margen": 0.006,
-		"atenuar_piernas": true
+		"atenuar_piernas": true,
+		"sin_brazos": true
 	}
 }

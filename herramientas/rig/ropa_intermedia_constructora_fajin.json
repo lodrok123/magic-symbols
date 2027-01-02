@@ -3,7 +3,7 @@
 		"constructora_fajin"
 	],
 	"_notas": [
-		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+		"Escrita por herramientas/rig/instalar_kit.py desde constructora.json: la pieza llega ya colocada de colocar_kit.py."
 	],
 	"constructora_fajin": {
 		"tris": 999999,
@@ -15,6 +15,8 @@
 		"sin_brazos": true,
 		"sobre": [
 			"constructora_sobrevestido"
-		]
+		],
+		"profundidad_max": 0.05,
+		"atenuar_piernas": true
 	}
 }

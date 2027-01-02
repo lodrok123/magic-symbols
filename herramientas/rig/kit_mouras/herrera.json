@@ -10,11 +10,14 @@
 		"subdividir": 1,
 		"modo": "caja",
 		"z": [
-			0.3,
-			1.1
+			0.24,
+			0.985
 		],
 		"encaje": {
-			"atenuar_piernas": true
+			"atenuar_piernas": true,
+			"sobre": [
+				"herrera_camisa"
+			]
 		},
 		"arriba": [
 			0.25,
@@ -27,7 +30,12 @@
 		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/falda.png",
 		"tapada_por": [
 			"herrera_mandil"
-		]
+		],
+		"vuelo": [
+			0.95,
+			0.88
+		],
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/herrera/falda_espalda.png"
 	},
 	"herrera_mandil": {
 		"nombre": "Herrera: mandil de cuero con peto",
@@ -37,12 +45,12 @@
 		"subdividir": 1,
 		"modo": "caja",
 		"z": [
-			0.42,
+			0.5,
 			1.28
 		],
 		"centro": [
 			0,
-			-0.035
+			-0.128
 		],
 		"encaje": {
 			"atenuar_piernas": true,
@@ -54,7 +62,10 @@
 			"margen": 0.012,
 			"pasadas_piel": 2
 		},
-		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/mandil.png"
+		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/mandil.png",
+		"ancho": 0.535,
+		"solo_frente": 0.62,
+		"fondo": 0.3
 	},
 	"herrera_camisa": {
 		"nombre": "Herrera: camisa teja remangada",
@@ -64,8 +75,8 @@
 		"subdividir": 1,
 		"modo": "caja",
 		"z": [
-			0.97,
-			1.35
+			0.945,
+			1.325
 		],
 		"mangas": true,
 		"centro": [
@@ -84,8 +95,10 @@
 		},
 		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/camisa.png",
 		"tapada_por": [
-			"herrera_mandil"
-		]
+			"herrera_mandil",
+			"herrera_falda"
+		],
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/herrera/camisa_espalda.png"
 	},
 	"herrera_botas": {
 		"nombre": "Herrera: botas de fragua",
@@ -98,11 +111,14 @@
 		"tris": 8000,
 		"subdividir": 1,
 		"modo": "pie",
-		"alto": 0.31,
+		"alto": 0.3,
 		"ancho": 1.0,
 		"largo": 1.0,
 		"puntera": 0.02,
-		"archivo": "herrera_botas_a"
+		"archivo": "herrera_botas_a",
+		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/botas_una.png",
+		"recorte_espalda": "lisa",
+		"recorte_lados": "lisa"
 	},
 	"herrera_brazales": {
 		"nombre": "Herrera: brazales de fragua",
@@ -119,7 +135,8 @@
 			0.25,
 			0.95
 		],
-		"radio": 1.25,
-		"ancha_hacia_a": false
+		"radio": 1.05,
+		"ancha_hacia_a": false,
+		"recorte": "arte/meshy/entrada/mouras/piezas/herrera/brazales_uno.png"
 	}
 }

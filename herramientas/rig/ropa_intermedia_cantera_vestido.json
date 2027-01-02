@@ -3,7 +3,7 @@
 		"cantera_vestido"
 	],
 	"_notas": [
-		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+		"Escrita por herramientas/rig/instalar_kit.py desde cantera.json: la pieza llega ya colocada de colocar_kit.py."
 	],
 	"cantera_vestido": {
 		"tris": 999999,
@@ -20,6 +20,13 @@
 			"a": "mixamorig_Spine2",
 			"z0": 1.26,
 			"z1": 1.34
+		},
+		"quitar_forro": {
+			"z_min": 1.22,
+			"z_max": 1.4,
+			"radial": 0.35,
+			"por_rayo": true,
+			"grosor": 0.12
 		}
 	}
 }

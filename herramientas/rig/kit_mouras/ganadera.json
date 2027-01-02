@@ -33,7 +33,8 @@
 		"tapada_por": [
 			"ganadera_panuelo",
 			"ganadera_capa_lana"
-		]
+		],
+		"recorte_lados": "lisa"
 	},
 	"ganadera_panuelo": {
 		"nombre": "Ganadera: pañuelo de cuadros a la cadera",
@@ -43,8 +44,8 @@
 		"subdividir": 1,
 		"modo": "caja",
 		"z": [
-			0.62,
-			1.1
+			0.47,
+			1.08
 		],
 		"encaje": {
 			"atenuar_piernas": true,
@@ -53,14 +54,15 @@
 			]
 		},
 		"arriba": [
-			0.3,
-			0.27
+			0.33,
+			0.29
 		],
 		"centro": [
 			0,
-			-0.035
+			0.0
 		],
-		"recorte": "arte/meshy/entrada/mouras/piezas/ganadera/panuelo.png"
+		"recorte": "arte/meshy/entrada/mouras/piezas/ganadera/panuelo.png",
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/ganadera/panuelo_espalda.png"
 	},
 	"ganadera_capa_lana": {
 		"nombre": "Ganadera: esclavina de lana con esquila",
@@ -70,8 +72,8 @@
 		"subdividir": 1,
 		"modo": "caja",
 		"z": [
-			1.09,
-			1.38
+			1.02,
+			1.36
 		],
 		"centro": [
 			0,
@@ -90,7 +92,11 @@
 				"z1": 1.34
 			}
 		},
-		"recorte": "arte/meshy/entrada/mouras/piezas/ganadera/capa_lana.png"
+		"recorte": "arte/meshy/entrada/mouras/piezas/ganadera/capa_lana.png",
+		"ancho": 0.64,
+		"fondo": 0.4,
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/ganadera/capa_lana_espalda.png",
+		"recorte_lados": "lisa"
 	},
 	"ganadera_botas": {
 		"nombre": "Ganadera: botines de cordones",
@@ -103,9 +109,9 @@
 		"tris": 8000,
 		"subdividir": 1,
 		"modo": "pie",
-		"alto": 0.27,
-		"ancho": 1.0,
-		"largo": 1.0,
+		"alto": 0.25,
+		"ancho": 1.08,
+		"largo": 0.85,
 		"puntera": 0.02,
 		"archivo": "ganadera_botas_a"
 	},
@@ -117,16 +123,19 @@
 		"textura": 512,
 		"modo": "caja",
 		"z": [
-			0.8,
-			0.99
+			0.87,
+			1.07
 		],
 		"centro": [
-			0.15,
-			-0.14
+			0.14,
+			-0.2
 		],
 		"rigido": "mixamorig_Hips",
 		"encaje": {
 			"sin_empuje": true
-		}
+		},
+		"recorte": "arte/meshy/entrada/mouras/piezas/ganadera/bolsa.png",
+		"recorte_espalda": "lisa",
+		"recorte_lados": "lisa"
 	}
 }

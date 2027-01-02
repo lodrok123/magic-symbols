@@ -33,7 +33,15 @@
 		"tapada_por": [
 			"hilandera_delantal",
 			"hilandera_manton"
-		]
+		],
+		"ancho": 0.836,
+		"fondo": 0.63,
+		"centro": [
+			0,
+			-0.015
+		],
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/hilandera/vestido_espalda.png",
+		"recorte_lados": "lisa"
 	},
 	"hilandera_delantal": {
 		"nombre": "Hilandera: delantal crema con lazos",
@@ -43,14 +51,14 @@
 		"subdividir": 1,
 		"modo": "caja",
 		"z": [
-			0.42,
-			1.1
+			0.34,
+			1.02
 		],
-		"ancho": 0.46,
-		"fondo": 0.22,
+		"ancho": 0.51,
+		"fondo": 0.25,
 		"centro": [
 			0,
-			-0.14
+			-0.183
 		],
 		"encaje": {
 			"atenuar_piernas": true,
@@ -60,7 +68,14 @@
 			"margen": 0.016,
 			"pasadas_piel": 3
 		},
-		"recorte": "arte/meshy/entrada/mouras/piezas/hilandera/delantal.png"
+		"recorte": "arte/meshy/entrada/mouras/piezas/hilandera/delantal.png",
+		"giro": [
+			5,
+			0,
+			0
+		],
+		"solo_frente": 0.3,
+		"recorte_lados": "lisa"
 	},
 	"hilandera_manton": {
 		"nombre": "Hilandera: mantón morado de flecos",
@@ -70,7 +85,7 @@
 		"subdividir": 1,
 		"modo": "caja",
 		"z": [
-			0.92,
+			0.76,
 			1.36
 		],
 		"centro": [
@@ -90,22 +105,26 @@
 				"z1": 1.34
 			}
 		},
-		"recorte": "arte/meshy/entrada/mouras/piezas/hilandera/manton.png"
+		"recorte": "arte/meshy/entrada/mouras/piezas/hilandera/manton.png",
+		"ancho": 0.66,
+		"fondo": 0.42,
+		"recorte_espalda": "arte/meshy/entrada/mouras/piezas/hilandera/manton_espalda.png"
 	},
 	"hilandera_zapatos": {
 		"nombre": "Hilandera: zapatos bordados",
 		"capa": "piernas",
 		"oculta": [
-			"piel_planta"
+			"piel_planta",
+			"piel_pie"
 		],
 		"tris": 8000,
 		"subdividir": 1,
 		"modo": "pie",
-		"alto": 0.15,
-		"ancho": 1.65,
+		"alto": 0.11,
+		"ancho": 1.4,
 		"largo": 1.0,
 		"puntera": 0.02,
 		"uno_del_par": true,
-		"largo_pie": 0.315
+		"largo_pie": 0.27
 	}
 }

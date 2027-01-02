@@ -3,15 +3,15 @@
 		"constructora_vestido_lino"
 	],
 	"_notas": [
-		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+		"Escrita por herramientas/rig/instalar_kit.py desde constructora.json: la pieza llega ya colocada de colocar_kit.py."
 	],
 	"constructora_vestido_lino": {
 		"tris": 999999,
 		"parte": "todo",
 		"ya_colocada": true,
 		"normal_suave": true,
-		"pasadas_piel": 1,
-		"margen": 0.006,
+		"pasadas_piel": 2,
+		"margen": 0.01,
 		"atenuar_piernas": true,
 		"cabeza": {
 			"huesos": [
