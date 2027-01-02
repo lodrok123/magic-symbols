@@ -1,6 +1,6 @@
 extends AnimationPlayer
 ## Las animaciones y los dientes comparten el esqueleto del jefe.
-const CUERPO = preload("res://presentacion/canouro_mandibula.res")
+const CUERPO = preload("res://presentacion/canouro_v2.res")
 const LIB = preload("res://presentacion/canouro_acciones.res")
 var actual := -1
 var usados := {}
@@ -57,6 +57,11 @@ func montar(c: Combate3D) -> void:
 		boca.name="Denticion"
 		boca.mesh=CUERPO.get_meta("denticion")
 		boca.skin=CUERPO.get_meta("dental")
+		var esmalte:=boca.mesh.surface_get_material(1).duplicate() as StandardMaterial3D
+		if esmalte:
+			esmalte.albedo_color=Color("dfd0ad")
+			esmalte.emission_energy_multiplier*=.28
+			boca.set_surface_override_material(1,esmalte)
 		pieza.add_child(boca)
 		boca.skeleton=boca.get_path_to(sk)
 		break

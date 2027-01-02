@@ -1,6 +1,5 @@
 extends Node3D
-## 25/12/2026 · «EL CANOURO EN LA CABAÑA» (Pablo: «que dé una sensación más de terror, con una cámara más cercana»). Ocho planos, unos 20 s, con Espacio se omite.
-## La idea: ella no lo sabe hasta el final; el jugador, sí. Láminas: docs/conceptos/bosque03_canouro/canouro_vigas/laminas.jpg. Sin voces: respiración, madera, latido y silencio.
+## El Canouro en la cabaña · 8 planos y un corte a negro. Espacio para omitir.
 ## La monta `escenas/puesto_leonardo.gd`, colgada de la sala de la casa (todas las coordenadas son locales de la sala: x este, y arriba, z sur).
 ##   preparar(...) → la escena corre sola → `terminada`. `cerrar()` deja la sala, la cámara y a la jugadora como estaban (vale a medias: omitir, seguro, salir del nivel).
 ## `poner(t)` coloca TODO lo visible en el segundo `t` (lo usan las capturas); los sonidos van aparte, en SONIDOS.
@@ -11,8 +10,8 @@ const Actor = preload("res://presentacion/canouro_actor.gd")
 const X := Vector3.RIGHT
 const Y := Vector3.UP
 const Z := Vector3.BACK
-## En qué segundo empieza cada plano: llama, techo, garras, presa, baja, cara a cara, fauces, negro, hogar, fin.
-const CORTES: Array = [0.0, 3.0, 6.0, 7.9, 9.9, 13.4, 17.0, 17.75, 18.9, 22.6]
+## Hoja, serrín, garra, ojos, nuca, mirada, rugido, negro, hogar.
+const CORTES: Array = [0.0, 2.5, 4.0, 5.5, 8.0, 11.5, 15.0, 15.62, 16.5, 20.0]
 const MARCA := Vector3(0.9, 0.0, -1.2)                            ## dónde está ella
 const VIGA_Z: float = 1.0                                         ## la viga del sur solo existe en la escena: de diario taparía la cámara
 const VIGA_ALTO: float = 3.0
@@ -24,17 +23,64 @@ const COLGADO: Array = [["BackLeg.L", X, 78], ["BackLeg.R", X, 66], ["BackLowerL
 const CUELLO: Array = [["Neck1", X, -22], ["Neck2", X, -24], ["Neck3", X, -20], ["Head", X, -10]]
 ## [segundo, sonido, desde ("ella" | "techo" | "hogar"), tono, dB]
 const SONIDOS: Array = [
-	[1.55, "siseo_apagado", "ella", -0.1, -12.0], [2.35, "siseo_apagado", "ella", 0.0, -5.0],
-	[3.5, "tronco_cruje", "techo", -0.25, -7.0], [4.5, "latido", "ella", 0.0, -12.0], [5.4, "latido", "ella", 0.0, -11.0],
-	[6.15, "tronco_cruje", "techo", -0.35, -2.0], [7.0, "tronco_cruje", "techo", 0.1, -5.0],
-	[8.2, "respiradero_sopla", "techo", -0.3, -12.0], [8.9, "latido", "ella", 0.0, -9.0], [9.6, "latido", "ella", 0.0, -8.0],
-	[10.2, "tronco_cruje", "techo", -0.3, -8.0], [11.3, "respiradero_sopla", "techo", -0.15, -7.0], [12.0, "latido", "ella", 0.0, -7.0], [12.7, "latido", "ella", 0.0, -6.0],
-	[14.0, "latido", "ella", 0.0, -5.0], [14.6, "respiradero_sopla", "techo", -0.45, -5.0], [14.9, "latido", "ella", 0.0, -4.0], [15.6, "latido", "ella", 0.0, -3.0], [16.1, "respiradero_sopla", "techo", -0.45, -3.0], [16.3, "latido", "ella", 0.0, -2.0],
-	[17.72, "golpe_sordo", "ella", -0.3, 0.0],
-	[19.0, "paso", "hogar", -0.3, -6.0], [19.6, "paso", "hogar", -0.3, -7.0], [20.4, "golpe_sordo", "hogar", -0.2, -5.0], [21.3, "siseo_apagado", "hogar", -0.1, -2.0]]
-const T_RUGIDO: float = 17.05
-const T_NOMBRE: float = 11.4                                      ## «Leonardo…»
-const T_MUERE: float = 21.3
+	[1.55,"siseo_apagado","ella",-0.1,-13.0], [2.32,"siseo_apagado","ella",0.0,-5.0],
+	[2.68,"tronco_cruje","techo",-0.15,-11.0], [4.1,"tronco_cruje","techo",-0.35,-2.0],
+	[4.94,"tronco_cruje","techo",0.05,-6.0], [6.8,"latido","ella",0.0,-10.0],
+	[7.65,"latido","ella",0.0,-9.0], [8.22,"tronco_cruje","techo",-0.3,-9.0],
+	[9.55,"latido","ella",0.0,-7.0], [10.33,"respiradero_sopla","ella",-0.38,-5.0],
+	[11.98,"latido","ella",0.0,-5.0], [12.49,"latido","ella",0.0,-4.0],
+	[12.78,"respiradero_sopla","ella",-0.4,-7.0], [15.59,"golpe_sordo","ella",-0.3,0.0],
+	[16.65,"paso","hogar",-0.3,-6.0], [17.12,"paso","hogar",-0.3,-7.0],
+	[17.61,"respiradero_sopla","hogar",-0.42,-3.0], [18.9,"siseo_apagado","hogar",-0.1,-2.0]]
+const T_RUGIDO := 15.0
+const T_NOMBRE := 8.45
+const T_MUERE := 18.9
+
+var mesa := Node3D.new()
+var fuego: MeshInstance3D
+var motas: Array[MeshInstance3D] = []
+
+func _detalle(m: Mesh, pos: Vector3, color: Color) -> MeshInstance3D:
+	var pieza := MeshInstance3D.new()
+	pieza.mesh = m
+	pieza.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	pieza.material_override = mat
+	mesa.add_child(pieza)
+	return pieza
+
+
+func _preparar_mesa(madera: Material) -> void:
+	add_child(mesa)
+	mesa.position = Vector3(0.9,0.68,-1.63)
+	var tablero := BoxMesh.new()
+	tablero.size = Vector3(1.55,0.07,0.56)
+	_detalle(tablero,Vector3.DOWN*0.036,Color.WHITE).material_override = madera
+	var hoja := PlaneMesh.new()
+	hoja.size = Vector2(0.32,0.41)
+	var papel := _detalle(hoja,Vector3.UP*0.002,Color("eed4a0"))
+	papel.rotation.y = -0.16
+	(papel.material_override as StandardMaterial3D).albedo_texture = preload("res://diario3d/papel_Leonardo.png")
+	for j in 24:
+		var astilla := BoxMesh.new()
+		astilla.size = Vector3(0.014+0.009*sin(j),0.004,0.005)
+		var mota := _detalle(astilla,Vector3(0.11*sin(j*2.7),0.006,0.12*cos(j*4.2)),Color("996034"))
+		mota.rotation.y = j*4.4
+		motas.append(mota)
+	var base := Vector3(0.22,0,-0.05)
+	for j in 3:
+		var c := CylinderMesh.new()
+		c.height = [0.014,0.14,0.023][j]
+		c.top_radius = [0.061,0.032,0.002][j]
+		c.bottom_radius = c.top_radius
+		_detalle(c,base+Y*float([0.007,0.083,0.163][j]),[Color("86562a"),Color("ffe1ad"),Color.BLACK][j])
+	fuego = _detalle(SphereMesh.new(),base+Y*0.186,Color("ffffbc"))
+	var luz := fuego.material_override as StandardMaterial3D
+	luz.emission_enabled = true
+	luz.emission = Color(1,0.42,0.06)
+	luz.emission_energy_multiplier = 6.0
+
 
 var t: float = -1.0
 var corriendo: bool = false
@@ -93,6 +139,8 @@ func preparar(p_sala: Node3D, p_cam: Camera3D, jug: Node3D, entorno: Environment
 	actor.set("tamano", Actor.Tamano.JEFE)
 	add_child(actor)
 	actor.call("montar")
+	_preparar_mesa(mat_viga)
+	_preparar_huida()
 	a_capa.call(self)
 	_luces()                                                      # después de cambiar de capa las mallas: al revés, Godot pierde la cuenta de qué ilumina cada una
 	_vestir_ella()
@@ -175,6 +223,132 @@ func _motas(n: int, vida: float, color: Color, tam: float, gravedad: Vector3, ca
 
 
 ## Durante la escena a ella la dibuja la luz (su material de juego casi no tiene sombra: a oscuras parecía recortada). Mismas texturas; se devuelve al cerrar.
+var cabeza_base := Quaternion.IDENTITY
+var postura_fijada := false
+var caras: Array[ShaderMaterial] = []
+var vapor := Node3D.new()
+var bruma := ShaderMaterial.new()
+var dientes: MeshInstance3D
+var piel_original: Shader
+
+# El atlas de jugadora_intermedia tiene la cara inclinada. Trabajar en sus ejes
+# permite separar párpado, iris y labio sin modificar la textura compartida.
+func _cara(tex: Texture2D) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	if not caras.is_empty():
+		mat.shader = caras[0].shader
+		mat.set_shader_parameter("piel", tex)
+		caras.append(mat)
+		return mat
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D piel : source_color, filter_linear_mipmap_anisotropic;
+uniform float alarma = 0.0;
+uniform float aire = 0.0;
+void fragment(){
+	vec2 p = UV * 2048.0;
+	vec2 x = vec2(0.947,0.321);
+	vec2 y = vec2(-x.y,x.x);
+	vec2 ojo = p - (p.x < 1250.0 ? vec2(1201.,1883.) : vec2(1337.,1937.));
+	vec2 q = vec2(dot(ojo,x), dot(ojo,y));
+	float zona = 1.0-smoothstep(0.62,1.,length(q/vec2(48.,46.)));
+	float iris = 1.0-smoothstep(11.,23.,length(q));
+	vec2 uv = p + alarma*zona*(y*(3.3-0.38*q.y) + iris*(q.x*x+q.y*y)*0.20);
+	vec2 boca = p-vec2(1248.,1983.);
+	vec2 b = vec2(dot(boca,x),dot(boca,y));
+	float labio = 1.0-smoothstep(0.68,1.,length(b/vec2(39.,18.)));
+	uv -= y*labio*alarma*clamp(b.y*0.52,-5.,5.);
+	vec3 col = texture(piel,uv/2048.).rgb;
+	float apertura = alarma*(14.5+aire*2.7);
+	float d = length(b/vec2(19.,max(0.4,apertura)));
+	col = mix(col,vec3(0.065,0.012,0.016)+vec3(0.17,0.032,0.027)*smoothstep(0.2,0.9,b.y/max(1.,apertura)),(1.-smoothstep(.76,1.08,d))*smoothstep(0.,0.3,alarma));
+	ALBEDO = col;
+	ROUGHNESS = 0.82;
+	EMISSION = alarma*vec3(.62,.85,1.)*(1.-smoothstep(1.0,3.8,length(q-vec2(-4.,-9.))));
+}
+"""
+	mat.shader = sh
+	mat.set_shader_parameter("piel", tex)
+	caras.append(mat)
+	return mat
+
+
+# Ruido continuo en coordenadas del mundo. La misma función recorta la silueta
+# y dibuja los velos. El tiempo procede del plano para poder repetir una toma.
+const RUIDO := """
+float ruido(vec2 p){
+	vec2 i=floor(p), f=fract(p);
+	f=f*f*(3.-2.*f);
+	vec4 a=fract(sin(dot(i,vec2(17.31,57.73))+vec4(0.,17.31,57.73,75.04))*4375.21);
+	return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
+}
+float nube(vec2 p){
+	return .50*ruido(p)+.28*ruido(p*2.08)+.15*ruido(p*4.2)+.07*ruido(p*8.6);
+}
+"""
+
+func _preparar_huida() -> void:
+	add_child(vapor)
+	dientes = actor.find_child("Denticion",true,false) as MeshInstance3D
+	var piel: ShaderMaterial = actor.get("piel")
+	piel_original = piel.shader
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float segundo;
+varying float fase;
+void vertex(){ fase=MODEL_MATRIX[3].x*0.46+MODEL_MATRIX[3].z*0.17; }
+""" + RUIDO + """
+void fragment(){
+	vec2 p = UV-0.5;
+	float t = segundo;
+	vec2 r = p*3.8+vec2(5.3*fase+t*.53,t*.67);
+	float n = nube(r+vec2(ruido(r+t*.32),ruido(r*1.6-t*.41))*1.65);
+	float a = 1.-smoothstep(.07,.49,length(p)+.23*(.5-n));
+	ALBEDO=mix(vec3(.029,.053,.098),vec3(.25,.43,.58),smoothstep(.28,.91,n));
+	ALPHA = a*smoothstep(.22,.74,n)*.33;
+}
+"""
+	bruma.shader = sh
+	for i in 16:
+		var velo := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(1.5+0.33*sin(i),1.0+0.22*cos(i))
+		velo.mesh = q
+		velo.material_override = bruma
+		velo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		vapor.add_child(velo)
+
+
+func _huida(s: float) -> void:
+	var piel: ShaderMaterial = actor.get("piel")
+	if piel.shader == piel_original:
+		var sh := Shader.new()
+		sh.code = piel_original.code.replace("void fragment() {", RUIDO + """
+uniform float fuga;
+void fragment() {
+	vec2 r = vec2(mundo.x*.8+mundo.z,mundo.y)*3.2;
+	float h = nube(r+vec2(fuga*.57,-fuga*.86)+ruido(r*1.7));
+	float borde = h + .14*clamp(mundo.y,0.,2.) - fuga;
+	if (borde < 0.) {discard;}
+""").replace("ROUGHNESS = 0.6;", "ROUGHNESS = 0.6; ALBEDO += vec3(.16,.29,.43)*(1.-smoothstep(.0,.18,borde));").replace("EMISSION = ojo","EMISSION = vec3(.12,.25,.38)*(1.-smoothstep(.0,.12,borde)) + ojo")
+		piel.shader = sh
+	piel.set_shader_parameter("fuga",1.38*_s(0.34,2.1,s))
+	bruma.set_shader_parameter("segundo",s)
+	for i in vapor.get_child_count():
+		var velo := vapor.get_child(i) as MeshInstance3D
+		var f := float(i)/16.0
+		var a := _s(0.26+f*0.89,2.03+f*1.06,s)
+		var cola := Vector3(-1.06+0.65*sin(i*7.7),0.66+0.48*cos(i*4.3),-0.22-1.42*f)
+		velo.position = cola.lerp(Vector3(-1.7,0.33,-2.62),a)
+		velo.position.y += sin(a*PI)*(0.32+0.19*sin(i+3.*a))
+		velo.rotation = Vector3(0,0.43,0.31*sin(i*2.4+s))
+		velo.scale = Vector3.ONE*maxf(0.001,(0.2+0.94*sin(a*PI))*(1.-_s(0.8,1.,a)))
+		velo.transparency = 1.-_s(0.,0.34,a)*(1.-_s(.64,1.,a))
+
+
 func _vestir_ella() -> void:
 	for n in _pj.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
@@ -197,7 +371,10 @@ func _vestir_ella() -> void:
 			n2.roughness = 0.85
 			n2.cull_mode = BaseMaterial3D.CULL_DISABLED if (m as ShaderMaterial).shader.code.contains("cull_disabled") else BaseMaterial3D.CULL_BACK
 			_ropa.append([mi, i, mi.get_surface_override_material(i), null])
-			mi.set_surface_override_material(i, n2)
+			if tex != null and m.get_shader_parameter("rostro_elfa") == true:
+				mi.set_surface_override_material(i, _cara(tex))
+			else:
+				mi.set_surface_override_material(i, n2)
 		mi.material_override = null
 
 
@@ -227,6 +404,8 @@ func _montar_hud() -> void:
 func empezar() -> void:
 	corriendo = true
 	t = 0.0
+	if OS.get_cmdline_user_args().has("grabar"):
+		print("VIGAS_IN ", Engine.get_frames_drawn(), " caras ", caras.size(), " modelo ", _pj.get("id"))
 	poner(0.0)
 
 
@@ -319,7 +498,7 @@ func poner(seg: float) -> void:
 	for l in _apagadas:
 		(l as Light3D).light_energy = 0.0
 	_ent.ambient_light_color = Color(0.42, 0.44, 0.52)
-	_ent.ambient_light_energy = 0.10
+	_ent.ambient_light_energy = 0.24
 	var llama: float = 0.92 + 0.10 * sin(seg * 11.0) * sin(seg * 4.3) + 0.05 * sin(seg * 23.0)
 	_hogar.light_energy = 2.4 * llama
 	_luna.light_energy = 1.2
@@ -331,7 +510,17 @@ func poner(seg: float) -> void:
 	_aliento.visible = i == 5
 	_pavesas.emitting = false
 	_viga.visible = true
-	actor.visible = i != 0
+	if i != 5 and postura_fijada:
+		_soltar_cabeza()
+	vapor.visible = i == 8
+	if dientes != null:
+		dientes.visible = i != 8
+	if i != 8 and actor.get("piel").shader != piel_original:
+		actor.get("piel").shader = piel_original
+	for mat in caras:
+		mat.set_shader_parameter("alarma",0.0)
+	mesa.visible = i <= 1
+	actor.visible = i >= 2
 	actor.call("ojos", 1.0)
 	actor.call("claridad", 0.42)
 	_negro.color.a = 0.0
@@ -347,22 +536,43 @@ func _plano_1(s: float, u: float, _ll: float) -> void:
 	_hogar.light_energy *= 0.32
 	_luna.light_energy = 0.12
 	_negro.color.a = 1.0 - _s(0.0, 0.5, s)
-	_mirar(Vector3(1.62, 0.95, -2.25).lerp(Vector3(1.48, 0.94, -2.08), u), Vector3(0.84, 0.90, -1.15), 27.0, 0.0, 1.5, 0.12)
+	_vela.position = Vector3(1.12,0.91,-1.68)
+	_vela.light_energy *= 0.32
+	fuego.visible = vive > 0.02
+	fuego.scale = Vector3(0.025,0.029,0.025)*maxf(0.01,vive)
+	fuego.rotation.z = 0.15*sin(s*13.0)+0.6*_s(1.9,2.4,s)
+	for m in motas:
+		m.visible = false
+	_mirar(Vector3(1.12,1.05,-2.39+0.09*u),Vector3(0.95,0.825,-1.36),28.0,0.0,1.34)
 
 
-## 2 · EL TECHO RESPIRA: cae polvo; detrás de ella, en lo negro, se abren dos ojos.
 func _plano_2(s: float, u: float, ll: float) -> void:
+	_ella("Idle",2.5+s,180.0)
+	fuego.visible = false
+	_hogar.light_energy = 0.65*ll
+	_apoyo.position = Vector3(0.58,1.32,-1.42)
+	_apoyo.light_color = Color(0.53,0.69,1.0)
+	_apoyo.light_energy = 0.52
+	for j in motas.size():
+		var a := clampf((s-0.18-j*0.033)/0.38,0.0,1.0)
+		motas[j].visible = a > 0.0
+		motas[j].position.y = 0.006+0.46*(1.0-a*a)
+	_mirar(Vector3(0.79,1.04,-2.04+0.05*u),Vector3(0.96,0.71,-1.64),27.0,0.0,0.59)
+
+
+## 4 · EL TECHO RESPIRA: cae polvo; detrás de ella, en lo negro, se abren dos ojos.
+func _plano_4(s: float, u: float, ll: float) -> void:
 	_ella("Idle", 3.0 + s * 0.6, 180.0)
-	_hogar.light_energy = 0.75 * ll
+	_hogar.light_energy = 1.25 * ll
 	_luna.light_energy = 0.10
 	_polvo.position = Vector3(0.75, 2.9, -0.45)
 	_polvo.emitting = s > 0.4 and s < 1.9
 	actor.call("postura", "C13", 0.45 + 0.05 * sin(s * 1.5), [["Head", X, 14.0], ["Head", Z, -10.0 * _s(1.9, 2.8, s)]])
-	actor.call("colocar", "Head", Vector3(0.14, 2.48 - 0.12 * u, 0.55 - 0.08 * u), 180.0, 12.0)
-	actor.call("claridad", 0.03 + 0.24 * _s(1.5, 2.9, s))         # primero solo negro; luego los ojos; el cuerpo, apenas
+	actor.call("colocar", "Head", Vector3(1.65, 2.48 - 0.12 * u, 0.55 - 0.08 * u), 180.0, 12.0)
+	actor.call("claridad", 0.03 + 0.075 * _s(1.5, 2.9, s))         # primero solo negro; luego los ojos; el cuerpo, apenas
 	var guino: float = 1.0 - _s(2.15, 2.22, s) * (1.0 - _s(2.26, 2.36, s))
-	actor.call("ojos", _s(1.35, 1.75, s) * guino)
-	_mirar(Vector3(1.25, 0.66, -2.45), Vector3(0.66, 1.42, -0.2), 46.0 - 3.0 * u)
+	actor.call("ojos", _s(0.85, 1.35, s) * guino)
+	_mirar(Vector3(1.25, 0.66, -2.45), Vector3(1.18, 1.48, -0.2), 43.0 - 3.0 * u)
 
 
 ## 3 · LAS GARRAS: se cierran sobre la viga, la madera cede.
@@ -382,16 +592,6 @@ func _plano_3(s: float, u: float, ll: float) -> void:
 	_mirar(Vector3(0.85 + temblor * sin(s * 70.0), 3.42 + temblor * sin(s * 91.0), -0.25 + 0.10 * u), Vector3(0.30, 3.20, 0.95), 31.0)
 
 
-## 4 · LA PRESA: desde encima del animal; ella, pequeña y de espaldas.
-func _plano_4(s: float, u: float, ll: float) -> void:
-	_ella("Idle", 1.0 + s, 180.0)
-	_hogar.light_energy = 3.0 * ll
-	_luna.light_energy = 0.9
-	actor.call("postura", "C13", 0.42 + 0.10 * u, [["Head", X, 10.0], ["Neck1", X, 7.0 * u]])
-	actor.call("colocar", "Head", Vector3(0.55, 3.0 - 0.10 * u, 0.35 - 0.15 * u), 180.0, 25.0 + 4.0 * u)
-	_mirar(Vector3(1.35, 3.95, 1.25).lerp(Vector3(1.30, 3.80, 1.05), u), Vector3(0.74, 0.65, -1.2), 40.0)
-
-
 func _colgar(extra: Array, cuello: float, seg: float) -> void:
 	actor.call("postura", "C01", 0.5 + 0.06 * sin(seg * 2.1), COLGADO + [["Tail2", Z, 9.0 * sin(seg * 1.3)], ["Tail5", Z, 14.0 * sin(seg * 1.3 - 0.8)]])
 	actor.call("girar", CUELLO, cuello)
@@ -401,35 +601,53 @@ func _colgar(extra: Array, cuello: float, seg: float) -> void:
 ## 5 · BAJA LA CABEZA: se descuelga por detrás de ella, boca abajo, sin prisa.
 func _plano_5(s: float, u: float, ll: float) -> void:
 	_ella("Idle", 2.0 + minf(s, 2.4) * 0.5, 180.0)
-	_hogar.light_energy = 2.0 * ll
+	_hogar.light_energy = 0.85 * ll
 	_luna.light_energy = 1.9
 	var k: float = 0.55 * _s(0.0, 1.5, s) + 0.45 * _s(1.7, 3.3, s)      # baja, se para, y sigue
 	_colgar([["Neck1", Z, 5.0 * sin(s * 1.1)], ["Head", Z, -16.0 * _s(1.4, 2.6, s)]], 0.55 + 0.45 * k, s)
-	actor.call("colocar", "BackLowerLeg.L", Vector3(0.45, 4.75 - 1.45 * k, 1.0 - 0.15 * k), 180.0, 86.0)
-	_polvo.position = Vector3(0.5, 2.9, 0.95)
-	_polvo.emitting = s < 0.9
-	_mirar(Vector3(1.9, 0.75, -2.3).lerp(Vector3(1.72, 0.78, -2.12), u), Vector3(0.58, 1.38, 0.0), 46.0)
+	actor.call("colocar", "Head", Vector3(0.91,1.93-0.91*k,0.16-0.45*k),180.0,86.0)
+	_aliento.visible = true
+	_aliento.position = Vector3(0.92,0.90,-0.98)
+	_aliento.emitting = s > 2.25
+	_mirar(Vector3(2.18,0.99,-1.09),Vector3(0.9,1.10-0.18*k,-0.96),29.0-6.0*u)
 
 
 ## 6 · CARA A CARA: ella se vuelve y lo tiene a un palmo. Respira, ladea la cabeza, enseña los dientes.
 func _plano_6(s: float, u: float, ll: float) -> void:
-	var vuelta: float = _s(0.25, 1.0, s)
-	if s < 0.8:
-		_ella("Idle", 3.2, 180.0 + 180.0 * vuelta)
-	else:
-		_ella("kim_asustarse", (s - 0.8) * 0.55, 180.0 + 180.0 * vuelta)
-	_hogar.light_energy = 2.3 * ll
-	_luna.light_energy = 2.4
-	var resp: float = sin(maxf(s - 0.9, 0.0) * 4.2)
-	_colgar([["Torso3", X, 2.0 * resp], ["Head", Z, 22.0 * _s(1.3, 2.6, s)], ["Jaw", X, 11.0 * _s(2.5, 3.5, s)]], 1.0, s)
-	actor.call("colocar", "Head", Vector3(0.9, 1.10 + 0.012 * resp, 0.10 - 0.40 * _s(0.4, 3.2, s)), 180.0, 86.0)
-	_aliento.position = actor.call("punto_de", "Head") + Vector3(0.0, -0.18, -0.42)
-	_aliento.emitting = s > 1.0 and resp > 0.0
-	_apoyo.light_color = Color(0.72, 0.86, 1.0)                   # lo que alumbran los ojos: a ella le da en la cara
-	_apoyo.position = Vector3(1.15, 1.10, -0.86)
-	_apoyo.light_energy = 0.22 * vuelta
-	actor.call("claridad", 0.34)
-	_mirar(Vector3(2.75, 0.84, -0.70).lerp(Vector3(2.35, 0.88, -0.92), _s(0.0, 1.0, u)), Vector3(0.9, 0.98, -0.54).lerp(Vector3(0.9, 0.98, -0.86), _s(0.0, 0.8, u)), 33.0)
+	# El giro pasa por cámara. Al descubrirlo se echa atrás y contiene el aire.
+	var vuelta := _s(0.06,0.68,s)
+	var susto := _s(0.36,0.53,s)
+	var salto := _s(0.45,0.64,s)-0.58*_s(0.68,1.14,s)
+	var temblor := sin(39.*s)*exp(-maxf(s-0.62,0.)*2.5)*susto
+	var aire := sin(maxf(s-0.66,0.)*4.8)
+	var giro := 180.0-148.0*vuelta-17.*_s(0.7,1.5,s)
+	_ella("Idle",3.2+0.17*s,giro)
+	_pj.global_position += Vector3(0.,0.032*salto+0.003*aire,-0.074*salto+0.003*temblor)
+	var sk := _pj.call("_esqueleto") as Skeleton3D
+	var cabeza := sk.find_bone("mixamorig_Head")
+	if cabeza >= 0:
+		if not postura_fijada:
+			cabeza_base = sk.get_bone_pose_rotation(cabeza)
+			postura_fijada = true
+		var ang := deg_to_rad(-9.*salto-5.*susto+1.3*temblor)
+		sk.set_bone_pose_rotation(cabeza,cabeza_base*Quaternion(X,ang))
+	for mat in caras:
+		mat.set_shader_parameter("alarma",susto*(1.-0.13*_s(1.1,2.3,s)))
+		mat.set_shader_parameter("aire",aire)
+	_hogar.light_energy = 0.38*ll
+	_luna.light_energy = 1.6
+	var resp := sin(s*3.5)
+	_colgar([["Torso3",X,1.2*resp],["Head",Z,-16.+24.*_s(.1,2.8,s)],["Jaw",X,10.*_s(2.6,3.46,s)]],1.,s)
+	actor.call("colocar","Head",Vector3(.90,1.022+.008*resp-.098*_s(.24,1.08,s),-.251-.054*_s(.66,3.3,s)),180.,86.-4.*_s(.24,1.08,s))
+	_aliento.position = Vector3(.94,.91,-1.00)
+	_aliento.emitting = s > 1.32 and s < 1.86
+	_apoyo.light_color = Color(.65,.81,1.)
+	_apoyo.position = Vector3(1.26,1.10,-.86)
+	_apoyo.light_energy = .12+.13*susto
+	actor.call("claridad",.32)
+	var avance := _s(.28,.83,s)
+	var centro := Vector3(.9,.90+.012*salto-.017*avance,-1.085+.073*avance)
+	_mirar(Vector3(2.12,.92,-.94),centro,20.5-5.6*avance-.60*u,temblor*.53,1.46,.12)
 
 
 ## 7 · LAS FAUCES: a la cámara. Medio segundo.
@@ -442,9 +660,9 @@ func _plano_7(s: float, _u: float, ll: float) -> void:
 	var a: float = _s(0.0, 0.20, s)
 	var g: float = _s(0.18, 0.62, s)
 	_colgar([["Head", X, -14.0 * a], ["Jaw", X, 40.0 * a]], 1.0, s)
-	actor.call("colocar", "Head", Vector3(0.9, 1.05 + 0.03 * g, -0.40 - 0.62 * g * g), 180.0, 86.0)
+	actor.call("colocar", "Head", Vector3(0.9, 1.05 + 0.03 * g, -0.31 - 0.54 * g * g), 180.0, 86.0)
 	var tiembla: float = 0.02 * a
-	_mirar(Vector3(0.97 + tiembla * sin(s * 83.0), 1.0 + tiembla * sin(s * 97.0), -1.75), Vector3(0.88, 1.10, -0.5), 42.0, 6.0 + 5.0 * a)
+	_mirar(Vector3(0.97 + tiembla * sin(s * 83.0), 1.0 + tiembla * sin(s * 97.0), -1.75), Vector3(0.88, 1.10, -0.5), 33.0, 6.0 + 5.0 * a)
 
 
 ## 8 · NEGRO. Solo el silencio después del golpe.
@@ -458,18 +676,19 @@ func _plano_8(_s1: float, _u: float, _ll: float) -> void:
 func _plano_9(s: float, u: float, ll: float) -> void:
 	_ella("Idle", 0.0, 180.0, false)
 	var muere: float = _s(2.35, 2.75, s)
-	_hogar.light_energy = 2.6 * ll * (1.0 - muere)
+	_hogar.light_energy = 1.48 * ll * (1.0 - muere)
 	_luna.light_energy = 0.55
 	_viga.visible = false
 	var k: float = _s(0.9, 2.3, s)
 	actor.call("postura", "C10", s * 1.1, [["Neck1", X, 25.0 + 10.0 * k], ["Tail1", X, 12.0 - 30.0 * k]])
-	var p: Vector3 = Vector3(-1.35, 1.0, -1.25).lerp(Vector3(-1.5, 0.85, -2.1), _s(0.0, 1.0, s)).lerp(Vector3(-1.7, -2.9, -2.75), k * k)
+	var p: Vector3 = Vector3(-1.35, 1.0, -1.25).lerp(Vector3(-1.5, 0.85, -2.1), _s(0.0, 1.0, s)).lerp(Vector3(-1.7, -0.5, -2.75), k * k)
 	actor.call("colocar", "Head", p, 172.0, 6.0 + 66.0 * _s(0.8, 1.7, s))
-	actor.visible = s < 2.5
+	actor.visible = s < 2.09
+	_huida(s)
 	_pavesas.position = Vector3(-1.7, 0.4, -2.55)
 	_pavesas.emitting = s > 1.1 and s < 2.4
-	_negro.color.a = _s(3.7 - NEGRO_FIN_S, 3.65, s) + (1.0 - _s(0.0, 0.25, s))
-	_mirar(Vector3(0.35, 0.28, 1.3).lerp(Vector3(0.10, 0.28, 0.95), u), Vector3(-1.35, 0.92, -2.2), 42.0)
+	_negro.color.a = _s(3.5 - NEGRO_FIN_S, 3.48, s) + (1.0 - _s(0.0, 0.25, s))
+	_mirar(Vector3(0.35, 0.37, 1.94).lerp(Vector3(0.10, 0.32, 1.12), u), Vector3(-1.35, 0.82, -2.1), 34.0)
 
 
 func _poner_hud(seg: float) -> void:
@@ -483,16 +702,25 @@ func _poner_hud(seg: float) -> void:
 	_rotulo.position = Vector2(0.0, v.y - alto + maxf((alto - 44.0) * 0.5, -60.0))
 	_rotulo.modulate.a = _s(T_NOMBRE, T_NOMBRE + 0.6, seg) * (1.0 - _s(T_NOMBRE + 1.5, T_NOMBRE + 1.95, seg))
 	_pista.position = Vector2(34.0, v.y - alto + maxf((alto - 26.0) * 0.5, -30.0))
-	_pista.modulate.a = 0.55
+	_pista.modulate.a = 0.0 if OS.get_cmdline_user_args().has("grabar") else 0.55
 
 
 # ---------------------------------------------------------------------------------------------------------------------- cerrar
 
 ## Deja todo como estaba. La jugadora vuelve a su sitio; las luces de la sala, con la energía de antes (quien la montó decide después cuáles se quedan apagadas).
+func _soltar_cabeza() -> void:
+	if postura_fijada and is_instance_valid(_pj):
+		var sk := _pj.call("_esqueleto") as Skeleton3D
+		if is_instance_valid(sk):
+			sk.set_bone_pose_rotation(sk.find_bone("mixamorig_Head"),cabeza_base)
+	postura_fijada = false
+
+
 func cerrar() -> void:
 	if _cerrada or _antes.is_empty():
 		return
 	_cerrada = true
+	_soltar_cabeza()
 	corriendo = false
 	if is_instance_valid(cam):
 		cam.global_transform = _antes["cam"]
@@ -532,3 +760,4 @@ func cerrar() -> void:
 
 func _exit_tree() -> void:
 	cerrar()
+
