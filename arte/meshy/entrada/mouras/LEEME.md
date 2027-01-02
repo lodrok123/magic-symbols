@@ -82,11 +82,10 @@ Pablo: «Ok, créalo y prepara una revisión parecida a los conceptos para valid
 - **Sin montar: los 13 objetos de mano** (cesta, hoz, pandereta, martillos, planos, escuadra, cayado, huso, ovillo, libro, farol,
   catalejo). Están generados y partidos; falta decidir cómo se llevan (en la mano, al cinto).
 - **La revisión:** `docs/capturas/vecinos/mouras_revision/<oficio>.jpg` (arriba el concepto, abajo lo mismo en el juego) y
-  `00_todas.jpg`. El veredicto de cada pieza, en `revision.json`: 45 puestas sin más, 7 puestas con arreglo, 11 con un defecto a la
-  vista, 2 a repetir (vestido de la maestra y de la minera: el frente salió mezclado) y 13 sin montar.
-- **Defectos que quedan** (están en `revision.json`): la capa de la custodia es menor que la del concepto; capa de la cazadora y falda
-  de la orfebre con tela ajena a los lados; mantón de la hilandera con una mancha de cuadros; mandil de la herrera y delantal de la
-  hilandera dejan asomar la falda; bombachos (cantera, minera) dejan ver piel tras la rodilla; estola de la maestra arrugada al cuello.
+  `00_todas.jpg`. OJO: el veredicto que llevan impreso esas láminas (45 piezas «puestas») era demasiado benévolo y NO vale.
+- **Revisión por secciones (la que vale):** Pablo no vio ninguno bien. Trece revisores, uno por oficio, con tableros de
+  referencia | juego (`docs/capturas/vecinos/mouras_revision/secciones/`): nota media 3,2 sobre 10; fidelidad de las piezas 5,8 y
+  puestas en el juego 3,3. Causas y pieza a pieza en `revision_agentes/RESUMEN.md`; notas en `revision.json`. **Ningún oficio pasa.**
 - **No comprobado:** andando (todo se vio en la pose de reposo); sobre las otras siluetas (en la GRUESA la ropa de capas se descoloca:
   constructora, hilandera y orfebre se fotografiaron sobre el cuerpo de serie); con otros peinados (peineta y horquilla están puestas
   para la cabeza de su concepto).

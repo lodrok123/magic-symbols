@@ -1,0 +1,31 @@
+# agricultora
+**Nota global (0-10):** 3 — De espaldas se reconoce (blusa crema, falda verde con cenefa); de frente no: el delantal envuelve toda la falda y el personaje parece llevar un vestido blanco, sin cinturón y con zapatones abiertos por el talón.
+
+## Secciones
+- **cuello y hombros** — Referencia: escote cuadrado con muesca, ribete dorado, clavícula a la vista. Juego: cuello ancho y alto sin borde definido, hueco relleno de crema plano, parche triangular marrón rojizo en su hombro izquierdo. Fallos: parche rojizo (GRAVE, TEXTURA: tela de otra pieza, ya está en el modelo generado); escote ilegible (MEDIO, PIEZA/ENCAJE; no distingo si es interior de malla o piel tapada).
+- **mangas y brazos** — Referencia: farol hasta el codo con puño marcado y rama dorada nítida. Juego: farol más corto (acaba sobre el codo), puño casi sin leer, rama fina, verdosa y estirada. Fallos: bordado emborronado en el lateral (MEDIO, TEXTURA); manga corta (LEVE, TAMAÑO/POSICIÓN); moteado negro en la manga derecha por detrás (MEDIO, TEXTURA).
+- **torso** — Referencia: lino crudo cálido, bordado en V pequeño, blusa recogida en la cintura. Juego: casi blanco y quemado, bordado más ancho y apagado, un hilo suelto flotando delante del pecho (perfil). Fallos: tono blanco en vez de crudo (MEDIO, TEXTURA); hilo flotante (LEVE, ENCAJE); pecho más voluminoso (LEVE, CUERPO).
+- **cintura y cinto** — Referencia: cinturilla verde y cinturón de cuero con hebilla dorada y tira colgante. Juego: no hay cinturón; rollo crema grueso del delantal y, encima, un hueco dentado con jirones grises entre blusa y delantal. Fallos: cinturón ausente (GRAVE, FALTA: no está entre las seis piezas); hueco rasgado (GRAVE, ENCAJE); cinturilla del delantal demasiado gruesa (MEDIO, PIEZA).
+- **falda o piernas** — Referencia: falda verde oliva plisada, visible a ambos lados de un delantal estrecho (un tercio del frente). Juego: de frente solo asoma una tira verde abajo; el delantal la tapa de lado a lado y hasta más abajo de la cenefa. Fallos: delantal como sobrefalda (GRAVE, PIEZA: se generó como tubo cerrado, más TAMAÑO/POSICIÓN); su espiga central sale gigante y estirada (MEDIO, TAMAÑO/POSICIÓN).
+- **bajo y calzado** — Referencia: cenefa dorada completa, enagua de encaje festoneado, botines de caña. Juego: cenefa tapada de frente, enagua en jirones rectos con filo rojizo, tobillos desnudos, zapatos bajos enormes y abiertos en abanico, con el talón de piel saliendo por detrás y por el arco. Fallos: zapatos sobredimensionados y girados (GRAVE, TAMAÑO/POSICIÓN); pie que atraviesa talón y suela (GRAVE, ENCAJE); enagua sin festón (MEDIO, PIEZA); zapato bajo en vez de botín (MEDIO, PIEZA: el recorte de la lámina ya es zapato bajo y contradice a la figura).
+- **espalda (entera)** — Referencia: blusa lisa con motivo pequeño en la nuca, cinturón marrón, falda limpia. Juego: bordado grande de escote repetido en la espalda, restos rojizos y grises en nuca y sisa derecha, banda crema en vez de cinturón; falda y cenefa correctas. Fallos: restos de la textura marrón (GRAVE, TEXTURA); bordes del delantal asomando a ambos lados, uno de ellos un panel marrón (GRAVE, PIEZA/ENCAJE); brazo izquierdo recortado en dientes contra la falda (MEDIO, ENCAJE).
+- **perfil y volumen** — Referencia: campana simétrica, delantal plano pegado al frente. Juego: delantal que avanza como segunda falda, falda desplazada hacia atrás, parche verde poligonal donde la falda perfora el delantal. Fallos: volumen delantero falso (GRAVE, PIEZA); perforación (GRAVE, ENCAJE).
+- **textura y color (nitidez, dibujo, tono)** — Referencia: lino crudo con trama, dorado nítido, verde oliva cálido. Juego: blusa y delantal blanquecinos y brillantes, rayones en los costados del delantal, greca simplificada a onda; falda algo más fría y cenefa borrosa pero legible. Fallos: rayones y manchas marrones (GRAVE, TEXTURA); tono lavado (MEDIO, TEXTURA); festones de encaje perdidos en delantal y enagua (MEDIO, PIEZA).
+- **accesorios** — Referencia: cinturón con hebilla, anillas doradas en las trenzas, cesta y hoz. Juego: cinturón y anillas ausentes (GRAVE y LEVE, FALTA; las anillas dependen del peinado, que no juzgo). Cesta y hoz: solo como pieza suelta, ver tabla.
+
+## Pieza a pieza
+| pieza | fidelidad al recorte | puesta en el juego | lo peor |
+|---|---|---|---|
+| blusa | 5 — forma bien; gris en vez de crudo, parche rojizo; espalda entera marrón rojiza, incoherente | 4 | Restos de tela marrón en cuello, sisa y nuca, y bordado de escote duplicado detrás. |
+| falda | 7 — forma y cenefa bien; verde más oscuro, enagua sin festón, interior rojo; espalda coherente | 6 | De frente casi no se ve y la enagua es un jirón con filo rojizo. |
+| delantal | 3 — tubo largo y cerrado en vez de paño estrecho; sin festón; espalda marrón, incoherente | 2 | Envuelve toda la falda y convierte el traje en un vestido blanco. |
+| zapatos | 6 — fiel al recorte, más oscuro, parches cuadrados en la puntera; espalda lisa y coherente | 2 | Enormes, abiertos en abanico y con el talón atravesándolos. |
+| cesta | 6 — mimbre bien; más oscura y ancha, zanahorias apagadas, bulto verde extra; espalda coherente | sin montar | Pierde el naranja vivo y gana una hortaliza que no existe. |
+| hoz | 6 — grabado de laurel presente; hoja más ancha y latón mate en vez de oro; espalda coherente | sin montar | Hoja pesada y sin brillo dorado. |
+
+## Los cinco arreglos que más mejorarían este personaje
+1. REHACER el delantal como paño plano y estrecho (un tercio del frente, acabado por encima de la cenefa, con festón y sin cara trasera marrón).
+2. Añadir el cinturón de cuero con hebilla y tira colgante: REHACER como pieza nueva, porque hoy no existe; de paso tapa el hueco de la cintura.
+3. RECOLOCAR y REENCAJAR los zapatos (reducir escala, puntas al frente, talón cerrado); si el director quiere los botines de la figura, REHACER.
+4. RETEXTURIZAR la blusa: quitar el rojizo de cuello, sisa y espalda, bajar el blanco a lino crudo, limpiar el moteado y dejar detrás solo el motivo pequeño de la nuca.
+5. REENCAJAR falda y enagua: centrar la campana, cerrar la perforación del costado y el recorte del brazo, y RETEXTURIZAR el bajo de la enagua con festón y sin filo rojo.

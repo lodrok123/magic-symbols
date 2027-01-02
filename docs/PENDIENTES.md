@@ -304,12 +304,13 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 - [ ] **De las cabezas de mujer queda** (`arte/meshy/entrada/cabezas_mujer/LEEME.md`): que Pablo diga si el tamaño le vale (son más pequeñas
   que la de la jugadora); mechas de color carne al teñir de oscuro la 04, la 06 y la 08; adornos dorados que se tiñen con el pelo; el pelo
   largo cortado al hombro.
-- [ ] **Vestuario de las mouras (trece oficios, 78 piezas):** generadas las seis láminas con `meshy-t3` (saldo 278) y puestas en el
-  juego 65 prendas (`<oficio>_<pieza>_int`; `herramientas/rig/kit_mouras_mujer.json`, `instalar_kit.py`). Revisión para Pablo, con el
-  formato de sus conceptos: `docs/capturas/vecinos/mouras_revision/`; veredicto por pieza en `arte/meshy/entrada/mouras/revision.json`.
-  FALTA: que Pablo valide; repetir el vestido de la maestra y el de la minera (frente mezclado; 20 créditos, con su visto bueno) y, si
-  quiere, las once piezas con defecto a la vista; montar los 13 objetos de mano; dar de alta los trece oficios en `vecinos.json`;
-  verlo andando; la silueta gruesa descoloca la ropa de capas; el cuerpo de ella no tiene zonas de piel que apagar bajo la ropa.
+- [ ] **Vestuario de las mouras (trece oficios, 78 piezas): NO VALE TAL COMO ESTÁ.** Generadas las seis láminas (saldo 278) y puestas 65
+  prendas, pero Pablo no ve ninguno bien y la revisión por secciones lo confirma: 3,2 sobre 10 de media
+  (`arte/meshy/entrada/mouras/revision_agentes/RESUMEN.md`, tableros en `docs/capturas/vecinos/mouras_revision/secciones/`). FALTA, por
+  este orden: que Pablo elija cómo seguir (piloto con un oficio antes de tocar los trece); rehacer la colocación (calzado a la pierna y
+  pie oculto, orden de capas, capas y mantones a su tamaño, rígidos a escala); volver a generar lo que salió mezclado (22 espaldas
+  incoherentes, 12 piezas irreconocibles) con menos piezas por lámina; decidir las piezas que las figuras llevan y no tienen recorte
+  (cinturones, mangas, vendas). Después: objetos de mano, alta en `vecinos.json`, verlo andando.
 - [x] **Siluetas de mujer y paleta de piel** (1/1/2027, noche): voluptuosa, rellena, gruesa, robusta y delgada, sacadas del cuerpo de ella
   al cargar (`nucleo/datos/siluetas.json`); las caras gruesas (02, 07, 10) piden la gruesa. Diez tonos de piel, seis medidos en las láminas.
 - [ ] **De las siluetas queda:** que Pablo las dé por buenas o diga cuánto más o menos (`docs/capturas/vecinos/siluetas.png`; se tocan

@@ -18239,3 +18239,20 @@ Saldo: 378 → **278**.
 - **Comprobado:** `prueba_vecinos`, `habitantes`, `vestuario` y `jugadora_base`, 0 fallos. Las trece mouras vistas en el juego de frente, perfil y espalda, en reposo.
 - **Sin comprobar:** nada andando; ninguna otra silueta; los oficios no están en `vecinos.json`.
 
+## 2/1/2027 (mediodía) — Mouras: la revisión por secciones dice que ninguno pasa
+
+Pablo: «Revisa los modelos uno a uno con varios agentes de revisión y con la referencia ve sección por sección revisando el modelo.
+No veo ninguno bien.» Tenía razón, y mi veredicto de la mañana (45 piezas «puestas sin más») estaba mal: lo di mirando miniaturas.
+
+- **Hecho:** fotos del juego al doble de tamaño; 104 tableros de referencia | juego (`docs/capturas/vecinos/mouras_revision/secciones/`);
+  trece revisores independientes, uno por oficio, diez secciones y tabla pieza a pieza. Informes en
+  `arte/meshy/entrada/mouras/revision_agentes/` (`RESUMEN.md` los junta); `revision.json` pasa a llevar sus notas.
+- **Resultado:** nota media 3,2 sobre 10 (ninguno pasa de 4). Fidelidad de las piezas generadas 5,8; puestas en el juego 3,3.
+  Comprobé con mis ojos dos de lo más repetido (botas de la cantera, capas invertidas de la constructora): es cierto.
+- **Causas:** mías (calzado escalado al pie del cuerpo y sin ocultar el pie; orden de capas; delantales atravesados; capas pequeñas;
+  rígidos fuera de escala), de la generación (trece piezas parecidas por lámina: 22 espaldas incoherentes, 12 piezas irreconocibles,
+  dibujo borroso) y del planteamiento (las figuras llevan piezas sin recorte; el cuerpo del juego no es el de las figuras).
+- **Sin tocar:** ninguna prenda; no se ha gastado ningún crédito (saldo 278). Las 65 prendas siguen dadas de alta en `ropa.json`
+  aunque no valen: no están en ningún oficio de `vecinos.json`.
+- **Decide Pablo:** cómo seguir. Propuesta: un oficio de piloto hasta que pase la misma revisión, antes de tocar los trece.
+

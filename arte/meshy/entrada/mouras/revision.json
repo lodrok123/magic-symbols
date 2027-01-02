@@ -1,418 +1,616 @@
 {
- "agricultora": [
-  [
-   "blusa",
-   "arreglo",
-   "espalda rehecha; un trozo teja en el cuello"
-  ],
-  [
-   "falda",
-   "ok",
-   ""
-  ],
-  [
-   "delantal",
-   "arreglo",
-   "llegó cerrado como un tubo: se abrió"
-  ],
-  [
-   "zapatos",
-   "ok",
-   ""
-  ],
-  [
-   "cesta",
-   "suelta",
-   "objeto de mano"
-  ],
-  [
-   "hoz",
-   "suelta",
-   "objeto de mano"
-  ]
- ],
- "artista": [
-  [
-   "blusa",
-   "ok",
-   ""
-  ],
-  [
-   "corpino",
-   "arreglo",
-   "espalda rehecha con la tela del frente"
-  ],
-  [
-   "falda",
-   "ok",
-   "una mancha oscura detrás"
-  ],
-  [
-   "fajin",
-   "ok",
-   ""
-  ],
-  [
-   "zapatos",
-   "ok",
-   ""
-  ],
-  [
-   "pandereta",
-   "suelta",
-   "objeto de mano"
-  ]
- ],
- "cantera": [
-  [
-   "vestido",
-   "ok",
-   ""
-  ],
-  [
-   "pantalones",
-   "defecto",
-   "solo la pernera; asoma piel tras la rodilla"
-  ],
-  [
-   "botas",
-   "ok",
-   ""
-  ],
-  [
-   "brazales",
-   "ok",
-   ""
-  ],
-  [
-   "bolsa",
-   "ok",
-   ""
-  ],
-  [
-   "martillo",
-   "suelta",
-   "objeto de mano"
-  ]
- ],
- "cazadora": [
-  [
-   "vestido",
-   "arreglo",
-   "espalda rehecha con la tela del frente"
-  ],
-  [
-   "capa",
-   "defecto",
-   "espalda rehecha; queda azul a los lados"
-  ],
-  [
-   "cinturon",
-   "ok",
-   ""
-  ],
-  [
-   "botas",
-   "ok",
-   ""
-  ],
-  [
-   "brazales",
-   "ok",
-   ""
-  ],
-  [
-   "carcaj",
-   "ok",
-   ""
-  ]
- ],
- "constructora": [
-  [
-   "sobrevestido",
-   "ok",
-   ""
-  ],
-  [
-   "vestido_lino",
-   "arreglo",
-   "espalda rehecha; el cuello queda abierto"
-  ],
-  [
-   "fajin",
-   "ok",
-   ""
-  ],
-  [
-   "botas",
-   "ok",
-   ""
-  ],
-  [
-   "planos",
-   "suelta",
-   "objeto de mano"
-  ],
-  [
-   "escuadra",
-   "suelta",
-   "objeto de mano"
-  ]
- ],
- "custodia": [
-  [
-   "capa",
-   "defecto",
-   "menor que en el concepto; espalda rehecha"
-  ],
-  [
-   "vestido",
-   "ok",
-   ""
-  ],
-  [
-   "cinturon",
-   "ok",
-   ""
-  ],
-  [
-   "xiganton",
-   "ok",
-   "cuelga del cinto"
-  ],
-  [
-   "broche",
-   "ok",
-   ""
-  ],
-  [
-   "anilla",
-   "ok",
-   "en las muñecas, bajo la manga"
-  ]
- ],
- "ganadera": [
-  [
-   "vestido",
-   "ok",
-   ""
-  ],
-  [
-   "capa_lana",
-   "ok",
-   ""
-  ],
-  [
-   "panuelo",
-   "ok",
-   ""
-  ],
-  [
-   "botas",
-   "ok",
-   ""
-  ],
-  [
-   "bolsa",
-   "ok",
-   ""
-  ],
-  [
-   "cayado",
-   "suelta",
-   "objeto de mano"
-  ]
- ],
- "herrera": [
-  [
-   "camisa",
-   "defecto",
-   "manchas claras en la espalda"
-  ],
-  [
-   "mandil",
-   "defecto",
-   "la falda asoma entre los pliegues"
-  ],
-  [
-   "falda",
-   "arreglo",
-   "espalda rehecha con la tela del frente"
-  ],
-  [
-   "botas",
-   "ok",
-   ""
-  ],
-  [
-   "martillo",
-   "suelta",
-   "objeto de mano"
-  ],
-  [
-   "brazales",
-   "ok",
-   ""
-  ]
- ],
- "hilandera": [
-  [
-   "vestido",
-   "arreglo",
-   "espalda rehecha con la tela del frente"
-  ],
-  [
-   "manton",
-   "defecto",
-   "mancha de cuadros verdes detrás"
-  ],
-  [
-   "delantal",
-   "defecto",
-   "el vestido asoma por abajo"
-  ],
-  [
-   "zapatos",
-   "ok",
-   ""
-  ],
-  [
-   "huso",
-   "suelta",
-   "objeto de mano"
-  ],
-  [
-   "ovillo",
-   "suelta",
-   "objeto de mano"
-  ]
- ],
- "maestra": [
-  [
-   "tunica",
-   "defecto",
-   "manchas crema en mangas y espalda"
-  ],
-  [
-   "vestido",
-   "repetir",
-   "debía ser crema liso y salió granate"
-  ],
-  [
-   "estola",
-   "defecto",
-   "queda arrugada en el cuello"
-  ],
-  [
-   "zapatos",
-   "ok",
-   ""
-  ],
-  [
-   "libro",
-   "suelta",
-   "objeto de mano"
-  ],
-  [
-   "horquilla",
-   "ok",
-   "su sitio depende del peinado"
-  ]
- ],
- "minera": [
-  [
-   "vestido",
-   "repetir",
-   "salió con la llama de la cazadora"
-  ],
-  [
-   "manton",
-   "ok",
-   ""
-  ],
-  [
-   "pantalones",
-   "defecto",
-   "solo la pernera; asoma piel tras la rodilla"
-  ],
-  [
-   "botas",
-   "ok",
-   ""
-  ],
-  [
-   "bandolera",
-   "ok",
-   ""
-  ],
-  [
-   "farol",
-   "suelta",
-   "objeto de mano"
-  ]
- ],
- "orfebre": [
-  [
-   "blusa",
-   "ok",
-   ""
-  ],
-  [
-   "corpino",
-   "ok",
-   ""
-  ],
-  [
-   "falda",
-   "defecto",
-   "espalda rehecha; costados en teja"
-  ],
-  [
-   "delantal",
-   "ok",
-   ""
-  ],
-  [
-   "zapatos",
-   "ok",
-   ""
-  ],
-  [
-   "peineta",
-   "ok",
-   "su sitio depende del peinado"
-  ]
- ],
- "viajera": [
-  [
-   "capa",
-   "ok",
-   ""
-  ],
-  [
-   "vestido",
-   "ok",
-   ""
-  ],
-  [
-   "botas",
-   "ok",
-   ""
-  ],
-  [
-   "mochila",
-   "ok",
-   ""
-  ],
-  [
-   "bolsa",
-   "ok",
-   ""
-  ],
-  [
-   "catalejo",
-   "suelta",
-   "objeto de mano"
-  ]
- ]
+	"_nota": "Revisión por secciones de trece revisores (2/1/2027). Sustituye al veredicto anterior, que era demasiado benévolo. Detalle en revision_agentes/.",
+	"oficios": {
+		"agricultora": {
+			"nota": 3.0,
+			"piezas": [
+				{
+					"pieza": "blusa",
+					"fidelidad": 5.0,
+					"puesta": 4.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Restos de tela marrón en cuello, sisa y nuca, y bordado de escote duplicado detrás."
+				},
+				{
+					"pieza": "falda",
+					"fidelidad": 7.0,
+					"puesta": 6.0,
+					"espalda_incoherente": false,
+					"lo_peor": "De frente casi no se ve y la enagua es un jirón con filo rojizo."
+				},
+				{
+					"pieza": "delantal",
+					"fidelidad": 3.0,
+					"puesta": 2.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Envuelve toda la falda y convierte el traje en un vestido blanco."
+				},
+				{
+					"pieza": "zapatos",
+					"fidelidad": 6.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Enormes, abiertos en abanico y con el talón atravesándolos."
+				},
+				{
+					"pieza": "cesta",
+					"fidelidad": 6.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Pierde el naranja vivo y gana una hortaliza que no existe."
+				},
+				{
+					"pieza": "hoz",
+					"fidelidad": 6.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Hoja pesada y sin brillo dorado."
+				}
+			]
+		},
+		"artista": {
+			"nota": 4.0,
+			"piezas": [
+				{
+					"pieza": "blusa",
+					"fidelidad": 6.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Invade el escote y pierde el volante del puño."
+				},
+				{
+					"pieza": "corpino",
+					"fidelidad": 6.0,
+					"puesta": 3.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Borde roto, trozos sobre el cuello y sisas huecas."
+				},
+				{
+					"pieza": "falda",
+					"fidelidad": 7.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Por delante es un revoltijo rosa y borroso con huecos."
+				},
+				{
+					"pieza": "fajin",
+					"fidelidad": 7.0,
+					"puesta": 5.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Queda como cinta plana rosa."
+				},
+				{
+					"pieza": "zapatos",
+					"fidelidad": 5.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "El pie los atraviesa y son gigantes."
+				},
+				{
+					"pieza": "pandereta",
+					"fidelidad": 6.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Las sonajas no son las del concepto."
+				}
+			]
+		},
+		"cantera": {
+			"nota": 3.0,
+			"piezas": [
+				{
+					"pieza": "vestido",
+					"fidelidad": 4.0,
+					"puesta": 3.0,
+					"espalda_incoherente": false,
+					"lo_peor": "La espalda y los costados son de otro vestido, y el cuello se come la barbilla."
+				},
+				{
+					"pieza": "pantalones",
+					"fidelidad": 5.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Agujeros de piel en las corvas, y quedan flacos y grises."
+				},
+				{
+					"pieza": "botas",
+					"fidelidad": 5.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Enormes, con el pantalón por fuera y el pie atravesando la suela."
+				},
+				{
+					"pieza": "brazales",
+					"fidelidad": 6.0,
+					"puesta": 6.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Dibujo confuso de lado, y algo anchos."
+				},
+				{
+					"pieza": "bolsa",
+					"fidelidad": 7.0,
+					"puesta": 5.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Cuelga del aire porque no hay cinturón."
+				},
+				{
+					"pieza": "martillo",
+					"fidelidad": 7.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Cabeza gris oscura, no piedra clara."
+				}
+			]
+		},
+		"cazadora": {
+			"nota": 3.5,
+			"piezas": [
+				{
+					"pieza": "vestido",
+					"fidelidad": 6.0,
+					"puesta": 4.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Costados ocres estirados, bajo roto y sin mangas crema."
+				},
+				{
+					"pieza": "capa",
+					"fidelidad": 3.0,
+					"puesta": 3.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Manchas azules y ninguna capucha."
+				},
+				{
+					"pieza": "cinturon",
+					"fidelidad": 7.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Flota inclinado, con el zurrón grande y fuera del cuerpo."
+				},
+				{
+					"pieza": "botas",
+					"fidelidad": 8.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Enormes y con la piel asomando entre cordones y suela."
+				},
+				{
+					"pieza": "brazales",
+					"fidelidad": 7.0,
+					"puesta": 5.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Quedan como pulseras estrechas."
+				},
+				{
+					"pieza": "carcaj",
+					"fidelidad": 8.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Al doble de su tamaño, tapa la espalda y no asoma por el hombro."
+				}
+			]
+		},
+		"constructora": {
+			"nota": 3.0,
+			"piezas": [
+				{
+					"pieza": "sobrevestido",
+					"fidelidad": 6.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "El cuerpo queda enterrado bajo la blusa y la falda rota en aletas."
+				},
+				{
+					"pieza": "vestido_lino",
+					"fidelidad": 4.0,
+					"puesta": 2.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Va por fuera, con mangas-saco borrosas y tela morada en el bajo."
+				},
+				{
+					"pieza": "fajin",
+					"fidelidad": 3.0,
+					"puesta": 2.0,
+					"espalda_incoherente": true,
+					"lo_peor": "No rodea la cintura: parche delantero diminuto."
+				},
+				{
+					"pieza": "botas",
+					"fidelidad": 7.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Sobredimensionadas, con pierna desnuda encima."
+				},
+				{
+					"pieza": "planos",
+					"fidelidad": 7.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Tono gris sin el crema del papel (dudoso por la luz)."
+				},
+				{
+					"pieza": "escuadra",
+					"fidelidad": 8.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Madera más apagada que el naranja del concepto."
+				}
+			]
+		},
+		"custodia": {
+			"nota": 3.0,
+			"piezas": [
+				{
+					"pieza": "capa",
+					"fidelidad": 3.0,
+					"puesta": 2.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Corta, rígida y azul, deja la espalda sin capa."
+				},
+				{
+					"pieza": "vestido",
+					"fidelidad": 6.0,
+					"puesta": 5.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Banda central crema y borrosa en lugar de dorada."
+				},
+				{
+					"pieza": "cinturon",
+					"fidelidad": 7.0,
+					"puesta": 5.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Queda fino y tapado, y pierde protagonismo."
+				},
+				{
+					"pieza": "xiganton",
+					"fidelidad": 7.0,
+					"puesta": 6.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Flota sobre la falda sin colgar del cinto."
+				},
+				{
+					"pieza": "broche",
+					"fidelidad": 5.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Gema turquesa lavada, en la punta de un cuello que vuela."
+				},
+				{
+					"pieza": "anilla",
+					"fidelidad": 5.0,
+					"puesta": 3.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Pulsera torcida y sin relieve."
+				}
+			]
+		},
+		"ganadera": {
+			"nota": 4.0,
+			"piezas": [
+				{
+					"pieza": "vestido",
+					"fidelidad": 5.0,
+					"puesta": 4.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Raya central, raja de perfil y bajo hecho jirones."
+				},
+				{
+					"pieza": "capa_lana",
+					"fidelidad": 5.0,
+					"puesta": 5.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Pequeña, alta y blanca: pierde el peso de la lana."
+				},
+				{
+					"pieza": "panuelo",
+					"fidelidad": 6.0,
+					"puesta": 3.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Puesto como faja rígida sobre la barriga."
+				},
+				{
+					"pieza": "botas",
+					"fidelidad": 6.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Piel por la puntera y pie alargado."
+				},
+				{
+					"pieza": "bolsa",
+					"fidelidad": 7.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Flota ladeada, sin cinto."
+				},
+				{
+					"pieza": "cayado",
+					"fidelidad": 8.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Pierde el tono cálido."
+				}
+			]
+		},
+		"herrera": {
+			"nota": 3.0,
+			"piezas": [
+				{
+					"pieza": "camisa",
+					"fidelidad": 5.0,
+					"puesta": 3.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Cuello convertido en mancha crema con malla rota."
+				},
+				{
+					"pieza": "mandil",
+					"fidelidad": 5.0,
+					"puesta": 2.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Envuelve toda la falda y se entrelaza con ella."
+				},
+				{
+					"pieza": "falda",
+					"fidelidad": 4.0,
+					"puesta": 3.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Espalda con tela de otro personaje y jirones que atraviesan el mandil."
+				},
+				{
+					"pieza": "botas",
+					"fidelidad": 6.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Gigantes y claras, con piel por la suela."
+				},
+				{
+					"pieza": "martillo",
+					"fidelidad": 7.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Mango demasiado oscuro."
+				},
+				{
+					"pieza": "brazales",
+					"fidelidad": 4.0,
+					"puesta": 4.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Motivo de hoja ajeno y holgura en la muñeca."
+				}
+			]
+		},
+		"hilandera": {
+			"nota": 3.0,
+			"piezas": [
+				{
+					"pieza": "vestido",
+					"fidelidad": 5.0,
+					"puesta": 4.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Mangas y espalda con otra tela, y perfora el delantal."
+				},
+				{
+					"pieza": "manton",
+					"fidelidad": 4.0,
+					"puesta": 2.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Queda como esclavina con parches azul y tartán."
+				},
+				{
+					"pieza": "delantal",
+					"fidelidad": 6.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Gigante, brillante, a la altura del pecho y atravesado por la falda."
+				},
+				{
+					"pieza": "zapatos",
+					"fidelidad": 6.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Largos como aletas y con piel por debajo."
+				},
+				{
+					"pieza": "huso",
+					"fidelidad": 4.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Ha perdido el dorado."
+				},
+				{
+					"pieza": "ovillo",
+					"fidelidad": 6.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Color apagado y silueta poligonal."
+				}
+			]
+		},
+		"maestra": {
+			"nota": 3.0,
+			"piezas": [
+				{
+					"pieza": "tunica",
+					"fidelidad": 5.0,
+					"puesta": 3.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Galones a rayas, mangas rotas y parches crema en la espalda."
+				},
+				{
+					"pieza": "vestido",
+					"fidelidad": 2.0,
+					"puesta": 3.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Convierte el centro del personaje en una franja ciruela."
+				},
+				{
+					"pieza": "estola",
+					"fidelidad": 6.0,
+					"puesta": 1.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Arrugada en el cuello y rota en fragmentos."
+				},
+				{
+					"pieza": "zapatos",
+					"fidelidad": 6.0,
+					"puesta": 3.0,
+					"espalda_incoherente": false,
+					"lo_peor": "El pie desnudo los atraviesa por talón y empeine."
+				},
+				{
+					"pieza": "libro",
+					"fidelidad": 6.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Ha perdido el marrón rojizo y el oro."
+				},
+				{
+					"pieza": "horquilla",
+					"fidelidad": 7.0,
+					"puesta": 3.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Solo hay una y el tallo cruza la frente."
+				}
+			]
+		},
+		"minera": {
+			"nota": 3.0,
+			"piezas": [
+				{
+					"pieza": "vestido",
+					"fidelidad": 4.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "La llama magenta del frente."
+				},
+				{
+					"pieza": "manton",
+					"fidelidad": 5.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Encogido a bufanda, ya no es el volumen del personaje."
+				},
+				{
+					"pieza": "pantalones",
+					"fidelidad": 6.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Rotos por detrás, con las pantorrillas al aire."
+				},
+				{
+					"pieza": "botas",
+					"fidelidad": 6.0,
+					"puesta": 3.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Gigantes y con piel entre los cordones."
+				},
+				{
+					"pieza": "bandolera",
+					"fidelidad": 7.0,
+					"puesta": 2.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Doble de grande, flotando y sin cruzar el pecho."
+				},
+				{
+					"pieza": "farol",
+					"fidelidad": 6.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "No parece encendido ni dorado."
+				}
+			]
+		},
+		"orfebre": {
+			"nota": 3.5,
+			"piezas": [
+				{
+					"pieza": "blusa",
+					"fidelidad": 5.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Va por fuera del corpiño y enseña un cuello rojo."
+				},
+				{
+					"pieza": "corpino",
+					"fidelidad": 5.0,
+					"puesta": 1.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Prácticamente no se ve."
+				},
+				{
+					"pieza": "falda",
+					"fidelidad": 6.0,
+					"puesta": 4.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Costados a franjas rojas y trasera pixelada."
+				},
+				{
+					"pieza": "delantal",
+					"fidelidad": 7.0,
+					"puesta": 6.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Tapa toda la trasera, donde el concepto solo tiene dos solapas."
+				},
+				{
+					"pieza": "zapatos",
+					"fidelidad": 6.0,
+					"puesta": 3.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Enormes y con el pie asomando."
+				},
+				{
+					"pieza": "peineta",
+					"fidelidad": 8.0,
+					"puesta": 2.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Gigante y sin clavar."
+				}
+			]
+		},
+		"viajera": {
+			"nota": 3.0,
+			"piezas": [
+				{
+					"pieza": "capa",
+					"fidelidad": 6.0,
+					"puesta": 1.0,
+					"espalda_incoherente": true,
+					"lo_peor": "Es una gorguera con repisa delantera en vez de una capa envolvente larga."
+				},
+				{
+					"pieza": "vestido",
+					"fidelidad": 7.0,
+					"puesta": 4.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Columna blanca central con raja y bordados borrosos."
+				},
+				{
+					"pieza": "botas",
+					"fidelidad": 5.0,
+					"puesta": 3.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Enormes y con la piel atravesándolas."
+				},
+				{
+					"pieza": "mochila",
+					"fidelidad": 8.0,
+					"puesta": 5.0,
+					"espalda_incoherente": false,
+					"lo_peor": "Demasiado alta y despegada, ocupa el sitio de la capucha."
+				},
+				{
+					"pieza": "bolsa",
+					"fidelidad": 7.0,
+					"puesta": 3.0,
+					"espalda_incoherente": false,
+					"lo_peor": "De canto en la cadera, tapada y sin correa."
+				},
+				{
+					"pieza": "catalejo",
+					"fidelidad": 6.0,
+					"puesta": null,
+					"espalda_incoherente": false,
+					"lo_peor": "Ha perdido el oro y el tono cálido."
+				}
+			]
+		}
+	}
 }
