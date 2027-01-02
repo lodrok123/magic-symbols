@@ -1,0 +1,6 @@
+{
+	"_notas": ["2/1/2027. Vestuario de las mouras sobre jugadora_intermedia (1,70 de alto en Blender; hombro a 1,25, cuello a 1,31, cintura a 1,07). Piezas de arte/meshy/entrada/mouras (modelo meshy-t3: vienen ya con pocos triángulos, no se reducen). Ver herramientas/rig/colocar_kit.py."],
+	"hilandera_vestido": {"tris": 20000, "subdividir": 1, "espalda_del_frente": true, "modo": "caja", "z": [0.19, 1.33], "centro": [0.0, 0.0], "vuelo": [1.0, 0.8], "mangas": {"x0": 0.12, "x1": 0.19, "bajo": [[0.12, 1.12], [0.80, 0.50]]}},
+	"maestra_vestido": {"tris": 20000, "subdividir": 1, "espalda_del_frente": true, "modo": "caja", "z": [0.19, 1.33], "centro": [0.0, 0.0], "vuelo": [1.0, 0.8], "mangas": {"x0": 0.12, "x1": 0.19, "bajo": [[0.12, 1.12], [0.80, 0.50]]}},
+	"custodia_vestido": {"tris": 20000, "subdividir": 1, "modo": "caja", "z": [0.04, 1.33], "centro": [0.0, 0.0], "vuelo": [1.0, 0.8], "mangas": {"x0": 0.12, "x1": 0.19, "bajo": [[0.12, 1.12], [0.80, 0.50]]}}
+}

@@ -16,6 +16,12 @@ Antes de colocarla suelda las costuras, la reduce a `tris` triángulos y le hace
             escala que en Z); "centro": [x, y]. Con "de": [a, b] la caja se mide solo con la franja de la pieza entre esas alturas (0 = su
             punto más bajo, 1 = el más alto): el cinturón se coloca por su aro y la correa y el martillo van detrás.
             "mangas": {"x0", "x1"}: gira cada manga alrededor del hombro hasta la dirección del brazo del cuerpo (rampa de |x| = x0 a x1).
+            Con "bajo": [[x, z], [x, z]] (un vestido, cuya falda también pasa de x0): lo que queda por debajo de esa raya no es manga.
+            "vuelo": [z, factor]: estrecha (o abre) la falda en X e Y, desde nada a la altura z hasta `factor` en el bajo.
+  "espalda_del_frente": true (2/1/2027): la espalda toma la tela del frente (ver `espalda_del_frente`), para los vestidos de un lote a los que
+            Meshy les pintó la espalda con la tela de otra pieza.
+  "subdividir": n (cualquier modo; 2/1/2027, piezas de `meshy-t3`, que llegan con 2 000 a 6 000 triángulos): antes de nada, pasa los
+            triángulos a cuadrados y subdivide n veces. La silueta deja de verse a facetas; el color no cambia.
   "pie"     una bota: la suela al suelo, "alto" hasta donde sube, la caña centrada en el tobillo (hueso Foot) y la puntera hacia delante.
             "ancho" estrecha o ensancha en X y "largo" en Y (1 = proporcional); "puntera": cuánto sobresale de la punta del pie.
             Se hace la del lado +X y se refleja la otra.
@@ -263,6 +269,39 @@ def colores_de_partida(px, guia=None, cana: bool = False, por_saturacion: bool =
     return res, nota
 
 
+def espalda_del_frente(px, guia, n: int = 320):
+    """La ESPALDA de la pieza, con la tela de su frente (2/1/2027, vestidos de un lote de `meshy-t3`). Meshy solo ve el frente en la lámina y
+    se inventa la espalda; con trece vestidos juntos, a varios les puso la tela del vecino (frente morado, espalda naranja). Cada texel que
+    mira hacia atrás toma el color del texel del frente que tiene delante (misma X y misma altura): el bordado del frente sale repetido
+    detrás, que en un vestido no choca. `px` en lineal; la pieza, como llega de Meshy: el frente mira a −Y."""
+    nor, pos = guia["normal"], guia["pos"]
+    valido = np.abs(np.linalg.norm(nor, axis=2) - 1.0) < 0.25
+    frente = valido & (nor[:, :, 1] < -0.3)
+    ix = np.clip((pos[:, :, 0] * n).astype(int), 0, n - 1)
+    iz = np.clip((pos[:, :, 2] * n).astype(int), 0, n - 1)
+    rej = np.zeros((n, n, 3), dtype=np.float32)
+    llena = np.zeros((n, n), dtype=bool)
+    # De atrás adelante: en cada celda se queda el texel más adelantado (la manga por delante del costado).
+    orden = np.argsort(-pos[:, :, 1][frente])
+    rej[iz[frente][orden], ix[frente][orden]] = px[:, :, :3][frente][orden]
+    llena[iz[frente], ix[frente]] = True
+    for _ in range(n):      # las celdas sin frente (el hueco entre manga y falda) toman la media de sus vecinas llenas
+        if llena.all():
+            break
+        suma = np.zeros_like(rej)
+        cuantas = np.zeros((n, n), dtype=np.float32)
+        for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            suma += np.roll(rej * llena[:, :, None], (dz, dx), axis=(0, 1))
+            cuantas += np.roll(llena, (dz, dx), axis=(0, 1))
+        nuevas = (~llena) & (cuantas > 0)
+        rej[nuevas] = suma[nuevas] / cuantas[nuevas][:, None]
+        llena |= nuevas
+    t = np.clip((nor[:, :, 1] + 0.05) / 0.35, 0.0, 1.0)
+    peso = (t * t * (3.0 - 2.0 * t)) * valido
+    px[:, :, :3] = px[:, :, :3] * (1.0 - peso[:, :, None]) + rej[iz, ix] * peso[:, :, None]
+    return px, "espalda con la tela del frente en el %d %% de la pieza" % round(100.0 * float(peso.sum()) / max(1.0, float(valido.sum())))
+
+
 def rehacer_textura(o, lado: int, temporal: str, ajuste=None) -> None:
     """Una textura PROPIA para la pieza. Un lote de Meshy trae todas las piezas en un atlas común, en miles de islas pegadas unas a otras: al reducirlo
     y filtrarlo, cada costura coge el color de la isla vecina (rayas claras sobre el cuero) y cada pieza carga con la textura de las demás. Aquí se
@@ -442,9 +481,18 @@ def modo_caja(o, c: dict, art: dict) -> None:
     for v in o.data.vertices:
         v.co = Vector(((v.co.x - cen.x) * ex, (v.co.y - cen.y) * ey, (v.co.z - cen.z) * ez)) + dest
     print("CAJA escalas x %.3f y %.3f z %.3f" % (ex, ey, ez))
+    if "vuelo" in c:
+        zv, fv = float(c["vuelo"][0]), float(c["vuelo"][1])
+        z_bajo = float(c["z"][0])
+        for v in o.data.vertices:
+            if v.co.z < zv:
+                k = 1.0 + (fv - 1.0) * suave((zv - v.co.z) / (zv - z_bajo))
+                v.co.x = dest.x + (v.co.x - dest.x) * k
+                v.co.y = dest.y + (v.co.y - dest.y) * k
     mangas = c.get("mangas")
     if mangas is not None:
         x0, x1 = float(mangas["x0"]), float(mangas["x1"])
+        bajo = mangas.get("bajo")
         for lado, nombre in ((1.0, "Left"), (-1.0, "Right")):
             hombro, codo = art[nombre + "Arm"], art[nombre + "ForeArm"]
             xs = [v.co.x * lado for v in o.data.vertices]
@@ -460,6 +508,11 @@ def modo_caja(o, c: dict, art: dict) -> None:
                 t = suave((v.co.x * lado - x0) / (x1 - x0))
                 if t <= 0.0:
                     continue
+                if bajo is not None:
+                    # Un vestido: la falda también pasa de x0. Lo que queda por debajo de la raya (hueco entre manga y falda) no es manga.
+                    (xa, za), (xb, zb) = bajo
+                    if v.co.z < za + (zb - za) * (v.co.x * lado - xa) / (xb - xa):
+                        continue
                 r = Vector(((v.co.x - hombro.x) * lado, v.co.z - hombro.z))
                 g = giro * t
                 rx, rz = r.x * math.cos(g) - r.y * math.sin(g), r.x * math.sin(g) + r.y * math.cos(g)
@@ -749,6 +802,18 @@ def main() -> None:
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.mesh.remove_doubles(threshold=0.00002)
     bpy.ops.object.mode_set(mode='OBJECT')
+    if int(c.get("subdividir", 0)) > 0:
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.mesh.tris_convert_to_quads(uvs=True, seam=True, sharp=True)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        m = o.modifiers.new("subdividir", 'SUBSURF')
+        m.levels = int(c["subdividir"])
+        m.uv_smooth = 'PRESERVE_BOUNDARIES'
+        bpy.ops.object.modifier_apply(modifier=m.name)
+        for cara in o.data.polygons:
+            cara.use_smooth = True
+        print("SUBDIVIDIDA: %d caras" % len(o.data.polygons))
     if c["modo"] == "cabeza":
         if c.get("melena"):
             quitar_sueltos(o)
@@ -757,9 +822,13 @@ def main() -> None:
         for cara in o.data.polygons:
             cara.use_smooth = True
     reducir(o, int(c["tris"]) // (2 if c["modo"] in ("pie", "hueso") else 1))
-    rehacer_textura(o, int(c.get("textura", 1024)), salida[:-4],
-                    (lambda px, guia: colores_de_partida(px, guia, bool(c.get("cana", False)), bool(c.get("pelo_por_saturacion", False)),
-                                                        bool(c.get("todo_pelo_atras", False)), c.get("saturacion_piel"))) if c["modo"] == "cabeza" else None)
+    ajuste = None
+    if c["modo"] == "cabeza":
+        ajuste = lambda px, guia: colores_de_partida(px, guia, bool(c.get("cana", False)), bool(c.get("pelo_por_saturacion", False)),
+                                                     bool(c.get("todo_pelo_atras", False)), c.get("saturacion_piel"))
+    elif c.get("espalda_del_frente"):
+        ajuste = espalda_del_frente
+    rehacer_textura(o, int(c.get("textura", 1024)), salida[:-4], ajuste)
     if c["modo"] == "cabeza":
         modo_cabeza(o, c, art, cuerpo_pts)
     else:

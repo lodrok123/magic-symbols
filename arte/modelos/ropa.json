@@ -1047,5 +1047,27 @@
 			"pelo_fuera_capucha_verde"
 		],
 		"cuerpo": "jugadora_intermedia"
+	},
+	"custodia_vestido_int": {
+		"nombre": "Custodia: vestido largo granate (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_vestido",
+		"capa": "medio",
+		"oculta": [
+			"camisa_torso",
+			"camisa_tirantes",
+			"camisa_costado",
+			"camisa_hombros",
+			"camisa_brazo",
+			"camisa_cuello",
+			"camisa_pecho",
+			"cuello_tapado",
+			"camisa_tirantes_escote",
+			"camisa_pecho_escote",
+			"cintura_tapada",
+			"pantalon_cadera",
+			"pantalon_muslo",
+			"pierna_baja"
+		],
+		"cuerpo": "jugadora_intermedia"
 	}
 }

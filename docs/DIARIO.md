@@ -18197,3 +18197,21 @@ Con permiso de Pablo para esa orden, lámina 1 (trece vestidos) con el modelo de
 - **Sin gastar más.** Dos salidas apuntadas en el `LEEME.md` (otro modelo, `meshy-t3`, 20 créditos por lámina; o el denso por oficio,
   `laminas_por_oficio.json`, 390 créditos). Decide Pablo.
 
+## 2/1/2027 (madrugada) — Mouras: con `meshy-t3` los trece vestidos salen separados
+
+Pablo: «Sí, ok, hazlo» (la prueba de 20 créditos con el modelo de las caras). Saldo: 398 → **378**.
+
+- **Resultado:** trece vestidos separados, huecos y con volumen (`arte/meshy/entrada/mouras/lotes/1_vestidos_t3_meshy.glb`, vistas en
+  `1_vestidos_t3_vistas.jpg`). Siete bien del todo, cuatro con la espalda de otro color (arreglable), dos con el frente mezclado
+  (vestido de la maestra y de la minera: habría que repetirlos).
+- **`herramientas/rig/colocar_kit.py`:** `"subdividir"`, `"espalda_del_frente"`, `"vuelo"` y `"bajo"` en `mangas`. Añadidos; lo de antes no
+  cambia si no se piden, pero NO he vuelto a pasar el cantero ni las cabezas por él.
+- **Un vestido instalado de prueba:** `custodia_vestido_int` (`arte/modelos/ropa_int_custodia_vestido.glb`, carpeta de OTRO dueño;
+  `arte/modelos/ropa.json`; `herramientas/rig/kit_mouras_mujer.json`). Visto en el juego, quieto, sobre el cuerpo de serie, la voluptuosa
+  (con mantón) y la gruesa: `docs/capturas/vecinos/mouras_prueba_t3.png`. Defectos vistos: una tira suelta en el bajo por detrás y la
+  manga arrugada sobre la gruesa. No está en ningún oficio de `vecinos.json`. Sin ver andando.
+- **El arreglo de la espalda**, probado en el vestido de la hilandera solo colocado (sin instalar): queda morado por detrás, con el
+  bordado del frente repetido y alguna raya naranja en el costado.
+- **Comprobado:** `prueba_vecinos` 88/0, `habitantes` 41/0, `vestuario` 24/0, `jugadora_base` 147/0.
+- **Sin lanzar:** las láminas 2 a 6 (100 créditos). Decide Pablo.
+

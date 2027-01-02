@@ -52,6 +52,30 @@ parecido. El lote del cantero salió separado porque eran seis piezas DISTINTAS.
 
 Lo que sí quedó probado: `--textura 4k` funciona y cuesta lo mismo (textura de 4096, 30 créditos).
 
+## Segunda prueba: `meshy-t3` — funciona (2/1/2027)
+
+La misma lámina 1 con `--inteligente 25000 --textura 4k`: **20 créditos, y los trece vestidos SEPARADOS**, huecos y con volumen.
+`lotes/1_vestidos_t3_meshy.glb` (45 806 triángulos: de 1 450 a 6 510 por pieza; textura de 4096; tarea
+`01a2d3b5-32ef-745c-bbf2-7b2e007ff090`) y `lotes/1_vestidos_t3_vistas.jpg` (cada pieza de frente, tres cuartos, espalda, arriba y abajo).
+
+Lo que hay que saber de este modelo con ropa:
+
+- **Malla tosca:** se ve a facetas tal cual. Con `"subdividir": 1` en el kit (`colocar_kit.py`) queda lisa: el vestido de la custodia
+  pasa de 2 736 a 11 664 triángulos, lo que tienen las prendas del juego.
+- **La espalda se la inventa**, y con trece vestidos juntos a varios les puso la tela del vecino. De los trece:
+  - bien por delante y por detrás: cantera, constructora (sobrevestido), custodia, ganadera, maestra (túnica), viajera, herrera (mandil);
+  - frente bien y espalda de otro color: cazadora (verde / marrón), constructora (lino: crema / granate), hilandera (morado / naranja),
+    agricultora (delantal: crema / marrón). Se arregla con `"espalda_del_frente": true`: probado en la hilandera;
+  - **frente mal, sin arreglo:** maestra (vestido: debía ser todo crema y salió con paños granates) y minera (le puso la llama de la
+    cazadora). Para tenerlos fieles hay que volver a generarlos.
+- **Instalado de prueba:** `custodia_vestido_int` (`herramientas/rig/kit_mouras_mujer.json`, `ropa_intermedia_custodia_vestido.json`),
+  visto en el juego sobre el cuerpo de serie, la voluptuosa y la gruesa: `docs/capturas/vecinos/mouras_prueba_t3.png`. Le cuelga una
+  tira suelta en el bajo, por detrás, y la manga se arruga sobre la gruesa. Sin dar de alta en ningún oficio.
+
+Quedan las láminas 2 a 6: 5 × 20 = 100 créditos con este modelo. Sin lanzar.
+
+## Lo que se descartó
+
 Dos salidas, ninguna probada con ropa:
 
 1. **`meshy-t3` (`--inteligente 25000 --textura 4k`, 20 créditos por lámina)**, con las mismas seis láminas por tipo: 120 créditos.

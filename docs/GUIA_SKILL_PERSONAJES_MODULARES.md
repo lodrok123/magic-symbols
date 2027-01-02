@@ -295,4 +295,8 @@ Pablo trajo trece oficios con sus seis piezas ya recortadas: «agrupemos lo máx
    son dos (`_a`, `_b`); unos zapatos que se solapan en el dibujo, una.
 6. **Antes de gastar en todas, una de prueba** (esta vez ahorró 150 créditos). Y antes de la prueba, releer qué falló en los lotes
    anteriores: `arte/meshy/entrada/cabezas_varon/LEEME.md` y `arte/meshy/entrada/mouras/LEEME.md`.
+7. **Con `meshy-t3` sí salen separadas** (probado el 2/1/2027: trece vestidos, 20 créditos). Tres cosas que pide ese modelo en el kit:
+   `"subdividir": 1` (llegan con 2 000 a 6 000 triángulos y se ven a facetas), `"espalda_del_frente": true` donde Meshy pintó la espalda
+   con la tela de otra pieza, y en un vestido `"mangas": {"bajo": …}` y `"vuelo"` (la falda también queda por fuera del hombro: sin la
+   raya, el giro de la manga se la lleva). Contar con que una o dos piezas de cada lámina salgan con el FRENTE mezclado: esas se repiten.
 

@@ -304,9 +304,10 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 - [ ] **De las cabezas de mujer queda** (`arte/meshy/entrada/cabezas_mujer/LEEME.md`): que Pablo diga si el tamaño le vale (son más pequeñas
   que la de la jugadora); mechas de color carne al teñir de oscuro la 04, la 06 y la 08; adornos dorados que se tiñen con el pelo; el pelo
   largo cortado al hombro.
-- [ ] **Vestuario de las mouras (trece oficios, 78 piezas), 1/1/2027:** recortes y láminas en `arte/meshy/entrada/mouras/`. La prueba con
-  trece vestidos en una lámina FALLÓ (el modelo denso los fundió en uno; 30 créditos). Falta que Pablo elija cómo seguir (su `LEEME.md`:
-  `meshy-t3` por tipo, 120 créditos, o modelo denso por oficio, 390) y después partir, colocar, instalar y dar de alta. Saldo: 398.
+- [ ] **Vestuario de las mouras (trece oficios, 78 piezas):** recortes y láminas en `arte/meshy/entrada/mouras/` (ver su `LEEME.md`). Lámina 1
+  (vestidos) generada con `meshy-t3`: salen separados (el modelo denso los fundió). Instalado de prueba `custodia_vestido_int`. FALTA:
+  generar las láminas 2 a 6 (100 créditos; saldo 378), repetir el vestido de la maestra y el de la minera (frente mezclado), colocar e
+  instalar las otras piezas, dar de alta los trece oficios en `vecinos.json`, y verlo andando.
 - [x] **Siluetas de mujer y paleta de piel** (1/1/2027, noche): voluptuosa, rellena, gruesa, robusta y delgada, sacadas del cuerpo de ella
   al cargar (`nucleo/datos/siluetas.json`); las caras gruesas (02, 07, 10) piden la gruesa. Diez tonos de piel, seis medidos en las láminas.
 - [ ] **De las siluetas queda:** que Pablo las dé por buenas o diga cuánto más o menos (`docs/capturas/vecinos/siluetas.png`; se tocan

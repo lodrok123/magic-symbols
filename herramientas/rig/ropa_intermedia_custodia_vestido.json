@@ -1,0 +1,25 @@
+{
+	"_prendas": [
+		"custodia_vestido"
+	],
+	"_notas": [
+		"2/1/2027. Vestido de la custodia (vestuario de las mouras, lote de meshy-t3) sobre jugadora_intermedia. Llega ya colocado de herramientas/rig/colocar_kit.py (kit_mouras_mujer.json): aquí solo se saca de la piel y se le pasan los pesos."
+	],
+	"custodia_vestido": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"margen": 0.006,
+		"atenuar_piernas": true,
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.26,
+			"z1": 1.34
+		}
+	}
+}
