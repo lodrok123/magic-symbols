@@ -304,10 +304,12 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 - [ ] **De las cabezas de mujer queda** (`arte/meshy/entrada/cabezas_mujer/LEEME.md`): que Pablo diga si el tamaño le vale (son más pequeñas
   que la de la jugadora); mechas de color carne al teñir de oscuro la 04, la 06 y la 08; adornos dorados que se tiñen con el pelo; el pelo
   largo cortado al hombro.
-- [ ] **Vestuario de las mouras (trece oficios, 78 piezas):** recortes y láminas en `arte/meshy/entrada/mouras/` (ver su `LEEME.md`). Lámina 1
-  (vestidos) generada con `meshy-t3`: salen separados (el modelo denso los fundió). Instalado de prueba `custodia_vestido_int`. FALTA:
-  generar las láminas 2 a 6 (100 créditos; saldo 378), repetir el vestido de la maestra y el de la minera (frente mezclado), colocar e
-  instalar las otras piezas, dar de alta los trece oficios en `vecinos.json`, y verlo andando.
+- [ ] **Vestuario de las mouras (trece oficios, 78 piezas):** generadas las seis láminas con `meshy-t3` (saldo 278) y puestas en el
+  juego 65 prendas (`<oficio>_<pieza>_int`; `herramientas/rig/kit_mouras_mujer.json`, `instalar_kit.py`). Revisión para Pablo, con el
+  formato de sus conceptos: `docs/capturas/vecinos/mouras_revision/`; veredicto por pieza en `arte/meshy/entrada/mouras/revision.json`.
+  FALTA: que Pablo valide; repetir el vestido de la maestra y el de la minera (frente mezclado; 20 créditos, con su visto bueno) y, si
+  quiere, las once piezas con defecto a la vista; montar los 13 objetos de mano; dar de alta los trece oficios en `vecinos.json`;
+  verlo andando; la silueta gruesa descoloca la ropa de capas; el cuerpo de ella no tiene zonas de piel que apagar bajo la ropa.
 - [x] **Siluetas de mujer y paleta de piel** (1/1/2027, noche): voluptuosa, rellena, gruesa, robusta y delgada, sacadas del cuerpo de ella
   al cargar (`nucleo/datos/siluetas.json`); las caras gruesas (02, 07, 10) piden la gruesa. Diez tonos de piel, seis medidos en las láminas.
 - [ ] **De las siluetas queda:** que Pablo las dé por buenas o diga cuánto más o menos (`docs/capturas/vecinos/siluetas.png`; se tocan

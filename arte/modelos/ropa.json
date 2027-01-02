@@ -1124,5 +1124,383 @@
 		"capa": "medio",
 		"oculta": [],
 		"cuerpo": "jugadora_intermedia"
+	},
+	"agricultora_falda_int": {
+		"nombre": "Agricultora: falda verde de vuelo (jugadora_intermedia)",
+		"glb": "ropa_int_agricultora_falda",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"artista_falda_int": {
+		"nombre": "Artista: falda granate de volantes (jugadora_intermedia)",
+		"glb": "ropa_int_artista_falda",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"herrera_falda_int": {
+		"nombre": "Herrera: falda teja plisada (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_falda",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"orfebre_falda_int": {
+		"nombre": "Orfebre: falda verde azulada (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_falda",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cantera_pantalones_int": {
+		"nombre": "Cantera: bombachos de lana (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_pantalones",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"minera_pantalones_int": {
+		"nombre": "Minera: bombachos pardos (jugadora_intermedia)",
+		"glb": "ropa_int_minera_pantalones",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"agricultora_delantal_int": {
+		"nombre": "Agricultora: delantal crema de la espiga (jugadora_intermedia)",
+		"glb": "ropa_int_agricultora_delantal",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"hilandera_delantal_int": {
+		"nombre": "Hilandera: delantal crema con lazos (jugadora_intermedia)",
+		"glb": "ropa_int_hilandera_delantal",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"herrera_mandil_int": {
+		"nombre": "Herrera: mandil de cuero con peto (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_mandil",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"orfebre_delantal_int": {
+		"nombre": "Orfebre: delantal de cuero con herramientas (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_delantal",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"ganadera_panuelo_int": {
+		"nombre": "Ganadera: pañuelo de cuadros a la cadera (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_panuelo",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"agricultora_blusa_int": {
+		"nombre": "Agricultora: blusa crema bordada (jugadora_intermedia)",
+		"glb": "ropa_int_agricultora_blusa",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"artista_blusa_int": {
+		"nombre": "Artista: blusa corta de mangas de farol (jugadora_intermedia)",
+		"glb": "ropa_int_artista_blusa",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"orfebre_blusa_int": {
+		"nombre": "Orfebre: blusa corta bordada (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_blusa",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"herrera_camisa_int": {
+		"nombre": "Herrera: camisa teja remangada (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_camisa",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"artista_corpino_int": {
+		"nombre": "Artista: corpiño granate (jugadora_intermedia)",
+		"glb": "ropa_int_artista_corpino",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"orfebre_corpino_int": {
+		"nombre": "Orfebre: corpiño verde oscuro (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_corpino",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cazadora_capa_int": {
+		"nombre": "Cazadora: esclavina de piel con capucha (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_capa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"custodia_capa_int": {
+		"nombre": "Custodia: capa verde del árbol (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_capa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"ganadera_capa_lana_int": {
+		"nombre": "Ganadera: esclavina de lana con esquila (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_capa_lana",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"viajera_capa_int": {
+		"nombre": "Viajera: capa azul de viaje (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_capa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"hilandera_manton_int": {
+		"nombre": "Hilandera: mantón morado de flecos (jugadora_intermedia)",
+		"glb": "ropa_int_hilandera_manton",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"minera_manton_int": {
+		"nombre": "Minera: mantón gris al cuello (jugadora_intermedia)",
+		"glb": "ropa_int_minera_manton",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"maestra_estola_int": {
+		"nombre": "Maestra: estola dorada (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_estola",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"artista_fajin_int": {
+		"nombre": "Artista: fajín granate anudado (jugadora_intermedia)",
+		"glb": "ropa_int_artista_fajin",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"constructora_fajin_int": {
+		"nombre": "Constructora: fajín rojo de flecos (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_fajin",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cazadora_cinturon_int": {
+		"nombre": "Cazadora: cinturón con faltriquera (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_cinturon",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"custodia_cinturon_int": {
+		"nombre": "Custodia: cinturón doble (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_cinturon",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cantera_botas_int": {
+		"nombre": "Cantera: botas de cordones cruzados (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_botas",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cazadora_botas_int": {
+		"nombre": "Cazadora: botas altas de vuelta (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_botas",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"constructora_botas_int": {
+		"nombre": "Constructora: botines de trabajo (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_botas",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"ganadera_botas_int": {
+		"nombre": "Ganadera: botines de cordones (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_botas",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"herrera_botas_int": {
+		"nombre": "Herrera: botas de fragua (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_botas",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"minera_botas_int": {
+		"nombre": "Minera: botas de mina (jugadora_intermedia)",
+		"glb": "ropa_int_minera_botas",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"viajera_botas_int": {
+		"nombre": "Viajera: botas altas de camino (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_botas",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"agricultora_zapatos_int": {
+		"nombre": "Agricultora: zapatos bordados (jugadora_intermedia)",
+		"glb": "ropa_int_agricultora_zapatos",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"artista_zapatos_int": {
+		"nombre": "Artista: zapatos de tacón (jugadora_intermedia)",
+		"glb": "ropa_int_artista_zapatos",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"hilandera_zapatos_int": {
+		"nombre": "Hilandera: zapatos bordados (jugadora_intermedia)",
+		"glb": "ropa_int_hilandera_zapatos",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"maestra_zapatos_int": {
+		"nombre": "Maestra: zapatos de la espiral (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_zapatos",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"orfebre_zapatos_int": {
+		"nombre": "Orfebre: zapatos bordados (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_zapatos",
+		"capa": "piernas",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cantera_brazales_int": {
+		"nombre": "Cantera: brazales de la espiral (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_brazales",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cazadora_brazales_int": {
+		"nombre": "Cazadora: brazales de la hoja (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_brazales",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"herrera_brazales_int": {
+		"nombre": "Herrera: brazales de fragua (jugadora_intermedia)",
+		"glb": "ropa_int_herrera_brazales",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"custodia_anilla_int": {
+		"nombre": "Custodia: anillas doradas de muñeca (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_anilla",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cantera_bolsa_int": {
+		"nombre": "Cantera: bolsa de cinto (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_bolsa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"ganadera_bolsa_int": {
+		"nombre": "Ganadera: bolsa de cinto (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_bolsa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"viajera_bolsa_int": {
+		"nombre": "Viajera: estuche de mapas (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_bolsa",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"minera_bandolera_int": {
+		"nombre": "Minera: bandolera (jugadora_intermedia)",
+		"glb": "ropa_int_minera_bandolera",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"viajera_mochila_int": {
+		"nombre": "Viajera: mochila con manta (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_mochila",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cazadora_carcaj_int": {
+		"nombre": "Cazadora: carcaj (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_carcaj",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"custodia_broche_int": {
+		"nombre": "Custodia: broche de la piedra verde (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_broche",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"custodia_xiganton_int": {
+		"nombre": "Custodia: xigantón de madera (jugadora_intermedia)",
+		"glb": "ropa_int_custodia_xiganton",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"orfebre_peineta_int": {
+		"nombre": "Orfebre: peineta dorada (jugadora_intermedia)",
+		"glb": "ropa_int_orfebre_peineta",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"maestra_horquilla_int": {
+		"nombre": "Maestra: horquilla de hojas (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_horquilla",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
 	}
 }

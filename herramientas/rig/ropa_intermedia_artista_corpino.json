@@ -1,0 +1,20 @@
+{
+	"_prendas": [
+		"artista_corpino"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"artista_corpino": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"margen": 0.006,
+		"sin_brazos": true,
+		"sobre": [
+			"artista_blusa"
+		]
+	}
+}

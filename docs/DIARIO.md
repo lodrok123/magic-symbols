@@ -18215,3 +18215,27 @@ Pablo: «Sí, ok, hazlo» (la prueba de 20 créditos con el modelo de las caras)
 - **Comprobado:** `prueba_vecinos` 88/0, `habitantes` 41/0, `vestuario` 24/0, `jugadora_base` 147/0.
 - **Sin lanzar:** las láminas 2 a 6 (100 créditos). Decide Pablo.
 
+
+
+## 2/1/2027 (mañana) — Mouras: las 78 piezas generadas, 65 prendas puestas y la revisión por oficio
+
+Pablo: «Ok, créalo y prepara una revisión parecida a los conceptos para validar la tarea». Láminas 2 a 6 con `meshy-t3`: 100 créditos.
+Saldo: 378 → **278**.
+
+- **Generado:** `arte/meshy/entrada/mouras/lotes/{2_torso_y_faldas,3_capas_y_cintos,4_calzado,5_puestos,6_objetos}_t3_meshy.glb` y sus
+  `_vistas.jpg`. Todas las piezas separadas (13, 13, 17, 15 y 13 mallas; seis pares partidos en `_a` y `_b`).
+- **Puesto en el juego:** 65 prendas `<oficio>_<pieza>_int`. Todo menos los 13 objetos de mano, que quedan generados y sin montar.
+- **Herramientas:** `herramientas/rig/instalar_kit.py` (nuevo: coloca, encaja, monta y da de alta un kit entero);
+  `herramientas/rig/colocar_kit.py` con `"arriba"`, `"giro"`, `"solo_frente"`, `"cortar_sobre"`, `"uno_del_par"` y `"largo_pie"`. Probé
+  y QUITÉ un ajuste del vestido por la cintura (medía mal el talle con mangas): los vestidos van a su escala dibujada, de cuello a bajo.
+  Lo de antes no cambia si no se piden, pero sigo SIN volver a pasar el cantero ni las cabezas por `colocar_kit.py`.
+- **Archivos de OTRO dueño tocados:** `arte/modelos/ropa.json` (65 altas) y `arte/modelos/ropa_int_<oficio>_<pieza>.glb` con sus texturas
+  (nuevos; `custodia_vestido` se reescribió). `jugador/` no se tocó.
+- **La revisión:** `docs/capturas/vecinos/mouras_revision/` (trece láminas: arriba el concepto, abajo el juego con la cabeza, el pelo y la
+  piel del concepto; y `00_todas.jpg`). Veredicto por pieza en `arte/meshy/entrada/mouras/revision.json`: 45 bien, 7 con arreglo, 11 con
+  defecto a la vista, 2 a repetir, 13 sin montar.
+- **Visto y no resuelto:** sobre la silueta gruesa la ropa de capas se descoloca (se fotografió a constructora, hilandera y orfebre
+  sobre el cuerpo de serie); los delantales dejan asomar la falda plisada; los bombachos dejan ver piel tras la rodilla.
+- **Comprobado:** `prueba_vecinos`, `habitantes`, `vestuario` y `jugadora_base`, 0 fallos. Las trece mouras vistas en el juego de frente, perfil y espalda, en reposo.
+- **Sin comprobar:** nada andando; ninguna otra silueta; los oficios no están en `vecinos.json`.
+

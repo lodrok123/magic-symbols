@@ -18,14 +18,20 @@ Antes de colocarla suelda las costuras, la reduce a `tris` triángulos y le hace
             "mangas": {"x0", "x1"}: gira cada manga alrededor del hombro hasta la dirección del brazo del cuerpo (rampa de |x| = x0 a x1).
             Con "bajo": [[x, z], [x, z]] (un vestido, cuya falda también pasa de x0): lo que queda por debajo de esa raya no es manga.
             "mangas": true pone los tres números desde el hombro del cuerpo.
+            "arriba": [ancho, fondo] (una falda, un pantalón, un delantal de cintura): el ancho y el fondo los da la CINTURILLA de la pieza
+            (su 6 % de arriba, o "arriba_franja"), que va a esas medidas y al centro; el resto la sigue.
             "vuelo": [z, factor]: estrecha (o abre) la falda en X e Y, desde nada a la altura z hasta `factor` en el bajo.
   "espalda_del_frente": true (2/1/2027): la espalda toma la tela del frente (ver `espalda_del_frente`), para los vestidos de un lote a los que
             Meshy les pintó la espalda con la tela de otra pieza.
   "subdividir": n (cualquier modo; 2/1/2027, piezas de `meshy-t3`, que llegan con 2 000 a 6 000 triángulos): antes de nada, pasa los
             triángulos a cuadrados y subdivide n veces. La silueta deja de verse a facetas; el color no cambia.
+  "giro": [x, y, z] (grados, cualquier modo; antes de colocar): una mochila mira hacia atrás, una bandolera hacia el costado.
+  "solo_frente": f (un delantal que Meshy cerró como un tubo): se tira lo que queda detrás de esa fracción de su fondo (0 = delante).
+  "cortar_sobre": z (ya colocada): se tira lo que queda por encima de esa altura (unos bombachos bajo un vestido: solo la pernera).
+  "uno_del_par": true (unas botas que llegaron las dos en una pieza): se queda con la del lado +X.
   "pie"     una bota: la suela al suelo, "alto" hasta donde sube, la caña centrada en el tobillo (hueso Foot) y la puntera hacia delante.
             "ancho" estrecha o ensancha en X y "largo" en Y (1 = proporcional); "puntera": cuánto sobresale de la punta del pie.
-            Se hace la del lado +X y se refleja la otra.
+            Un zapato: "largo_pie" (metros del talón a la puntera) manda en el tamaño, y "alto" solo en su altura. Se hace la del lado +X y se refleja la otra.
   "hueso"   un tubo a lo largo de un hueso: "de" y "a" (nombres de hueso del lado izquierdo, sin prefijo), "tramo": [t0, t1] sobre ese
             segmento (0 = "de"), "radio": escala de la sección respecto al largo (1 = proporcional). La boca ANCHA de la pieza va hacia "a"
             si "ancha_hacia_a" es cierto. Se hace el lado +X y se refleja el otro.
@@ -478,6 +484,11 @@ def modo_caja(o, c: dict, art: dict) -> None:
     ex = float(c["ancho"]) / (mx.x - mn.x) if "ancho" in c else ez
     ey = float(c["fondo"]) / (mx.y - mn.y) if "fondo" in c else ex
     cen = (mn + mx) * 0.5
+    if "arriba" in c:       # una falda, un pantalón: manda la cinturilla, que tiene que abrazar el talle
+        tope = [p for p in pts if p.z > mx.z - (mx.z - mn.z) * float(c.get("arriba_franja", 0.06))]
+        tmn, tmx = caja(tope)
+        ex, ey = float(c["arriba"][0]) / (tmx.x - tmn.x), float(c["arriba"][1]) / (tmx.y - tmn.y)
+        cen.x, cen.y = (tmn.x + tmx.x) * 0.5, (tmn.y + tmx.y) * 0.5
     dest = Vector((float(c.get("centro", [0, 0])[0]), float(c.get("centro", [0, 0])[1]), (float(c["z"][0]) + float(c["z"][1])) * 0.5))
     for v in o.data.vertices:
         v.co = Vector(((v.co.x - cen.x) * ex, (v.co.y - cen.y) * ey, (v.co.z - cen.z) * ez)) + dest
@@ -528,6 +539,34 @@ def modo_caja(o, c: dict, art: dict) -> None:
             print("MANGA %s: girada %.1f grados, %.3f en Y" % (nombre, math.degrees(giro), dy))
 
 
+def uno_del_par(o) -> None:
+    """Un par de botas que llegó en una sola pieza: se queda con la del lado +X (el pie izquierdo del personaje), que es la que `modo_pie`
+    coloca y refleja. Las islas de malla se reparten por el lado en que cae su centro."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    medio = sum((v.co.x for v in bm.verts), 0.0) / len(bm.verts)
+    vistos, fuera = set(), []
+    for v in bm.verts:
+        if v.index in vistos:
+            continue
+        isla, cola = [v], [v]
+        vistos.add(v.index)
+        while cola:
+            for e in cola.pop().link_edges:
+                for w in e.verts:
+                    if w.index not in vistos:
+                        vistos.add(w.index)
+                        isla.append(w)
+                        cola.append(w)
+        if sum(w.co.x for w in isla) / len(isla) < medio:
+            fuera += isla
+    print("PAR: se quitan %d de %d vértices (la otra bota)" % (len(fuera), len(bm.verts)))
+    bmesh.ops.delete(bm, geom=fuera, context='VERTS')
+    bm.to_mesh(o.data)
+    bm.free()
+
+
 def eje_principal(pts: list) -> Vector:
     """La dirección en la que más se alarga una nube de puntos (el eje de un tubo, la línea talón-puntera de una suela)."""
     m = np.array([[p.x, p.y, p.z] for p in pts])
@@ -553,7 +592,9 @@ def modo_pie(o, c: dict, art: dict) -> None:
     print("PIE enderezado %.1f grados" % math.degrees(-(math.atan2(d.y, d.x) + math.pi * 0.5)))
     pts = [v.co.copy() for v in o.data.vertices]
     mn, mx = caja(pts)
-    e = float(c["alto"]) / (mx.z - mn.z)
+    # Una bota se mide por su alto; un zapato, que no sube del tobillo, por su largo ("largo_pie": del talón a la puntera).
+    e = float(c["largo_pie"]) / (mx.y - mn.y) if "largo_pie" in c else float(c["alto"]) / (mx.z - mn.z)
+    ez = float(c["alto"]) / (mx.z - mn.z) if "largo_pie" in c and "alto" in c else e
     ex = e * float(c.get("ancho", 1.0))
     # La caña: el centro de la boca de arriba va sobre el tobillo.
     boca = [p for p in pts if p.z > mx.z - (mx.z - mn.z) * 0.12]
@@ -563,7 +604,7 @@ def modo_pie(o, c: dict, art: dict) -> None:
     y_punta = art["LeftToe_End"].y - float(c.get("puntera", 0.03))
     for v in o.data.vertices:
         v.co = Vector(((v.co.x - cb.x) * ex + tobillo.x + float(c.get("dx", 0.0)), (v.co.y - mn.y) * e * float(c.get("largo", 1.0)) + y_punta,
-                       (v.co.z - mn.z) * e + float(c.get("suelo", 0.0))))
+                       (v.co.z - mn.z) * ez + float(c.get("suelo", 0.0))))
     print("PIE escala %.3f (x %.3f); la caña queda en y %.3f y el tobillo está en %.3f" % (e, ex, (cb.y - mn.y) * e + y_punta, tobillo.y))
     reflejar(o)
 
@@ -810,6 +851,22 @@ def main() -> None:
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.mesh.remove_doubles(threshold=0.00002)
     bpy.ops.object.mode_set(mode='OBJECT')
+    if c.get("uno_del_par"):
+        uno_del_par(o)
+    if "giro" in c:             # grados en X, Y, Z alrededor del centro de la pieza: una mochila mira hacia atrás
+        mn, mx = caja([v.co for v in o.data.vertices])
+        m = Matrix.Rotation(math.radians(c["giro"][2]), 4, 'Z') @ Matrix.Rotation(math.radians(c["giro"][1]), 4, 'Y') @ Matrix.Rotation(math.radians(c["giro"][0]), 4, 'X')
+        for v in o.data.vertices:
+            v.co = m @ (v.co - (mn + mx) * 0.5)
+    if "solo_frente" in c:      # un delantal que llegó como un tubo cerrado: se le quita la espalda
+        mn, mx = caja([v.co for v in o.data.vertices])
+        corte = mn.y + (mx.y - mn.y) * float(c["solo_frente"])
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > corte], context='VERTS')
+        bm.to_mesh(o.data)
+        bm.free()
     if int(c.get("subdividir", 0)) > 0:
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.mesh.select_all(action='SELECT')
@@ -841,6 +898,13 @@ def main() -> None:
         modo_cabeza(o, c, art, cuerpo_pts)
     else:
         {"caja": modo_caja, "pie": modo_pie, "hueso": modo_hueso}[c["modo"]](o, c, art)
+    if "cortar_sobre" in c:     # unos bombachos que van bajo un vestido: de la pieza solo hace falta la pernera (el muslo asomaría al andar)
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > float(c["cortar_sobre"])], context='VERTS')
+        bm.to_mesh(o.data)
+        bm.free()
     o.data.update()
     mn, mx = caja([v.co for v in o.data.vertices])
     print("COLOCADA %s: %d triángulos, caja %s .. %s" % (nombre, len(o.data.polygons), [round(v, 3) for v in mn], [round(v, 3) for v in mx]))

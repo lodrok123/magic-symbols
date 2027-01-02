@@ -1,0 +1,22 @@
+{
+	"_prendas": [
+		"herrera_mandil"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"herrera_mandil": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 2,
+		"margen": 0.012,
+		"atenuar_piernas": true,
+		"sin_brazos": true,
+		"sobre": [
+			"herrera_falda",
+			"herrera_camisa"
+		]
+	}
+}

@@ -299,4 +299,25 @@ Pablo trajo trece oficios con sus seis piezas ya recortadas: «agrupemos lo máx
    `"subdividir": 1` (llegan con 2 000 a 6 000 triángulos y se ven a facetas), `"espalda_del_frente": true` donde Meshy pintó la espalda
    con la tela de otra pieza, y en un vestido `"mangas": {"bajo": …}` y `"vuelo"` (la falda también queda por fuera del hombro: sin la
    raya, el giro de la manga se la lleva). Contar con que una o dos piezas de cada lámina salgan con el FRENTE mezclado: esas se repiten.
+8. **Instalar un lote entero:** `herramientas/rig/instalar_kit.py <kit.json> <piezas> <trabajo> <pieza>…` coloca, encaja y monta cada
+   pieza; `--alta` al final las apunta en `ropa.json`. Cuatro órdenes a la vez, y **por tandas**: lo de debajo antes que lo que lleva
+   `"sobre"` (la blusa antes que el corpiño, la falda antes que el delantal). Las 65 prendas de las mouras: unos 45 minutos.
+9. **Cómo se coloca cada tipo** (`kit_mouras_mujer.json` es el ejemplo; medidas del cuerpo de ella: cintura 1,07, hombro 1,25, cuello 1,31):
+   - vestido, blusa: `caja` de cuello a bajo, a su escala dibujada, con `"mangas": true`. Una blusa se mide CON sus mangas de farol,
+     que cuelgan más que el talle: el bajo de la caja va a 0,97, no a la cintura;
+   - falda, pantalón, delantal de cintura: `caja` con `"arriba": [0.25, 0.22]` (la cinturilla abraza el talle y lo demás la sigue);
+   - bombachos bajo un vestido: `"cortar_sobre"` (solo la pernera; el muslo, que es ancho, atraviesa la falda al mover la pierna);
+   - corpiño: `caja` con `ancho` y `fondo` (por su alto sale estrecho); fajín y cinturón: `caja` con `"de"` (manda el aro);
+   - botas: `pie`; si el par llegó en una pieza, `"uno_del_par": true`. Zapatos: `"largo_pie"` y `"ancho": 1.65` (el pie de ella es
+     ancho: por el alto el zapato sale de niña);
+   - bolsas, mochila, carcaj, broche, peineta: `caja` con `centro`, `"rigido": <hueso>` y `"encaje": {"sin_empuje": true}`; lo que va a
+     la espalda, `"giro": [0, 0, 180]`.
+10. **Probar antes de instalar:** colocar todas las piezas de un oficio y verlas juntas sobre el cuerpo en Blender tarda un minuto;
+    instalar, uno por pieza. Los tamaños se afinan ahí. Lo que esa vista NO enseña: lo que la pose del juego saca (el muslo del
+    bombacho, la falda entre los pliegues del delantal). Eso se ve en el juego.
+11. **La revisión se entrega con el formato del concepto:** por oficio, arriba la lámina de Pablo y abajo lo mismo en el juego (frente,
+    perfil, espalda y las seis piezas con su veredicto). Con la cabeza, el pelo y la piel del concepto se compara de un vistazo.
+12. **Lo que no salió:** sobre la silueta GRUESA la ropa de capas se descoloca (el delantal flota, el sobrevestido se abre); un delantal
+    sobre una falda plisada deja asomar los pliegues aunque se suba el margen; la espalda rehecha con el frente sirve para un vestido,
+    no para una capa con dibujo propio detrás.
 

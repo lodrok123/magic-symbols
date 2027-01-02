@@ -72,7 +72,28 @@ Lo que hay que saber de este modelo con ropa:
   visto en el juego sobre el cuerpo de serie, la voluptuosa y la gruesa: `docs/capturas/vecinos/mouras_prueba_t3.png`. Le cuelga una
   tira suelta en el bajo, por detrás, y la manga se arruga sobre la gruesa. Sin dar de alta en ningún oficio.
 
-Quedan las láminas 2 a 6: 5 × 20 = 100 créditos con este modelo. Sin lanzar.
+## Las seis láminas, generadas e instaladas (2/1/2027)
+
+Pablo: «Ok, créalo y prepara una revisión parecida a los conceptos para validar la tarea». Láminas 2 a 6 con `meshy-t3` a 4K:
+100 créditos (saldo **278**). Las 78 piezas salieron separadas: `lotes/<n>_t3_meshy.glb` y `lotes/<n>_t3_vistas.jpg`.
+
+- **Puestas en el juego: 65 prendas** (`<oficio>_<pieza>_int` en `arte/modelos/ropa.json`), con `herramientas/rig/instalar_kit.py` y
+  `herramientas/rig/kit_mouras_mujer.json`. Van sobre el cuerpo SIN el conjunto de camisa y pantalón (`quitar_ropa("conjunto_int")`).
+- **Sin montar: los 13 objetos de mano** (cesta, hoz, pandereta, martillos, planos, escuadra, cayado, huso, ovillo, libro, farol,
+  catalejo). Están generados y partidos; falta decidir cómo se llevan (en la mano, al cinto).
+- **La revisión:** `docs/capturas/vecinos/mouras_revision/<oficio>.jpg` (arriba el concepto, abajo lo mismo en el juego) y
+  `00_todas.jpg`. El veredicto de cada pieza, en `revision.json`: 45 puestas sin más, 7 puestas con arreglo, 11 con un defecto a la
+  vista, 2 a repetir (vestido de la maestra y de la minera: el frente salió mezclado) y 13 sin montar.
+- **Defectos que quedan** (están en `revision.json`): la capa de la custodia es menor que la del concepto; capa de la cazadora y falda
+  de la orfebre con tela ajena a los lados; mantón de la hilandera con una mancha de cuadros; mandil de la herrera y delantal de la
+  hilandera dejan asomar la falda; bombachos (cantera, minera) dejan ver piel tras la rodilla; estola de la maestra arrugada al cuello.
+- **No comprobado:** andando (todo se vio en la pose de reposo); sobre las otras siluetas (en la GRUESA la ropa de capas se descoloca:
+  constructora, hilandera y orfebre se fotografiaron sobre el cuerpo de serie); con otros peinados (peineta y horquilla están puestas
+  para la cabeza de su concepto).
+- **Sin hacer:** dar de alta los trece oficios y sus piezas en `nucleo/datos/vecinos.json`.
+
+Para repetirlo: partir cada lote (`separar_lamina.py --lamina laminas/<n>_blanco.png --ids "$(cat laminas/<n>.ids.txt)"`), juntar las
+piezas en una carpeta y `instalar_kit.py` por tandas (primero lo que no lleva `"sobre"`), luego `--alta` y `godot --import`.
 
 ## Lo que se descartó
 

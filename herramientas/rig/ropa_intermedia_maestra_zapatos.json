@@ -1,0 +1,16 @@
+{
+	"_prendas": [
+		"maestra_zapatos"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"maestra_zapatos": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"margen": 0.006
+	}
+}

@@ -1,0 +1,418 @@
+{
+ "agricultora": [
+  [
+   "blusa",
+   "arreglo",
+   "espalda rehecha; un trozo teja en el cuello"
+  ],
+  [
+   "falda",
+   "ok",
+   ""
+  ],
+  [
+   "delantal",
+   "arreglo",
+   "llegó cerrado como un tubo: se abrió"
+  ],
+  [
+   "zapatos",
+   "ok",
+   ""
+  ],
+  [
+   "cesta",
+   "suelta",
+   "objeto de mano"
+  ],
+  [
+   "hoz",
+   "suelta",
+   "objeto de mano"
+  ]
+ ],
+ "artista": [
+  [
+   "blusa",
+   "ok",
+   ""
+  ],
+  [
+   "corpino",
+   "arreglo",
+   "espalda rehecha con la tela del frente"
+  ],
+  [
+   "falda",
+   "ok",
+   "una mancha oscura detrás"
+  ],
+  [
+   "fajin",
+   "ok",
+   ""
+  ],
+  [
+   "zapatos",
+   "ok",
+   ""
+  ],
+  [
+   "pandereta",
+   "suelta",
+   "objeto de mano"
+  ]
+ ],
+ "cantera": [
+  [
+   "vestido",
+   "ok",
+   ""
+  ],
+  [
+   "pantalones",
+   "defecto",
+   "solo la pernera; asoma piel tras la rodilla"
+  ],
+  [
+   "botas",
+   "ok",
+   ""
+  ],
+  [
+   "brazales",
+   "ok",
+   ""
+  ],
+  [
+   "bolsa",
+   "ok",
+   ""
+  ],
+  [
+   "martillo",
+   "suelta",
+   "objeto de mano"
+  ]
+ ],
+ "cazadora": [
+  [
+   "vestido",
+   "arreglo",
+   "espalda rehecha con la tela del frente"
+  ],
+  [
+   "capa",
+   "defecto",
+   "espalda rehecha; queda azul a los lados"
+  ],
+  [
+   "cinturon",
+   "ok",
+   ""
+  ],
+  [
+   "botas",
+   "ok",
+   ""
+  ],
+  [
+   "brazales",
+   "ok",
+   ""
+  ],
+  [
+   "carcaj",
+   "ok",
+   ""
+  ]
+ ],
+ "constructora": [
+  [
+   "sobrevestido",
+   "ok",
+   ""
+  ],
+  [
+   "vestido_lino",
+   "arreglo",
+   "espalda rehecha; el cuello queda abierto"
+  ],
+  [
+   "fajin",
+   "ok",
+   ""
+  ],
+  [
+   "botas",
+   "ok",
+   ""
+  ],
+  [
+   "planos",
+   "suelta",
+   "objeto de mano"
+  ],
+  [
+   "escuadra",
+   "suelta",
+   "objeto de mano"
+  ]
+ ],
+ "custodia": [
+  [
+   "capa",
+   "defecto",
+   "menor que en el concepto; espalda rehecha"
+  ],
+  [
+   "vestido",
+   "ok",
+   ""
+  ],
+  [
+   "cinturon",
+   "ok",
+   ""
+  ],
+  [
+   "xiganton",
+   "ok",
+   "cuelga del cinto"
+  ],
+  [
+   "broche",
+   "ok",
+   ""
+  ],
+  [
+   "anilla",
+   "ok",
+   "en las muñecas, bajo la manga"
+  ]
+ ],
+ "ganadera": [
+  [
+   "vestido",
+   "ok",
+   ""
+  ],
+  [
+   "capa_lana",
+   "ok",
+   ""
+  ],
+  [
+   "panuelo",
+   "ok",
+   ""
+  ],
+  [
+   "botas",
+   "ok",
+   ""
+  ],
+  [
+   "bolsa",
+   "ok",
+   ""
+  ],
+  [
+   "cayado",
+   "suelta",
+   "objeto de mano"
+  ]
+ ],
+ "herrera": [
+  [
+   "camisa",
+   "defecto",
+   "manchas claras en la espalda"
+  ],
+  [
+   "mandil",
+   "defecto",
+   "la falda asoma entre los pliegues"
+  ],
+  [
+   "falda",
+   "arreglo",
+   "espalda rehecha con la tela del frente"
+  ],
+  [
+   "botas",
+   "ok",
+   ""
+  ],
+  [
+   "martillo",
+   "suelta",
+   "objeto de mano"
+  ],
+  [
+   "brazales",
+   "ok",
+   ""
+  ]
+ ],
+ "hilandera": [
+  [
+   "vestido",
+   "arreglo",
+   "espalda rehecha con la tela del frente"
+  ],
+  [
+   "manton",
+   "defecto",
+   "mancha de cuadros verdes detrás"
+  ],
+  [
+   "delantal",
+   "defecto",
+   "el vestido asoma por abajo"
+  ],
+  [
+   "zapatos",
+   "ok",
+   ""
+  ],
+  [
+   "huso",
+   "suelta",
+   "objeto de mano"
+  ],
+  [
+   "ovillo",
+   "suelta",
+   "objeto de mano"
+  ]
+ ],
+ "maestra": [
+  [
+   "tunica",
+   "defecto",
+   "manchas crema en mangas y espalda"
+  ],
+  [
+   "vestido",
+   "repetir",
+   "debía ser crema liso y salió granate"
+  ],
+  [
+   "estola",
+   "defecto",
+   "queda arrugada en el cuello"
+  ],
+  [
+   "zapatos",
+   "ok",
+   ""
+  ],
+  [
+   "libro",
+   "suelta",
+   "objeto de mano"
+  ],
+  [
+   "horquilla",
+   "ok",
+   "su sitio depende del peinado"
+  ]
+ ],
+ "minera": [
+  [
+   "vestido",
+   "repetir",
+   "salió con la llama de la cazadora"
+  ],
+  [
+   "manton",
+   "ok",
+   ""
+  ],
+  [
+   "pantalones",
+   "defecto",
+   "solo la pernera; asoma piel tras la rodilla"
+  ],
+  [
+   "botas",
+   "ok",
+   ""
+  ],
+  [
+   "bandolera",
+   "ok",
+   ""
+  ],
+  [
+   "farol",
+   "suelta",
+   "objeto de mano"
+  ]
+ ],
+ "orfebre": [
+  [
+   "blusa",
+   "ok",
+   ""
+  ],
+  [
+   "corpino",
+   "ok",
+   ""
+  ],
+  [
+   "falda",
+   "defecto",
+   "espalda rehecha; costados en teja"
+  ],
+  [
+   "delantal",
+   "ok",
+   ""
+  ],
+  [
+   "zapatos",
+   "ok",
+   ""
+  ],
+  [
+   "peineta",
+   "ok",
+   "su sitio depende del peinado"
+  ]
+ ],
+ "viajera": [
+  [
+   "capa",
+   "ok",
+   ""
+  ],
+  [
+   "vestido",
+   "ok",
+   ""
+  ],
+  [
+   "botas",
+   "ok",
+   ""
+  ],
+  [
+   "mochila",
+   "ok",
+   ""
+  ],
+  [
+   "bolsa",
+   "ok",
+   ""
+  ],
+  [
+   "catalejo",
+   "suelta",
+   "objeto de mano"
+  ]
+ ]
+}

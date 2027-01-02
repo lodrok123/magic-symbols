@@ -1,0 +1,16 @@
+{
+	"_prendas": [
+		"minera_pantalones"
+	],
+	"_notas": [
+		"Escrita por herramientas/rig/instalar_kit.py desde kit_mouras_mujer.json: la pieza llega ya colocada de colocar_kit.py."
+	],
+	"minera_pantalones": {
+		"tris": 999999,
+		"parte": "todo",
+		"ya_colocada": true,
+		"normal_suave": true,
+		"pasadas_piel": 3,
+		"margen": 0.012
+	}
+}
