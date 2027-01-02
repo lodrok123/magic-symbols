@@ -275,10 +275,49 @@ func _pisable_para_borde(q: Vector2i) -> bool:
 	var l: String = _letra(q)
 	return l != "#" and l != " " and not _es_agua(l)
 
+## 02/01/2027: los rodeos de las puertas (`; cierra_recintos si` en el mapa; ver `cierre_recintos.gd`). Aquí se apunta qué caras llevan seto y se
+## adelanta el de los lados de cada arco; `huellas_muros` pone lo que frena.
+const CIERRE_RECINTOS := preload("res://presentacion/cierre_recintos.gd")
+var cierre_recintos: RefCounted = null
+
+func _cierre_de_recintos() -> RefCounted:
+	if cierre_recintos == null:
+		cierre_recintos = CIERRE_RECINTOS.new()
+		cierre_recintos.leer(HorneadorNivel.ruta_mapa(nivel), _mapa)
+	return cierre_recintos
+
+const RELLENO_ESCALA: float = 0.75        ## escala (uniforme) de los helechos del relleno del arco
+
+## Matas y seto de la cara `normal` de la casilla de centro `centro`, adelantados hacia la puerta hasta detrás del canto del arco.
+## El seto va en TRES bultos, como cada cara: el acabado del bosque los lee de tres en tres (`setos.indexar`) para ponerles las hojas, y con uno
+## suelto dejaba el nivel entero en bolas lisas. Salen de la masa hacia la puerta, así que solo tienen el grueso del arco.
+func _relleno_de_arco_borde(centro: Vector3, normal: Vector3) -> void:
+	var tangente := Vector3(-normal.z, 0.0, normal.x)
+	var puerta: Vector3 = centro + normal * S
+	var largo: float = 0.48
+	var alto: float = SETO_ALTO * 0.5
+	var base := Basis(Vector3.UP.cross(tangente), Vector3.UP, tangente) * Basis.from_scale(Vector3(largo, alto, 0.36))
+	for j in range(SETO_BULTOS):
+		var ps: Vector3 = puerta - normal * (CIERRE_RECINTOS.ALCANCE_RELLENO + largo + 0.77 * float(j))
+		ps.y = ALTO + alto * 0.7
+		_setos.append(Transform3D(base, ps))
+	var id: String = "pn_fantasyforest_largefern3"
+	if not _tiene_plantilla(id):
+		return
+	var r: float = _radio_planta(id) * RELLENO_ESCALA
+	for lado: float in [-0.14, 0.14]:
+		var p: Vector3 = puerta - normal * (CIERRE_RECINTOS.ALCANCE_RELLENO + r) + tangente * lado
+		var giro: float = atan2(normal.x, normal.z) + (0.0 if lado < 0.0 else PI)
+		if not _lotes.has(id):
+			_lotes[id] = []
+		(_lotes[id] as Array).append(Transform3D(Basis(Vector3.UP, giro).scaled(Vector3.ONE * RELLENO_ESCALA), p))
+		n_cierre += 1
+
 ## La cinta de cierre de la casilla de masa `c` (ver arriba). Solo el bosque: la cueva, el pantano y las ruinas tienen su propia pared.
 func _cierre_borde(c: Vector2i) -> void:
 	if not cierre_borde or not decorado_por_lotes or estilo != "bosque" or _interior():
 		return
+	var recintos: RefCounted = _cierre_de_recintos()
 	var centro: Vector3 = _centro_celda(c, ALTO)
 	var caras: Array = []
 	for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
@@ -321,6 +360,10 @@ func _cierre_borde(c: Vector2i) -> void:
 				ps.y = ALTO + alto * 0.7
 				var base := Basis(-tangente, Vector3.UP, normal)          # (-t) × arriba = normal: base directa, sin espejo
 				_setos.append(Transform3D(base.scaled(Vector3(ancho, alto, fondo)), ps))
+			if recintos.activo:
+				recintos.apuntar_cara(c, dd)
+				if recintos.relleno_de(c, dd):
+					_relleno_de_arco_borde(centro, normal)
 
 ## 20/12 · el seto de poco detalle del borde (ver `_cierre_borde`). `MS_SETO_BORDE=0` lo apaga.
 var seto_borde: bool = OS.get_environment("MS_SETO_BORDE") != "0"

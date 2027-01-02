@@ -101,6 +101,9 @@
 ;
 ; zona 1,1..38,90 bosque mezcla=0.8 rotulo=Fraga_de_Cailiag
 ;
+; 02/01/2027: que las puertas no se rodeen andando entre los árboles: el recinto de cada una frena donde se ve el seto (presentacion/cierre_recintos.gd).
+; cierra_recintos si
+;
 ; camara 27,83..34,89
 ; camara 14,80..26,89
 ; camara 27,76..31,81

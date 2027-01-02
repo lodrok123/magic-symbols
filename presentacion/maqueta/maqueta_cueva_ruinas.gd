@@ -317,6 +317,9 @@ func huellas_muros() -> int:
 				if not Terreno3D.huellas.has(cn):
 					Terreno3D.huellas[cn] = []
 				(Terreno3D.huellas[cn] as Array).append(Vector3(pn.x, pn.z, RADIO_CONTORNO_NPC))
+	# 02/01/2027: los rodeos de las puertas (`; cierra_recintos si`). Aquí porque `calcular_huellas` acaba de vaciar las jambas.
+	if cierre_recintos != null:
+		cierre_recintos.poner(_mapa, Callable(self, "_en_muros_ruina"))
 	if not _ruinas_ss():
 		return 0
 	_contrafuerte_ss(Vector2i(-1, -1))
