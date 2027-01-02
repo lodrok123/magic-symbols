@@ -33,6 +33,8 @@ const MAPA: PackedStringArray = [
 	"########",
 ]
 const FILA_CAIDA: int = 3                 ## primera fila de la charca: la caída está en su borde norte
+## 1/1: el mapa que se monta (por defecto MAPA). Las pruebas de la cascada ponen otro ANTES de `montar` (una caída de 10 casillas, una meseta en L); mismas letras y la caída en FILA_CAIDA.
+var mapa: PackedStringArray = MAPA
 
 var script_render: GDScript = null        ## otro script del dibujo del agua (para comparar con una copia anterior); null = AguaRender3D
 var escalon_niveles: float = 2.0         ## altura de la caída en niveles de tierra (1-2)
@@ -51,12 +53,12 @@ func montar(niveles: float = 2.0) -> void:
 	add_child(_suelo)
 	_mat_lecho = LechoRio3D.crear_material(0.78)
 	agua = AguaSim3D.new()
-	agua.configurar(MAPA[0].length(), MAPA.size(), SUB, S, _y_suelo, _es_pared)
-	for y in range(MAPA.size()):
-		for x in range(MAPA[y].length()):
+	agua.configurar(mapa[0].length(), mapa.size(), SUB, S, _y_suelo, _es_pared)
+	for y in range(mapa.size()):
+		for x in range(mapa[y].length()):
 			var c := Vector2i(x, y)
 			_bloque(c)
-			match MAPA[y][x]:
+			match mapa[y][x]:
 				"r":
 					agua.llenar_casilla(c, NIVEL_AGUA_CHARCA)
 				"s":
@@ -70,12 +72,12 @@ func montar(niveles: float = 2.0) -> void:
 
 
 func ancho_u() -> float:
-	return float(MAPA[0].length()) * S
+	return float(mapa[0].length()) * S
 
 
 ## Centro (mundo) del pie de la caída: el borde entre la meseta y la charca, en medio del ancho de la caída, a la altura de la charca.
 func pie_caida() -> Vector3:
-	return Vector3(3.5 * S, NIVEL_AGUA_CHARCA, float(FILA_CAIDA) * S)
+	return Vector3(float(mapa[0].length() - 1) * 0.5 * S, NIVEL_AGUA_CHARCA, float(FILA_CAIDA) * S)
 
 
 ## Coloca la cámara ortogonal con la inclinación del juego mirando a `foco` con el tamaño dado.
@@ -97,7 +99,7 @@ func _escena() -> void:
 	camara.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camara.far = 200.0
 	add_child(camara)
-	encuadrar(Vector3(3.5 * S, 0.0, 4.0 * S), 12.0)
+	encuadrar(Vector3(float(mapa[0].length() - 1) * 0.5 * S, 0.0, 4.0 * S), 12.0)
 	var sol := DirectionalLight3D.new()
 	sol.rotation_degrees = Vector3(-55.0, -30.0, 0.0)
 	sol.shadow_enabled = true
@@ -114,7 +116,7 @@ func _escena() -> void:
 
 
 func _y_suelo(c: Vector2i) -> float:
-	match MAPA[c.y][c.x]:
+	match mapa[c.y][c.x]:
 		"M", "2":
 			return NIVEL_AGUA_CHARCA + escalon_niveles * NIVEL
 		"r", "s":
@@ -124,11 +126,11 @@ func _y_suelo(c: Vector2i) -> float:
 
 
 func _es_pared(c: Vector2i) -> bool:
-	return MAPA[c.y][c.x] == "#"
+	return mapa[c.y][c.x] == "#"
 
 
 func _bloque(c: Vector2i) -> void:
-	var l: String = MAPA[c.y][c.x]
+	var l: String = mapa[c.y][c.x]
 	var techo: float = _y_suelo(c)
 	if l == "#":
 		# el borde es bajo (a la altura de la charca o de la meseta, según el lado) para que la cámara vea el agua sin muros delante
@@ -155,3 +157,11 @@ func _bloque(c: Vector2i) -> void:
 		tapa.mesh = q
 		tapa.position = Vector3((c.x + 0.5) * S, techo + 0.005, (c.y + 0.5) * S)
 		_suelo.add_child(tapa)
+
+
+## 1/1: abre o cierra todos los manantiales de la meseta (la cascada arranca o se corta).
+func abrir_manantial(si: bool) -> void:
+	for y in range(mapa.size()):
+		for x in range(mapa[y].length()):
+			if mapa[y][x] == "M":
+				agua.fuente_en(Vector2i(x, y), CAUDAL_MANANTIAL if si else 0.0)

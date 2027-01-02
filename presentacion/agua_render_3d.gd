@@ -131,13 +131,14 @@ const CORTINA_OPACIDAD: float = 0.38
 const CORTINA_LUZ: float = 0.60
 const CORTINA_VELO: float = 0.30
 const CORTINA_LABIO: float = 0.55
-## PIE de la caída: un «pie» es el trocito de la charca que tiene un vecino de agua al menos PIE_SALTO_MIN u más alto (de ahí cae). Se guardan los PIES_MAX de mayor salto (el sombreado declara
-## `pies[16]`: si cambia esta constante, cambia allí) a PIE_DESPLAZA lados de trocito del centro hacia fuera de la caída; PIE_SALTO_REF = salto (u) que da fuerza 1; PIE_FASE_MAX = desfase
-## máximo (0-1 de ciclo) entre pies para que no pulsen todos a la vez.
+## PIE de la caída. Una CARA de caída es el borde entre un trocito de la charca y un vecino de agua al menos PIE_SALTO_MIN u más alto del que le llega caudal (1/1: ver CAIDA_Q_*); las
+## caras seguidas de un mismo labio forman un TRAMO, y cada tramo es un «pie» del sombreado: como mucho PIES_MAX (el sombreado declara `pies[16]`: si cambia esta constante, cambia allí),
+## con su centro a PIE_DESPLAZA lados de trocito del centro de la charca hacia fuera de la caída (1/1: 0,15, antes 0,45: con el agua pegada a la pared la espuma nace al pie de la cortina).
+## PIE_SALTO_REF = salto (u) que da fuerza 1; PIE_FASE_MAX = desfase máximo (0-1 de ciclo) entre los puntos de un tramo para que no pulsen todos a la vez.
 const PIES_MAX: int = 16
 const PIE_SALTO_MIN: float = 0.35
 const PIE_SALTO_REF: float = 1.0
-const PIE_DESPLAZA: float = 0.45
+const PIE_DESPLAZA: float = 0.15
 const PIE_FASE_MAX: float = 0.18
 ## Desnivel mínimo del LECHO (u) entre la base y el trocito alto para que haya pie y lámina de cortina (el frente de una lámina que se llena no cuenta).
 const PIE_DESNIVEL_MIN: float = 0.30
@@ -161,6 +162,46 @@ const ONDA_PIE_RMAX: float = 1.8
 const ONDA_PIE_ANCHO: float = 0.10
 const ONDA_PIE_LUZ: float = 0.9
 const ONDAS_PIE_N: int = 3
+## 1/1 (CASCADA POR CAUDAL) · Una cara entre dos trocitos es cascada si por ella CORRE agua (`AguaSim3D.caudal`, u³/s por borde de trocito), no solo porque haya dos alturas: una meseta helada,
+## una pared entre trocitos o un escalón con el agua parada ya no tienen cortina, y una lámina fina que sí corre (menos de `profundidad_minima` de hondo, que la superficie no dibuja) sí la tiene.
+## Todo en caudal POR U DE ANCHO de labio (u²/s): nace a partir de CAIDA_Q_NACE y se corta por debajo de CAIDA_Q_MUERE (histéresis: no parpadea); CAIDA_Q_REF da la cortina entera de siempre
+## (intensidad 1; el banco de la cascada, 1,4 u³/s por casilla, da ~0,6) y CAIDA_Q_TOPE el torrente (intensidad CAIDA_INT_MAX). Por debajo de REF la cortina adelgaza hasta quedarse en hilos
+## (CAIDA_INT_CURVA < 1: un caudal medio ya se lee casi entero). La intensidad dibujada sigue a la medida a CAIDA_INT_VEL (1/s).
+const CAIDA_Q_NACE: float = 0.03
+const CAIDA_Q_MUERE: float = 0.012
+const CAIDA_Q_REF: float = 0.5
+const CAIDA_Q_TOPE: float = 2.2
+const CAIDA_INT_MAX: float = 1.6
+const CAIDA_INT_CURVA: float = 0.7
+const CAIDA_INT_VEL: float = 3.0
+const CAIDA_LAMINA_MIN: float = 0.3
+const CAIDA_INT_PASO: float = 0.03
+## Una cortina que NACE baja desde el labio (el frente cae con CAIDA_G, u/s²) y la espuma del pie empieza cuando llega abajo; una que se CORTA se suelta del labio y su cola cae igual, y la
+## espuma se apaga en PIE_APAGA_S s. CAIDA_GRACIA = búsquedas seguidas (3 por segundo) sin caudal que se le perdonan a una cara antes de cortarla (el caudal de las tuberías late un poco);
+## si el trocito de arriba está helado, cerrado o ya no se le ve agua se corta ya. PROF_BASE_MIN = lámina (u) que tiene que haber abajo para que haya cortina (cae sobre suelo recién mojado).
+const CAIDA_G: float = 9.8
+## PIE (1/1): la espuma se alarga PIE_ESTIRA veces alejándose de la caída y sus manchas se van a PIE_DERIVA u/s. Con torrente (intensidad > 1) el pie llega a PIE_FUERZA_MAX.
+const PIE_ESTIRA: float = 1.35
+const PIE_DERIVA: float = 0.35
+const PIE_FUERZA_MAX: float = 1.3
+## Las burbujas del pie: GOTAS_POR_CARA por cara de caída, con GOTAS_MAX de mínimo (lo de siempre en una caída de hasta 9 caras) y GOTAS_TOPE de máximo; GOTAS_PUNTOS = puntos de
+## emisión como mucho (si hay más caras, se reparten).
+const GOTAS_POR_CARA: float = 4.5
+const GOTAS_TOPE: int = 160
+const GOTAS_PUNTOS: int = 64
+## BRUMA (1/1): nubecillas blancas que suben del pie de las caídas altas y con caudal (salto >= BRUMA_SALTO_MIN, intensidad >= BRUMA_INT_MIN). Un único emisor, como las burbujas.
+const BRUMA_SALTO_MIN: float = 0.9
+const BRUMA_INT_MIN: float = 0.75
+const BRUMA_POR_CARA: float = 3.0
+const BRUMA_TOPE: int = 96
+const BRUMA_VIDA: float = 1.25
+const BRUMA_TAM_MIN: float = 0.55
+const BRUMA_TAM_MAX: float = 0.95
+const BRUMA_ALFA: float = 0.34
+const PIE_APAGA_S: float = 0.7
+const PIE_LLEGA_S: float = 0.18
+const CAIDA_GRACIA: int = 1
+const PROF_BASE_MIN: float = 0.01
 ## GOTAS que saltan en el pie (un único GPUParticles3D con emisión por puntos, los pies): tope de partículas, vida (s), velocidad inicial (u/s) mínima y máxima, apertura (grados) y tamaño (u).
 const GOTAS_MAX: int = 40
 const GOTAS_VIDA: float = 0.85
@@ -245,8 +286,13 @@ uniform float cortina_velo = 0.30;            // velo azul translúcido de la co
 uniform float cortina_labio = 0.55;           // luz del labio superior de la caída
 uniform float cortina_geom = 0.0;             // 1 = hay láminas verticales de cortina (CODIGO_CORTINA): la superficie inclinada no dibuja las suyas
 uniform int pies_n = 0;                       // pies de caída detectados (ver `_buscar_caidas`)
-uniform vec4 pies[16];                        // por pie: x, z (mundo), y de la charca, salto (u)
-uniform vec4 pies_dir[16];                    // por pie: dirección (xz) hacia el agua de la charca (alejándose de la caída), fuerza 0-1, fase 0-1
+uniform vec4 pies[16];                        // por pie: x, z (mundo) del centro del tramo, y de la charca, salto (u)
+uniform vec4 pies_dir[16];                    // por pie: dirección (xz) hacia el agua de la charca (alejándose de la caída), fuerza (0 … 1,3), media longitud del tramo (u)
+// 1/1 · Un pie es un TRAMO recto de caída (todas las caras seguidas de un mismo labio), no un punto: una caída de cualquier ancho cabe en uno, y los 16 dan para 16 labios distintos.
+// A lo largo del tramo hay un punto de espuma y ondas cada trocito (lo de siempre: el anillo de manchas y las ondas concéntricas de cada uno, con su fase).
+uniform float pie_fase_max = 0.18;            // desfase máximo (ciclos) de un punto a otro
+uniform float pie_estira = 1.35;               // cuánto se alarga la espuma alejándose de la caída (1 = redonda, como antes): las manchas se sueltan y se van deshaciendo
+uniform float pie_deriva = 0.35;              // u/s a los que las manchas de espuma se alejan de la caída
 uniform float pie_espuma_radio = 0.65;        // radio (u) del anillo de espuma alrededor de un pie
 uniform float pie_espuma_celda = 0.40;        // tamaño (u) de las celdas de esa espuma
 uniform float pie_espuma_resp = 1.6;          // rad/s a los que respira la espuma
@@ -355,6 +401,13 @@ uniform float lado_trocito = 0.7667;
 uniform float alto_hielo = 0.07;              // cuánto sobresale el hielo del agua (u)
 // 20/10 (DIARIO 211) · DOS RETOQUES. Los valores reales los manda GDScript (`BAJADA_LAMINA`, `ORILLA_MOV`); estos son solo por defecto.
 uniform float bajada_lamina = 0.08;           // cuánto se baja toda la lámina (u) respecto a lo que dice la simulación, para que los bloques de al lado la sobresalgan
+// 1/1 (agua pegada al escalón) · En un escalón del lecho con agua arriba y abajo, los vértices de los dos trocitos se corren hasta la ARISTA: el agua de arriba llega hasta el labio
+// y la de abajo hasta la pared. Antes la malla hacía ahí una rampa de centro a centro de trocito, que con el agua filtro no se dibuja: quedaba una franja de piedra seca entre el agua
+// de la meseta y la cortina, y un hueco sin agua al pie de la pared. `pegado_min` = desnivel del lecho (u) a partir del que es un escalón (el mismo de las cortinas, PIE_DESNIVEL_MIN);
+// `pegado_sep` = lo que sobresale de la piedra (u; como CORTINA_SEPARA).
+uniform float pegado_escalon = 1.0;
+uniform float pegado_min = 0.30;
+uniform float pegado_sep = 0.03;
 uniform float orilla_mov = 0.02;              // amplitud (u) del vaivén vertical de las casillas de agua que tocan tierra; 0 = quieta
 uniform float crece_s = 0.1;                  // lo que tarda un trocito en pasar de agua a hielo una vez le toca
 uniform float funde_s = 0.2;                  // y en deshacerse una vez le toca (cada trocito con un retraso al azar de hasta 0,12 s)
@@ -367,6 +420,8 @@ uniform float tam_faceta_hielo = 1.3;         // tamaño de las facetas del hiel
 varying float v_prof;
 varying vec2 v_corr;
 varying vec3 v_pos;
+varying float v_base;                  // 1/1: `Troc.base_viva` de este vértice
+varying float v_alt;                   // 1/1: altura del vértice en coordenadas de la simulación (para que el hielo no se contagie entre niveles, `hielo_nivel`)
 varying float v_oleaje;                // -1..1: el vaivén de orilla de este vértice (0 lejos de tierra); el fragmento lo usa para ensanchar la espuma
 varying float v_pend;                  // 23/10: pendiente de la profundidad (u/u) de este vértice, suave entre vértices (antes salía de las derivadas de pantalla, constantes por triángulo: parches rectangulares)
 const float PEND_NORMAL_MAX = 0.30;       // 24/10: pendiente (u/u) a la que la normal suave de la lámina satura (por debajo se queda igual; ver `g_lim` en el fragmento)
@@ -402,35 +457,49 @@ float hielo_f(ivec2 p) {
 	return crece * (1.0 - funde);
 }
 
-// (hielo, aviso) en un punto del mundo: bilineal entre los cuatro trocitos de alrededor.
-vec2 hielo_ab(vec2 xz) {
+vec4 dato(ivec2 p) {
+	ivec2 s = textureSize(datos_a, 0);
+	p = clamp(p, ivec2(0), s - 1);
+	return mix(texelFetch(datos_a, p, 0), texelFetch(datos_b, p, 0), mezcla);
+}
+
+// 1/1: el hielo de un trocito no se contagia al agua de OTRO NIVEL (la charca al pie de una meseta helada salía con una franja de hielo; antes la tapaba la espuma de una
+// cascada que seguía dibujándose sobre la meseta helada). Peso 1 si el trocito está a la altura de este píxel, 0 a partir de medio escalón.
+float hielo_nivel(ivec2 p, float y) {
+	vec4 d = dato(p);
+	return d.g >= minima ? 1.0 - smoothstep(0.25, 0.45, abs(d.r - y)) : 1.0;       // un trocito seco cuenta como siempre (el hielo se apaga hacia la orilla)
+}
+
+vec2 hielo_ab(vec2 xz, float y) {
 	vec2 tp = xz / lado_trocito - 0.5;
 	ivec2 i0 = ivec2(floor(tp));
 	vec2 f = fract(tp);
 	ivec2 s = textureSize(hielo_t, 0);
+	float n00 = hielo_nivel(i0, y);
 	float h00 = hielo_f(i0);
+	float n10 = hielo_nivel(i0 + ivec2(1, 0), y);
 	float h10 = hielo_f(i0 + ivec2(1, 0));
+	float n01 = hielo_nivel(i0 + ivec2(0, 1), y);
 	float h01 = hielo_f(i0 + ivec2(0, 1));
+	float n11 = hielo_nivel(i0 + ivec2(1, 1), y);
 	float h11 = hielo_f(i0 + ivec2(1, 1));
 	float a00 = texelFetch(hielo_g, clamp(i0, ivec2(0), s - 1), 0).g;
 	float a10 = texelFetch(hielo_g, clamp(i0 + ivec2(1, 0), ivec2(0), s - 1), 0).g;
 	float a01 = texelFetch(hielo_g, clamp(i0 + ivec2(0, 1), ivec2(0), s - 1), 0).g;
 	float a11 = texelFetch(hielo_g, clamp(i0 + ivec2(1, 1), ivec2(0), s - 1), 0).g;
 	// El aviso se pondera por cuánto hielo hay en cada trocito (un trocito sin hielo no debe contagiar su G).
-	float w00 = (1.0 - f.x) * (1.0 - f.y) * h00;
-	float w10 = f.x * (1.0 - f.y) * h10;
-	float w01 = (1.0 - f.x) * f.y * h01;
-	float w11 = f.x * f.y * h11;
+	float b00 = (1.0 - f.x) * (1.0 - f.y) * n00;
+	float w00 = b00 * h00;
+	float b10 = f.x * (1.0 - f.y) * n10;
+	float w10 = b10 * h10;
+	float b01 = (1.0 - f.x) * f.y * n01;
+	float w01 = b01 * h01;
+	float b11 = f.x * f.y * n11;
+	float w11 = b11 * h11;
 	float sw = w00 + w10 + w01 + w11;
-	float hielo = sw;
+	float hielo = sw / max(b00 + b10 + b01 + b11, 0.0001);      // 1/1: entre los trocitos de ESTE nivel (con todos al mismo nivel la suma es 1: lo de siempre)
 	float g = sw > 0.0001 ? (w00 * a00 + w10 * a10 + w01 * a01 + w11 * a11) / sw : 1.0;
 	return vec2(hielo, 1.0 - smoothstep(0.0, aviso_umbral, g));
-}
-
-vec4 dato(ivec2 p) {
-	ivec2 s = textureSize(datos_a, 0);
-	p = clamp(p, ivec2(0), s - 1);
-	return mix(texelFetch(datos_a, p, 0), texelFetch(datos_b, p, 0), mezcla);
 }
 
 // 22/10 (esquinas) · Lo que el dibujo sabe de UN trocito de simulación. La malla del agua tiene un vértice por trocito Y UNO EXTRA en el centro de cada cuadrito
@@ -446,6 +515,7 @@ struct Troc {
 	float hielo;       // 0-1
 	float mojado;      // 1 = el trocito tiene agua de verdad (g >= minima), 0 = seco
 	float pend;        // 23/10: pendiente de la profundidad con signo (u/u) hacia el vecino más distinto; un vecino seco cuenta como −prof (el contorno cae entre ambos)
+	float base_viva;   // 1/1: como caida.x (base de una caída), pero solo si del vecino alto VIENE corriente: al pie de una meseta helada o con el agua parada no hay bruma de base
 };
 
 Troc troc(ivec2 p) {
@@ -496,6 +566,7 @@ Troc troc(ivec2 p) {
 	}
 	float base_c = 0.0;
 	float labio_c = 0.0;
+	float base_v = 0.0;
 	if ((caida_fuerza > 0.0 || orilla_mov > 0.0) && d.g >= minima) {
 		ivec2 dir2[4] = ivec2[4](ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1));
 		for (int k = 0; k < 4; k++) {
@@ -506,6 +577,7 @@ Troc troc(ivec2 p) {
 				float dy = ((n2.r - n2.g) - (d.r - d.g)) / lado_trocito;
 				base_c = max(base_c, dy);
 				labio_c = max(labio_c, -dy);
+				base_v = max(base_v, dy * smoothstep(0.05, 0.40, dot(n2.ba, -vec2(dir2[k]))));
 			} else {
 				orilla = 1.0;
 			}
@@ -526,7 +598,7 @@ Troc troc(ivec2 p) {
 	// con el agua llena (prof > 2·bajada) la bajada es siempre `bajada_lamina`, igual en pozo, canal y estanque. Va al final, después
 	// de los topes y del hielo, para que todo lo que se dibuja baje a la vez. `_reconstruir_paredes` aplica la misma cuenta a la cima de la pared.
 	y -= min(bajada_lamina, 0.5 * abs(prof));
-	return Troc(y, prof, corr, orilla, vec2(base_c, labio_c), hf, d.g >= minima ? 1.0 : 0.0, pend);
+	return Troc(y, prof, corr, orilla, vec2(base_c, labio_c), hf, d.g >= minima ? 1.0 : 0.0, pend, base_v);
 }
 
 // Vértice de CENTRO de un cuadrito: combina sus cuatro trocitos. Si el cuadrito mezcla agua y seco, su profundidad es 0 (el contorno del agua pasa por el
@@ -547,6 +619,7 @@ Troc combina_centro(Troc a, Troc b, Troc c, Troc d) {
 	r.orilla = (a.orilla + b.orilla + c.orilla + d.orilla) * 0.25;     // la media de los cuatro: el vaivén del centro sigue al de sus esquinas (con el máximo salían facetas brillantes)
 	r.prof = (a.prof * w_a + b.prof * w_b + c.prof * w_c + d.prof * w_d) * k;
 	r.pend = (a.pend * w_a + b.pend * w_b + c.pend * w_c + d.pend * w_d) * k;
+	r.base_viva = (a.base_viva * w_a + b.base_viva * w_b + c.base_viva * w_c + d.base_viva * w_d) * k;
 	if (n > 0.5 && n < 3.5) {
 		r.prof = 0.0;
 		r.orilla = 1.0;
@@ -597,11 +670,55 @@ void vertex() {
 		Troc c01 = troc(p0 + ivec2(0, 1));
 		Troc c11 = troc(p0 + ivec2(1, 1));
 		t = combina_centro(c00, c10, c01, c11);
+		if (pegado_escalon > 0.5 && c00.mojado + c10.mojado + c01.mojado + c11.mojado > 3.5) {
+			// 1/1 (agua pegada al escalón): en la ESQUINA de un escalón (tres trocitos a un nivel y uno a otro) el centro del cuadrito es del nivel de los tres; si no,
+			// con la media de los cuatro quedaba un pico (esquina de fuera) o un hoyo (esquina de dentro) de agua inclinada.
+			vec4 lechos = vec4(c00.y - c00.prof, c10.y - c10.prof, c01.y - c01.prof, c11.y - c11.prof);
+			float l_max = max(max(lechos.x, lechos.y), max(lechos.z, lechos.w));
+			float l_min = min(min(lechos.x, lechos.y), min(lechos.z, lechos.w));
+			if (l_max - l_min >= pegado_min) {
+				vec4 alto = step(vec4(0.5 * (l_max + l_min)), lechos);
+				float n_alto = alto.x + alto.y + alto.z + alto.w;
+				vec4 ys = vec4(c00.y, c10.y, c01.y, c11.y);
+				vec4 ps = vec4(c00.prof, c10.prof, c01.prof, c11.prof);
+				if (n_alto > 2.5) {
+					t.y = dot(ys, alto) / n_alto;
+					t.prof = dot(ps, alto) / n_alto;
+				} else if (n_alto < 1.5) {
+					t.y = dot(ys, 1.0 - alto) / (4.0 - n_alto);
+					t.prof = dot(ps, 1.0 - alto) / (4.0 - n_alto);
+				}
+			}
+		}
 		pend_y = vec2((c10.y + c11.y) - (c00.y + c01.y), (c01.y + c11.y) - (c00.y + c10.y)) / (2.0 * lado_trocito);
 	} else {
 		ivec2 p1 = ivec2(floor(UV * vec2(s)));
 		t = troc(p1);
-		pend_y = vec2(troc(p1 + ivec2(1, 0)).y - troc(p1 - ivec2(1, 0)).y, troc(p1 + ivec2(0, 1)).y - troc(p1 - ivec2(0, 1)).y) / (2.0 * lado_trocito);
+		ivec2 dir4[4] = ivec2[4](ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1));
+		float yv[4];
+		for (int k = 0; k < 4; k++) {
+			yv[k] = troc(p1 + dir4[k]).y;
+		}
+		if (pegado_escalon > 0.5 && t.mojado > 0.5) {
+			// 1/1: agua pegada al escalón (ver `pegado_escalon`). Hacia un vecino con agua cuyo lecho está un escalón más alto (este trocito es la base) o más bajo (es el labio),
+			// el vértice se corre medio trocito: los dos acaban en la arista, uno encima del otro. La pendiente suave de la normal no cruza el escalón.
+			vec4 d0 = dato(p1);
+			float lecho0 = d0.r - d0.g;
+			vec2 mov = vec2(0.0);
+			for (int k = 0; k < 4; k++) {
+				vec4 n4 = dato(p1 + dir4[k]);
+				if (n4.g < minima) {
+					continue;
+				}
+				float dy4 = (n4.r - n4.g) - lecho0;
+				float w4 = smoothstep(pegado_min, pegado_min * 1.4, abs(dy4));
+				mov += vec2(dir4[k]) * w4 * (0.5 * lado_trocito + (dy4 < 0.0 ? pegado_sep : -pegado_sep));
+				yv[k] = mix(yv[k], t.y, w4);
+			}
+			float tope_mov = 0.5 * lado_trocito + pegado_sep;
+			VERTEX.xz += clamp(mov, vec2(-tope_mov), vec2(tope_mov));
+		}
+		pend_y = vec2(yv[0] - yv[1], yv[2] - yv[3]) / (2.0 * lado_trocito);
 	}
 	v_grad = pend_y;
 	// 20/10 (b): vaivén tenue de la orilla. Dos senos de periodos distintos (3,7 s y 2,3 s) desfasados por posición, para que la orilla no respire
@@ -612,10 +729,12 @@ void vertex() {
 	VERTEX.y = t.y + orilla_mov * oleaje;
 	v_oleaje = oleaje;
 	v_caida = t.caida;
+	v_base = t.base_viva;
 	v_prof = t.prof;
 	v_pend = t.pend;
 	v_corr = t.corr;
 	v_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_alt = VERTEX.y + bajada_lamina;
 }
 
 float ruido(vec2 p) {
@@ -730,32 +849,53 @@ const int ONDAS_PIE_N = 3;         // crestas a la vez por pie, escalonadas en f
 vec2 efectos_pie(vec2 xz) {
 	float espuma_m = 0.0;
 	float ondas_m = 0.0;
+	vec2 deriva = vec2(0.0);                                            // hacia dónde se aleja la espuma aquí (la del pie que más pesa)
+	float irregular = (ruido(xz * 3.3 + vec2(TIME * 0.15, 0.0)) - 0.5) * 0.30;     // borde de la espuma irregular
 	for (int i = 0; i < pies_n; i++) {
 		vec4 p = pies[i];
 		vec4 pd = pies_dir[i];
 		vec2 d = xz - p.xy;
-		float r = length(d);
-		if (r > onda_pie_rmax + 0.6) {
+		vec2 par = vec2(-pd.y, pd.x);                                 // a lo largo del labio
+		float a = dot(d, par);
+		float lado = dot(d, pd.xy);                                   // > 0: hacia el agua de la charca
+		float ext = pd.w;
+		if (abs(lado) > onda_pie_rmax + 0.6 || abs(a) > ext + onda_pie_rmax + 0.6) {
 			continue;
 		}
-		float lado = dot(d, pd.xy);                                   // > 0: hacia el agua de la charca
-		float r_ir = r + (ruido(xz * 3.3 + vec2(TIME * 0.15, 0.0)) - 0.5) * 0.30;     // borde de la espuma irregular
-		float m = (1.0 - smoothstep(pie_espuma_radio * 0.45, pie_espuma_radio, r_ir)) * smoothstep(-0.55, -0.1, lado) * pd.z;
-		m *= 0.88 + 0.12 * sin(TIME * pie_espuma_resp + pd.w * 6.2832);   // respira, cada pie con su fase
-		espuma_m = max(espuma_m, m);
-		float hacia = smoothstep(-0.15, 0.25, lado / max(r, 0.001));
-		for (int k = 0; k < ONDAS_PIE_N; k++) {
-			float f = fract(TIME * onda_pie_vel + float(k) / float(ONDAS_PIE_N) + pd.w);
-			float rad = mix(0.25, onda_pie_rmax, f);
-			float ancho = onda_pie_ancho * (0.7 + 0.8 * f);
-			float q = (r_ir - rad) / ancho;
-			ondas_m = max(ondas_m, exp(-q * q) * (1.0 - f) * (1.0 - f) * smoothstep(0.0, 0.08, f) * pd.z * hacia);
+		float fuerza = min(pd.z, 1.0);
+		float estira = mix(1.0, pie_estira, fuerza);
+		// El punto del tramo más cercano (uno por trocito) y sus dos vecinos.
+		float a0 = clamp(round((a + ext) / lado_trocito) * lado_trocito - ext, -ext, ext);
+		for (int j = -1; j <= 1; j++) {
+			float ak = a0 + float(j) * lado_trocito;
+			if (abs(ak) > ext + 0.01) {
+				continue;
+			}
+			float da = a - ak;
+			float r = length(vec2(da, lado));
+			float fase = hash(floor((p.xy + par * ak) * 7.31 + 0.5)) * pie_fase_max;
+			float r_esp = length(vec2(da, lado > 0.0 ? lado / estira : lado)) + irregular;
+			float m = (1.0 - smoothstep(pie_espuma_radio * 0.45, pie_espuma_radio, r_esp)) * smoothstep(-0.55, -0.1, lado) * pd.z;
+			m *= 0.88 + 0.12 * sin(TIME * pie_espuma_resp + fase * 34.9);   // respira, cada punto con su fase
+			if (m > espuma_m) {
+				espuma_m = m;
+				deriva = pd.xy;
+			}
+			float r_ir = r + irregular;
+			float hacia = smoothstep(-0.15, 0.25, lado / max(r, 0.001));
+			for (int k = 0; k < ONDAS_PIE_N; k++) {
+				float f = fract(TIME * onda_pie_vel + float(k) / float(ONDAS_PIE_N) + fase);
+				float rad = mix(0.25, onda_pie_rmax, f);
+				float ancho = onda_pie_ancho * (0.7 + 0.8 * f);
+				float q = (r_ir - rad) / ancho;
+				ondas_m = max(ondas_m, exp(-q * q) * (1.0 - f) * (1.0 - f) * smoothstep(0.0, 0.08, f) * fuerza * hacia);
+			}
 		}
 	}
 	float espuma = 0.0;
 	if (espuma_m > 0.01) {
-		// Celdas (Voronoi) que se mueven: cerca del pie todo es espuma; hacia fuera solo quedan manchas redondeadas, cada una con su pulso.
-		vec3 c = celdas(xz / pie_espuma_celda + vec2(TIME * 0.10, -TIME * 0.06));
+		// Celdas (Voronoi) que se alejan de la caída: cerca del pie todo es espuma; hacia fuera solo quedan manchas redondeadas que se van deshaciendo, cada una con su pulso.
+		vec3 c = celdas((xz - deriva * (TIME * pie_deriva)) / pie_espuma_celda + vec2(TIME * 0.04, -TIME * 0.03));
 		float puntaje = espuma_m * 1.25 + (0.5 - c.x) * 1.1 + sin(TIME * pie_espuma_resp + c.z * 6.2832) * 0.10 - 0.62;
 		espuma = smoothstep(0.0, 0.18, puntaje);
 	}
@@ -792,7 +932,7 @@ void fragment() {
 	float hielo = 0.0;
 	float aviso = 0.0;
 	if (hielo_activo > 0.5) {
-		vec2 ha = hielo_ab(pm.xz);
+		vec2 ha = hielo_ab(pm.xz, v_alt);
 		hielo = smoothstep(0.36, 0.64, ha.x + (ruido(pm.xz * 2.6) - 0.5) * 0.32);
 		aviso = ha.y;
 	}
@@ -912,8 +1052,12 @@ void fragment() {
 	// 22/10: y solo si el LECHO baja de verdad ahí (v_caida es pendiente del lecho): el frente de una lámina que se llena inclina la superficie sin ser una cascada.
 	float lecho_cae = smoothstep(caida_lecho_min, caida_lecho_min + 0.2, max(v_caida.x, v_caida.y));
 	float caida = smoothstep(caida_pend_min, caida_pend_min + 0.3, pend_s) * lecho_cae * caida_fuerza * (1.0 - hielo);
-	if (filtro > 0.5 && cortina_geom > 0.5 && caida > caida_descarte) {
-		discard;       // 24/10: con lámina vertical de cortina (CODIGO_CORTINA) la superficie muy inclinada de la caída no se dibuja: salía como un cristal pálido delante de la cortina
+	// 24/10: con el agua filtro la superficie muy inclinada de un escalón no se dibuja (salía como un cristal pálido delante de la cortina): el agua que cae la pone la lámina vertical (CODIGO_CORTINA).
+	// 1/1: tampoco cuando no hay cortina porque no corre agua (la meseta helada, una pared entre trocitos): una rampa de agua entre dos niveles no es nada, y al helarse un lado quedaban
+	// trozos sueltos de rampa en la pared. Con el agua pegada al escalón (`pegado_escalon`) esa rampa es la cara vertical de la arista.
+	float escalon = smoothstep(caida_pend_min, caida_pend_min + 0.3, pend_s) * lecho_cae * caida_fuerza;
+	if (filtro > 0.5 && escalon > caida_descarte) {
+		discard;
 	}
 	vec2 dd = normalize(gn.xz + vec2(0.0001, 0.0));
 	float a_traves = dot(pm.xz, vec2(-dd.y, dd.x));       // coordenada a lo ancho de la cortina (las vetas son verticales: corren por pm.y)
@@ -921,7 +1065,7 @@ void fragment() {
 	// 22/10 (movimiento): una segunda capa de vetas, más fina y más rápida, que baja desfasada: la cortina se lee como agua que cae y no como un patrón que parpadea.
 	float veta2 = ruido(vec2(a_traves * 7.0 + 3.7, pm.y * 2.0 + TIME * vel_caida * caida_veta2_vel));
 	float cortina = max(smoothstep(0.50, 0.70, veta), smoothstep(0.56, 0.72, veta2) * caida_veta2) * caida;
-	float base_f = smoothstep(0.10, 0.50, v_caida.x) * caida_fuerza * (1.0 - hielo);
+	float base_f = smoothstep(0.10, 0.50, v_base) * caida_fuerza * (1.0 - hielo);
 	float labio_f = smoothstep(0.10, 0.50, v_caida.y) * caida_fuerza * (1.0 - hielo);
 	float niebla = base_f * (0.45 + 0.55 * ruido(pm.xz * 2.4 + vec2(0.0, -TIME * 1.1)));
 	vec3 luz_fx = vec3(0.0);        // 24/10: luz que se SUMA a la emisión del agua filtro (cortina, labio, ondas del pie); `(1 - a_x)` la apaga bajo la espuma opaca
@@ -1224,21 +1368,36 @@ void fragment() {
 	float a = UV.x;
 	float t = UV.y;
 	float y = v_pos.y;
-	float v1 = smoothstep(0.58, 0.78, ruido(vec2(a * 7.0, y * 0.40 + TIME * vel_caida)));
-	float v2 = smoothstep(0.62, 0.80, ruido(vec2(a * 12.0 + 3.7, y * 0.65 + TIME * vel_caida * veta2_vel))) * veta2_fuerza;
-	float v3 = smoothstep(0.56, 0.80, ruido(vec2(a * 3.5 + 11.3, y * 0.28 + TIME * vel_caida * veta3_vel))) * veta3_fuerza;
+	// 1/1 (cascada por caudal) · COLOR.r = intensidad / 2 (0 = nada, 0,5 = la cortina de siempre, más = torrente), COLOR.g = hasta dónde ha bajado el FRENTE de una cortina que nace
+	// (0 labio … 1 pie) y COLOR.b = hasta dónde ha bajado la COLA de una que se corta. Con 0,5 · 1 · 0 sale exactamente la cortina de antes.
+	float inten = COLOR.r * 2.0;
+	float llena = clamp(inten, 0.0, 1.0);
+	float torrente = clamp(inten - 1.0, 0.0, 1.0);
+	float falta = 1.0 - llena;
+	// Con poco caudal quedan menos vetas y más finas (sube el umbral del ruido) hasta ser hilos sueltos; con mucho se ensanchan.
+	float um = falta * 0.15 - torrente * 0.07;
+	float v1 = smoothstep(0.58 + um, 0.78 + um * 0.6, ruido(vec2(a * 7.0, y * 0.40 + TIME * vel_caida)));
+	float v2 = smoothstep(0.62 + um, 0.80 + um * 0.6, ruido(vec2(a * 12.0 + 3.7, y * 0.65 + TIME * vel_caida * veta2_vel))) * veta2_fuerza;
+	float v3 = smoothstep(0.56 + um, 0.80 + um * 0.6, ruido(vec2(a * 3.5 + 11.3, y * 0.28 + TIME * vel_caida * veta3_vel))) * veta3_fuerza * llena;
 	float vetas = clamp(max(v1, max(v2, v3)) * 0.75 + (v1 + v2 + v3) * 0.15, 0.0, 1.0);
-	float labio = smoothstep(0.78, 1.0, t) * labio_fuerza;
+	float labio = smoothstep(0.78, 1.0, t) * labio_fuerza * llena;
 	float pie = smoothstep(0.0, 0.10, t);
-	vec3 col = mix(color_hondo, color_claro, clamp(vetas * 0.9 + labio * 0.6 + t * 0.10, 0.0, 1.0));
+	// Frente y cola: el borde no es una raya, cada hebra va un poco adelantada o atrasada; la cabeza del frente baja blanca.
+	float caido = 1.0 - t;
+	float grena = (ruido(vec2(a * 5.0, 3.1)) - 0.5) * 0.22;
+	float frente = COLOR.g * 1.3;
+	float cola = COLOR.b * 1.3 - 0.15;
+	float vis = (1.0 - smoothstep(frente - 0.05, frente, caido + grena)) * smoothstep(cola - 0.05, cola, caido + grena);
+	float cabeza = smoothstep(frente - 0.22, frente - 0.02, caido + grena) * step(COLOR.g, 0.995);
+	vec3 col = mix(color_hondo, color_claro, clamp(vetas * 0.9 + labio * 0.6 + t * 0.10 + torrente * 0.22 + cabeza * 0.7, 0.0, 1.0));
 	ALBEDO = col;
-	float alfa = clamp(alfa_base + vetas * alfa_veta + labio * alfa_labio, 0.0, 1.0);
+	float alfa = clamp(alfa_base * llena * llena + torrente * 0.22 + vetas * alfa_veta * (0.75 + 0.25 * llena) + labio * alfa_labio + cabeza * 0.35, 0.0, 1.0);
 	if (fundido_alto > 0.0) {
 		// Cruce con otra lámina por encima que se apaga hacia abajo: con alfa a1 = 1 − (1−A)^(1−u) arriba y a2 = 1 − (1−A)^u aquí, (1−a1)(1−a2) = 1−A: la suma de las dos es exactamente A, sin franja clara ni oscura.
 		float u = clamp((fundido_y - v_pos.y) / fundido_alto, 0.0, 1.0);
 		alfa = 1.0 - pow(1.0 - min(alfa, 0.98), max(u, 0.0001));
 	}
-	ALPHA = alfa * pie;
+	ALPHA = alfa * pie * vis;
 }
 """
 
@@ -1333,6 +1492,9 @@ func enlazar(p_sim: AguaSim3D) -> void:
 	material_override = _mat
 	_mat.set_shader_parameter("minima", profundidad_minima)
 	_mat.set_shader_parameter("bajada_lamina", bajada_lamina)
+	_mat.set_shader_parameter("pegado_escalon", 1.0 if agua_pegada_escalon else 0.0)
+	_mat.set_shader_parameter("pegado_min", PIE_DESNIVEL_MIN)
+	_mat.set_shader_parameter("pegado_sep", CORTINA_SEPARA)
 	_mat.set_shader_parameter("orilla_mov", orilla_mov)
 	_aplicar_eow()
 	# 3/12: diferido, para que valga también para el material de la orilla que AguaBase3D crea después de este enlazar. Sin C no se toca nada (el nivel de
@@ -1408,6 +1570,9 @@ func _aplicar_eow() -> void:
 	_mat.set_shader_parameter("cortina_velo", CORTINA_VELO)
 	_mat.set_shader_parameter("cortina_labio", CORTINA_LABIO)
 	_mat.set_shader_parameter("pie_espuma_radio", PIE_ESPUMA_RADIO)
+	_mat.set_shader_parameter("pie_fase_max", PIE_FASE_MAX)
+	_mat.set_shader_parameter("pie_estira", PIE_ESTIRA)
+	_mat.set_shader_parameter("pie_deriva", PIE_DERIVA)
 	_mat.set_shader_parameter("pie_espuma_celda", PIE_ESPUMA_CELDA)
 	_mat.set_shader_parameter("pie_espuma_resp", PIE_ESPUMA_RESP)
 	_mat.set_shader_parameter("pie_espuma_fuerza", PIE_ESPUMA_FUERZA)
@@ -1806,6 +1971,8 @@ func _process(delta: float) -> void:
 			ajustar(String(k), pend[k])
 	_reloj += delta
 	_mat.set_shader_parameter("reloj", _reloj)
+	if _caidas_animando:
+		_animar_caidas(delta)
 	_mat.set_shader_parameter("hielo_activo", 1.0 if _reloj < _hielo_vivo_hasta else 0.0)
 	_intervalo = 1.0 / maxf(hz_actualizacion, 1.0)
 	_desde += delta
@@ -1942,45 +2109,120 @@ func _montar_flujo() -> void:
 	_aplicar_adornos()
 
 
-## Busca en la simulación los trocitos de BASE de una caída (agua con un vecino de agua bastante más alto) y avisa de los mayores (`caida_detectada`).
+## Una CARA DE CAÍDA (1/1, cascada por caudal): el borde entre un trocito de la charca (`i`, la base) y su vecino `k` más alto por el que corre agua hacia abajo. Vive entre búsquedas
+## (3 por segundo) para poder animarse cada fotograma: la intensidad dibujada sigue a la medida, el frente baja al nacer y la cola al cortarse.
+class CaraCaida:
+	var i: int = 0                  ## trocito de la base
+	var k: int = 0                  ## vecino alto (índice de `sim.vecinos`)
+	var base: Vector3 = Vector3.ZERO    ## centro del trocito de la base (coordenadas del nodo), y = superficie de la charca
+	var y_labio: float = 0.0        ## superficie del trocito alto
+	var salto: float = 0.0          ## y_labio − base.y
+	var objetivo: float = 0.0       ## intensidad que pide el caudal medido (0 … CAIDA_INT_MAX)
+	var inten: float = 0.0          ## intensidad dibujada
+	var t_nace: float = -100.0      ## reloj en el que empezó a caer (−100 = ya estaba cayendo al cargar)
+	var t_corta: float = -1.0       ## reloj en el que dejó de correr agua (< 0 = sigue corriendo)
+	var vista: int = 0              ## número de la última búsqueda en la que tenía caudal
+	var pie: float = 0.0            ## fuerza (0-1) de la espuma y las ondas de su pie ahora
+	var frente: float = 1.0         ## 0 labio … 1 pie: hasta dónde ha bajado el frente
+	var cola: float = 0.0           ## lo mismo para la cola de una cortina cortada
+
+
+## Intensidad (0 … CAIDA_INT_MAX) de una cortina con `qw` u²/s de caudal por u de ancho de labio (ver CAIDA_Q_*) y `lamina` u de agua en el labio respecto a la mínima que se dibuja
+## (1 o más = lámina entera; una película que ya no se ve arriba solo deja hilos, aunque corra deprisa). Estática: se mide sin escena.
+static func intensidad_caida(qw: float, lamina: float = 1.0) -> float:
+	if qw <= 0.0:
+		return 0.0
+	var k: float = clampf(lamina, CAIDA_LAMINA_MIN, 1.0)
+	if qw <= CAIDA_Q_REF:
+		return pow(qw / CAIDA_Q_REF, CAIDA_INT_CURVA) * k
+	return (1.0 + (CAIDA_INT_MAX - 1.0) * smoothstep(CAIDA_Q_REF, CAIDA_Q_TOPE, qw)) * k
+
+
+## Busca en la simulación los trocitos de BASE de una caída (agua con un vecino de agua bastante más alto DEL QUE LE LLEGA CAUDAL) y avisa de los mayores (`caida_detectada`).
+## 1/1: además mantiene las CARAS DE CAÍDA (`_caras_caida`), que son las que llevan cortina, pie y gotas (`_animar_caidas`).
 func _buscar_caidas() -> void:
 	if sim == null:
 		return
 	var w: int = sim.w
 	var h: int = sim.h
 	var caja: Rect2i = sim.caja_trabajo() if sim.has_method("caja_trabajo") else Rect2i(0, 0, w, h)
-	if caja.size.x <= 0 or caja.size.y <= 0:
-		return
+	_busquedas += 1
 	var prof: PackedFloat32Array = sim.prof
 	var suelo: PackedFloat32Array = sim.suelo
 	var cerrado: PackedByteArray = sim.cerrado
 	var helado: PackedByteArray = sim.helado
 	var vec: PackedInt32Array = sim.vecinos
+	var caudal: PackedFloat32Array = sim.caudal
+	var pared: PackedByteArray = sim.pared_borde
 	var minima: float = profundidad_minima
+	var q_nace: float = CAIDA_Q_NACE * sim.l             # de u²/s por u de ancho a u³/s por borde de trocito
+	var q_muere: float = CAIDA_Q_MUERE * sim.l
 	var cand: Array = []
-	for y in range(maxi(0, caja.position.y - 1), mini(h, caja.position.y + caja.size.y + 1)):
-		for x in range(maxi(0, caja.position.x - 1), mini(w, caja.position.x + caja.size.x + 1)):
-			var i: int = y * w + x
-			if prof[i] < minima or cerrado[i] == 1 or helado[i] == 1:
-				continue
-			var sup: float = suelo[i] + prof[i]
-			var mejor: float = 0.0
-			var k_mejor: int = 0
-			var desnivel: float = 0.0
-			var sup_alta: float = sup
-			for k in range(4):
-				var j: int = vec[i * 4 + k]
-				if j < 0 or cerrado[j] == 1 or prof[j] < minima:
+	if caja.size.x > 0 and caja.size.y > 0:
+		for y in range(maxi(0, caja.position.y - 1), mini(h, caja.position.y + caja.size.y + 1)):
+			for x in range(maxi(0, caja.position.x - 1), mini(w, caja.position.x + caja.size.x + 1)):
+				var i: int = y * w + x
+				if prof[i] < PROF_BASE_MIN or cerrado[i] == 1 or helado[i] == 1:
 					continue
-				var salto: float = suelo[j] + prof[j] - sup
-				if salto > mejor:
-					mejor = salto
-					k_mejor = k
-					desnivel = suelo[j] - suelo[i]
-					sup_alta = suelo[j] + prof[j]
-			if mejor >= SALTO_CAIDA:
-				cand.append([mejor, Vector3((float(x) + 0.5) * sim.l, sup, (float(y) + 0.5) * sim.l), k_mejor, desnivel, sup_alta])
-	# Mayor salto primero; a igual salto, por posición (el orden no cambia entre lecturas: los pies no parpadean cuando hay más de PIES_MAX).
+				var sup: float = suelo[i] + prof[i]
+				var centro := Vector3((float(x) + 0.5) * sim.l, sup, (float(y) + 0.5) * sim.l)
+				var mejor: float = 0.0
+				var k_mejor: int = -1
+				for k in range(4):
+					var j: int = vec[i * 4 + k]
+					if j < 0 or cerrado[j] == 1 or helado[j] == 1 or pared[i * 4 + k] == 1:
+						continue
+					var q: float = caudal[j * 4 + (k ^ 1)]            # lo que sale del vecino HACIA este trocito
+					if q < q_muere:
+						continue
+					var salto: float = suelo[j] + prof[j] - sup
+					if salto > mejor:
+						mejor = salto
+						k_mejor = k
+					# Cara de caída (una por cada vecino alto: en una esquina interior caen dos cortinas sobre el mismo trocito): el LECHO baja de verdad
+					# (el frente de una lámina que se llena no es una cascada) y el salto se ve.
+					if salto < PIE_SALTO_MIN or suelo[j] - suelo[i] < PIE_DESNIVEL_MIN:
+						continue
+					var clave: int = i * 4 + k
+					var cara: CaraCaida = _caras_caida.get(clave)
+					if cara == null:
+						if q < q_nace:
+							continue
+						cara = CaraCaida.new()
+						cara.i = i
+						cara.k = k
+						cara.objetivo = intensidad_caida(q / sim.l, prof[j] / minima)
+						cara.inten = cara.objetivo
+						cara.t_nace = _reloj if _busquedas > 1 else -100.0      # lo que ya caía al cargar el nivel no baja desde el labio
+						_caras_caida[clave] = cara
+					elif cara.t_corta >= 0.0:
+						# Vuelve a correr agua por una cara que se estaba cortando: si la cola ya había bajado, cae un frente nuevo.
+						if cara.cola > 0.05:
+							cara.t_nace = _reloj
+						cara.t_corta = -1.0
+					var pide: float = intensidad_caida(q / sim.l, prof[j] / minima)
+					if absf(pide - cara.objetivo) > CAIDA_INT_PASO:          # el caudal late un poco: sin este margen la cortina se reharía cada fotograma
+						cara.objetivo = pide
+					cara.base = centro
+					cara.y_labio = suelo[j] + prof[j]
+					cara.salto = salto
+					cara.vista = _busquedas
+				if k_mejor >= 0:
+					var j2: int = vec[i * 4 + k_mejor]
+					if mejor >= SALTO_CAIDA and prof[i] >= minima and prof[j2] >= minima:
+						cand.append([mejor, centro, k_mejor, suelo[j2] - suelo[i], suelo[j2] + prof[j2]])
+	# Las caras que en esta búsqueda no tenían caudal se cortan (con CAIDA_GRACIA búsquedas de margen si arriba sigue viéndose agua libre: el caudal late).
+	for clave2 in _caras_caida:
+		var c2: CaraCaida = _caras_caida[clave2]
+		if c2.vista == _busquedas or c2.t_corta >= 0.0:
+			continue
+		var j3: int = vec[c2.i * 4 + c2.k]
+		var arriba_libre: bool = j3 >= 0 and cerrado[j3] == 0 and helado[j3] == 0 and prof[j3] >= minima and helado[c2.i] == 0 and cerrado[c2.i] == 0
+		if arriba_libre and _busquedas - c2.vista <= CAIDA_GRACIA:
+			continue
+		c2.t_corta = _reloj
+		c2.objetivo = 0.0
+	# Mayor salto primero; a igual salto, por posición (el orden no cambia entre lecturas).
 	cand.sort_custom(func(a: Array, b: Array) -> bool:
 		if not is_equal_approx(float(a[0]), float(b[0])):
 			return float(a[0]) > float(b[0])
@@ -1988,53 +2230,172 @@ func _buscar_caidas() -> void:
 		var pb: Vector3 = b[1]
 		return pa.x < pb.x if not is_equal_approx(pa.x, pb.x) else pa.z < pb.z)
 	if caida_detectada.has_connections():
-		for k in range(mini(cand.size(), MAX_CAIDAS)):
-			caida_detectada.emit(global_transform * (cand[k][1] as Vector3) if is_inside_tree() else (cand[k][1] as Vector3), float(cand[k][0]))
-	_actualizar_pies(cand)
+		for k4 in range(mini(cand.size(), MAX_CAIDAS)):
+			caida_detectada.emit(global_transform * (cand[k4][1] as Vector3) if is_inside_tree() else (cand[k4][1] as Vector3), float(cand[k4][0]))
+	_caidas_sucias = true
+	_animar_caidas(0.0)
 
 
 ## Los vecinos de una casilla en el orden de `sim.vecinos`: izquierda (-x), derecha (+x), arriba (-z), abajo (+z).
 const DIRS_VECINOS: Array[Vector2] = [Vector2(-1.0, 0.0), Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(0.0, 1.0)]
-var _pies_cpu := PackedVector4Array()       ## los pies que lleva el sombreado: x, z (mundo), y, salto
+var _caras_caida: Dictionary = {}          ## clave (trocito de la base × 4 + vecino) -> CaraCaida
+var _busquedas: int = 0                     ## cuántas veces ha corrido `_buscar_caidas`
+var _caidas_sucias: bool = false            ## hay que volver a subir láminas, pies y gotas (cambió algo en la búsqueda o un interruptor)
+var _caidas_animando: bool = false          ## alguna cara está naciendo, cortándose o cambiando de intensidad: `_process` llama a `_animar_caidas`
+var _pies_cpu := PackedVector4Array()       ## los pies (tramos) que lleva el sombreado: x, z (mundo) del centro, y, salto
+var _pies_dir_cpu := PackedVector4Array()   ## y su dirección (xz), fuerza y media longitud
+var _bruma: GPUParticles3D = null
+var _bruma_pm: ParticleProcessMaterial = null
+var _bruma_firma: int = 0
 var _gotas: GPUParticles3D = null
 var _gotas_pm: ParticleProcessMaterial = null
 var _gotas_firma: int = 0
+var _gotas_firma_puntos: int = 0
 var _cortinas: MeshInstance3D = null          ## las láminas verticales de las cortinas (una malla)
 var _mat_cortina: ShaderMaterial = null
 ## Las gotas que saltan en el pie de las caídas se pueden apagar (si otro sistema ya las pone).
 @export var gotas_caida: bool = true
+## 1/1: la bruma del pie de las caídas altas (nubecillas blancas) se puede apagar.
+@export var bruma_caida: bool = true:
+	set(v):
+		bruma_caida = v
+		_caidas_sucias = true
+		_caidas_animando = true
+## 1/1: el agua se pega a la arista de los escalones (ver `pegado_escalon` en el sombreado). Se puede apagar en un nivel que ponga su propia lámina de labio.
+@export var agua_pegada_escalon: bool = true:
+	set(v):
+		agua_pegada_escalon = v
+		if _mat != null:
+			_mat.set_shader_parameter("pegado_escalon", 1.0 if v else 0.0)
 
 
-## Pies de caída (ver PIES_MAX): del candidato de cada base saca su posición (hacia fuera de la caída), la dirección hacia la charca, la fuerza por el salto y una fase por posición; lo
-## sube al sombreado (`pies`, `pies_dir`) solo si cambió, y mueve el emisor de gotas a esos puntos.
-func _actualizar_pies(cand: Array) -> void:
+## Cuántas caras de caída hay ahora (con cortina; las pruebas y el laboratorio).
+func caras_caida() -> int:
+	return _caras_caida.size()
+
+
+## Avanza `delta` s la animación de las caras de caída (intensidad, frente, cola, fuerza del pie), borra las que ya se han ido y, si algo cambió, vuelve a subir las láminas de
+## cortina, los pies del sombreado y los puntos de las gotas. La llama `_buscar_caidas` (con 0) y `_process` mientras haya algo moviéndose.
+func _animar_caidas(delta: float) -> void:
 	if _mat == null:
 		return
+	var animando: bool = false
+	var cambio: bool = _caidas_sucias
+	var borrar: Array = []
+	var k_int: float = 1.0 - exp(-delta * CAIDA_INT_VEL)
+	for clave in _caras_caida:
+		var c: CaraCaida = _caras_caida[clave]
+		var alto: float = maxf(c.salto, 0.05)
+		var t_cae: float = sqrt(2.0 * alto / CAIDA_G)                 # lo que tarda el agua en bajar del labio al pie
+		var frente: float = clampf(0.5 * CAIDA_G * (_reloj - c.t_nace) * (_reloj - c.t_nace) / alto, 0.0, 1.0)
+		var cola: float = 0.0
+		var pie: float = clampf((_reloj - c.t_nace - t_cae) / PIE_LLEGA_S, 0.0, 1.0)      # la espuma empieza cuando el frente llega abajo
+		if c.t_corta >= 0.0:
+			var dt: float = _reloj - c.t_corta
+			cola = clampf(0.5 * CAIDA_G * dt * dt / alto, 0.0, 1.0)
+			pie *= 1.0 - clampf((dt - t_cae) / PIE_APAGA_S, 0.0, 1.0)
+			if dt >= t_cae + PIE_APAGA_S:
+				borrar.append(clave)
+				cambio = true
+				continue
+			animando = true
+		else:
+			var antes: float = c.inten
+			c.inten = lerpf(c.inten, c.objetivo, k_int)
+			if absf(c.inten - c.objetivo) < 0.004:
+				c.inten = c.objetivo
+			else:
+				animando = true
+			if absf(c.inten - antes) > 0.0001:
+				cambio = true
+		if frente < 1.0 or pie < 1.0 and c.t_corta < 0.0:
+			animando = true
+		pie *= clampf(c.inten, 0.0, PIE_FUERZA_MAX) * clampf(c.salto / PIE_SALTO_REF, 0.35, 1.0)
+		if not is_equal_approx(frente, c.frente) or not is_equal_approx(cola, c.cola) or not is_equal_approx(pie, c.pie):
+			cambio = true
+		c.frente = frente
+		c.cola = cola
+		c.pie = pie
+	for clave in borrar:
+		_caras_caida.erase(clave)
+	_caidas_animando = animando
+	if cambio or _gotas_firma == 0:
+		_caidas_sucias = false
+		_actualizar_pies()
+
+
+## Pies de caída (ver PIES_MAX). Las caras seguidas de un mismo labio (mismo lado, misma fila, misma charca y fuerza parecida) se juntan en un TRAMO: su centro (hacia fuera de
+## la caída), la dirección hacia la charca, la fuerza (salto × caudal × llegada) y su media longitud van al sombreado (`pies`, `pies_dir`). Una caída de cualquier ancho es un solo
+## pie; si aun así hay más de PIES_MAX tramos, se quedan los mayores. Las láminas de cortina y las gotas no tienen tope: salen de TODAS las caras.
+func _actualizar_pies() -> void:
+	if _mat == null:
+		return
+	var w: int = sim.w
+	var caras: Array = _caras_caida.values()
+	# Por lado, fila del labio y posición a lo largo: las caras de un mismo labio quedan seguidas.
+	caras.sort_custom(func(a: CaraCaida, b: CaraCaida) -> bool:
+		if a.k != b.k:
+			return a.k < b.k
+		var fa: int = a.i % w if a.k < 2 else a.i / w
+		var fb: int = b.i % w if b.k < 2 else b.i / w
+		if fa != fb:
+			return fa < fb
+		return a.i < b.i)
+	var tramos: Array = []                  # [primera cara, última cara, nº de caras, suma de fuerza, suma de salto]
+	for c: CaraCaida in caras:
+		var paso: int = w if c.k < 2 else 1               # de una cara a la siguiente del mismo labio
+		var ult: Array = tramos.back() if not tramos.is_empty() else []
+		if not ult.is_empty():
+			var u: CaraCaida = ult[1]
+			if u.k == c.k and c.i == u.i + paso and (c.k < 2 or c.i / w == u.i / w) and absf(c.base.y - u.base.y) < 0.12 and absf(c.pie - u.pie) < 0.2:
+				ult[1] = c
+				ult[2] = int(ult[2]) + 1
+				ult[3] = float(ult[3]) + c.pie
+				ult[4] = float(ult[4]) + c.salto
+				continue
+		tramos.append([c, c, 1, c.pie, c.salto])
+	if tramos.size() > PIES_MAX:
+		tramos.sort_custom(func(a: Array, b: Array) -> bool:
+			var pa: float = float(a[3])
+			var pb: float = float(b[3])
+			return pa > pb if not is_equal_approx(pa, pb) else (a[0] as CaraCaida).i < (b[0] as CaraCaida).i)
+		tramos.resize(PIES_MAX)
 	var pies := PackedVector4Array()
 	var dirs := PackedVector4Array()
-	var locales := PackedVector3Array()
-	var caras: Array = []           # por pie: [centro de la base, dirección hacia el trocito alto, y de la charca, y del labio] en coordenadas de este nodo
-	for c in cand:
-		if pies.size() >= PIES_MAX or float(c[0]) < PIE_SALTO_MIN:
-			break
-		if float(c[3]) < PIE_DESNIVEL_MIN:
-			continue                # el frente de una lámina que se llena (el lecho no baja ahí) no es una cascada
-		var salto: float = c[0]
-		var lejos: Vector2 = -DIRS_VECINOS[int(c[2])]            # de la base, hacia fuera de la caída (el vecino alto queda al otro lado)
-		var local: Vector3 = (c[1] as Vector3) + Vector3(lejos.x, 0.0, lejos.y) * (PIE_DESPLAZA * sim.l)
+	for t: Array in tramos:
+		var c0: CaraCaida = t[0]
+		var c1: CaraCaida = t[1]
+		var n_c: int = t[2]
+		var lejos: Vector2 = -DIRS_VECINOS[c0.k]            # de la base, hacia fuera de la caída (el vecino alto queda al otro lado)
+		var local: Vector3 = (c0.base + c1.base) * 0.5 + Vector3(lejos.x, 0.0, lejos.y) * (PIE_DESPLAZA * sim.l)
 		var mundo: Vector3 = global_transform * local if is_inside_tree() else local
 		var dir_m: Vector3 = global_transform.basis * Vector3(lejos.x, 0.0, lejos.y) if is_inside_tree() else Vector3(lejos.x, 0.0, lejos.y)
 		var dir_xz := Vector2(dir_m.x, dir_m.z).normalized()
-		var fase: float = fposmod(sin(local.x * 12.9898 + local.z * 78.233) * 43758.5453, 1.0) * PIE_FASE_MAX
-		pies.append(Vector4(mundo.x, mundo.z, mundo.y, salto))
-		dirs.append(Vector4(dir_xz.x, dir_xz.y, clampf(salto / PIE_SALTO_REF, 0.35, 1.0), fase))
-		locales.append(local)
-		caras.append([c[1], -lejos, float((c[1] as Vector3).y), float(c[4])])
-	var firma: int = hash(pies)
-	if firma == _gotas_firma and (_gotas != null or pies.is_empty()):
+		pies.append(Vector4(mundo.x, mundo.z, mundo.y, float(t[4]) / float(n_c)))
+		dirs.append(Vector4(dir_xz.x, dir_xz.y, float(t[3]) / float(n_c), float(n_c - 1) * sim.l * 0.5))
+	# Puntos de las burbujas (las caras con espuma) y de la bruma (además altas y con caudal).
+	var locales := PackedVector3Array()
+	var brumas := PackedVector3Array()
+	for c: CaraCaida in caras:
+		if c.pie <= 0.15:
+			continue
+		var lejos2: Vector2 = -DIRS_VECINOS[c.k]
+		locales.append(c.base + Vector3(lejos2.x, 0.0, lejos2.y) * (PIE_DESPLAZA * sim.l))
+		if c.salto >= BRUMA_SALTO_MIN and c.inten >= BRUMA_INT_MIN and c.pie > 0.5:
+			brumas.append(c.base + Vector3(-lejos2.x, 0.0, -lejos2.y) * (0.3 * sim.l) + Vector3(0.0, 0.05, 0.0))
+	# Firma de todo lo que se sube (pies, fuerzas y la animación de cada lámina): si no cambió nada desde la última vez, no se rehace (una cascada asentada no cuesta nada).
+	var geo := PackedFloat32Array()
+	for c: CaraCaida in caras:
+		geo.append(c.y_labio)
+		geo.append(c.inten)
+		geo.append(c.frente)
+		geo.append(c.cola)
+	var firma: int = hash(pies) ^ hash(dirs) ^ hash(geo) ^ hash(locales) ^ hash(brumas) ^ (2 if gotas_caida else 0) ^ (4 if agua_filtro else 0) ^ (8 if bruma_caida else 0) ^ 1
+	if firma == _gotas_firma:
 		return
 	_gotas_firma = firma
 	_pies_cpu = pies
+	_pies_dir_cpu = dirs
 	var n: int = pies.size()
 	while pies.size() < PIES_MAX:
 		pies.append(Vector4.ZERO)
@@ -2045,10 +2406,12 @@ func _actualizar_pies(cand: Array) -> void:
 	_mat.set_shader_parameter("cortina_geom", 1.0 if n > 0 and agua_filtro else 0.0)
 	_poner_cortinas(caras)
 	_poner_gotas(locales)
+	_poner_bruma(brumas)
 
 
-## Láminas verticales de cortina (una por pie, CODIGO_CORTINA): el plano entre el trocito de la charca y el alto, de la altura de la charca a la del labio, un poco hacia la charca para
-## no pelearse con la cara de la piedra. Una sola malla (una llamada de dibujo); se rehace solo cuando cambian los pies.
+## Láminas verticales de cortina (una por cara, CODIGO_CORTINA): el plano entre el trocito de la charca y el alto, de la altura de la charca a la del labio, un poco hacia la charca para
+## no pelearse con la cara de la piedra. Una sola malla (una llamada de dibujo); se rehace cuando cambian las caras o se mueven (nacen, se cortan, cambia el caudal).
+## El color de cada vértice lleva la animación: R = intensidad / 2, G = frente, B = cola (ver el sombreado).
 func _poner_cortinas(caras: Array) -> void:
 	if caras.is_empty() or not agua_filtro:
 		if _cortinas != null:
@@ -2056,16 +2419,17 @@ func _poner_cortinas(caras: Array) -> void:
 		return
 	var vs := PackedVector3Array()
 	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	for cara in caras:
-		var base: Vector3 = cara[0]
-		var hacia: Vector2 = cara[1]                       # del trocito de la charca hacia el alto
+	for c: CaraCaida in caras:
+		var base: Vector3 = c.base
+		var hacia: Vector2 = DIRS_VECINOS[c.k]              # del trocito de la charca hacia el alto
 		var paralelo := Vector2(-hacia.y, hacia.x)
 		var centro := Vector2(base.x, base.z) + hacia * (0.5 * sim.l) - hacia * CORTINA_SEPARA
 		var a: Vector2 = centro - paralelo * (0.5 * sim.l)
 		var b: Vector2 = centro + paralelo * (0.5 * sim.l)
-		var y0: float = float(cara[2]) - bajada_lamina - CORTINA_HUNDE          # la lámina de agua se dibuja `bajada_lamina` por debajo de la superficie de la simulación
-		var y1: float = float(cara[3]) - bajada_lamina
+		var y0: float = base.y - bajada_lamina - CORTINA_HUNDE          # la lámina de agua se dibuja `bajada_lamina` por debajo de la superficie de la simulación
+		var y1: float = c.y_labio - bajada_lamina
 		var u0: float = a.dot(paralelo)
 		var u1: float = b.dot(paralelo)
 		var n0: int = vs.size()
@@ -2077,11 +2441,15 @@ func _poner_cortinas(caras: Array) -> void:
 		uvs.append(Vector2(u1, 0.0))
 		uvs.append(Vector2(u1, 1.0))
 		uvs.append(Vector2(u0, 1.0))
+		var col := Color(clampf(c.inten * 0.5, 0.0, 1.0), c.frente, c.cola, 1.0)
+		for _v in 4:
+			cols.append(col)
 		idx.append_array(PackedInt32Array([n0, n0 + 1, n0 + 2, n0, n0 + 2, n0 + 3]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vs
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_COLOR] = cols
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var malla := ArrayMesh.new()
 	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -2109,29 +2477,115 @@ func _poner_cortinas(caras: Array) -> void:
 	_cortinas.visible = true
 
 
+## Textura de puntos de emisión (como mucho GOTAS_PUNTOS; si hay más, repartidos por igual) para un emisor de partículas.
+func _puntos_emision(pm: ParticleProcessMaterial, locales: PackedVector3Array) -> void:
+	var n: int = mini(locales.size(), GOTAS_PUNTOS)
+	var img := Image.create(GOTAS_PUNTOS, 1, false, Image.FORMAT_RGBF)
+	for i in range(n):
+		var p: Vector3 = locales[i * locales.size() / n]
+		img.set_pixel(i, 0, Color(p.x, p.y, p.z))
+	pm.emission_point_texture = ImageTexture.create_from_image(img)
+	pm.emission_point_count = n
+
+
 ## Mueve las gotas a los pies (puntos en coordenadas de este nodo). Sin pies o con `gotas_caida` apagado, no emiten.
 func _poner_gotas(locales: PackedVector3Array) -> void:
 	if locales.is_empty() or not gotas_caida:
 		if _gotas != null:
 			_gotas.emitting = false
+		_gotas_firma_puntos = 0
 		return
 	if _gotas == null:
 		_gotas = _crear_gotas()
 		add_child(_gotas)
-	var img := Image.create(PIES_MAX, 1, false, Image.FORMAT_RGBF)
-	for i in range(locales.size()):
-		img.set_pixel(i, 0, Color(locales[i].x, locales[i].y, locales[i].z))
-	var tex := ImageTexture.create_from_image(img)
-	_gotas_pm.emission_point_texture = tex
-	_gotas_pm.emission_point_count = locales.size()
-	_gotas.visibility_aabb = AABB(Vector3(-1.0, -4.0, -1.0), Vector3(float(sim.w) * sim.l + 2.0, 12.0, float(sim.h) * sim.l + 2.0))
+	var firma: int = hash(locales)
+	if firma != _gotas_firma_puntos:
+		# La textura de puntos solo se rehace cuando cambian los pies, no cada fotograma de una cortina que se anima.
+		_gotas_firma_puntos = firma
+		_puntos_emision(_gotas_pm, locales)
+		_gotas.amount_ratio = clampf(maxf(float(locales.size()) * GOTAS_POR_CARA, float(GOTAS_MAX)) / float(GOTAS_TOPE), 0.0, 1.0)
+		_gotas.visibility_aabb = AABB(Vector3(-1.0, -4.0, -1.0), Vector3(float(sim.w) * sim.l + 2.0, 12.0, float(sim.h) * sim.l + 2.0))
 	_gotas.emitting = true
+
+
+## Lo mismo para la bruma (ver BRUMA_*).
+func _poner_bruma(locales: PackedVector3Array) -> void:
+	if locales.is_empty() or not bruma_caida:
+		if _bruma != null:
+			_bruma.emitting = false
+		_bruma_firma = 0
+		return
+	if _bruma == null:
+		_bruma = _crear_bruma()
+		add_child(_bruma)
+	var firma: int = hash(locales)
+	if firma != _bruma_firma:
+		_bruma_firma = firma
+		_puntos_emision(_bruma_pm, locales)
+		_bruma.amount_ratio = clampf(float(locales.size()) * BRUMA_POR_CARA / float(BRUMA_TOPE), 0.05, 1.0)
+		_bruma.visibility_aabb = AABB(Vector3(-1.0, -4.0, -1.0), Vector3(float(sim.w) * sim.l + 2.0, 12.0, float(sim.h) * sim.l + 2.0))
+	_bruma.emitting = true
+
+
+## Un único emisor de bruma para todas las caídas: nubecillas blancas blandas que suben del pie, crecen y se deshacen.
+func _crear_bruma() -> GPUParticles3D:
+	var gp := GPUParticles3D.new()
+	gp.amount = BRUMA_TOPE
+	gp.lifetime = BRUMA_VIDA
+	gp.local_coords = false
+	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINTS
+	pm.direction = Vector3.UP
+	pm.spread = 55.0
+	pm.initial_velocity_min = 0.35
+	pm.initial_velocity_max = 0.9
+	pm.gravity = Vector3(0.0, -0.5, 0.0)
+	pm.scale_min = BRUMA_TAM_MIN
+	pm.scale_max = BRUMA_TAM_MAX
+	var cs := Curve.new()                   # nace pequeña y crece
+	cs.add_point(Vector2(0.0, 0.45))
+	cs.add_point(Vector2(1.0, 1.0))
+	var cst := CurveTexture.new()
+	cst.curve = cs
+	pm.scale_curve = cst
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	g.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 0.0), Color(0.95, 0.99, 1.0, BRUMA_ALFA), Color(0.95, 0.99, 1.0, 0.0)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	pm.color_ramp = gt
+	gp.process_material = pm
+	_bruma_pm = pm
+	var tg := Gradient.new()               # disco blando
+	tg.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	tg.colors = PackedColorArray([Color(1, 1, 1, 1.0), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = tg
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 48
+	tex.height = 48
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.billboard_keep_scale = true
+	sm.vertex_color_use_as_albedo = true
+	sm.albedo_texture = tex
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 1.0)
+	q.material = sm
+	gp.draw_pass_1 = q
+	return gp
 
 
 ## Un único emisor de gotas para todas las caídas: GOTAS_MAX partículas como mucho, discos con borde claro (burbujas) que saltan hacia arriba y caen.
 func _crear_gotas() -> GPUParticles3D:
 	var gp := GPUParticles3D.new()
-	gp.amount = GOTAS_MAX
+	gp.amount = GOTAS_TOPE                 # la cantidad que emite de verdad la pone `amount_ratio` según las caras (ver `_poner_gotas`)
 	gp.lifetime = GOTAS_VIDA
 	gp.local_coords = false
 	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
