@@ -12,7 +12,8 @@ extends RefCounted
 ## encima todo es cabeza (medido sobre el .glb el 1/1/2027). El pelo que sobresale de las capuchas ya va en sus zonas `pelo_fuera_…`.
 ##
 ## 2/1/2027 (vestuario de las mouras, ronda de pulido): de paso se parten las PIERNAS por alturas (ZONAS_PIERNA), para que un calzado
-## apague el pie que lleva dentro («oculta» en ropa.json: `piel_planta`, `piel_pie`, `piel_tobillo`, `piel_pantorrilla`, `piel_muslo`).
+## apague el pie que lleva dentro («oculta» en ropa.json: `piel_planta`, `piel_pie`, `piel_tobillo_1/_2`, `piel_pantorrilla_1…_4`, `piel_muslo`;
+## el tobillo y la pantorrilla van en rebanadas para que una caña apague solo hasta donde llega. herramientas/rig/instalar_kit.py lleva la misma tabla).
 ## Sin eso el pie atravesaba suelas y cordones: la ropa de serie nunca tuvo ese problema porque el conjunto apaga el cuerpo entero.
 ##
 ## Se hace en `Pj3D._dar_forma` (FORMA_DE = «cabeza_aparte»), antes de preparar los materiales: la superficie nueva recibe los suyos como
@@ -20,13 +21,16 @@ extends RefCounted
 
 const META: String = "cabeza_aparte"
 const ZONA: String = "piel_cabeza"
+## La superficie que lleva las piernas en el cuerpo de ella (tools/autorig_jugadora_intermedia.py): de ahí salen las ZONAS_PIERNA.
+const DE_PIERNAS: String = "piel_cuerpo"
 const DE: String = "piel"                      ## la superficie que se parte
 const ANILLO_CUELLO: float = 1.27              ## altura del corte en jugadora_intermedia (malla en reposo, metros)
 
 ## Zonas de las piernas: [nombre, altura desde, altura hasta] en la malla en reposo (metros). Solo lo que está entre las piernas
 ## (|x| < PIERNAS_X: las manos cuelgan más afuera). La planta es la suela del pie y los dedos por debajo; el muslo llega hasta la ingle.
-const ZONAS_PIERNA: Array = [["piel_planta", -1.0, 0.045], ["piel_pie", 0.045, 0.11], ["piel_tobillo", 0.11, 0.22],
-		["piel_pantorrilla", 0.22, 0.46], ["piel_muslo", 0.46, 0.88]]
+const ZONAS_PIERNA: Array = [["piel_planta", -1.0, 0.045], ["piel_pie", 0.045, 0.11], ["piel_tobillo_1", 0.11, 0.165], ["piel_tobillo_2", 0.165, 0.22],
+		["piel_pantorrilla_1", 0.22, 0.28], ["piel_pantorrilla_2", 0.28, 0.34], ["piel_pantorrilla_3", 0.34, 0.40], ["piel_pantorrilla_4", 0.40, 0.46],
+		["piel_muslo", 0.46, 0.88]]
 const PIERNAS_X: float = 0.26
 
 static var _hechas: Dictionary = {}
@@ -73,60 +77,88 @@ static func _nombre(origen: Mesh, s: int) -> String:
 ## lado vacío.
 static func malla(origen: Mesh, anillo: float = ANILLO_CUELLO) -> Mesh:
 	var cual: int = -1
+	var cuerpo: int = -1
 	for s in origen.get_surface_count():
 		var nombre: String = _nombre(origen, s)
 		if nombre == ZONA:
 			return origen
 		if nombre == DE:
 			cual = s
+		elif nombre == DE_PIERNAS:
+			cuerpo = s
 	if cual < 0:
 		return origen
+	if cuerpo < 0:
+		cuerpo = cual      # un cuerpo con toda la piel en una superficie: las piernas salen de la misma
 	var a: Array = origen.surface_get_arrays(cual)
-	var pos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	if a[Mesh.ARRAY_INDEX] == null:
+	if a[Mesh.ARRAY_INDEX] == null or origen.surface_get_arrays(cuerpo)[Mesh.ARRAY_INDEX] == null:
 		return origen
+	var pos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	var abajo := PackedInt32Array()
 	var arriba := PackedInt32Array()
-	var piernas: Array = []
-	for z in ZONAS_PIERNA:
-		piernas.append(PackedInt32Array())
 	for t in range(0, ind.size() - 2, 3):
 		var c: Vector3 = (pos[ind[t]] + pos[ind[t + 1]] + pos[ind[t + 2]]) / 3.0
 		if c.y >= anillo:
 			arriba.append_array(ind.slice(t, t + 3))
-			continue
-		var zona: int = -1
-		if absf(c.x) < PIERNAS_X:
-			for k in ZONAS_PIERNA.size():
-				if c.y >= float(ZONAS_PIERNA[k][1]) and c.y < float(ZONAS_PIERNA[k][2]):
-					zona = k
-					break
-		if zona >= 0:
-			(piernas[zona] as PackedInt32Array).append_array(ind.slice(t, t + 3))
 		else:
 			abajo.append_array(ind.slice(t, t + 3))
 	if abajo.is_empty() or arriba.is_empty():
 		return origen
+	# Las piernas, por alturas, de la superficie que las lleva (en ella, `piel_cuerpo`: `piel` es solo cabeza, cuello y manos).
+	var ac: Array = a if cuerpo == cual else origen.surface_get_arrays(cuerpo)
+	var posc: PackedVector3Array = ac[Mesh.ARRAY_VERTEX]
+	var indc: PackedInt32Array = abajo if cuerpo == cual else (ac[Mesh.ARRAY_INDEX] as PackedInt32Array)
+	var resto := PackedInt32Array()
+	var piernas: Array = []
+	# Una pasada por zona, con la lista en una variable con tipo: un PackedInt32Array sacado de un Array es una COPIA, y lo añadido se pierde.
+	for k in ZONAS_PIERNA.size() + 1:
+		var lista := PackedInt32Array()
+		for t in range(0, indc.size() - 2, 3):
+			var c: Vector3 = (posc[indc[t]] + posc[indc[t + 1]] + posc[indc[t + 2]]) / 3.0
+			var zona: int = -1
+			if absf(c.x) < PIERNAS_X:
+				for z in ZONAS_PIERNA.size():
+					if c.y >= float(ZONAS_PIERNA[z][1]) and c.y < float(ZONAS_PIERNA[z][2]):
+						zona = z
+						break
+			if zona == (k if k < ZONAS_PIERNA.size() else -1):
+				lista.append_array(indc.slice(t, t + 3))
+		if k < ZONAS_PIERNA.size():
+			piernas.append(lista)
+		else:
+			resto = lista
+	if resto.is_empty():      # no debería: el torso se queda siempre
+		resto = indc
+		for k in piernas.size():
+			piernas[k] = PackedInt32Array()
+	if cuerpo == cual:
+		abajo = resto
 	var res := ArrayMesh.new()
 	for s in origen.get_surface_count():
 		var formato: int = (origen as ArrayMesh).surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if origen is ArrayMesh else 0
-		res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _trozo(a, abajo) if s == cual else origen.surface_get_arrays(s), [], {}, formato)
+		var matrices: Array = origen.surface_get_arrays(s)
+		if s == cual:
+			matrices = _trozo(a, abajo)
+		elif s == cuerpo:
+			matrices = _trozo(ac, resto)
+		res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, matrices, [], {}, formato)
 		res.surface_set_name(s, _nombre(origen, s))
 		res.surface_set_material(s, origen.surface_get_material(s))
-	var f: int = (origen as ArrayMesh).surface_get_format(cual) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if origen is ArrayMesh else 0
-	# Las zonas nuevas, cada una con una copia del material de `piel` que se llama como ella. La cabeza, la última (como desde el 1/1/2027).
+	# Las zonas nuevas, cada una con una copia del material de su superficie que se llama como ella. La cabeza, la última (como desde el 1/1/2027).
 	var zonas: Array = []
 	for k in ZONAS_PIERNA.size():
-		zonas.append([String(ZONAS_PIERNA[k][0]), piernas[k]])
-	zonas.append([ZONA, arriba])
+		zonas.append([String(ZONAS_PIERNA[k][0]), piernas[k], ac, cuerpo])
+	zonas.append([ZONA, arriba, a, cual])
 	for z in zonas:
 		if (z[1] as PackedInt32Array).is_empty():
 			continue
-		res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _trozo(a, z[1]), [], {}, f)
+		var de: int = int(z[3])
+		var f: int = (origen as ArrayMesh).surface_get_format(de) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if origen is ArrayMesh else 0
+		res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _trozo(z[2], z[1]), [], {}, f)
 		var ultima: int = res.get_surface_count() - 1
 		res.surface_set_name(ultima, String(z[0]))
-		var mat: Material = origen.surface_get_material(cual)
+		var mat: Material = origen.surface_get_material(de)
 		if mat != null:
 			mat = mat.duplicate()
 			mat.resource_name = String(z[0])

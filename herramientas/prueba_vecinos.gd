@@ -415,10 +415,29 @@ func _probar() -> void:
 		for s10 in nj:
 			nombres_j.append(cj.mesh.surface_get_name(s10))
 		_ok("10 la jugadora no tiene `piel_cabeza`; la vecina sí, la última, y las demás en el mismo orden", not nombres_j.has(CabezaAparte.ZONA)
-			and nv == nj + 1 and cv.mesh.surface_get_name(nv - 1) == CabezaAparte.ZONA and cv.has_meta(CabezaAparte.META) and not cj.has_meta(CabezaAparte.META)
+			and nv == nj + 1 + CabezaAparte.ZONAS_PIERNA.size() and cv.mesh.surface_get_name(nv - 1) == CabezaAparte.ZONA and cv.has_meta(CabezaAparte.META) and not cj.has_meta(CabezaAparte.META)
 			and range(nj).all(func(i): return cv.mesh.surface_get_name(i) == nombres_j[i]), "%d y %d superficies" % [nj, nv])
 		var ip: int = nombres_j.find(CabezaAparte.DE)
-		if ip >= 0 and nv == nj + 1:
+		# 2/1/2027: las piernas van en cinco zonas propias (ZONAS_PIERNA), entre las de la jugadora y `piel_cabeza`, y suman con `piel_cuerpo` lo que tenía.
+		var ic: int = nombres_j.find(CabezaAparte.DE_PIERNAS)
+		if ic >= 0 and nv == nj + 1 + CabezaAparte.ZONAS_PIERNA.size():
+			var suma10: int = (cv.mesh.surface_get_arrays(ic)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+			var zonas_bien: bool = true
+			for k10 in CabezaAparte.ZONAS_PIERNA.size():
+				zonas_bien = zonas_bien and cv.mesh.surface_get_name(nj + k10) == String(CabezaAparte.ZONAS_PIERNA[k10][0])
+				suma10 += (cv.mesh.surface_get_arrays(nj + k10)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+			_ok("10 las piernas de la vecina van en sus zonas, y no se pierde ni un triángulo de `piel_cuerpo`", zonas_bien
+				and suma10 == (cj.mesh.surface_get_arrays(ic)[Mesh.ARRAY_INDEX] as PackedInt32Array).size(), "%d índices" % suma10)
+			var con_botas: Array = []
+			vecina.quitar_ropa("conjunto_int")
+			if vecina.poner_ropa("cazadora_botas_int"):
+				for s11 in nv:
+					if cv.get_surface_override_material(s11) != null and cv.get_surface_override_material(s11) == cv.get_surface_override_material(nj):
+						con_botas.append(cv.mesh.surface_get_name(s11))
+				_ok("10 unas botas apagan la planta, el pie y el tobillo, y no el muslo", con_botas.has("piel_planta") and con_botas.has("piel_pie")
+					and con_botas.has("piel_tobillo_1") and not con_botas.has("piel_muslo") and not con_botas.has(CabezaAparte.DE_PIERNAS), str(con_botas))
+				vecina.quitar_ropa("cazadora_botas_int")
+		if ip >= 0 and nv == nj + 1 + CabezaAparte.ZONAS_PIERNA.size():
 			var tri_j: int = (cj.mesh.surface_get_arrays(ip)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
 			var abajo10: Array = cv.mesh.surface_get_arrays(ip)
 			var arriba10: Array = cv.mesh.surface_get_arrays(nv - 1)

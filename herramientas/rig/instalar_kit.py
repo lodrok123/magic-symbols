@@ -14,6 +14,9 @@ Varias piezas a la vez: lanzar varias órdenes (cada una con sus piezas); NO toc
 Además de lo de `colocar_kit.py`, cada pieza del kit admite:
   "archivo": el .glb de la carpeta de piezas, sin extensión (por omisión, la pieza; un par suelto: "cantera_botas_a")
   "nombre", "capa" (medio), "oculta" ([]): lo que va a `ropa.json`
+  "oculta_pierna": [z0, z1]: además, las zonas de piel de la pierna que caben enteras entre esas alturas (una bota: [0, alto de la caña]).
+      Zonas: piel_planta (<0.045), piel_pie (0.045–0.11), piel_tobillo_1/_2 (0.11–0.165–0.22), piel_pantorrilla_1…_4 (0.22–0.28–0.34–0.40–0.46),
+      piel_muslo (0.46–0.88). En "oculta", «piel_tobillo» y «piel_pantorrilla» valen por todas sus rebanadas.
   "rigido": hueso al que va entera (una peineta: mixamorig_Head)
   "encaje": lo que cambia de la config de `encajar_ropa.py` (p. ej. {"sobre": ["herrera_falda"], "sin_brazos": true})
   "tapada_por": ["<pieza de arriba>", ...] (2/1/2027): al acabar, a esta pieza se le quita lo que esas tapan (`recortar_tapado.sh`; con
@@ -31,6 +34,24 @@ RAIZ = Path(__file__).resolve().parents[2]
 ENCAJE = {"tris": 999999, "parte": "todo", "ya_colocada": True, "normal_suave": True, "pasadas_piel": 1, "margen": 0.006}
 
 
+# Las zonas de piel de las piernas del cuerpo de ella, por alturas (metros, de pie). LA MISMA TABLA que ZONAS_PIERNA de jugador/cabeza_aparte.gd.
+ZONAS_PIERNA = [("piel_planta", -1.0, 0.045), ("piel_pie", 0.045, 0.11), ("piel_tobillo_1", 0.11, 0.165), ("piel_tobillo_2", 0.165, 0.22),
+                ("piel_pantorrilla_1", 0.22, 0.28), ("piel_pantorrilla_2", 0.28, 0.34), ("piel_pantorrilla_3", 0.34, 0.40),
+                ("piel_pantorrilla_4", 0.40, 0.46), ("piel_muslo", 0.46, 0.88)]
+
+
+def zonas_ocultas(c: dict) -> list:
+    """Lo que la pieza apaga: su "oculta" (con «piel_tobillo» y «piel_pantorrilla» como atajos de todas sus rebanadas) más las zonas de pierna
+    que caben ENTERAS en "oculta_pierna": [z0, z1] (una bota con la caña hasta 0.41: [0, 0.41] apaga hasta la tercera rebanada de pantorrilla)."""
+    res = []
+    for z in c.get("oculta", []):
+        res += [n for n, _a, _b in ZONAS_PIERNA if n.startswith(z + "_")] if z in ("piel_tobillo", "piel_pantorrilla") else [z]
+    if c.get("oculta_pierna"):
+        z0, z1 = c["oculta_pierna"]
+        res += [n for n, a, b in ZONAS_PIERNA if max(a, 0.0) >= z0 - 0.012 and b <= z1 + 0.012]
+    return [z for i, z in enumerate(res) if z not in res[:i]]
+
+
 def alta(kit: dict) -> None:
     import fcntl
     ruta = RAIZ / "arte/modelos/ropa.json"
@@ -43,7 +64,7 @@ def alta(kit: dict) -> None:
         if pieza.startswith("_") or not (RAIZ / ("arte/modelos/ropa_int_%s.glb" % pieza)).exists():
             continue
         ropa[pieza + "_int"] = {"nombre": c.get("nombre", pieza) + " (jugadora_intermedia)", "glb": "ropa_int_" + pieza,
-                                "capa": c.get("capa", "medio"), "oculta": c.get("oculta", []), "cuerpo": "jugadora_intermedia"}
+                                "capa": c.get("capa", "medio"), "oculta": zonas_ocultas(c), "cuerpo": "jugadora_intermedia"}
         n += 1
     ruta.write_text(json.dumps(ropa, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
     print("ALTA de %d piezas en arte/modelos/ropa.json" % n)
