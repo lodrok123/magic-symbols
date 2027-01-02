@@ -27,7 +27,10 @@ Antes de colocarla suelda las costuras, la reduce a `tris` triángulos y le hace
             proyectado de frente: ver `pintar_con_recorte`. Con trece piezas por lámina Meshy mezcló telas y emborronó el dibujo; la forma sí vale.
             "recorte_espalda": "frente" (por omisión: la espalda repite el frente), "lisa" (la tela dominante del recorte, con el claroscuro de
             Meshy), "meshy" (se queda la de Meshy) o una ruta .png (otro dibujo para la espalda, visto desde atrás).
-            "recorte_lados": "lisa": los COSTADOS (lo que mira de lado, donde el dibujo sale estirado en rayas) van en la tela dominante.
+            "recorte_lados": "lisa": los COSTADOS (lo que mira de lado, donde el dibujo sale estirado en rayas) van en la tela dominante;
+                             "meshy": los costados se quedan con la textura generada (una piel, un cuero que ya salió bien).
+            "recorte_tela": "#rrggbb" o [x, z] (un punto del recorte, de 0 a 1, z hacia arriba): el color de la tela LISA para
+                             "recorte_espalda"/"recorte_lados" = "lisa". Sin él, la mediana del recorte entero.
             "recorte_caja": [x0, z0, x1, z1] (fracciones de la caja del dibujo, 0 0 1 1 = entera) si la malla no ocupa todo el dibujo.
             No sirve con "giro" ni "uno_del_par" (la pieza ya no está como en el dibujo).
   "subdividir": n (cualquier modo; 2/1/2027, piezas de `meshy-t3`, que llegan con 2 000 a 6 000 triángulos): antes de nada, pasa los
@@ -374,6 +377,22 @@ def muestrear(a, caja_d, u, v, sub=(0.0, 0.0, 1.0, 1.0)):
     return (a[iy, ix] * (1 - tx) + a[iy, ix + 1] * tx) * (1 - ty) + (a[iy + 1, ix] * (1 - tx) + a[iy + 1, ix + 1] * tx) * ty
 
 
+def tela_de(a, dib, c: dict):
+    """El color de la tela lisa (lineal): "recorte_tela" si viene ("#rrggbb", o [x, z] de 0 a 1 sobre el dibujo, con z hacia arriba: el color de
+    ese punto del recorte), y si no la mediana del dibujo entero (que en una prenda de dos colores da un tono que no es ninguno)."""
+    t = c.get("recorte_tela")
+    if isinstance(t, str) and t.startswith("#") and len(t) == 7:
+        srgb = np.array([int(t[i:i + 2], 16) / 255.0 for i in (1, 3, 5)])
+        return np.where(srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4)
+    if isinstance(t, (list, tuple)) and len(t) == 2:
+        ys, xs = np.where(dib)
+        x = int(round(xs.min() + float(t[0]) * (xs.max() - xs.min())))
+        y = int(round(ys.min() + float(t[1]) * (ys.max() - ys.min())))      # la fila 0 es la de abajo
+        trozo = a[max(0, y - 3):y + 4, max(0, x - 3):x + 4].reshape(-1, 3)
+        return np.median(trozo, axis=0)
+    return np.median(a[dib].reshape(-1, 3), axis=0)
+
+
 def pintar_con_recorte(px, guia, c: dict):
     """La pieza, PINTADA CON EL DIBUJO DE LA REFERENCIA (2/1/2027, Pablo: «lo segundo es arreglable por Blender»). Meshy da bien la forma pero,
     con trece piezas parecidas en una lámina, les mezcla las telas y emborrona el dibujo. Cada texel toma el color del recorte en su misma X y
@@ -392,7 +411,7 @@ def pintar_con_recorte(px, guia, c: dict):
     elif modo == "meshy":
         nuevo = frente * (1.0 - atras) + px[:, :, :3] * atras
     elif modo == "lisa":
-        tela = np.median(a[_dib].reshape(-1, 3), axis=0)
+        tela = tela_de(a, _dib, c)
         luz = px[:, :, :3].mean(axis=2)
         media = float(np.median(luz[valido & (atras[:, :, 0] > 0.5)])) if (valido & (atras[:, :, 0] > 0.5)).any() else 1.0
         lisa = tela[None, None, :] * np.clip(luz / max(media, 1e-4), 0.6, 1.4)[:, :, None]
@@ -401,8 +420,12 @@ def pintar_con_recorte(px, guia, c: dict):
         b, caja_b, _d = dibujo_de(modo)
         espalda = muestrear(b, caja_b, 1.0 - pos[:, :, 0], pos[:, :, 2])
         nuevo = frente * (1.0 - atras) + espalda * atras
+    if c.get("recorte_lados") == "meshy":                          # los costados, como los generó Meshy
+        t2 = np.clip((0.50 - np.abs(nor[:, :, 1])) / 0.30, 0.0, 1.0)
+        lado = (t2 * t2 * (3.0 - 2.0 * t2))[:, :, None]
+        nuevo = nuevo * (1.0 - lado) + px[:, :, :3] * lado
     if c.get("recorte_lados") == "lisa":
-        tela = np.median(a[_dib].reshape(-1, 3), axis=0)
+        tela = tela_de(a, _dib, c)
         luz = px[:, :, :3].mean(axis=2)
         t2 = np.clip((0.50 - np.abs(nor[:, :, 1])) / 0.30, 0.0, 1.0)      # 1 = mira de lado
         lado = (t2 * t2 * (3.0 - 2.0 * t2))[:, :, None]
