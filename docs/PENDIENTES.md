@@ -304,7 +304,11 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
 - [ ] **De las cabezas de mujer queda** (`arte/meshy/entrada/cabezas_mujer/LEEME.md`): que Pablo diga si el tamaño le vale (son más pequeñas
   que la de la jugadora); mechas de color carne al teñir de oscuro la 04, la 06 y la 08; adornos dorados que se tiñen con el pelo; el pelo
   largo cortado al hombro.
-- [ ] **Vestuario de las mouras (trece oficios, 78 piezas): pulido, PENDIENTE DE LA INSPECCIÓN DE PABLO.** Nota de revisores independientes:
+- [ ] **Vestuario de las mouras (trece oficios, 78 piezas): NO VALE.** Pablo (2/1/2027, tras el pulido): «la ropa sigue
+  sin estar integrada; también hemos perdido detalle en los personajes». Las dos cosas son ciertas
+  (`docs/capturas/vecinos/mouras_revision/pulido/detalle_perdido.jpg`): no seguir puliendo prenda a prenda. Propuesta pendiente de su sí:
+  generar la figura VESTIDA entera desde sus tres vistas (piloto: herrera, `arte/meshy/entrada/mouras/entera/herrera/`, 30 créditos).
+  Lo anterior: Nota de revisores independientes:
   5,2 de media (era 3,2), de 4 (artista, maestra) a 6,5 (minera), antes del último arreglo. Láminas:
   `docs/capturas/vecinos/mouras_revision/pulido/antes_y_ahora_{1,2,3}.jpg`; fallos en
   `arte/meshy/entrada/mouras/revision_agentes/segunda_ronda/RESUMEN.md`. DECIDE PABLO: si se vuelven a generar (créditos; saldo 278) las

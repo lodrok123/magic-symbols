@@ -18270,3 +18270,12 @@ No veo ninguno bien.» Tenía razón, y mi veredicto de la mañana (45 piezas «
 - **Comprobado:** `prueba_vecinos`, `habitantes`, `vestuario`, `jugadora_base` y `material_personaje`, 0 fallos. Vistas quietas, de frente,
   perfil y espalda. NO vistas andando ni sobre las otras siluetas tras el pulido.
 - **Créditos:** ninguno gastado (saldo 278). **Decide Pablo:** lo apuntado en `docs/PENDIENTES.md`.
+
+## 2/1/2027 (tarde, 2) — Mouras: Pablo rechaza el pulido; por qué, y el piloto que se le propone
+
+- **Pablo:** «La ropa sigue sin estar integrada. También hemos perdido detalle en los personajes».
+- **Detalle:** cierto, y lo causó el pulido. Las prendas se repintaron con recortes de unos 320 px en lugar de la textura de Meshy: la nitidez
+  del frente baja en doce de los trece oficios (parte de la de antes era dibujo ajeno). Comparación: `docs/capturas/vecinos/mouras_revision/pulido/detalle_perdido.jpg`
+  (referencia | antes | ahora). Además, el tinte aplana el pelo y las cabezas son las genéricas, no las de cada lámina.
+- **Integración:** seis piezas sueltas, dibujadas con los brazos abiertos, encajadas a otro cuerpo de otras proporciones. No lo arregla más encaje.
+- **Preparado, sin gastar:** frente, perfil y espalda de la herrera vestida en `arte/meshy/entrada/mouras/entera/herrera/`. Falta su sí.
