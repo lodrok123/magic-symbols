@@ -21098,3 +21098,20 @@ Pablo: «La campana / Busco por qué el Bosque 01 se congela junto a la campana 
 - **Pruebas:** 0 fallos en `prueba_bosque01_sin_tirones` (nueva), `prueba_compila`, las dos de cámara, `prueba_piezas_cueva`, `prueba_colisiones_forma`, `prueba_movimiento_jugadora`, `prueba_bosques_secciones`, `prueba_solidez_sumicio`, `prueba_choques`, `prueba_apuntado` y `prueba_siembra_bosque`. Ya conocidas: `prueba_bosque01_prototipo` da 1 (MS-1067) y `prueba_colisiones_mapa` no acabó en 400 s (MS-1068).
 - **Herramientas:** `medir_recorrido_demo` gana `espia=1` (en qué parte del fotograma se congela), `espia=2` (qué `_process` es) y `quitar=rayo`.
 - **SIN JUGAR.** Se ve en `tools\probar_bosque01_campana.cmd`.
+
+## 02/01/2027 · Todo lo pendiente confirmado y las ramas unidas en la de trabajo
+
+Pablo: «Revisa todos los ultimos cambios haz commit y push te todo e integralos en una rama comun.»
+
+- **Cambios que estaban sin confirmar y sin entrada en el diario** (del 1 y 2/1; no consta qué sesión los hizo, descritos leyendo el código):
+  - **Entrada del Canouro en la cueva** (`canouro_guarida.gd`): pasa de 7,25 a 10 s. Plano de la cara de ella con gestos (`rostro_elfa.res`), el jefe se agazapa y enseña el colmillo antes de rugir, y las antorchas se encienden en onda.
+  - **Escena de las vigas** (`canouro_cabana.gd`): planos y sonidos nuevos, unos 20 s; la hoja con serrín sobre la mesa, ella se vuelve asustada y el animal se deshace en humo por el hogar.
+  - **Canouro**: malla `canouro_v2.res` en el combate, dientes menos blancos y la piel con párpado, labio y espirales que despiertan. `canouro_actor.gd` (la escena de las vigas) y `prueba_canouro_gestos` siguen con `canouro_mandibula.res`.
+  - **Muro agrietado**: grietas más grandes y mucho menos brillantes en el modelo del muro; la peña, igual.
+  - La skill `deslop-magic-symbols` y diecinueve archivos `.uid` o `.import` que faltaban de commits anteriores.
+- **Ramas unidas en `claude/eloquent-bell-p0fjtp`:** cascadas (`affectionate-ritchie-xbjix0`), proporciones (`ecstatic-hamilton-9t9viz`) y vecinos y mouras (`sweet-ptolemy-dgwats`).
+- **Choques:** `pj_3d.gd` venía entero de la rama de los vecinos y aquí está en capas: sus cambios van en `pj_datos`, `pj_aspecto`, `pj_equipo`, `pj_retoques`, `pj_goblin` y la carga. El sombreador de personajes lleva los dos juegos de cambios. `docs/PENDIENTES.md` estaba retirado: lo que añadía la rama queda en `docs/PENDIENTES_VECINOS_2027-01-02.md`.
+- **Decidido al unir, a revisar:** los vecinos con el cuerpo de la jugadora no llevan su acabado pintado ni su pelo suelto.
+- **Fuera de git, sin borrar:** `PruebaTmpMedirHondero19640.tscn` y su mapa, `herramientas/acabado_v15_juego.png` (la reescribe `prueba_acabado_bosque`) y la carpeta de capturas `muro,roca,bloque,goblin,barrera,cornisa/`.
+- **Pruebas de lo pendiente, antes de unir:** 0 fallos en `prueba_compila`, `prueba_muro_agrietado`, `prueba_canouro_circular_vfx`, `prueba_canouro_reaparecer`, `prueba_canouro_ruta_especiales`, `prueba_registro_muros_palancas` y `prueba_quimica_entorno`. Ya conocidas: `prueba_capas` (MS-1100) y `prueba_canouro_ruta_fase2` (cierre de Godot al salir, MS-1166).
+- **SIN JUGAR.**
