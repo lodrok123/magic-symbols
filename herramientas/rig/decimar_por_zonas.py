@@ -2,13 +2,15 @@
 las partes que no se ven» porque llevarán ropa encima). Deja la malla en ~OBJETIVO triángulos guardando la densidad donde se ve siempre (cara, pelo, manos) y
 gastando muy poca donde la tapa la ropa (tronco, cadera, piernas, brazos). ANTES del rig: a Mixamo se sube la malla ya decimada.
 
-  blender -b --factory-startup -P herramientas/rig/decimar_por_zonas.py -- <entrada.glb> <carpeta_salida> <nombre> [<triángulos objetivo>]
+  blender -b --factory-startup -P herramientas/rig/decimar_por_zonas.py -- <entrada.glb> <carpeta_salida> <nombre> [<triángulos objetivo> [<zonas.json>]]
 
 Salida en <carpeta_salida>: <nombre>.glb (para Godot), <nombre>.fbx (para Mixamo, con la textura embebida), y capturas antes/después de la cara y del
 cuerpo (<nombre>_*.png). Imprime los triángulos por zona antes y después.
 
 Las zonas se sacan de la POSICIÓN (el modelo viene en pose A, de pie, mirando a −Y en Blender): alturas como fracción del alto total (0 = suelo, 1 = coronilla)
 y distancia lateral como fracción del alto. Están medidas para `jugadora_intermedia` (4,6 cabezas); para otro cuerpo, revisar ZONAS con la captura *_zonas.png.
+`<zonas.json>` (2/1/2027, mouras generadas VESTIDAS): cambia para ese modelo las constantes de abajo ({"H_INGLE": 0.4, ..., "PRESUPUESTO": {...}}). Un
+personaje con su ropa puesta no es un cuerpo que se vaya a tapar: la falda, las mangas y las botas se ven siempre y piden triángulos.
 """
 import bpy, sys, os, math
 import numpy as np
@@ -41,6 +43,7 @@ X_BRAZO = 0.10              # |x| a partir del cual, por debajo del hombro, es b
 X_CODO = 0.155              # |x| del codo
 X_MUNECA = 0.19             # |x| de la muñeca
 Y_CARA = 0.0                # la cara es lo que queda por delante de este plano (fracción del alto, − = delante)
+X_MANO_BAJA = 0.125         # |x| a partir del cual, por debajo de la ingle, lo que hay es la mano que cuelga (con falda ancha: 9, no la hay)
 H_CARA_ARRIBA = 0.90        # por encima es flequillo y coronilla
 
 
@@ -54,7 +57,7 @@ def zonas_de(co, z0, alto):
     z[h < H_TOBILLO] = ZONAS.index("pies")
     brazo = (x > X_BRAZO) & (h < H_HOMBRO) & (h > H_INGLE)
     # con las piernas juntas, por debajo de la cadera lo que queda lejos del eje es la mano
-    brazo |= (x > 0.125) & (h <= H_INGLE) & (h > 0.30)
+    brazo |= (x > X_MANO_BAJA) & (h <= H_INGLE) & (h > 0.30)
     z[brazo] = ZONAS.index("brazos")
     z[brazo & (x > X_CODO)] = ZONAS.index("antebrazos")
     z[brazo & (x > X_MUNECA)] = ZONAS.index("manos")
@@ -134,6 +137,11 @@ def main():
     a = sys.argv[sys.argv.index("--") + 1:]
     entrada, carpeta, nombre = a[0], a[1], a[2]
     objetivo = int(a[3]) if len(a) > 3 else OBJETIVO
+    if len(a) > 4:
+        import json
+        propias = json.load(open(a[4], encoding="utf-8"))
+        PRESUPUESTO.update(propias.pop("PRESUPUESTO", {}))
+        globals().update({k: v for k, v in propias.items() if not k.startswith("_")})
     os.makedirs(carpeta, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=entrada, merge_vertices=True)

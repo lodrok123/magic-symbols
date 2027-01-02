@@ -328,3 +328,16 @@ Pablo trajo trece oficios con sus seis piezas ya recortadas: «agrupemos lo máx
     - `oculta_pierna`: esconde el pie o la pierna del cuerpo bajo la bota; `brillo`: apaga el brillo de juguete en la tela;
     - mangas anchas y capas grandes no se arreglan así: necesitan malla nueva.
 
+
+## K. Un habitante generado YA VESTIDO (piloto: la herrera, 2/1/2027)
+
+Cuando la lámina trae al personaje vestido en tres vistas, sale mucho mejor que vestirlo por prendas: ropa, cuerpo y cara nacen juntos. A cambio, el
+módulo es el traje entero. 30 créditos por personaje.
+
+1. **Vistas:** frente, perfil y espalda, cuadradas, fondo blanco, SIN la sombra del suelo ni motas (Meshy las modela).
+2. **Generar:** `meshy_generar.py <x>_meshy.glb frente.png perfil.png espalda.png --pose a-pose --textura 4k`.
+3. **Reducir:** `decimar_por_zonas.py -- <x>_meshy.glb <carpeta> <x> 46000 zonas.json` (falda, mangas y botas se ven: llevan triángulos).
+4. **Hornear:** `hornear_textura.py -- <x>_meshy.glb <carpeta>/<x>.glb <horneada>.glb`. Medio minuto.
+5. **Riggear:** medir las articulaciones sobre la foto de frente y de perfil, apuntarlas en `rig.json` y `tools/autorig_vestida.py -- <horneada>.glb
+   arte/modelos/<id>.glb rig.json` (con una carpeta al final, capturas en poses). Alta en `CUERPO_DE` y `MALLA_DE` de `jugador/pj_3d.gd`.
+6. **Mirar:** `herramientas/captura_vestida.gd`. El clip de andar se pide como `walk`; `andar` encuentra `cargar_andar` (brazos en alto).

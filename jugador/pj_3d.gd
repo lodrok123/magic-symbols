@@ -306,6 +306,9 @@ const CUERPO_DE: Dictionary = {
 	"habitante_mujer_gruesa": "jugadora_intermedia",
 	"habitante_mujer_robusta": "jugadora_intermedia",
 	"habitante_mujer_delgada": "jugadora_intermedia",
+	# 2/1/2027 (piloto de las mouras, Pablo: «vamos a generar una herrera de prueba»): una vecina generada YA VESTIDA, cuerpo, cabeza y ropa en una malla
+	# (tools/autorig_vestida.py). No lleva armario.
+	"moura_herrera": "jugadora_intermedia",
 }
 ## MALLA PROPIA (1/1/2027, Pablo: «te quiero dar un modelo varón»): un personaje que lleva el cuerpo de otro en TODO (CUERPO_DE: sus tablas de animación,
 ## postura y manos, que son del esqueleto y los dos lo comparten hueso a hueso) menos en la malla: carga su propio .glb. El habitante varón es el cuerpo de
@@ -317,6 +320,7 @@ const CUERPO_DE: Dictionary = {
 const MALLA_DE: Dictionary = {
 	"habitante_varon": "habitante_varon",
 	"habitante_grueso": "habitante_varon",
+	"moura_herrera": "moura_herrera",
 }
 ## La FORMA que se le da a la malla del cuerpo y de cada prenda al cargarla (personaje -> forma). «varon» = FormaVaron (jugador/forma_varon.gd): la misma
 ## deformación del espacio para la piel y para la ropa. Fue el varón provisional, derivado del cuerpo de ella; Pablo rechazó su silueta («se nota que está

@@ -18279,3 +18279,18 @@ No veo ninguno bien.» Tenía razón, y mi veredicto de la mañana (45 piezas «
   (referencia | antes | ahora). Además, el tinte aplana el pelo y las cabezas son las genéricas, no las de cada lámina.
 - **Integración:** seis piezas sueltas, dibujadas con los brazos abiertos, encajadas a otro cuerpo de otras proporciones. No lo arregla más encaje.
 - **Preparado, sin gastar:** frente, perfil y espalda de la herrera vestida en `arte/meshy/entrada/mouras/entera/herrera/`. Falta su sí.
+
+## 2/1/2027 (tarde, 3) — La herrera de prueba, generada ENTERA y vestida: en el juego y andando
+
+- **Pablo:** «Vamos a generar una herrera de prueba». 30 créditos (saldo 248): multi-imagen con sus tres vistas, pose A, textura 4K
+  (tarea `01a2d67d-1dbc-72eb-b362-80870980ac2e`). Original en `arte/meshy/entrada/mouras/entera/herrera/herrera_meshy.glb` (texturas pasadas a JPEG 95).
+- **Cadena:** `herramientas/rig/decimar_por_zonas.py` (1,48 M → 50 252 triángulos; reparto en `zonas.json`) → `herramientas/rig/hornear_textura.py` (nuevo: UV
+  limpias y color copiado del denso; sin él la cenefa salía con púas) → `tools/autorig_vestida.py` (nuevo: reparte la falda entre cadera, muslos y
+  espinillas; medidas en `rig.json`) → `arte/modelos/moura_herrera.glb`. Ver: `herramientas/captura_vestida.gd`.
+- **Resultado:** `docs/capturas/vecinos/vestidas/herrera.jpg` (lámina | entera | por prendas) y `herrera_andando.gif`. Cara, pelo y ropa son los de la lámina.
+- **Diferencias vistas:** el cuero sale más oscuro y la piel más clara que en la lámina; quieta, el clip separa los pies y estira la cenefa en el centro.
+  Con los brazos del todo en alto la manga se afina. El martillo va fundido con el mandil.
+- **Archivo de otro dueño:** `jugador/pj_3d.gd`, el id `moura_herrera` en `CUERPO_DE` y `MALLA_DE`. OJO: `moura_viajera` ya existe y es OTRO personaje.
+- **Comprobado:** `prueba_vecinos`, `habitantes`, `vestuario`, `jugadora_base`, `material_personaje`: 0 fallos. Vista quieta y andando (16 cuadros).
+  NO vista corriendo ni en una escena. No tiene oficio en `vecinos.json` ni cambio de cabeza, pelo o piel.
+- **Decide Pablo:** si se sigue así con las otras doce (360 créditos; hay 248: ocho ahora).

@@ -306,7 +306,8 @@ Pablo, al pasar la lámina de las seis prendas de los oficios: «Anota para otro
   largo cortado al hombro.
 - [ ] **Vestuario de las mouras (trece oficios, 78 piezas): NO VALE.** Pablo (2/1/2027, tras el pulido): «la ropa sigue
   sin estar integrada; también hemos perdido detalle en los personajes». Las dos cosas son ciertas
-  (`docs/capturas/vecinos/mouras_revision/pulido/detalle_perdido.jpg`): no seguir puliendo prenda a prenda. Propuesta pendiente de su sí:
+  (`docs/capturas/vecinos/mouras_revision/pulido/detalle_perdido.jpg`): no seguir puliendo prenda a prenda. HECHO el piloto de la
+  herrera entera (`docs/capturas/vecinos/vestidas/herrera.jpg`), pendiente de su visto bueno para seguir con las otras doce. Era:
   generar la figura VESTIDA entera desde sus tres vistas (piloto: herrera, `arte/meshy/entrada/mouras/entera/herrera/`, 30 créditos).
   Lo anterior: Nota de revisores independientes:
   5,2 de media (era 3,2), de 4 (artista, maestra) a 6,5 (minera), antes del último arreglo. Láminas:
