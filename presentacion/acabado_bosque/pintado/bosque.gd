@@ -7,7 +7,9 @@ const Hierbas = preload("hierbas.gd")
 const Flora = preload("flora.gd")
 const Copas = preload("copas.gd")
 const Pintura = preload("pintura.gd")
+const Casillas = preload("casillas.gd")
 const PASO := 10
+const SELLOS_US := 2000      ## tope por fotograma al aplicar los sellos de musgo
 const TEX := preload("pinceles.png")
 const HOJAS := preload("hojas4.png")
 const CIELO := preload("AO.png")
@@ -27,6 +29,18 @@ var tinta := ShaderMaterial.new()
 var reloj := 0.0
 var huella: ImageTexture
 var listo := false
+var obra: Obra      ## el sector que va por el hilo o se está montando; solo uno a la vez
+
+## 2/1/2027: andando, sembrar un sector en el hilo principal daba un parón cada 10 u. Los vértices se calculan en un hilo y aquí se entregan de a poco.
+class Obra extends RefCounted:
+	var k: Vector2i
+	var f: Node3D
+	var h: Node3D
+	var borde: Node3D
+	var anclajes: Dictionary
+	var tarea := -1
+	var fase := 0
+	var sello := 0
 
 func iniciar(scene, paint):
 	current_scene=scene
@@ -110,27 +124,33 @@ func _process(delta:float):
 	var p:Vector3=current_scene._jugador.global_position
 	var foco:=Vector2(p.x,p.z)
 	var nuevo:=Vector2i((foco/PASO).floor())
+	var salto:=false
 	if sector!=nuevo:
+		# La primera vez también es un salto (sector parte de -999).
+		salto=absi(nuevo.x-sector.x)>1 or absi(nuevo.y-sector.y)>1
 		sector=nuevo
 		cola.clear()
-		for k:Vector2i in sectores.keys():
-			if abs(k.x-sector.x)>2 or abs(k.y-sector.y)>2:
-				sectores[k].queue_free()
-				sectores.erase(k)
+		if salto:
+			for k:Vector2i in sectores.keys():
+				if _lejos(k):
+					sectores[k].queue_free()
+					sectores.erase(k)
 		var limite:=ceili(current_scene._lado*current_scene.S/PASO)
 		for y in range(-2,3):
 			for x in range(-2,3):
 				var k:=sector+Vector2i(x,y)
 				if k.x<0 or k.y<0 or k.x>=limite or k.y>=limite or sectores.has(k):continue
+				if obra and obra.k==k:continue
 				cola.append(k)
 		cola.sort_custom(func(a:Vector2i,b:Vector2i):return a.distance_squared_to(sector)<b.distance_squared_to(sector))
-		# Completar el primer anillo antes de mostrar la zona, incluso tras un salto.
-		while not cola.is_empty() and cola[0].distance_squared_to(sector)<=2:
-			_crear(cola.pop_front())
-		huella.update(musgo.mask)
-	elif not cola.is_empty():
-		_crear(cola.pop_front())
-		huella.update(musgo.mask)
+		if salto:
+			# Completar el primer anillo antes de mostrar la zona.
+			if obra and obra.k.distance_squared_to(sector)<=2:_terminar_obra()
+			while not cola.is_empty() and cola[0].distance_squared_to(sector)<=2:
+				_crear(cola.pop_front())
+			huella.update(musgo.mask)
+	if not salto:_liberar_uno()
+	if not salto or obra==null:_avanzar_obra()
 	reloj+=delta
 	mat.set_shader_parameter("foco7",foco)
 	mat.set_shader_parameter("reloj7",reloj)
@@ -143,10 +163,7 @@ func _crear(k:Vector2i):
 	var f:=Flora.new()
 	sectores[k]=f
 	add_child(f)
-	var anclajes:={}
-	for loc:Vector3 in musgo.anchors:
-		if Vector2i((Vector2(loc.x,loc.z)/PASO).floor())==k:anclajes[loc]=musgo.anchors[loc]
-	f.grow(current_scene,campo.fields,first,PASO,anclajes,windmat,dustmat)
+	f.grow(current_scene,campo.fields,first,PASO,_anclajes(k),windmat,dustmat)
 	var h:=Hierbas.new()
 	f.add_child(h)
 	h.moss=musgo
@@ -155,6 +172,110 @@ func _crear(k:Vector2i):
 		var borde:=Setos.new()
 		f.add_child(borde)
 		borde.generar(grupos[k],tinta,campo.fields.prox7,current_scene._lado*current_scene.S)
+
+func _anclajes(k:Vector2i)->Dictionary:
+	var anclajes:={}
+	for loc:Vector3 in musgo.anchors:
+		if Vector2i((Vector2(loc.x,loc.z)/PASO).floor())==k:anclajes[loc]=musgo.anchors[loc]
+	return anclajes
+
+func _lejos(k:Vector2i)->bool:
+	return absi(k.x-sector.x)>2 or absi(k.y-sector.y)>2
+
+## Andando, como mucho un sector liberado por fotograma.
+func _liberar_uno():
+	for k:Vector2i in sectores:
+		if _lejos(k):
+			sectores[k].queue_free()
+			sectores.erase(k)
+			return
+
+func _preparar(k:Vector2i)->Obra:
+	var o:=Obra.new()
+	o.k=k
+	# Fuera del árbol hasta que se montan: así el hilo puede usarlos.
+	o.f=Flora.new()
+	o.h=Hierbas.new()
+	if grupos.has(k):o.borde=Setos.new()
+	o.anclajes=_anclajes(k)
+	var foto:=Casillas.new(current_scene,k*PASO,PASO)
+	o.tarea=WorkerThreadPool.add_task(_calcular.bind(o,foto,current_scene._lado*current_scene.S),false,"Bosque pintado: sector")
+	return o
+
+## En un hilo: solo lee la foto de las casillas, las imágenes horneadas y `grupos`.
+func _calcular(o:Obra,foto:Casillas,ancho:float):
+	var first:=o.k*PASO
+	o.f.calcular(foto,campo.fields,first,PASO,o.anclajes)
+	o.h.calcular(foto,datos,cielo,first,PASO)
+	if o.borde:o.borde.calcular(grupos[o.k],campo.fields.prox7,ancho)
+
+## Un paso por fotograma: primero el sector siguiente de la cola; después, una malla, los sellos o la huella.
+func _avanzar_obra():
+	if obra==null:
+		while not cola.is_empty():
+			var k:Vector2i=cola.pop_front()
+			if not sectores.has(k):
+				obra=_preparar(k)
+				return
+		return
+	if obra.tarea>=0:
+		if not WorkerThreadPool.is_task_completed(obra.tarea):return
+		_esperar_obra()
+	if _lejos(obra.k):_descartar_obra()
+	else:_montar_paso()
+
+func _esperar_obra():
+	if obra.tarea>=0:
+		WorkerThreadPool.wait_for_task_completion(obra.tarea)
+		obra.tarea=-1
+
+func _montar_paso():
+	var o:=obra
+	if o.fase==0:
+		add_child(o.f)
+		o.fase=1
+		var hay_viento:bool=not o.f._viento.is_empty()
+		o.f.montar_viento(windmat)
+		if hay_viento:return
+	if o.fase==1:
+		o.f.montar_polvo(dustmat)
+		o.fase=2
+	elif o.fase==2:
+		o.f.add_child(o.h)
+		o.h.montar()
+		o.fase=3
+	elif o.fase==3 and o.borde:
+		o.f.add_child(o.borde)
+		o.borde.montar(tinta)
+		o.fase=4
+	elif o.fase<5:
+		var desde:=Time.get_ticks_usec()
+		var sellos:Array=o.h.sellos
+		while o.sello<sellos.size() and Time.get_ticks_usec()-desde<SELLOS_US:
+			musgo.stamp(sellos[o.sello][0],sellos[o.sello][1],true)
+			o.sello+=1
+		if o.sello>=sellos.size():o.fase=5
+	else:
+		huella.update(musgo.mask)
+		sectores[o.k]=o.f
+		obra=null
+
+## Un salto necesita ya el sector que está en curso: se espera al hilo y se monta entero.
+func _terminar_obra():
+	_esperar_obra()
+	while obra!=null:_montar_paso()
+
+func _descartar_obra():
+	_esperar_obra()
+	for n in [obra.h,obra.borde]:
+		if n and n.get_parent()==null:n.free()
+	if obra.f.get_parent()==null:obra.f.free()
+	else:obra.f.queue_free()
+	obra=null
+
+# Toda tarea tiene que esperarse, o WorkerThreadPool pierde memoria.
+func _exit_tree():
+	if obra!=null:_descartar_obra()
 
 func _suelo(src:String)->Shader:
 	var anchor := "ALBEDO = col * brillo"

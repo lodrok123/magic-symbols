@@ -60,7 +60,8 @@ func _indexar_focos() -> void:
 
 
 ## Cuánto foco hay en un punto (en casillas): 0 = despejado, 1 = corazón de un foco.
-func foco_en(c: Vector2) -> float:
+## 2/1/2027: `letra` es la de la casilla de `c`; la pasa la siembra en hilo, que no puede leerla en vivo.
+func foco_en(c: Vector2, letra: String = "") -> float:
 	focos()
 	var cerca: Array = _focos_por_casilla.get(Vector2i(floori(c.x), floori(c.y)), [])
 	if cerca.is_empty():
@@ -69,7 +70,7 @@ func foco_en(c: Vector2) -> float:
 	var mejor: float = 0.0
 	for f: Vector3 in cerca:
 		mejor = maxf(mejor, 1.0 - smoothstep(ORILLA.x, ORILLA.y, c.distance_to(Vector2(f.x, f.y)) / f.z + fino))
-	if _letra(Vector2i(floori(c.x), floori(c.y))) == "g":
+	if (letra if letra != "" else _letra(Vector2i(floori(c.x), floori(c.y)))) == "g":
 		mejor *= FOCO_EN_SENDA               # el centro de la senda queda limpio: los corros le hacen de borde
 	return mejor
 

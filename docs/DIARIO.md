@@ -21074,3 +21074,15 @@ Pablo, a si se cogen una sola vez o vuelven a salir: «Que vuelvan a salir».
 
 - **Qué cambia:** nada en el juego. Ya era así: `escenas/economia_sumicio.gd` las crea en cada carga del nivel y ningún guardado apunta las cogidas. Deja de ser un punto flojo y pasa a decisión: que nadie lo «arregle». Dentro de la misma visita no rebrotan.
 - **Pruebas:** ninguna nueva; mirado en el código. Sin jugar.
+
+## 02/01/2027 · Bosques: la flora se siembra en un hilo y desaparecen los parones cada 10 m (MS-1183)
+
+Pablo eligió arreglar primero los parones.
+
+- **Qué cambia:** en `presentacion/acabado_bosque/pintado/bosque.gd`, andando, los vértices de cada sector se calculan con `WorkerThreadPool` y el hilo principal solo entrega una malla por fotograma, luego los sellos de musgo y la huella. En la carga y en los teletransportes el primer anillo sigue saliendo de una vez, para que no se vea vacío.
+- **Por qué así:** repartirlo en trozos de 3 ms por fotograma (lo propuesto) tardaría unos 4 s por cruce, más de lo que tarda la jugadora en llegar. El hilo no lee el nivel en vivo: `casillas.gd` copia antes letras, siembra y alturas.
+- **El bosque no cambia:** 48 sectores de los tres bosques iguales bit a bit a los de antes (`medir_siembra_bosque.gd`, con ventana).
+- **Medido, mismo tramo antes y ahora, parones de más de 200 ms:** Bosque 01 de 26 a 4, Bosque 02 de 26 a 0, Bosque 03 de 27 a 0. Los 4 del 01 no son de la siembra: la congelación de la campana (MS-1184, esta vez 2,8 s a unos 20 fps) y una única de 0,67 s en [29,79]. Los fps medianos no suben: los limita la gráfica.
+- **GPU:** en esas pasadas salió 1,5-2,5 ms más alta. Comparadas en la misma escena quieta, mallas viejas 7,87 ms y nuevas 7,94: no es de este cambio.
+- **Pruebas:** 0 fallos en `prueba_siembra_bosque` (nueva: saltos, descarte y salir con el hilo en marcha), `prueba_acabado_bosque`, `prueba_bosques_secciones` y `prueba_compila`. El sector (15,16) del Bosque 02 alterna sin ventana entre dos huellas, también con el código anterior; sin buscar.
+- **SIN JUGAR.** Lo que hay que mirar: que no se vean aparecer plantas a lo lejos al correr.

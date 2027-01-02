@@ -1,5 +1,5 @@
 extends Node3D
-const Cuestas = preload("res://mundo/cuestas_3d.gd")      # 22/12: nada crece en una rampa ni entre los tablones de una báscula
+const Casillas = preload("casillas.gd")
 var rng := RandomNumberGenerator.new()
 var st := SurfaceTool.new()
 var up := Vector3.UP
@@ -105,7 +105,16 @@ func fern7(p:Vector3,s:float):
 				leaf(tip,(d*.13+up.cross(d)*float(side)*(.26-.18*t))*s,.039*s,c,.021)
 			prev=tip
 
+var _viento: Array = []
+var _polvo: Array = []
+
 func grow(scene,fields:Dictionary,first:Vector2i,paso:int,anchors:Dictionary,windmat:ShaderMaterial,dustmat:ShaderMaterial):
+	calcular(Casillas.new(scene,first,paso),fields,first,paso,anchors)
+	montar_viento(windmat)
+	montar_polvo(dustmat)
+
+## 2/1/2027: puede correr en un hilo; no toca nodos ni el RenderingServer. `scene` es una `casillas.gd`.
+func calcular(scene,fields:Dictionary,first:Vector2i,paso:int,anchors:Dictionary):
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	rng.seed=707
 	for loc in anchors:
@@ -143,8 +152,8 @@ func grow(scene,fields:Dictionary,first:Vector2i,paso:int,anchors:Dictionary,win
 				var p:=Vector3(ix+rng.randf(),1.035,iz+rng.randf())
 				if minf(p.x,p.z)<.1 or maxf(p.x,p.z)>scene._lado*2.3-.1:continue
 				var cell:=Vector2i(floori(p.x/2.3),floori(p.z/2.3))
-				if scene._letra(cell) in ["~","b","#"] or not Cuestas.siembra(cell):continue
-				p.y=Terreno3D.y_pies(cell)
+				if scene._letra(cell) in ["~","b","#"] or not scene.siembra(cell):continue
+				p.y=scene.y_pies(cell)
 				var uv:=Vector2i(Vector2(p.x,p.z)*8./2.3)
 				var sf:Color=fields.suelo7.get_pixelv(uv)
 				var prox:Color=fields.prox7.get_pixelv(uv)
@@ -186,12 +195,7 @@ func grow(scene,fields:Dictionary,first:Vector2i,paso:int,anchors:Dictionary,win
 					for j in 6:leaf(p+delta(.26)+up*.01,delta(.135),.043,Color("c48632"),.018)
 				elif planta and prox.g>.1:tuft(p,.095,color)
 				_corro(scene,p,sky.g)
-	st.set_material(windmat)
-	var mesh7:=MeshInstance3D.new()
-	if hay_hojas:
-		mesh7.mesh=st.commit()
-		add_child(mesh7)
-	else:mesh7.free()
+	if hay_hojas:_viento=st.commit_to_arrays()
 	st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 20:
@@ -201,8 +205,23 @@ func grow(scene,fields:Dictionary,first:Vector2i,paso:int,anchors:Dictionary,win
 		elif i%13==0:
 			for sign7 in [-1.,1.]:leaf(p,Vector3(.054*float(sign7),.033,.017),.019,Color("ffdf82"),.012)
 		else:pebble(p,size,size,Color("ffe493"))
-	st.set_material(dustmat)
-	var dust:=MeshInstance3D.new()
-	dust.mesh=st.commit()
+	_polvo=st.commit_to_arrays()
+
+func montar_viento(windmat:ShaderMaterial):
+	if _viento.is_empty():return
+	add_child(_malla(_viento,windmat))
+	_viento=[]
+
+func montar_polvo(dustmat:ShaderMaterial):
+	var dust:=_malla(_polvo,dustmat)
 	dust.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(dust)
+	_polvo=[]
+
+func _malla(datos:Array,material:Material)->MeshInstance3D:
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,datos)
+	mesh.surface_set_material(0,material)
+	var mi:=MeshInstance3D.new()
+	mi.mesh=mesh
+	return mi

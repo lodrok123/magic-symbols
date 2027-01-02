@@ -1,5 +1,5 @@
 extends Node3D
-const Cuestas = preload("res://mundo/cuestas_3d.gd")      # 22/12: nada crece en una rampa ni entre los tablones de una báscula
+const Casillas = preload("casillas.gd")
 var rng := RandomNumberGenerator.new()
 var st := SurfaceTool.new()
 var up := Vector3.UP
@@ -63,7 +63,16 @@ func flower(p:Vector3,s:float,col:Color):
 		leaf(q,dir*s*.215+up*s*.086,s*.093,col,.006)
 	pebble(q+up*.005,s*.092,s*.078,Color("ffc745"))
 
+var _malla_datos: Array = []
+var sellos: Array = []      ## [punto, radio] para `musgo.stamp`: la máscara es compartida y se escribe en el hilo principal
+
 func plant(scene,data:Dictionary,ao:Image,first:Vector2i,paso:int):
+	calcular(Casillas.new(scene,first,paso),data,ao,first,paso)
+	for s in sellos:moss.stamp(s[0],s[1],true)
+	montar()
+
+## 2/1/2027: puede correr en un hilo; no toca nodos ni el RenderingServer. `scene` es una `casillas.gd`.
+func calcular(scene,data:Dictionary,ao:Image,first:Vector2i,paso:int):
 	rng.seed=45102
 	var mask:Image=data.mapa
 	var lab:Image=data.lab_mapa
@@ -81,8 +90,8 @@ func plant(scene,data:Dictionary,ao:Image,first:Vector2i,paso:int):
 				var p:=Vector3(ix+rng.randf(),0,iz+rng.randf())
 				if minf(p.x,p.z)<.3 or maxf(p.x,p.z)>width-.3:continue
 				var cell:=Vector2i(floori(p.x/2.3),floori(p.z/2.3))
-				p.y=Terreno3D.y_pies(cell)
-				if scene._letra(cell) in ["~","b","#"] or not Cuestas.siembra(cell):continue
+				p.y=scene.y_pies(cell)
+				if scene._letra(cell) in ["~","b","#"] or not scene.siembra(cell):continue
 				var uv:=Vector2(p.x,p.z)/width
 				var w:=mask.get_pixelv(Vector2i(uv*Vector2(mask.get_size())))
 				var cover:=lab.get_pixelv(Vector2i(uv*Vector2(lab.get_size())))
@@ -113,7 +122,7 @@ func plant(scene,data:Dictionary,ao:Image,first:Vector2i,paso:int):
 					for j in rng.randi_range(2,4):
 						var q:=p+delta(rnd(.02,.17))
 						var r:=rnd(.036,.103)*scale5*(1.-center*.4)
-						moss.stamp(q,r*2.35,true)
+						sellos.append([q,r*2.35])
 						pebble(q-up*r*.12,r,r*.63,rock.lerp(Color("666442"),.27))
 						if moist>.28 or field>.19:
 							pebble(q+up*r*.30+Vector3.RIGHT*r*.20,r*.67,r*.30,Color("72883e"))
@@ -127,14 +136,20 @@ func plant(scene,data:Dictionary,ao:Image,first:Vector2i,paso:int):
 					for j in 5:
 						pebble(p+delta(rnd(.04,.21)),rnd(.045,.126),rnd(.021,.048),Color("637e39"))
 						counts[4]+=1
-	if counts.max()==0:return
+	if counts.max()!=0:_malla_datos=st.commit_to_arrays()
+
+func montar():
+	if _malla_datos.is_empty():return
 	var m:=StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo=true
 	m.vertex_color_is_srgb=true
 	m.cull_mode=BaseMaterial3D.CULL_DISABLED
 	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	st.set_material(m)
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,_malla_datos)
+	mesh.surface_set_material(0,m)
 	var mi:=MeshInstance3D.new()
-	mi.mesh=st.commit()
+	mi.mesh=mesh
 	mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(mi)
+	_malla_datos=[]

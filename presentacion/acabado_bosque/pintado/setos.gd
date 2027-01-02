@@ -143,17 +143,30 @@ static func indexar(tramos:Array, paso:int)->Dictionary:
 		grupos[sector].append([medio.origin,eje,medio.basis.z.normalized(),izq,der])
 	return grupos
 
+var _malla_datos: Array = []
+
 func generar(tramos:Array, material:ShaderMaterial, proximidad:Image, ancho:float):
+	calcular(tramos,proximidad,ancho)
+	montar(material)
+
+## 2/1/2027: puede correr en un hilo; no toca nodos ni el RenderingServer.
+func calcular(tramos:Array, proximidad:Image, ancho:float):
 	blue=proximidad
 	width=ancho
 	st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_material(material)
 
 	for datos in tramos:
 		strip.callv(datos)
-	var m:=MeshInstance3D.new()
-	m.mesh=st.commit()
-	add_child(m)
-
+	_malla_datos=st.commit_to_arrays()
 	st=null
+
+func montar(material:ShaderMaterial):
+	var mesh:=ArrayMesh.new()
+	if _malla_datos[Mesh.ARRAY_VERTEX]!=null and not _malla_datos[Mesh.ARRAY_VERTEX].is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,_malla_datos)
+		mesh.surface_set_material(0,material)
+	var m:=MeshInstance3D.new()
+	m.mesh=mesh
+	add_child(m)
+	_malla_datos=[]
