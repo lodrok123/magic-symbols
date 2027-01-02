@@ -21467,3 +21467,11 @@ No veo ninguno bien.» Tenía razón, y mi veredicto de la mañana (45 piezas «
 - **Comprobado:** `prueba_vecinos`, `habitantes`, `vestuario`, `jugadora_base`, `material_personaje`: 0 fallos. Vista quieta y andando (16 cuadros).
   NO vista corriendo ni en una escena. No tiene oficio en `vecinos.json` ni cambio de cabeza, pelo o piel.
 - **Decide Pablo:** si se sigue así con las otras doce (360 créditos; hay 248: ocho ahora).
+
+## 02/01/2027 · Ramas unidas: pruebas después de unir
+
+- **Pruebas sobre la copia unida:** la batería rápida entera y, además, `prueba_vecinos`, `prueba_jugadora_base`, `prueba_jugadora_intermedia`, `prueba_vestuario`, `prueba_elfo_base`, `prueba_empujado_goblin`, `prueba_goblin_asesino`, `prueba_bloqueo_escudos`, `prueba_correcciones_revision_jugadora`, `prueba_tercera_pasada_jugadora`, `prueba_enganches_animacion`, `prueba_pasivas`, `prueba_canouro_gestos`, `prueba_canouro_ruta_especiales` y siete de agua: 0 fallos. Solo `prueba_capas` da los mismos cinco de antes (MS-1100).
+- **Ojo:** `prueba_bloqueo_escudos` da 27 fallos falsos si se lanza con `-Ventana`; sin ventana, como dice su cabecera, 0.
+- **Vecinos:** el reparto sale igual que en su rama, salvo un matiz de luz en caras y bordes por el sombreador actual.
+- **Tarjetas:** MS-1187 (entrada del Canouro), MS-1188 (cascadas), MS-1189 (herrera y vecinos) y comentario en MS-989 (escena de las vigas).
+- **SIN JUGAR.**
