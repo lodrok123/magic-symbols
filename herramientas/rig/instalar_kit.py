@@ -21,7 +21,8 @@ Además de lo de `colocar_kit.py`, cada pieza del kit admite:
   "rigido": hueso al que va entera (una peineta: mixamorig_Head)
   "encaje": lo que cambia de la config de `encajar_ropa.py` (p. ej. {"sobre": ["herrera_falda"], "sin_brazos": true})
   "tapada_por": ["<pieza de arriba>", ...] (2/1/2027): al acabar, a esta pieza se le quita lo que esas tapan (`recortar_tapado.sh`; con
-            "tapada": {"fuera": 0.04, "dentro": 0.05, "anillos": 2} se afina). Se rehace siempre que se instale ella o una de las de arriba.
+            "tapada": {"fuera": 0.04, "dentro": 0.05, "anillos": 2} se afina;
+            "caja": [x0, y0, z0, x1, y1, z1] (o lista de ellas; Z arriba, −Y delante) quita además todo lo que caiga dentro). Se rehace siempre que se instale ella o una de las de arriba.
 `--alta` solo toca las piezas de ESE kit y lo hace con cerrojo: se puede lanzar con otros kits instalándose a la vez.
 Variables: BLENDER_NUBE y GODOT, las de `instalar_prenda.sh`.
 """

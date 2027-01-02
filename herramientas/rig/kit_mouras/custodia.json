@@ -5,11 +5,7 @@
 	"custodia_vestido": {
 		"nombre": "Custodia: vestido largo granate",
 		"capa": "medio",
-		"oculta": [
-			"piel_muslo",
-			"piel_pantorrilla",
-			"piel_tobillo"
-		],
+		"oculta": [],
 		"tris": 20000,
 		"subdividir": 1,
 		"modo": "caja",
@@ -45,7 +41,11 @@
 			"anillos": 4
 		},
 		"textura": 2048,
-		"doble_cara": true
+		"doble_cara": true,
+		"oculta_pierna": [
+			0.165,
+			0.88
+		]
 	},
 	"custodia_capa": {
 		"nombre": "Custodia: capa verde del árbol",

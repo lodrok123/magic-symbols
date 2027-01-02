@@ -23,6 +23,9 @@ const META: String = "cabeza_aparte"
 const ZONA: String = "piel_cabeza"
 ## La superficie que lleva las piernas en el cuerpo de ella (tools/autorig_jugadora_intermedia.py): de ahí salen las ZONAS_PIERNA.
 const DE_PIERNAS: String = "piel_cuerpo"
+## El cuerpo de ella con la camiseta blanca sin tirantes ni escote (herramientas/rig/textura_cuerpo_vecina.py): con la de la jugadora, asomaban
+## bajo las blusas abiertas. Solo para las vecinas; la jugadora no pasa por aquí.
+const TEXTURA_VECINA: String = "res://arte/modelos/habitante_mujer_cuerpo.jpg"
 const DE: String = "piel"                      ## la superficie que se parte
 const ANILLO_CUELLO: float = 1.27              ## altura del corte en jugadora_intermedia (malla en reposo, metros)
 
@@ -144,7 +147,7 @@ static func malla(origen: Mesh, anillo: float = ANILLO_CUELLO) -> Mesh:
 			matrices = _trozo(ac, resto)
 		res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, matrices, [], {}, formato)
 		res.surface_set_name(s, _nombre(origen, s))
-		res.surface_set_material(s, origen.surface_get_material(s))
+		res.surface_set_material(s, _material(origen, s) if s == cual or s == cuerpo else origen.surface_get_material(s))
 	# Las zonas nuevas, cada una con una copia del material de su superficie que se llama como ella. La cabeza, la última (como desde el 1/1/2027).
 	var zonas: Array = []
 	for k in ZONAS_PIERNA.size():
@@ -158,12 +161,24 @@ static func malla(origen: Mesh, anillo: float = ANILLO_CUELLO) -> Mesh:
 		res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _trozo(z[2], z[1]), [], {}, f)
 		var ultima: int = res.get_surface_count() - 1
 		res.surface_set_name(ultima, String(z[0]))
-		var mat: Material = origen.surface_get_material(de)
+		var mat: Material = _material(origen, de)
 		if mat != null:
 			mat = mat.duplicate()
 			mat.resource_name = String(z[0])
 		res.surface_set_material(ultima, mat)
 	return res
+
+
+## El material de la piel de una vecina: el de `origen`, con TEXTURA_VECINA si es el cuerpo de la jugadora.
+static func _material(origen: Mesh, s: int) -> Material:
+	var mat: Material = origen.surface_get_material(s)
+	if not (mat is BaseMaterial3D) or not origen.resource_path.contains("jugadora_intermedia") or not ResourceLoader.exists(TEXTURA_VECINA):
+		return mat
+	var nombre: String = mat.resource_name
+	mat = mat.duplicate()
+	mat.resource_name = nombre
+	(mat as BaseMaterial3D).albedo_texture = load(TEXTURA_VECINA) as Texture2D
+	return mat
 
 
 ## Las matrices de una superficie con solo los triángulos de `indices` y solo los vértices que usan.

@@ -1062,13 +1062,12 @@
 		"glb": "ropa_int_custodia_vestido",
 		"capa": "medio",
 		"oculta": [
-			"piel_muslo",
+			"piel_tobillo_2",
 			"piel_pantorrilla_1",
 			"piel_pantorrilla_2",
 			"piel_pantorrilla_3",
 			"piel_pantorrilla_4",
-			"piel_tobillo_1",
-			"piel_tobillo_2"
+			"piel_muslo"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -1387,14 +1386,26 @@
 		"nombre": "Ganadera: botines de cordones (jugadora_intermedia)",
 		"glb": "ropa_int_ganadera_botas",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"herrera_botas_int": {
 		"nombre": "Herrera: botas de fragua (jugadora_intermedia)",
 		"glb": "ropa_int_herrera_botas",
 		"capa": "piernas",
-		"oculta": [],
+		"oculta": [
+			"piel_planta",
+			"piel_pie",
+			"piel_tobillo_1",
+			"piel_tobillo_2",
+			"piel_pantorrilla_1"
+		],
 		"cuerpo": "jugadora_intermedia"
 	},
 	"minera_botas_int": {

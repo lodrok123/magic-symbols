@@ -1,6 +1,6 @@
 """RECORTA de una prenda lo que otra prenda TAPA (2/1/2027, ronda de pulido de las mouras).
 
-    blender -b -P herramientas/rig/recortar_tapado.py -- <abajo.json> <arriba.json> [<arriba.json> ...] [fuera=0.04] [dentro=0.05] [anillos=2]
+    blender -b -P herramientas/rig/recortar_tapado.py -- <abajo.json> <arriba.json> [<arriba.json> ...] [fuera=0.04] [dentro=0.05] [anillos=2] [caja=[...]]
 
 Dos prendas encajadas una sobre otra (blusa y corpiño, falda y delantal, vestido y capa) se atraviesan: las dos copian los pesos del
 cuerpo, pero cada una se mueve con los suyos y los pliegues de la de debajo asoman. Empujar más la de arriba la hincha. Lo que hacen los
@@ -13,6 +13,8 @@ mismo lado (no la pared de enfrente: la manga frente al costado del corpiño); o
 siga habiendo tela. Se borran los triángulos con los tres vértices tapados o asomando.
 
 La pieza entera se guarda la primera vez en `<pieza>.entera.json` y siempre se recorta desde ella: se puede repetir con otra prenda encima.
+`caja=[[x0, y0, z0, x1, y1, z1], ...]` (metros, en los ejes del kit: Z arriba, −Y delante) quita ADEMÁS todo triángulo que caiga entero en
+alguna de esas cajas, lo tape quien lo tape: una blusa bajo un corpiño cerrado no necesita torso. `fuera=0` deja solo las cajas.
 Quien vuelva a encajar la pieza debe borrar ese archivo (`instalar_kit.py` lo hace). Solo cambia `idx`; después hay que volver a montar
 el .glb (`recortar_tapado.sh`). La prenda recortada solo vale con la que la tapa: es para conjuntos que van siempre juntos.
 Blender 5.x, modo fondo (por su BVH).
@@ -30,7 +32,13 @@ def main() -> None:
     a = sys.argv[sys.argv.index("--") + 1:]
     rutas = [x for x in a if "=" not in x]
     op = {"fuera": 0.04, "dentro": 0.05, "anillos": 2}
-    op.update({x.split("=")[0]: float(x.split("=")[1]) for x in a if "=" in x})
+    cajas = []
+    for x in a:
+        if x.startswith("caja="):
+            cajas = json.loads(x[5:])
+            cajas = cajas if cajas and isinstance(cajas[0], list) else [cajas]
+        elif "=" in x:
+            op[x.split("=")[0]] = float(x.split("=")[1])
     abajo = rutas[0]
     entera = abajo[:-5] + ".entera.json"
     if not os.path.exists(entera):
@@ -56,7 +64,7 @@ def main() -> None:
     asoma = [False] * len(pos)
     for i, p in enumerate(pos):
         n = nor[i]
-        if n.length < 0.5:
+        if n.length < 0.5 or op["fuera"] <= 0.0:
             continue
         loc, _n, cara, _dist = arbol.ray_cast(p + n * 0.001, n, op["fuera"])
         if loc is not None and mira_igual(cara, n):
@@ -83,8 +91,12 @@ def main() -> None:
     for _ in range(int(op["anillos"])):     # el borde de lo tapado se conserva: tela bajo el canto de la prenda de arriba
         tap_g = [tap_g[g] and all(tap_g[v] or aso_g[v] for v in vecinos[g]) for g in range(len(clave))]
     fuera_g = [tap_g[g] or aso_g[g] for g in range(len(clave))]
+    # De Godot (Y arriba, +Z delante) a los ejes del kit (Z arriba, −Y delante).
+    en_caja = [[c[0] <= p.x <= c[3] and c[1] <= -p.z <= c[4] and c[2] <= p.y <= c[5] for p in pos] for c in cajas]
     nuevo = []
     for k in range(0, len(idx) - 2, 3):
+        if any(e[idx[k]] and e[idx[k + 1]] and e[idx[k + 2]] for e in en_caja):
+            continue
         if not (fuera_g[grupo[idx[k]]] and fuera_g[grupo[idx[k + 1]]] and fuera_g[grupo[idx[k + 2]]]):
             nuevo += idx[k:k + 3]
     d["idx"] = nuevo
