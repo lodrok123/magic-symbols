@@ -17,6 +17,7 @@ Antes de colocarla suelda las costuras, la reduce a `tris` triángulos y le hace
             punto más bajo, 1 = el más alto): el cinturón se coloca por su aro y la correa y el martillo van detrás.
             "mangas": {"x0", "x1"}: gira cada manga alrededor del hombro hasta la dirección del brazo del cuerpo (rampa de |x| = x0 a x1).
             Con "bajo": [[x, z], [x, z]] (un vestido, cuya falda también pasa de x0): lo que queda por debajo de esa raya no es manga.
+            "mangas": true pone los tres números desde el hombro del cuerpo.
             "vuelo": [z, factor]: estrecha (o abre) la falda en X e Y, desde nada a la altura z hasta `factor` en el bajo.
   "espalda_del_frente": true (2/1/2027): la espalda toma la tela del frente (ver `espalda_del_frente`), para los vestidos de un lote a los que
             Meshy les pintó la espalda con la tela de otra pieza.
@@ -480,10 +481,10 @@ def modo_caja(o, c: dict, art: dict) -> None:
     dest = Vector((float(c.get("centro", [0, 0])[0]), float(c.get("centro", [0, 0])[1]), (float(c["z"][0]) + float(c["z"][1])) * 0.5))
     for v in o.data.vertices:
         v.co = Vector(((v.co.x - cen.x) * ex, (v.co.y - cen.y) * ey, (v.co.z - cen.z) * ez)) + dest
+    z_bajo = float(c["z"][0])
     print("CAJA escalas x %.3f y %.3f z %.3f" % (ex, ey, ez))
     if "vuelo" in c:
         zv, fv = float(c["vuelo"][0]), float(c["vuelo"][1])
-        z_bajo = float(c["z"][0])
         for v in o.data.vertices:
             if v.co.z < zv:
                 k = 1.0 + (fv - 1.0) * suave((zv - v.co.z) / (zv - z_bajo))
@@ -491,13 +492,25 @@ def modo_caja(o, c: dict, art: dict) -> None:
                 v.co.y = dest.y + (v.co.y - dest.y) * k
     mangas = c.get("mangas")
     if mangas is not None:
+        if mangas is True:      # lo de siempre en un vestido: del hombro del cuerpo hacia fuera, y la raya que deja fuera la falda
+            hx = art["LeftArm"].x
+            mangas = {"x0": hx - 0.03, "x1": hx + 0.04, "bajo": [[hx - 0.03, art["LeftArm"].z - 0.13], [hx + 0.65, art["LeftArm"].z - 0.75]]}
         x0, x1 = float(mangas["x0"]), float(mangas["x1"])
         bajo = mangas.get("bajo")
+
+        def es_manga(p, lado: float) -> bool:
+            if bajo is None:
+                return True
+            (xa, za), (xb, zb) = bajo
+            return p.z >= za + (zb - za) * (p.x * lado - xa) / (xb - xa)
         for lado, nombre in ((1.0, "Left"), (-1.0, "Right")):
             hombro, codo = art[nombre + "Arm"], art[nombre + "ForeArm"]
-            xs = [v.co.x * lado for v in o.data.vertices]
-            tope = max(xs)
-            boca = [v.co for v in o.data.vertices if v.co.x * lado > tope - 0.03]
+            de_manga = [v.co for v in o.data.vertices if v.co.x * lado > x1 and es_manga(v.co, lado)]
+            if len(de_manga) < 8:
+                print("MANGA %s: no hay" % nombre)
+                continue
+            tope = max(p.x * lado for p in de_manga)
+            boca = [p for p in de_manga if p.x * lado > tope - 0.03]
             cb = sum(boca, Vector()) / len(boca)
             # Ángulo en el plano X/Z (de frente) de la manga y del brazo; y cuánto hay que moverla en Y para centrarla en el brazo.
             ang_manga = math.atan2(cb.z - hombro.z, (cb.x - hombro.x) * lado)
@@ -506,13 +519,8 @@ def modo_caja(o, c: dict, art: dict) -> None:
             dy = (hombro.y + codo.y) * 0.5 - cb.y
             for v in o.data.vertices:
                 t = suave((v.co.x * lado - x0) / (x1 - x0))
-                if t <= 0.0:
+                if t <= 0.0 or not es_manga(v.co, lado):
                     continue
-                if bajo is not None:
-                    # Un vestido: la falda también pasa de x0. Lo que queda por debajo de la raya (hueco entre manga y falda) no es manga.
-                    (xa, za), (xb, zb) = bajo
-                    if v.co.z < za + (zb - za) * (v.co.x * lado - xa) / (xb - xa):
-                        continue
                 r = Vector(((v.co.x - hombro.x) * lado, v.co.z - hombro.z))
                 g = giro * t
                 rx, rz = r.x * math.cos(g) - r.y * math.sin(g), r.x * math.sin(g) + r.y * math.cos(g)

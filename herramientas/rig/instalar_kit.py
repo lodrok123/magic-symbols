@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Instala de una vez las piezas de un KIT (un lote de Meshy ya partido) sobre jugadora_intermedia: coloca, encaja, monta y da de alta.
+
+    python3 herramientas/rig/instalar_kit.py <kit.json> <carpeta de piezas .glb> <carpeta de trabajo> <pieza> [<pieza> ...]
+    python3 herramientas/rig/instalar_kit.py <kit.json> --alta
+
+2/1/2027, el vestuario de las mouras (78 piezas): hacerlo a mano son tres órdenes y dos archivos por pieza. Por cada pieza del kit:
+  1. `colocar_kit.py` la lleva a su sitio sobre el cuerpo (`<trabajo>/<pieza>.glb`);
+  2. escribe `herramientas/rig/ropa_intermedia_<pieza>.json` (lo que pide `encajar_ropa.py`: llega ya colocada) con lo que diga `"encaje"`;
+  3. `instalar_prenda.sh` la encaja y la monta: `arte/modelos/ropa_int_<pieza>.glb`.
+Varias piezas a la vez: lanzar varias órdenes (cada una con sus piezas); NO tocan `ropa.json`.
+`--alta` (una sola vez, al final): apunta en `arte/modelos/ropa.json` cada pieza del kit que ya tenga su .glb, como `<pieza>_int`.
+
+Además de lo de `colocar_kit.py`, cada pieza del kit admite:
+  "archivo": el .glb de la carpeta de piezas, sin extensión (por omisión, la pieza; un par suelto: "cantera_botas_a")
+  "nombre", "capa" (medio), "oculta" ([]): lo que va a `ropa.json`
+  "rigido": hueso al que va entera (una peineta: mixamorig_Head)
+  "encaje": lo que cambia de la config de `encajar_ropa.py` (p. ej. {"sobre": ["herrera_falda"], "sin_brazos": true})
+Variables: BLENDER_NUBE y GODOT, las de `instalar_prenda.sh`.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[2]
+ENCAJE = {"tris": 999999, "parte": "todo", "ya_colocada": True, "normal_suave": True, "pasadas_piel": 1, "margen": 0.006}
+
+
+def alta(kit: dict) -> None:
+    ruta = RAIZ / "arte/modelos/ropa.json"
+    ropa = json.loads(ruta.read_text(encoding="utf-8"))
+    n = 0
+    for pieza, c in kit.items():
+        if pieza.startswith("_") or not (RAIZ / ("arte/modelos/ropa_int_%s.glb" % pieza)).exists():
+            continue
+        ropa[pieza + "_int"] = {"nombre": c.get("nombre", pieza) + " (jugadora_intermedia)", "glb": "ropa_int_" + pieza,
+                                "capa": c.get("capa", "medio"), "oculta": c.get("oculta", []), "cuerpo": "jugadora_intermedia"}
+        n += 1
+    ruta.write_text(json.dumps(ropa, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
+    print("ALTA de %d piezas en arte/modelos/ropa.json" % n)
+
+
+def main() -> None:
+    kit_ruta = sys.argv[1]
+    kit = json.loads(Path(kit_ruta).read_text(encoding="utf-8"))
+    if sys.argv[2] == "--alta":
+        alta(kit)
+        return
+    piezas_dir, trabajo = Path(sys.argv[2]), Path(sys.argv[3])
+    trabajo.mkdir(parents=True, exist_ok=True)
+    for pieza in sys.argv[4:]:
+        c = kit[pieza]
+        colocada = trabajo / (pieza + ".glb")
+        r = subprocess.run([str(RAIZ / "herramientas/rig/blender_nube.sh"), "-b", "--factory-startup", "--python",
+                            str(RAIZ / "herramientas/rig/colocar_kit.py"), "--", str(piezas_dir / (c.get("archivo", pieza) + ".glb")),
+                            str(RAIZ / "arte/modelos/jugadora_intermedia_encaje.glb"), str(colocada), kit_ruta, pieza],
+                           capture_output=True, text=True, cwd=RAIZ)
+        notas = [l for l in r.stdout.splitlines() if l.split(" ")[0] in ("CAJA", "TALLE", "FALDA", "MANGA", "COLOCADA", "SUBDIVIDIDA:", "COLORES", "PIE", "HUESO")]
+        if not any(l.startswith("COLOCADA") for l in notas):
+            print("FALLO al colocar %s:\n%s" % (pieza, (r.stdout + r.stderr)[-1500:]))
+            continue
+        conf = dict(ENCAJE)
+        conf.update(c.get("encaje", {}))
+        (RAIZ / ("herramientas/rig/ropa_intermedia_%s.json" % pieza)).write_text(json.dumps(
+            {"_prendas": [pieza], "_notas": ["Escrita por herramientas/rig/instalar_kit.py desde %s: la pieza llega ya colocada de colocar_kit.py." % Path(kit_ruta).name],
+             pieza: conf}, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
+        orden = [str(RAIZ / "herramientas/rig/instalar_prenda.sh"), pieza, str(colocada)]
+        if c.get("rigido"):
+            orden.append("rigido=" + c["rigido"])
+        r2 = subprocess.run(orden, capture_output=True, text=True, cwd=RAIZ, env=dict(os.environ))
+        hecho = [l for l in r2.stdout.splitlines() if l.startswith(("INFORME", "INSTALADA"))]
+        print("== %s\n  %s\n  %s" % (pieza, "\n  ".join(notas), "\n  ".join(hecho) if len(hecho) == 2 else "FALLO al instalar:\n" + (r2.stdout + r2.stderr)[-1500:]), flush=True)
+
+
+if __name__ == "__main__":
+    main()

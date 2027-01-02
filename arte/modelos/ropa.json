@@ -1052,22 +1052,77 @@
 		"nombre": "Custodia: vestido largo granate (jugadora_intermedia)",
 		"glb": "ropa_int_custodia_vestido",
 		"capa": "medio",
-		"oculta": [
-			"camisa_torso",
-			"camisa_tirantes",
-			"camisa_costado",
-			"camisa_hombros",
-			"camisa_brazo",
-			"camisa_cuello",
-			"camisa_pecho",
-			"cuello_tapado",
-			"camisa_tirantes_escote",
-			"camisa_pecho_escote",
-			"cintura_tapada",
-			"pantalon_cadera",
-			"pantalon_muslo",
-			"pierna_baja"
-		],
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cantera_vestido_int": {
+		"nombre": "Cantera: vestido cruzado de lana ocre (jugadora_intermedia)",
+		"glb": "ropa_int_cantera_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"cazadora_vestido_int": {
+		"nombre": "Cazadora: vestido verde de la llama (jugadora_intermedia)",
+		"glb": "ropa_int_cazadora_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"constructora_sobrevestido_int": {
+		"nombre": "Constructora: sobrevestido ocre de greca (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_sobrevestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"constructora_vestido_lino_int": {
+		"nombre": "Constructora: vestido de lino (jugadora_intermedia)",
+		"glb": "ropa_int_constructora_vestido_lino",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"ganadera_vestido_int": {
+		"nombre": "Ganadera: vestido teja (jugadora_intermedia)",
+		"glb": "ropa_int_ganadera_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"hilandera_vestido_int": {
+		"nombre": "Hilandera: vestido morado bordado (jugadora_intermedia)",
+		"glb": "ropa_int_hilandera_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"maestra_tunica_int": {
+		"nombre": "Maestra: túnica azul abierta (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_tunica",
+		"capa": "exterior",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"maestra_vestido_int": {
+		"nombre": "Maestra: vestido crema (jugadora_intermedia)",
+		"glb": "ropa_int_maestra_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"minera_vestido_int": {
+		"nombre": "Minera: vestido pardo de cenefa (jugadora_intermedia)",
+		"glb": "ropa_int_minera_vestido",
+		"capa": "medio",
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"viajera_vestido_int": {
+		"nombre": "Viajera: vestido azul con cinto (jugadora_intermedia)",
+		"glb": "ropa_int_viajera_vestido",
+		"capa": "medio",
+		"oculta": [],
 		"cuerpo": "jugadora_intermedia"
 	}
 }
